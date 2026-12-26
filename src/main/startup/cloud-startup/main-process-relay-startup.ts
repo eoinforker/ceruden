@@ -1,3 +1,4 @@
+import { setTimeout } from 'node:timers/promises'
 import { app } from 'electron'
 import { getProfileUserDataPath } from '../../ceruden-profiles/profile-storage-paths'
 import type { CerudenRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
@@ -5,6 +6,9 @@ import { installRelayHost } from '../../runtime/mobile-cloud-relay/relay-host-in
 import { publishDesktopRelayStatus } from './main-process-relay-status'
 import { mainProcessState as state } from '../main-process-state'
 import { isMainProcessCloudFenced } from './cloud-lifecycle'
+
+// Loading the relay stalls the main process, so a launching window restores itself first.
+const LAUNCH_SETTLE_MS = 5_000
 
 /**
  * The desktop's or Electron `ceruden serve`'s relay, as this process's own Ceruden account, so phones
@@ -18,7 +22,12 @@ export function startMainProcessRelayService(runtimeRpc: CerudenRuntimeRpcServer
     runtimeRpc,
     userDataPath: getProfileUserDataPath(),
     appVersion: app.getVersion(),
-    whenNetworkReady: state.initialProxyApplicationReady,
+    whenNetworkReady: state.isServeMode
+      ? state.initialProxyApplicationReady
+      : Promise.all([
+          state.initialProxyApplicationReady,
+          setTimeout(LAUNCH_SETTLE_MS, undefined, { ref: false })
+        ]),
     isFenced: isMainProcessCloudFenced,
     onStatus: publishDesktopRelayStatus
   })

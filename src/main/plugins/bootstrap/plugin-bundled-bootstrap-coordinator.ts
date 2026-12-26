@@ -40,6 +40,9 @@ export class PluginBundledBootstrapCoordinator {
       ...(this.options.blockedPluginReason
         ? { blockedPluginReason: this.options.blockedPluginReason }
         : {}),
+      ...(this.options.beforeIntegrityCheck
+        ? { beforeIntegrityCheck: this.options.beforeIntegrityCheck }
+        : {}),
       ...(this.options.beforeRetire ? { beforeRetire: this.options.beforeRetire } : {}),
       ...(this.options.afterRetire ? { afterRetire: this.options.afterRetire } : {})
     })

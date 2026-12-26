@@ -10,8 +10,13 @@ const REPLY_SCAN = /\/src\/shared\/terminal\/protocol\/queries\/terminal-reply-q
 const TERMINAL_RPC =
   /\/src\/main\/runtime\/(?:rpc\/methods\/terminal\/terminal|terminal\/query\/runtime-terminal-list)\.ts$/
 const CHAT_STARTUP = /\/src\/main\/runtime\/agent-session\/installation\//
+const PHONE_RELAY =
+  /\/src\/(?:main\/runtime\/mobile-cloud-relay|(?:main|shared)\/network\/websocket|shared\/remote-runtime\/(?:e2ee|relay))/
+const ORCHESTRATION_RPC = /\/src\/main\/runtime\/rpc\/(?:methods\/)?orchestration\//
 
 export const MAIN_LAZY_DOMAIN_RULES: readonly { chunk: string; pattern: RegExp }[] = [
+  // Every launch opens this and the orchestration calls below; inside misc they would load every lazy domain.
+  { chunk: `${PACKED_LAZY_CHUNK_PREFIX}phone-relay`, pattern: PHONE_RELAY },
   { chunk: `${PACKED_LAZY_CHUNK_PREFIX}pdf`, pattern: /\/node_modules\/pdfjs-dist\// },
   // SSH replay and the terminal RPCs both use this scanner. Neither should load the other.
   { chunk: `${PACKED_LAZY_CHUNK_PREFIX}terminal-queries`, pattern: REPLY_SCAN },
@@ -77,7 +82,8 @@ export const MAIN_LAZY_DOMAIN_RULES: readonly { chunk: string; pattern: RegExp }
     pattern: /\/src\/main\/ipc\/wsl\//
   },
   // Opening the saved chat journal should leave unrelated methods in misc.
-  { chunk: `${PACKED_LAZY_CHUNK_PREFIX}chat-startup`, pattern: CHAT_STARTUP }
+  { chunk: `${PACKED_LAZY_CHUNK_PREFIX}chat-startup`, pattern: CHAT_STARTUP },
+  { chunk: `${PACKED_LAZY_CHUNK_PREFIX}orchestration-rpc`, pattern: ORCHESTRATION_RPC }
 ]
 
 export const PACKED_BACKEND_LAZY_DOMAIN_CHUNKS: readonly string[] = MAIN_LAZY_DOMAIN_RULES.map(

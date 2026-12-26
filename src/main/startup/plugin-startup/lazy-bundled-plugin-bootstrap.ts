@@ -1,3 +1,4 @@
+import { setTimeout } from 'node:timers/promises'
 import { app } from 'electron'
 import { pluginHostVersion } from '../../../shared/plugins/installation/plugin-host-version'
 import type { DesktopCore } from '../../core-desktop/desktop-core'
@@ -9,6 +10,9 @@ import type { clearPluginFrameStorage } from '../../plugins/panels/guest-isolati
 import type { markPendingPluginFrameClear } from '../../plugins/panels/guest-isolation/plugin-frame-storage-cleanup'
 import type { PluginService } from '../../plugins/plugin-service'
 import { isPluginSystemEffectivelyEnabled } from './idle-plugin-inventory'
+
+// Longer than a slow launch: re-reading a thousand icon files competes with the opening window.
+const LAUNCH_SETTLE_MS = 10_000
 
 /** Defers loading bundled-plugin retirement helpers while keeping startup bootstrap in the plugin-startup chunk. */
 export function createLazyBundledPluginBootstrapRequester(
@@ -43,6 +47,7 @@ export function createLazyBundledPluginBootstrapRequester(
     return retirementHelpers
   }
 
+  const launchSettled = setTimeout(LAUNCH_SETTLE_MS, undefined, { ref: false })
   let coordinator: PluginBundledBootstrapCoordinator | null = null
   const getCoordinator = (): PluginBundledBootstrapCoordinator =>
     (coordinator ??= new PluginBundledBootstrapCoordinator({
@@ -51,6 +56,7 @@ export function createLazyBundledPluginBootstrapRequester(
       hostVersion: pluginHostVersion(app.getVersion()),
       isEnabled: () => isPluginSystemEffectivelyEnabled(store.getSettings()),
       blockedPluginReason: (pluginKey) => core.pluginKillListService?.reason(pluginKey) ?? null,
+      beforeIntegrityCheck: () => launchSettled,
       // Load both retirement helpers and persist pending-clear marker before removal starts.
       beforeRetire: async (pluginKey) => {
         const helpers = await loadRetirementHelpers()
