@@ -16,6 +16,10 @@ import {
 } from './app-shell/appearance/document-theme'
 import { installFocusedHostGestureWake } from './runtime/rpc/calls/focused-host-gesture-wake'
 import { installRelayedWslHostStatuses } from './runtime/hosts/relayed-wsl-hosts/relayed-wsl-host-status-install'
+import {
+  installLaunchMessageBoxMemory,
+  showLaunchMessageBox
+} from './components/native-chat/composer/focus/launch-message-box'
 import { installAppKeyboardRouter } from './lib/keyboard/app-keyboard-router'
 import { installCaretRest } from './lib/keyboard/caret-rest'
 import { installOwnerNoticeSound } from './attention/owner-notice-sound'
@@ -95,6 +99,11 @@ getOrCreateRendererRoot(rootElement, import.meta.hot?.data).render(
   </StrictMode>
 )
 recordRendererCrashBreadcrumb('renderer_bootstrap_rendered')
+if (!isBotWindow()) {
+  showLaunchMessageBox()
+  const disposeLaunchMessageBoxMemory = installLaunchMessageBoxMemory()
+  import.meta.hot?.dispose(disposeLaunchMessageBoxMemory)
+}
 // Only lag-capture scripts drive this probe, long after boot.
 void import('./diagnostics/typing-latency/diagnostic')
   .then(({ installTypingLatencyDiagnostic }) => installTypingLatencyDiagnostic())
