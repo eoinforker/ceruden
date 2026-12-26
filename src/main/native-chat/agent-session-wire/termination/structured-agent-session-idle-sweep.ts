@@ -13,6 +13,7 @@ import type { StructuredAgentSessionLogger } from '../host/structured-agent-sess
 import type { StructuredAgentSessionCurrentWorkHost } from '../observations/structured-agent-session-host-current-work'
 import { readHostStructuredAgentSessionWork } from '../observations/structured-agent-session-read-work'
 import type { JournalWorkAnswer } from '../../agent-session-journal/journal-work-read'
+import { SPARE_AGENT_IDLE_MS, spareAgents } from './structured-agent-session-spare-agents'
 import { unchangedStructuredAgentSessionChild } from './structured-agent-session-unchanged-child'
 
 type RunningChild = NonNullable<StructuredAgentSessionHostSession['child']>
@@ -36,6 +37,8 @@ export type StructuredAgentSessionIdleSweepDeps = {
   providerHoldsDispatch: (sessionId: string) => boolean
   /** Provider-declared background work, asked fresh before a running child's idle stop. */
   confirmIdle: (sessionId: string) => Promise<AgentSessionIdleConfirmation> | undefined
+  /** The agent set itself a timer, so only the full window stops it. */
+  mayWakeItself?: (sessionId: string) => boolean
   /** Settle stale provider child work past its bounded idle hold before checking childWorkOpen. */
   reconcileStaleChildWork?: (sessionId: string) => boolean
   /** Bounded wait for provider writes already admitted; never rejects. */
@@ -92,6 +95,7 @@ export function structuredAgentSessionChildHasOpenWork(
 
 export class StructuredAgentSessionIdleSweep {
   private timer: ReturnType<typeof setInterval> | null = null
+  private spareTimer: ReturnType<typeof setInterval> | null = null
   private running = false
 
   constructor(private readonly deps: StructuredAgentSessionIdleSweepDeps) {}
@@ -102,12 +106,18 @@ export class StructuredAgentSessionIdleSweep {
       this.deps.intervalMs ?? STRUCTURED_AGENT_SESSION_IDLE_SWEEP_INTERVAL_MS
     )
     this.timer.unref?.()
+    this.spareTimer = setInterval(() => void this.stopSpareAgents(), SPARE_AGENT_IDLE_MS / 2)
+    this.spareTimer.unref?.()
   }
 
   dispose(): void {
     if (this.timer) {
       clearInterval(this.timer)
       this.timer = null
+    }
+    if (this.spareTimer) {
+      clearInterval(this.spareTimer)
+      this.spareTimer = null
     }
   }
 
@@ -144,6 +154,28 @@ export class StructuredAgentSessionIdleSweep {
     }
   }
 
+  /** Each idle agent holds its own process, so only the newest few wait in memory for a reply. */
+  async stopSpareAgents(): Promise<void> {
+    if (this.deps.isDisposed()) {
+      return
+    }
+    await Promise.allSettled(
+      spareAgents(this.deps, (id) => this.idleWindow(id)).map((id) =>
+        this.sweepSession(id, SPARE_AGENT_IDLE_MS, () =>
+          spareAgents(this.deps, (other) => this.idleWindow(other)).includes(id)
+            ? SPARE_AGENT_IDLE_MS
+            : null
+        ).catch((error: unknown) =>
+          this.deps.logger.warn('stopping a spare idle agent failed', {
+            scope: 'idle-sweep',
+            sessionId: id,
+            error
+          })
+        )
+      )
+    )
+  }
+
   /** Stop now what a sweep past the window would, for a finished run nobody watches; Never keeps
    *  it. `anyway` also stops a viewed or Never chat's idle agent, e.g. after an account switch. */
   async release(sessionId: string, anyway = false, onlyAccountKey?: string): Promise<void> {
@@ -168,7 +200,7 @@ export class StructuredAgentSessionIdleSweep {
   private async sweepSession(
     sessionId: string,
     agentIdleMs: number | null,
-    release?: () => 0 | null,
+    release?: () => number | null,
     onlyAccountKey?: string
   ): Promise<void> {
     const unconfirmed = await this.deps.serialize(sessionId, () =>

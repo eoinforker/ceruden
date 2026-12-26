@@ -247,6 +247,8 @@ export type StructuredAgentSessionAdapter = AdapterControls & {
   holdsDispatch?(sessionId: string): boolean
   /** Fresh answer before an idle stop: provider-declared work keeps the child; undefined has none to ask. */
   confirmIdle?(sessionId: string): Promise<AgentSessionIdleConfirmation> | undefined
+  /** The idle agent set itself a timer that dies with its process, so it is never stopped early. */
+  mayWakeItself?(sessionId: string): boolean
   /** Settle provider child work whose bounded idle hold elapsed; true when new evidence was queued. */
   reconcileStaleChildWork?(sessionId: string): boolean
   /** The root turn the live child is running, null when idle; absent when the agent cannot say. */

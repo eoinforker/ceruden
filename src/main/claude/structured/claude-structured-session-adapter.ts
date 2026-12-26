@@ -223,6 +223,7 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
   runningPermissionMode = keptPermission.runningMode(this.sessions)
   permissionModeRefusedByPolicy = keptPermission.refusedByPolicy(this.sessions)
   liveTurnId = (id: string) => this.sessions.get(id)?.translator?.currentTurnId
+  mayWakeItself = (id: string) => this.sessions.get(id)?.mayWakeItself === true
   promptCacheClock = (id: string) => this.sessions.get(id)?.translator?.promptCache.current ?? null
   heldSends = liveChild.claudeHeldSendsOf(this.sessions, this.exits, this.settledExitErrors)
   holdsLiveProviderProcess = liveChild.claudeHoldsLiveProviderProcess(this.sessions)

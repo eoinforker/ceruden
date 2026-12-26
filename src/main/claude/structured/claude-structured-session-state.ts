@@ -136,6 +136,8 @@ export type ClaudeSession = {
   appliedInputOptions: Map<string, string>
   /** What Ceruden put on this process's command line, and the mode it opened in; this process only. */
   launchIntent?: { permissionMode?: string; model?: string }
+  /** It may start a turn by itself later, or it was kept from an earlier run that can't say. */
+  mayWakeItself?: boolean
   /** The chat was saved in Plan when this process was acquired. */
   savedPlan?: boolean
   /** A kept agent's mode for its next message: picked since it launched, or never written yet. */

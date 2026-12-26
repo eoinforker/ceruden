@@ -134,6 +134,7 @@ async function openStartingClaudeSession(
     const keptTurn = keptClaudeTurn(items, session.providerSessionId)
     const backgroundTasks = keptClaudeBackgroundTasks(items)
     const subagentLaunches = keptClaudeSubagentLaunches(items)
+    session.mayWakeItself = true
     session.translator?.adoptKept({
       turn: keptTurn?.kind === 'turn' ? keptTurn.turn : null,
       tools: keptClaudeToolCalls(items),
