@@ -134,6 +134,8 @@ export async function bootstrapBundledPlugins(options: {
   userDataPath: string
   hostVersion: string
   blockedPluginReason?: (pluginKey: string) => string | null
+  /** Awaited before re-reading every file of the plugins already installed, which only repairs damage. */
+  beforeIntegrityCheck?: () => Promise<void>
   /** Runs before a retired plugin's files are deleted, e.g. to revoke its consent. */
   beforeRetire?: (pluginKey: string) => void | Promise<void>
   /** Runs after a retired plugin's files are gone, e.g. to clear its frame storage. */
@@ -148,20 +150,31 @@ export async function bootstrapBundledPlugins(options: {
     retired: [],
     errors: []
   }
-  for (const entry of index.plugins) {
+  const isRecordedInstall = (entry: (typeof index.plugins)[number]): boolean => {
+    const locked = lock.plugins[entry.pluginKey]
+    return (
+      locked?.source.kind === 'bundled' &&
+      locked.source.bundleId === entry.pluginKey &&
+      locked.contentHash === entry.contentHash
+    )
+  }
+  // New and updated plugins first, so they never wait for the repair check.
+  const entries = index.plugins.toSorted(
+    (left, right) => Number(isRecordedInstall(left)) - Number(isRecordedInstall(right))
+  )
+  let checking: Promise<void> | undefined
+  for (const entry of entries) {
     const locked = lock.plugins[entry.pluginKey]
     // Why: a catalog install or update of the same plugin is the user's choice; never downgrade it.
     if (locked && locked.source.kind !== 'bundled') {
       continue
     }
-    if (
-      locked?.source.kind === 'bundled' &&
-      locked.source.bundleId === entry.pluginKey &&
-      locked.contentHash === entry.contentHash &&
-      (await bundledInstallIsIntact(pluginsDir, entry.pluginKey, entry.contentHash))
-    ) {
-      result.unchanged.push(entry.pluginKey)
-      continue
+    if (isRecordedInstall(entry)) {
+      await (checking ??= options.beforeIntegrityCheck?.())
+      if (await bundledInstallIsIntact(pluginsDir, entry.pluginKey, entry.contentHash)) {
+        result.unchanged.push(entry.pluginKey)
+        continue
+      }
     }
     try {
       const sourcePath = await resolveBundlePath(options.root, entry.path)
