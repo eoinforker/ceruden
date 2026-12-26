@@ -35,7 +35,7 @@ async function explain(name, thenIdle) {
     await send('Profiler.enable')
     await send('Profiler.setSamplingInterval', { interval: 500 })
     await send('Profiler.start')
-    await send('Runtime.evaluate', { expression: `(${watchTyping})()` })
+    await send('Runtime.evaluate', { expression: `(${watchTyping.toString()})()` })
     const profiledFrom = Date.now() - startedAt
     const typing = setInterval(() => typeLetter(send), TYPE_EVERY_MS)
     const seen = await until(async () => {
