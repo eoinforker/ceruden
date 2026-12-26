@@ -51,8 +51,8 @@ export function suiteProfile({ version, bundleSha256, measured }) {
       launch: [{ kind: 'open', bundleId: 'com.ceruden.app' }],
       newThread: [keys('cmd+alt+t')],
       send: [{ kind: 'enter' }],
-      longThread: [keys('cmd+shift+]')],
-      shortThread: [keys('cmd+shift+[')]
+      longThread: [keys('ctrl+tab')],
+      shortThread: [keys('ctrl+1')]
     },
     waitDone: { cwd: 'worktree', idleFallback: false },
     processes: {

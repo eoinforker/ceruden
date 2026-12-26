@@ -45,7 +45,9 @@ jobs:
           cp config/scripts/performance/speed-practice/* "$RUNNER_TEMP/tools"
           cd "$RUNNER_TEMP/tools"
           npm install --no-save @playwright/test@1.66.0 @anthropic-ai/claude-code@2.1.358
-          sudo ln -s "$PWD/node_modules/.bin/claude" /usr/local/bin/claude
+          # The package calls its program claude.exe, which the suite would count as part of the app.
+          mkdir agent && cp "$(realpath node_modules/.bin/claude)" agent/claude
+          sudo ln -s "$PWD/agent/claude" /usr/local/bin/claude
           launchctl setenv ANTHROPIC_API_KEY "$ANTHROPIC_API_KEY"
 
       - name: Add the newest release build to the suite
