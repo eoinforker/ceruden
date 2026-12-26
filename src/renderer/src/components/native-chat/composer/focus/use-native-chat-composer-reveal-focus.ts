@@ -5,6 +5,7 @@ import { shouldPreserveEditableFocus } from '@/lib/text-input/focus/editable-foc
 import { scheduleNextFrame } from '@/components/terminal-pane/input/ime/terminal-ime-input-context-refresh'
 import { getOverlayFocusOwners } from '@/lib/overlay-interaction/overlay-focus-ownership'
 import type { NativeChatComposerHandle } from '../native-chat-composer-types'
+import { handOffLaunchMessage } from './launch-message-box'
 import { registerNativeChatPane } from './native-chat-composer-mount'
 import {
   type ComposerFocusText,
@@ -75,6 +76,11 @@ export function useNativeChatComposerRevealFocus({
       mountedComposers.delete(composerRef)
     }
   }, [composerRef])
+
+  useLayoutEffect(
+    () => (revealed && composerReady ? handOffLaunchMessage(() => composerRef.current) : undefined),
+    [composerReady, composerRef, revealed]
+  )
 
   useLayoutEffect(() => {
     if (!revealed || (!composerReady && !surfaceReady)) {

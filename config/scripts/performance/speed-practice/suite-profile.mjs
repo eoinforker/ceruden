@@ -51,8 +51,9 @@ export function suiteProfile({ version, bundleSha256, measured }) {
       launch: [{ kind: 'open', bundleId: 'com.ceruden.app' }],
       newThread: [keys('cmd+alt+t')],
       send: [{ kind: 'enter' }],
-      longThread: [keys('cmd+shift+]')],
-      shortThread: [keys('cmd+shift+[')]
+      // Tab 1 is the project's terminal and tab 2 the first seeded chat; the long chat is last, one step back from tab 1.
+      longThread: [keys('ctrl+1'), keys('cmd+shift+[')],
+      shortThread: [keys('ctrl+2')]
     },
     waitDone: { cwd: 'worktree', idleFallback: false },
     processes: {

@@ -3,6 +3,7 @@
 import { execFileSync, spawn } from 'node:child_process'
 import { openSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { explainNewChats } from './explain-new-chats.mjs'
 import { stopTree } from './process-footprint.mjs'
 
 const [out] = process.argv.slice(2)
@@ -64,6 +65,9 @@ async function explain(name) {
     const { data } = await send('Page.captureScreenshot', { format: 'png' })
     writeFileSync(path.join(out, `${name}.png`), Buffer.from(data, 'base64'))
     await sampled
+    if (name === 'launch-warm') {
+      await explainNewChats(send, out, child.pid)
+    }
     await Promise.race([send('Browser.close'), sleep(2000)])
     await sleep(3000)
   } catch (error) {
