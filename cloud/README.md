@@ -70,6 +70,21 @@ an immutable public source revision and combines it with its deployment configur
 relay and push images, and checks for secrets without cloud credentials. Private CI
 also validates Terraform, scans the SQL proxy and broker, and runs deployment contracts.
 
+## Running the account-free relay
+
+`apps/relay-edge/wrangler.ceruden.jsonc` is a whole relay in one Worker: no database, no accounts.
+Its header lists the secrets and the deploy command. Afterwards, prove a phone gets through:
+
+```sh
+cd cloud/apps/relay-edge
+npx tsx test/live-check.ts https://relay-director.ceruden.com
+```
+
+Limits: 8 phones at once per computer, 2 GiB a day per computer (`HOST_DAILY_BYTES`) and 200 GiB a
+day for everyone together (`SERVICE_DAILY_BYTES`). Both directions count, every frame costs at
+least 1 KiB, days start at 00:00 UTC and `"0"` means no limit. A phone on the computer's own
+network is not affected. To turn the relay off, deploy with `--var RELAY_OFF:1`.
+
 ## Local development
 
 ```sh

@@ -56,6 +56,8 @@ export const RELAY_HOST_CAPABILITY_IDLE_REGIONAL_REHOME = 'idle-regional-rehome-
 export const RELAY_HOST_CAPABILITY_CLIENT_KEEPALIVE = 'client-keepalive-v1'
 // Host accepts an optional e2eeHello on conn-open and can attach with early auth/e2ee_ready headers.
 export const RELAY_HOST_CAPABILITY_EARLY_E2EE_HELLO = 'early-e2ee-hello-v1'
+// The host understands relay-limit frames ({reason, resetAt}); others only see their phones refused 4429.
+export const RELAY_HOST_CAPABILITY_RELAY_LIMIT = 'relay-limit-v1'
 // Fast-connect WebSocket upgrade headers (strictly additive; older peers ignore them and use frame auth).
 // Phone auth uses standard Authorization Bearer so mobile HTTP clients strip it on cross-origin redirects.
 export const RELAY_PHONE_AUTH_HEADER = 'authorization'

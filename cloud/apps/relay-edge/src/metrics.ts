@@ -21,6 +21,8 @@ export type MetricEvent =
   | 'alarm_lag_ms'
   | 'pong_rtt_ms'
   | 'splice_bytes'
+  // A daily allowance (label: 'host' or 'service') ran out and a computer's phones were closed.
+  | 'daily_limit'
   // Every close the edge sends: label '<role>:<code>', reason in blob 4. Alerts: 4401 share, 4429/4503 spikes.
   | 'refuse'
   // One per database operation: label 'ok' | 'transient' | 'error', value = ms (Hyperdrive latency, R6).

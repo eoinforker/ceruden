@@ -7,7 +7,7 @@ import { RELAY_CLOSE_CODE } from '../../../packages/relay-contract/src/close-cod
 import { CONTROL_CONTINUITY_LIMITS } from '../../../packages/relay-contract/src/control-continuity'
 import { ASSIGNMENT_LIMITS } from '../../../packages/relay-contract/src/assignment-invariants'
 import { relayHostCloseReasonFrom } from '../../../packages/relay-contract/src/host-close-reason'
-import { RELAY_CLIENT_KEEPALIVE_ACK_FRAME, RELAY_CLIENT_KEEPALIVE_FRAME } from '../../../packages/relay-contract/src/control-messages'
+import { RELAY_CLIENT_KEEPALIVE_ACK_FRAME, RELAY_CLIENT_KEEPALIVE_FRAME, RELAY_HOST_CAPABILITY_RELAY_LIMIT } from '../../../packages/relay-contract/src/control-messages'
 import { parseConnId } from './splice-slot'
 import { metric } from './metrics'
 import { ObjectStore } from './object-store'
@@ -16,6 +16,7 @@ import { edgeBackend, type CredentialReservation, type EdgeBackend } from './edg
 import { directorConfig } from './director-config'
 import { USER_INDEX_PENDING_KEY, type UserIndexPending } from './user-index'
 import { PERSISTED_JWKS_MAX_STALE_MS } from './jwks-persist'
+import { DAILY_LIMIT_REASON, HOST_USAGE_KEY, SERVICE_CHECK_MS, SERVICE_USAGE_OBJECT, isAccountFreeHost, usageResetAt, usageToday, type DailyUsage } from './host-usage'
 
 // Longer than one database operation can take (connect 2 s + query 5 s, edge-database.ts).
 export const ASSIGNMENT_CHECK_DEADLINE_MS = 8_000
@@ -81,7 +82,8 @@ export type Session = {
 }
 
 export type AuthorizeResult =
-  | { ok: true; connTicket: string; generation: number; e2eeHelloSent?: boolean }
+  // metered: the splice reports its bytes (computers without an account have a daily allowance).
+  | { ok: true; connTicket: string; generation: number; e2eeHelloSent?: boolean; metered?: boolean }
   | { ok: false; code: number; reason?: string }
 export type ConfirmResult = { ok: true; hello: RelayHello } | { ok: false; code: number }
 
@@ -129,6 +131,8 @@ export abstract class HostRelayBase extends DurableObject<Env> {
   protected sessionCache: Session | null | undefined = undefined
   protected sweepAtCache: number | null | undefined = undefined
   protected pushedCache: boolean | null = null
+  protected usageCache: DailyUsage | undefined = undefined
+  private serviceCheck = { at: 0, over: false }
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env)
@@ -229,6 +233,7 @@ export abstract class HostRelayBase extends DurableObject<Env> {
     this.sessionCache = undefined
     this.sweepAtCache = undefined
     this.pushedCache = null
+    this.usageCache = undefined
   }
 
   protected async conns(): Promise<Record<string, Conn>> {
@@ -293,11 +298,66 @@ export abstract class HostRelayBase extends DurableObject<Env> {
     const conns = await this.conns()
     const ids = Object.keys(conns).filter((id) => filter(conns[id]))
     if (ids.length === 0) { return }
-    await Promise.all(ids.map((id) => this.splice(id).closeSplice(id, code, reason).catch(() => {})))
+    const unreported = await Promise.all(ids.map((id) => this.splice(id).closeSplice(id, code, reason).catch(() => 0)))
     const closed = ids.map((id) => [id, conns[id]] as const)
     for (const id of ids) { delete conns[id] }
     await this.saveConns(conns)
     await Promise.all(closed.map(([id, conn]) => this.releaseConn(id, conn)))
+    const bytes = unreported.reduce((total, count) => total + count, 0)
+    if (bytes > 0) {
+      await this.countUsage(bytes)
+      await this.serviceUsedUp(bytes)
+    }
+  }
+
+  // ---------------- daily allowance (computers without an account) ----------------
+
+  protected async usage(now = Date.now()): Promise<DailyUsage> {
+    if (!this.usageCache) {
+      const stored = await this.ctx.storage.get<DailyUsage>(HOST_USAGE_KEY)
+      // Another report may have counted while this one read.
+      this.usageCache ??= usageToday(stored, now)
+    }
+    return usageToday(this.usageCache, now)
+  }
+
+  protected async countUsage(bytes: number): Promise<DailyUsage> {
+    await this.usage()
+    // No await between reading and adding: two splices report at the same time.
+    const usage = usageToday(this.usageCache, Date.now())
+    const next = { day: usage.day, bytes: usage.bytes + bytes }
+    this.usageCache = next
+    await this.ctx.storage.put(HOST_USAGE_KEY, next)
+    return next
+  }
+
+  protected metered(userId: string): boolean {
+    return isAccountFreeHost(userId) && (this.config.hostDailyBytes > 0 || this.config.serviceDailyBytes > 0)
+  }
+
+  protected overLimit(userId: string, usage: DailyUsage): boolean {
+    return isAccountFreeHost(userId) && this.config.hostDailyBytes > 0 && usage.bytes >= this.config.hostDailyBytes
+  }
+
+  // Runs in the one SERVICE_USAGE_OBJECT: adds to the whole service's day and answers whether it is used up.
+  async countService(bytes: number): Promise<boolean> {
+    const usage = bytes > 0 ? await this.countUsage(bytes) : await this.usage()
+    return usage.bytes >= this.config.serviceDailyBytes
+  }
+
+  // A failed look lets phones through: each computer's own allowance still holds.
+  protected async serviceUsedUp(bytes = 0): Promise<boolean> {
+    if (this.config.serviceDailyBytes === 0) { return false }
+    if (bytes === 0 && Date.now() - this.serviceCheck.at < SERVICE_CHECK_MS) { return this.serviceCheck.over }
+    const service = this.env.HOST_RELAY.get(this.env.HOST_RELAY.idFromName(SERVICE_USAGE_OBJECT))
+    const over = await service.countService(bytes).catch(() => false)
+    this.serviceCheck = { at: Date.now(), over }
+    return over
+  }
+
+  protected tellLimit(ws: WebSocket, a: ControlAttachment, usage: DailyUsage): void {
+    if (!a.caps.includes(RELAY_HOST_CAPABILITY_RELAY_LIMIT)) { return }
+    this.send(ws, { type: 'relay-limit', v: 1, reason: DAILY_LIMIT_REASON, resetAt: usageResetAt(usage) })
   }
 
   // ---------------- lifecycle ----------------

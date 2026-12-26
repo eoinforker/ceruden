@@ -6,13 +6,14 @@ import {
   RELAY_HOST_CAPABILITY_EARLY_E2EE_HELLO
 } from '../../../packages/relay-contract/src/control-messages'
 import type { RelayHello } from '../../../packages/relay-contract/src/credential-messages'
-import { RELAY_CLOSE_CODE } from '../../../packages/relay-contract/src/close-codes'
+import { RELAY_CLOSE_CODE, RELAY_PHONE_CLOSE_REASON } from '../../../packages/relay-contract/src/close-codes'
 import { RELAY_PROTOCOL_LIMITS } from '../../../packages/relay-contract/src/protocol-limits'
 import { SPLICE_SLOTS, makeConnId, parseConnId } from './splice-slot'
 import type { CredentialReservation } from './edge-backend'
 import { b64url } from './bytes'
 import { metric } from './metrics'
 import { HostRelayControl } from './host-relay-control'
+import { DAILY_LIMIT_REASON } from './host-usage'
 import { GENERIC_REJECT_REASON, type Conn, type AuthorizeResult, type ConfirmResult } from './host-relay-base'
 
 export abstract class HostRelayPhones extends HostRelayControl {
@@ -86,12 +87,17 @@ export abstract class HostRelayPhones extends HostRelayControl {
       await this.backend.failReservation(reservation).catch(() => {})
       return this.missedSeat(reservation)
     }
+    const metered = this.metered(control.a.claims.userId)
+    if (metered && (this.overLimit(control.a.claims.userId, await this.usage()) || (await this.serviceUsedUp()))) {
+      await this.backend.failReservation(reservation).catch(() => {})
+      return { ok: false, code: RELAY_CLOSE_CODE.LIMIT_EXCEEDED, reason: DAILY_LIMIT_REASON }
+    }
     const conns = await this.conns()
     if (Object.keys(conns).length >= RELAY_PROTOCOL_LIMITS.maxConnectionsPerHost) {
       await this.pruneDeadConns(conns)
       if (Object.keys(conns).length >= RELAY_PROTOCOL_LIMITS.maxConnectionsPerHost) {
         await this.backend.failReservation(reservation).catch(() => {})
-        return { ok: false, code: RELAY_CLOSE_CODE.LIMIT_EXCEEDED }
+        return { ok: false, code: RELAY_CLOSE_CODE.LIMIT_EXCEEDED, reason: RELAY_PHONE_CLOSE_REASON.TOO_MANY_PHONES }
       }
     }
     const picked = parseConnId(connId)
@@ -117,7 +123,7 @@ export abstract class HostRelayPhones extends HostRelayControl {
     })
     // The first phone of a keepalive host arms its silence check (reschedule).
     if (this.keepalive(control.a)) { await this.reschedule() }
-    return { ok: true, connTicket, generation, ...(e2eeHelloSent ? { e2eeHelloSent: true } : {}) }
+    return { ok: true, connTicket, generation, ...(e2eeHelloSent ? { e2eeHelloSent: true } : {}), ...(metered ? { metered: true } : {}) }
   }
 
   // A conn-open the seat cannot take (its socket is closing) is otherwise silent until the phone's attach deadline.
@@ -189,7 +195,22 @@ export abstract class HostRelayPhones extends HostRelayControl {
     return { ok: true, hello }
   }
 
-  async spliceClosed(connId: string): Promise<void> {
+  // Bytes a metered splice forwarded since its last report. Over the allowance every phone is
+  // closed; the control stays, so the computer is told and comes back by itself on the next day.
+  async spliceUsed(bytes: number): Promise<void> {
+    const usage = await this.countUsage(bytes)
+    const serviceUsedUp = await this.serviceUsedUp(bytes)
+    const control = this.activeControl()
+    if (!control || !(serviceUsedUp || this.overLimit(control.a.claims.userId, usage))) { return }
+    if (Object.keys(await this.conns()).length > 0) {
+      await this.closeSplices(() => true, RELAY_CLOSE_CODE.LIMIT_EXCEEDED, DAILY_LIMIT_REASON)
+      metric(this.env, 'daily_limit', 1, serviceUsedUp ? 'service' : 'host', [], '', control.a.place)
+    }
+    this.tellLimit(control.ws, control.a, usage)
+  }
+
+  async spliceClosed(connId: string, unreportedBytes = 0): Promise<void> {
+    if (unreportedBytes > 0) { await this.spliceUsed(unreportedBytes) }
     const conns = await this.conns()
     const conn = conns[connId]
     if (!conn) { return }

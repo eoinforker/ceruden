@@ -24,6 +24,7 @@ import { MESSAGE_TOO_BIG, frameOver, timingSafeEqualStr } from './bytes'
 import type { Env } from './env'
 import { metric } from './metrics'
 import { parseConnId } from './splice-slot'
+import { USAGE_REPORT_BYTES, chargedBytes } from './host-usage'
 import { KEY_PREFIX, NO_DEADLINE, type GuardAttachment, type SocketKind, type State } from './splice-state'
 
 const ATTACHMENT_FLUSH_INTERVAL_MS = 10_000
@@ -195,7 +196,7 @@ export class SpliceRelay extends DurableObject<Env> {
         return
       }
       if (updated.phase === 'spliced') {
-        return this.forward(ws, id.connId, id.kind, message)
+        return this.forward(ws, state, id.kind, message)
       }
       return
     }
@@ -207,11 +208,11 @@ export class SpliceRelay extends DurableObject<Env> {
         return
       }
       if (updated.phase === 'spliced') {
-        return this.forward(ws, id.connId, id.kind, message)
+        return this.forward(ws, state, id.kind, message)
       }
       return
     }
-    if (state.phase === 'spliced') { return this.forward(ws, id.connId, id.kind, message) }
+    if (state.phase === 'spliced') { return this.forward(ws, state, id.kind, message) }
     if (id.kind === 'phone') {
       if (state.phase === 'auth' && !this.authInFlight.has(id.connId)) {
         await this.onRelayAuth(ws, state, message)
@@ -232,13 +233,16 @@ export class SpliceRelay extends DurableObject<Env> {
 
   // ---------------- RPC from HostRelay ----------------
 
-  async closeSplice(connId: string, code: number, reason: string): Promise<void> {
+  // Answers the bytes the host's object has not counted yet.
+  async closeSplice(connId: string, code: number, reason: string): Promise<number> {
+    const unreported = (await this.state(connId))?.metered ? this.takeUnreported(this.ctx.getWebSockets(connId)) : 0
     if (this.authInFlight.has(connId)) {
       this.closedDuringAuth.set(connId, { code, reason })
     }
     for (const ws of this.ctx.getWebSockets(connId)) { this.close(ws, code, reason) }
     await this.forget(connId)
     await this.reschedule()
+    return unreported
   }
 
   async isAlive(connId: string): Promise<boolean> {
@@ -289,6 +293,7 @@ export class SpliceRelay extends DurableObject<Env> {
       phase: 'pending',
       connTicket: result.connTicket,
       generation: result.generation,
+      ...(result.metered ? { metered: true } : {}),
       deadline: Date.now() + RELAY_PROTOCOL_LIMITS.hostAttachDeadlineMs
     })
     await this.reschedule()
@@ -346,6 +351,7 @@ export class SpliceRelay extends DurableObject<Env> {
       phase: 'pending',
       connTicket: result.connTicket,
       generation: result.generation,
+      ...(result.metered ? { metered: true } : {}),
       deadline: Date.now() + RELAY_PROTOCOL_LIMITS.hostAttachDeadlineMs,
       ...(result.e2eeHelloSent ? { earlyE2eeRequested: true } : {})
     })
@@ -474,7 +480,7 @@ export class SpliceRelay extends DurableObject<Env> {
 
   // ---------------- splice ----------------
 
-  private forward(from: WebSocket, connId: string, kind: SocketKind, message: string | ArrayBuffer): void {
+  private forward(from: WebSocket, { connId, relayHostId, metered }: State, kind: SocketKind, message: string | ArrayBuffer): void {
     if (frameOver(message, RELAY_PROTOCOL_LIMITS.maxFrameBytes)) {
       for (const ws of this.ctx.getWebSockets(connId)) { this.close(ws, MESSAGE_TOO_BIG, 'frame too large') }
       return
@@ -485,15 +491,22 @@ export class SpliceRelay extends DurableObject<Env> {
     // The sender spoke, so its own inbound direction is evidently being read.
     const fromEntry = this.guard(from, now)
     const fromGuard = fromEntry.attachment
-    const size = typeof message === 'string' ? message.length : message.byteLength
+    const size = typeof message !== 'string' ? message.byteLength : metered ? Buffer.byteLength(message) : message.length
     const silentBytesReset = fromGuard.silentBytes !== 0
     if (silentBytesReset) {
       fromGuard.silentBytes = 0
       fromGuard.windowStart = now
     }
-    fromGuard.sentBytes = (fromGuard.sentBytes ?? 0) + size
+    const sentBytes = (fromGuard.sentBytes ?? 0) + size
+    fromGuard.sentBytes = sentBytes
     fromGuard.sentFrames = (fromGuard.sentFrames ?? 0) + 1
     fromEntry.dirtyBytes += size
+    const charged = chargedBytes(sentBytes, fromGuard.sentFrames)
+    const unreported = charged - (fromGuard.reportedBytes ?? 0)
+    if (metered && unreported >= USAGE_REPORT_BYTES) {
+      fromGuard.reportedBytes = charged
+      this.ctx.waitUntil(this.host(relayHostId).spliceUsed(unreported).catch(() => {}))
+    }
     const budget = Number(this.env.SPLICE_SILENT_BYTES_MAX ?? '0')
     if (
       (silentBytesReset && budget > 0) ||
@@ -557,6 +570,7 @@ export class SpliceRelay extends DurableObject<Env> {
       return [g?.sentBytes ?? 0, g?.sentFrames ?? 0]
     }
     const counters = [...sent('phone'), ...sent('data')]
+    const unreported = state.metered ? this.takeUnreported([ws, ...this.ctx.getWebSockets(id.connId).filter((other) => other !== ws)]) : 0
     const place = this.place(ws)
     metric(this.env, 'phone_close', 1, `${id.kind}:${code}`, [], '', place)
     metric(this.env, 'splice_bytes', counters[0] + counters[2], '', counters, '', place)
@@ -566,7 +580,7 @@ export class SpliceRelay extends DurableObject<Env> {
     }
     await this.forget(id.connId)
     await this.reschedule()
-    await this.host(state.relayHostId).spliceClosed(state.connId).catch(() => {})
+    await this.host(state.relayHostId).spliceClosed(state.connId, unreported).catch(() => {})
   }
 
   async alarm(): Promise<void> {
@@ -625,6 +639,17 @@ export class SpliceRelay extends DurableObject<Env> {
       this.guardCache.set(ws, entry)
     }
     return entry
+  }
+
+  private takeUnreported(sockets: WebSocket[]): number {
+    let total = 0
+    for (const ws of sockets) {
+      const { attachment } = this.guard(ws, Date.now())
+      const sent = chargedBytes(attachment.sentBytes ?? 0, attachment.sentFrames ?? 0)
+      total += sent - (attachment.reportedBytes ?? 0)
+      attachment.reportedBytes = sent
+    }
+    return total
   }
 
   private scheduleTrailingFlush(ws: WebSocket, entry: CachedGuard): void {

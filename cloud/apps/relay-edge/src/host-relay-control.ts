@@ -9,9 +9,15 @@ import { metric } from './metrics'
 import { controlErrorCode } from './edge-backend'
 import { CONTROL_MAX_FRAME_BYTES, MESSAGE_TOO_BIG, frameOver } from './bytes'
 import { HostRelayHandshake } from './host-relay-handshake'
+import { isAccountFreeHost } from './host-usage'
 import type { ControlAttachment } from './host-relay-base'
 
+// Far above a real desktop's rate; bounds what a computer nobody vouches for can make the object do.
+const ACCOUNT_FREE_FRAMES_PER_MINUTE = 600
+
 export abstract class HostRelayControl extends HostRelayHandshake {
+  private frameWindow = { since: 0, frames: 0 }
+
   // ---------------- silent keepalive controls ----------------
 
   // Active controls silent past the timeout. No liveness field (attachments older than it): the
@@ -67,6 +73,13 @@ export abstract class HostRelayControl extends HostRelayHandshake {
       return
     }
     const now = Date.now()
+    if (isAccountFreeHost(a.claims.userId)) {
+      if (now - this.frameWindow.since > 60_000) { this.frameWindow = { since: now, frames: 0 } }
+      if (++this.frameWindow.frames > ACCOUNT_FREE_FRAMES_PER_MINUTE) {
+        this.close(ws, RELAY_CLOSE_CODE.LIMIT_EXCEEDED, 'too many control frames')
+        return
+      }
+    }
     // Liveness is any inbound frame from an active control, not only pongs: a host busy sending
     // commands or refreshes is alive even when its pongs are late. `lastPongAt` keeps its name so
     // attachments of controls hibernating across a deploy read the same field.

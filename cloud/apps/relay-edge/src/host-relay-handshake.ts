@@ -192,6 +192,10 @@ export abstract class HostRelayHandshake extends HostRelayBase {
     })
     // After the ack, which strict shipped parsers must see unchanged; only hosts that asked get it.
     if (a.clientKeepalive) { this.send(ws, { type: 'keepalive-offer', v: 1, intervalMs: this.config.pingIntervalMs }) }
+    if (this.metered(a.claims.userId)) {
+      const usage = await this.usage()
+      if (this.overLimit(a.claims.userId, usage) || (await this.serviceUsedUp())) { this.tellLimit(ws, a, usage) }
+    }
     metric(this.env, 'control_active', 1, rebind ? 'rebind' : 'new', [a.openedAt === undefined ? -1 : now - a.openedAt], a.clientKeepalive ? 'keepalive' : 'legacy', a.place)
     const last = await this.ctx.storage.get<LastControlClose>(LAST_CONTROL_CLOSE_KEY)
     if (last) {
