@@ -162,7 +162,6 @@ export async function bootstrapBundledPlugins(options: {
   const entries = index.plugins.toSorted(
     (left, right) => Number(isRecordedInstall(left)) - Number(isRecordedInstall(right))
   )
-  let checking: Promise<void> | undefined
   for (const entry of entries) {
     const locked = lock.plugins[entry.pluginKey]
     // Why: a catalog install or update of the same plugin is the user's choice; never downgrade it.
@@ -170,7 +169,10 @@ export async function bootstrapBundledPlugins(options: {
       continue
     }
     if (isRecordedInstall(entry)) {
-      await (checking ??= options.beforeIntegrityCheck?.())
+      // A plugin just installed shows up only once this returns, so then the check runs at once.
+      if (result.installed.length === 0) {
+        await options.beforeIntegrityCheck?.()
+      }
       if (await bundledInstallIsIntact(pluginsDir, entry.pluginKey, entry.contentHash)) {
         result.unchanged.push(entry.pluginKey)
         continue
