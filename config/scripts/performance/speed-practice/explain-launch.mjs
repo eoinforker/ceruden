@@ -10,7 +10,7 @@ const PORT = 9378
 const GIVE_UP_MS = 45_000
 const TYPE_EVERY_MS = 50
 const IDLE_AFTER_MS = 60_000
-const IDLE_SAMPLE_S = 15
+const IDLE_ROUND_MS = 40_000
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 for (const name of ['launch-1', 'launch-2']) {
@@ -57,7 +57,7 @@ async function explain(name, thenIdle) {
     writeFileSync(path.join(out, `${name}.png`), Buffer.from(data, 'base64'))
     if (thenIdle) {
       await sleep(IDLE_AFTER_MS)
-      sampleIdle(child.pid)
+      await compareCaret(send, child.pid)
     }
     await Promise.race([send('Browser.close'), sleep(2000)])
     await sleep(3000)
@@ -67,33 +67,44 @@ async function explain(name, thenIdle) {
   stopTree(child.pid)
 }
 
-/** What each of the app's processes does while nobody touches it. */
-function sampleIdle(rootPid) {
+/** Whether a blinking caret is what keeps each process busy; alternated so drift shows up as drift. */
+async function compareCaret(send, rootPid) {
+  const rounds = []
+  for (const caret of ['auto', 'manual', 'auto', 'manual']) {
+    const { result } = await send('Runtime.evaluate', {
+      expression: `document.documentElement.style.caretAnimation = '${caret}'; document.hasFocus()`,
+      returnByValue: true
+    })
+    await sleep(2000)
+    const before = processSeconds(rootPid)
+    await sleep(IDLE_ROUND_MS)
+    const after = processSeconds(rootPid)
+    const percent = {}
+    for (const [name, seconds] of after) {
+      percent[name] = ((seconds - (before.get(name) ?? 0)) / IDLE_ROUND_MS) * 100_000
+    }
+    rounds.push({ caret, focused: result.value, percent })
+  }
+  writeFileSync(path.join(out, 'idle-caret.json'), JSON.stringify(rounds, null, 1))
+}
+
+function processSeconds(rootPid) {
   const rows = execFileSync('ps', ['-axo', 'pid=,ppid=,time=,command='], { encoding: 'utf8' })
     .split('\n')
     .map((line) => line.trim().split(/\s+/))
   const tree = new Set([String(rootPid)])
-  for (const [pid, parent] of rows) {
-    if (tree.has(parent)) {
+  const seconds = new Map()
+  for (const [pid, parent, time, ...command] of rows) {
+    if (pid === String(rootPid) || tree.has(parent)) {
       tree.add(pid)
+      const type = /--type=([\w-]+)/.exec(command.join(' '))?.[1] ?? path.basename(command[0])
+      seconds.set(
+        `${pid} ${type}`,
+        time.split(':').reduce((sum, part) => sum * 60 + Number(part), 0)
+      )
     }
   }
-  const busy = rows.filter(([pid, , , command]) => tree.has(pid) && command?.includes('Ceruden'))
-  writeFileSync(path.join(out, 'idle-processes.txt'), busy.map((row) => row.join(' ')).join('\n'))
-  const top = ['-l', '3', '-s', '5', '-stats', 'pid,cpu,idlew,command', '-o', 'cpu', '-n', '15']
-  writeFileSync(path.join(out, 'idle-top.txt'), execFileSync('top', top))
-  for (const [pid] of busy.slice(0, 4)) {
-    try {
-      execFileSync('sample', [
-        pid,
-        String(IDLE_SAMPLE_S),
-        '-file',
-        path.join(out, `idle-${pid}.txt`)
-      ])
-    } catch (error) {
-      console.error('sample', pid, String(error))
-    }
-  }
+  return seconds
 }
 
 function watchTyping() {

@@ -5235,6 +5235,10 @@ details[open]::details-content {
   transform-origin: center;
 }
 
+:root[data-caret-resting] {
+  caret-animation: manual;
+}
+
 .tab-entry-omnibox > input:focus:placeholder-shown:not(:read-only) {
   caret-color: transparent;
 }

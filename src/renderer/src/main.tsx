@@ -17,6 +17,7 @@ import {
 import { installFocusedHostGestureWake } from './runtime/rpc/calls/focused-host-gesture-wake'
 import { installRelayedWslHostStatuses } from './runtime/hosts/relayed-wsl-hosts/relayed-wsl-host-status-install'
 import { installAppKeyboardRouter } from './lib/keyboard/app-keyboard-router'
+import { installCaretRest } from './lib/keyboard/caret-rest'
 import { installOwnerNoticeSound } from './attention/owner-notice-sound'
 import { I18nProvider } from './i18n/I18nProvider'
 import { useTranslate } from './i18n/use-translate'
@@ -44,6 +45,8 @@ installFocusedHostGestureWake()
 const disposeRelayedWslHostStatuses = installRelayedWslHostStatuses()
 import.meta.hot?.dispose(disposeRelayedWslHostStatuses)
 installAppKeyboardRouter()
+const disposeCaretRest = installCaretRest()
+import.meta.hot?.dispose(disposeCaretRest)
 installOwnerNoticeSound()
 installAutomationHostDiagnostic()
 // Track from startup: a browser page can take focus before the lazy terminal chunk mounts.

@@ -55,7 +55,7 @@ jobs:
         run: bash "$RUNNER_TEMP/tools/add-to-suite.sh" "$RUNNER_TEMP/suite" "$RUNNER_TEMP/practice"
 
       - name: Rehearse
-        timeout-minutes: 20
+        timeout-minutes: 25
         run: bash "$RUNNER_TEMP/tools/practice.sh" "$RUNNER_TEMP/suite" "$RUNNER_TEMP/practice"
 
       - name: Picture the screen
