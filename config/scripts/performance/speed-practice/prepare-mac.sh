@@ -5,6 +5,9 @@ suite=$1
 
 git clone -q --depth 1 https://github.com/zqkra/ademark "$suite"
 brew install -q oven-sh/bun/bun displayplacer >/dev/null
+# The suite's helper has no bracket keys, and Cmd+Shift+[ steps back a tab.
+sed -i '' -e 's/if character.isLetter {/if character.isLetter || "[]".contains(character) {/' \
+  -e 's/"z": 0x06,/"z": 0x06, "[": 0x21, "]": 0x1E,/' "$suite/bench/native/Sources/ademark-native/KeyCombo.swift"
 bash "$suite/bench/native/build.sh" >/dev/null
 helper="$suite/bench/native/bin/ademark-native"
 
