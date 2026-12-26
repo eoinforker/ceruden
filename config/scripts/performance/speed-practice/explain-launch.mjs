@@ -9,17 +9,21 @@ const [out] = process.argv.slice(2)
 const PORT = 9378
 const GIVE_UP_MS = 45_000
 const TYPE_EVERY_MS = 50
-const IDLE_AFTER_MS = 60_000
-const IDLE_ROUND_MS = 40_000
+const SAMPLE_S = 14
+const SAMPLE_EVERY_MS = 5
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-for (const name of ['launch-1', 'launch-2']) {
-  await explain(name, name === 'launch-2')
+// Cold first: the disk cache is emptied, as it is for someone's first launch of the day.
+for (const name of ['launch-cold', 'launch-warm']) {
+  if (name === 'launch-cold') {
+    execFileSync('sudo', ['purge'])
+  }
+  await explain(name)
   await sleep(3000)
 }
 process.exit()
 
-async function explain(name, thenIdle) {
+async function explain(name) {
   const startedAt = Date.now()
   const steps = openSync(path.join(out, `${name}.log`), 'w')
   const child = spawn(
@@ -30,6 +34,10 @@ async function explain(name, thenIdle) {
       stdio: ['ignore', 'ignore', steps]
     }
   )
+  const samplePath = path.join(out, `${name}-main.txt`)
+  const sampling = [child.pid, SAMPLE_S, SAMPLE_EVERY_MS].map(String)
+  const sample = spawn('sample', [...sampling, '-file', samplePath], { stdio: 'ignore' })
+  const sampled = new Promise((resolve) => sample.once('close', resolve))
   try {
     const send = await until(connectToWindow)
     await send('Profiler.enable')
@@ -55,56 +63,13 @@ async function explain(name, thenIdle) {
     )
     const { data } = await send('Page.captureScreenshot', { format: 'png' })
     writeFileSync(path.join(out, `${name}.png`), Buffer.from(data, 'base64'))
-    if (thenIdle) {
-      await sleep(IDLE_AFTER_MS)
-      await compareCaret(send, child.pid)
-    }
+    await sampled
     await Promise.race([send('Browser.close'), sleep(2000)])
     await sleep(3000)
   } catch (error) {
     console.error(name, error)
   }
   stopTree(child.pid)
-}
-
-/** Whether a blinking caret is what keeps each process busy; alternated so drift shows up as drift. */
-async function compareCaret(send, rootPid) {
-  const rounds = []
-  for (const caret of ['auto', 'manual', 'auto', 'manual']) {
-    const { result } = await send('Runtime.evaluate', {
-      expression: `document.documentElement.style.caretAnimation = '${caret}'; document.hasFocus()`,
-      returnByValue: true
-    })
-    await sleep(2000)
-    const before = processSeconds(rootPid)
-    await sleep(IDLE_ROUND_MS)
-    const after = processSeconds(rootPid)
-    const percent = {}
-    for (const [name, seconds] of after) {
-      percent[name] = ((seconds - (before.get(name) ?? 0)) / IDLE_ROUND_MS) * 100_000
-    }
-    rounds.push({ caret, focused: result.value, percent })
-  }
-  writeFileSync(path.join(out, 'idle-caret.json'), JSON.stringify(rounds, null, 1))
-}
-
-function processSeconds(rootPid) {
-  const rows = execFileSync('ps', ['-axo', 'pid=,ppid=,time=,command='], { encoding: 'utf8' })
-    .split('\n')
-    .map((line) => line.trim().split(/\s+/))
-  const tree = new Set([String(rootPid)])
-  const seconds = new Map()
-  for (const [pid, parent, time, ...command] of rows) {
-    if (pid === String(rootPid) || tree.has(parent)) {
-      tree.add(pid)
-      const type = /--type=([\w-]+)/.exec(command.join(' '))?.[1] ?? path.basename(command[0])
-      seconds.set(
-        `${pid} ${type}`,
-        time.split(':').reduce((sum, part) => sum * 60 + Number(part), 0)
-      )
-    }
-  }
-  return seconds
 }
 
 function watchTyping() {
