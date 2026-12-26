@@ -52,6 +52,8 @@ export function forceRepaint(window: BrowserWindow): void {
 
 export function installMacosVisibilityRepaint(window: BrowserWindow): void {
   let delayedRepaintTimer: ReturnType<typeof setTimeout> | null = null
+  // At launch the window has just painted, and a resize holds macOS until the busy page draws again.
+  let shownBefore = false
   const repaintAfterVisibilityTransition = (): void => {
     forceRepaint(window)
     if (delayedRepaintTimer) {
@@ -83,7 +85,14 @@ export function installMacosVisibilityRepaint(window: BrowserWindow): void {
   ipcMain.on('ui:window-revealed', onRendererRevealed)
 
   window.on('restore', repaintAfterVisibilityTransition)
-  window.on('show', repaintAfterVisibilityTransition)
+  window.on('show', () => {
+    if (shownBefore) {
+      repaintAfterVisibilityTransition()
+    } else {
+      shownBefore = true
+      window.webContents.invalidate()
+    }
+  })
   // Occlusion uncover may emit only focus; invalidate without resizing terminals on Cmd+Tab.
   window.on('focus', () => {
     if (!window.isDestroyed() && !window.webContents.isDestroyed()) {
