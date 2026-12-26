@@ -13,6 +13,7 @@ import type { StructuredAgentSessionLogger } from '../host/structured-agent-sess
 import type { StructuredAgentSessionCurrentWorkHost } from '../observations/structured-agent-session-host-current-work'
 import { readHostStructuredAgentSessionWork } from '../observations/structured-agent-session-read-work'
 import type { JournalWorkAnswer } from '../../agent-session-journal/journal-work-read'
+import { StructuredAgentSessionSpareAgentStop } from './structured-agent-session-spare-agents'
 import { unchangedStructuredAgentSessionChild } from './structured-agent-session-unchanged-child'
 
 type RunningChild = NonNullable<StructuredAgentSessionHostSession['child']>
@@ -24,6 +25,7 @@ export type StructuredAgentSessionIdleSweepDeps = {
   sessions: ReadonlyMap<string, StructuredAgentSessionHostSession> & {
     lastActivityAt: (sessionId: string) => number | undefined
     touch: (sessionId: string) => void
+    onTouch?: () => void
   }
   serialize: <T>(sessionId: string, task: () => Promise<T>) => Promise<T>
   now: () => number
@@ -36,6 +38,8 @@ export type StructuredAgentSessionIdleSweepDeps = {
   providerHoldsDispatch: (sessionId: string) => boolean
   /** Provider-declared background work, asked fresh before a running child's idle stop. */
   confirmIdle: (sessionId: string) => Promise<AgentSessionIdleConfirmation> | undefined
+  /** The agent set itself a timer, so only the full window stops it. */
+  mayWakeItself?: (sessionId: string) => boolean
   /** Settle stale provider child work past its bounded idle hold before checking childWorkOpen. */
   reconcileStaleChildWork?: (sessionId: string) => boolean
   /** Bounded wait for provider writes already admitted; never rejects. */
@@ -92,9 +96,15 @@ export function structuredAgentSessionChildHasOpenWork(
 
 export class StructuredAgentSessionIdleSweep {
   private timer: ReturnType<typeof setInterval> | null = null
+  private readonly spareAgents: StructuredAgentSessionSpareAgentStop
   private running = false
 
-  constructor(private readonly deps: StructuredAgentSessionIdleSweepDeps) {}
+  constructor(private readonly deps: StructuredAgentSessionIdleSweepDeps) {
+    this.spareAgents = new StructuredAgentSessionSpareAgentStop(deps, {
+      idleWindow: (id) => this.idleWindow(id),
+      stop: (id, window) => this.sweepSession(id, null, window)
+    })
+  }
 
   start(): void {
     this.timer = setInterval(
@@ -102,6 +112,7 @@ export class StructuredAgentSessionIdleSweep {
       this.deps.intervalMs ?? STRUCTURED_AGENT_SESSION_IDLE_SWEEP_INTERVAL_MS
     )
     this.timer.unref?.()
+    this.deps.sessions.onTouch = this.spareAgents.watch
   }
 
   dispose(): void {
@@ -109,6 +120,7 @@ export class StructuredAgentSessionIdleSweep {
       clearInterval(this.timer)
       this.timer = null
     }
+    this.spareAgents.dispose()
   }
 
   /** Run sessions concurrently; skip overlapping ticks so one locked start cannot delay others. */
@@ -168,7 +180,7 @@ export class StructuredAgentSessionIdleSweep {
   private async sweepSession(
     sessionId: string,
     agentIdleMs: number | null,
-    release?: () => 0 | null,
+    release?: () => number | null,
     onlyAccountKey?: string
   ): Promise<void> {
     const unconfirmed = await this.deps.serialize(sessionId, () =>

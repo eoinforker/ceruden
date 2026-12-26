@@ -9,3 +9,9 @@ bun bench/cli.ts snapshot save --dir snapshots/clean --apply >/dev/null
 bun bench/cli.ts run --ade ceruden --tracks A --agent claude --smoke --smoke-reps A1=3,A2=3,A3=3 --run-id practice || true
 cp -R results/practice-smoke "$out/results"
 jq -r '[.test_id, .variant, .rep, .value, .unit, .valid, .invalid_reason // ""] | @tsv' results/practice-smoke/rows.jsonl | tee "$out/rows.tsv"
+
+# What the slow launches were doing, with every chat the suite made still open.
+data="$HOME/Library/Application Support/ceruden"
+mkdir "$out/state"
+(cd "$data" && find . -name '*.db' -size -30M -not -path '*Cache*' | cpio -pdm "$out/state") || true
+node "$(dirname "$0")/explain-launch.mjs" "$out" || true

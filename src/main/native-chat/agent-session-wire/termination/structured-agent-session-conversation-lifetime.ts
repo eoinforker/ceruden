@@ -194,6 +194,7 @@ export function createStructuredAgentSessionConversationLifetime(
     hasOpenDispatch,
     providerHoldsDispatch,
     confirmIdle: (sessionId) => deps().adapter.confirmIdle?.(sessionId),
+    mayWakeItself: (sessionId) => deps().adapter.mayWakeItself?.(sessionId) ?? false,
     reconcileStaleChildWork: (sessionId) =>
       deps().adapter.reconcileStaleChildWork?.(sessionId) ?? false,
     drainProviderEvidence: (sessionId) =>

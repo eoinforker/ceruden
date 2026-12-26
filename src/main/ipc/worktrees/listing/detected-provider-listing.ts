@@ -19,7 +19,7 @@ import {
   createSshWorktreeMetaIndex,
   listDisconnectedSshWorktrees
 } from './ssh-worktree-fallback'
-import { buildDetectedGitWorktreesAsync } from './hosted-detected-git-worktrees'
+import { buildDetectedWorktreeRows } from './detected-worktree-rows'
 import {
   buildDisconnectedDetectedWorktrees,
   buildFolderDetectedWorktrees
@@ -232,9 +232,9 @@ export async function listDetectedWorktreesForCapturedRepo(
         if (!liveRepo) {
           return { superseded: false, result: abortedResult() ?? null }
         }
-        const detected = await buildDetectedGitWorktreesAsync(store, liveRepo, localRows, {
+        const detected = await buildDetectedWorktreeRows(store, liveRepo, localRows, {
           isCurrent: () => !providerAbort?.signal.aborted && isCurrent() && scanStillCurrent(),
-          fallback: () => buildDetectedGitWorktrees(store, liveRepo, localRows)
+          buildHere: () => buildDetectedGitWorktrees(store, liveRepo, localRows)
         })
         if (detected === null) {
           return supersedeOrStop()

@@ -7,6 +7,7 @@ import type {
   ClaudeStructuredSessionAdapterDeps
 } from '../claude-structured-session-state'
 import type { ClaudeStructuredSessionEvent } from './claude-structured-session-event'
+import { claudeSetItselfATimer } from './claude-self-waking'
 import { claudeAuthRetryStatus } from '../journal/claude-assistant-failures'
 import { cancelClaudeTurn } from '../turns/claude-structured-control-actions'
 import { CLAUDE_STOP_GRACE_MS } from '../turns/claude-request-end-wait'
@@ -72,6 +73,9 @@ export function emitClaudeStructuredSessionEvent({
     session?.childWork.clear()
     session?.backgroundTasks.clear()
   } else if (event.type === 'message') {
+    if (session && claudeSetItselfATimer(event.message)) {
+      session.mayWakeItself = true
+    }
     session?.childWork.observe(event.message, session.translator?.childToolOwner)
     session?.backgroundTasks.observe(event.message, event.startsTurn === true)
   } else if (event.type === 'prompt-cancelled') {
