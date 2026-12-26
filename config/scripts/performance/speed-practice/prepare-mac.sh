@@ -1,0 +1,25 @@
+#!/bin/bash
+# Gets a throwaway CI Mac ready for the speed practice: the suite, screen permissions and a big enough screen.
+set -euo pipefail
+suite=$1
+
+git clone -q --depth 1 https://github.com/zqkra/ademark "$suite"
+brew install -q oven-sh/bun/bun displayplacer >/dev/null
+bash "$suite/bench/native/build.sh" >/dev/null
+helper="$suite/bench/native/bin/ademark-native"
+
+grant() {
+  sudo sqlite3 "$1/Library/Application Support/com.apple.TCC/TCC.db" \
+    "INSERT OR REPLACE INTO access (service,client,client_type,auth_value,auth_reason,auth_version,indirect_object_identifier_type,indirect_object_identifier,flags) VALUES ('$2','$3',1,2,4,1,0,'UNUSED',0);" ||
+    echo "could not grant $2 to $3"
+}
+for service in kTCCServiceAccessibility kTCCServiceScreenCapture; do
+  for client in "$helper" /bin/bash "$(command -v bun)"; do grant "" "$service" "$client"; done
+done
+
+screen=$(displayplacer list | sed -n 's/^Persistent screen id: //p' | head -1)
+displayplacer list
+displayplacer "id:$screen res:1920x1080 hz:60 color_depth:8 enabled:true scaling:off origin:(0,0) degree:0" || true
+system_profiler SPDisplaysDataType | grep -i resolution || true
+"$helper" permissions
+"$helper" selftest

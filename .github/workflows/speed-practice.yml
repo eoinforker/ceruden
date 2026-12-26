@@ -1,0 +1,47 @@
+name: Speed practice
+
+# Runs a public speed suite for coding apps against the newest release build, as a rehearsal: its figures are never published.
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - .github/workflows/speed-practice.yml
+      - config/scripts/performance/speed-practice/**
+  workflow_dispatch:
+
+concurrency:
+  group: speed-practice-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  practice:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Get the suite and ready the Mac
+        run: bash config/scripts/performance/speed-practice/prepare-mac.sh "$RUNNER_TEMP/suite"
+
+      - name: Picture the screen
+        if: always()
+        run: |
+          screencapture -x "$RUNNER_TEMP/screen.png"
+          top -l 2 -s 5 -n 12 -stats pid,ppid,cpu,command | tail -13
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: speed-practice-${{ matrix.os }}
+          path: ${{ runner.temp }}/screen.png
+          if-no-files-found: ignore
