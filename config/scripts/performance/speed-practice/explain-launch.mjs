@@ -64,12 +64,58 @@ async function explain(name) {
     const { data } = await send('Page.captureScreenshot', { format: 'png' })
     writeFileSync(path.join(out, `${name}.png`), Buffer.from(data, 'base64'))
     await sampled
+    if (name === 'launch-warm') {
+      await explainNewChats(send)
+    }
     await Promise.race([send('Browser.close'), sleep(2000)])
     await sleep(3000)
   } catch (error) {
     console.error(name, error)
   }
   stopTree(child.pid)
+}
+
+/** Opens chats with the shortcut and types at once, as someone does; saves what the window did until letters showed. */
+async function explainNewChats(send) {
+  const seen = []
+  for (let count = 0; count < 3; count++) {
+    await sleep(2000)
+    await send('Profiler.start')
+    await send('Runtime.evaluate', { expression: `(${watchNewChat.toString()})()` })
+    const key = { key: 't', code: 'KeyT', windowsVirtualKeyCode: 84, modifiers: 1 | 4 }
+    send('Input.dispatchKeyEvent', { type: 'keyDown', ...key })
+    send('Input.dispatchKeyEvent', { type: 'keyUp', ...key })
+    const typing = setInterval(() => typeLetter(send), TYPE_EVERY_MS)
+    await sleep(3000)
+    clearInterval(typing)
+    const { profile } = await send('Profiler.stop')
+    writeFileSync(path.join(out, `new-chat-${count}.cpuprofile`), JSON.stringify(profile))
+    const { result } = await send('Runtime.evaluate', {
+      expression: 'JSON.stringify(window.newChatSeen)',
+      returnByValue: true
+    })
+    seen.push(JSON.parse(result.value))
+  }
+  writeFileSync(path.join(out, 'new-chat.json'), JSON.stringify(seen, null, 1))
+}
+
+/** Every change to the box being typed in, with the time since the shortcut. */
+function watchNewChat() {
+  const seen = (window.newChatSeen = [])
+  const from = performance.now()
+  let last = null
+  const frame = () => {
+    const box = document.activeElement?.closest('textarea,[contenteditable=true]')
+    const letters = box ? (box.value ?? box.innerText).trim().length : -1
+    if (letters !== last) {
+      last = letters
+      seen.push([Math.round(performance.now() - from), letters])
+    }
+    if (seen.length < 40) {
+      requestAnimationFrame(frame)
+    }
+  }
+  frame()
 }
 
 function watchTyping() {
