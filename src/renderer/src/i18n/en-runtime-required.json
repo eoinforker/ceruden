@@ -2212,14 +2212,6 @@
       "manyOtherSites_other": "Read and change your data on {{hosts}} and {{count}} other sites"
     }
   },
-  "cloudComputer": {
-    "plan": {
-      "costsMore": "About {{today}} now for the rest of this month, then {{monthly}} a month."
-    },
-    "team": {
-      "owner": "You. You pay for the team."
-    }
-  },
   "codeHost": {
     "bitbucketConnect": {
       "accessTokenRequired": "Enter an access token.",
