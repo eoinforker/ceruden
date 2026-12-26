@@ -36948,7 +36948,45 @@
       "label": "Sync local MCP servers & skills",
       "description": "Copies your local MCP server configs and Ceruden skills to each new cloud computer so agents pick up where your laptop left off."
     },
-    "sizeSummaryManaged": "{{cores}} cores, {{memory}} GB"
+    "sizeSummaryManaged": "{{cores}} cores, {{memory}} GB",
+    "team": {
+      "leaveTitle": "Leave @{{owner}}’s team?",
+      "leaveAbout": "Your cloud computers go to sleep within a few minutes and are kept for 30 days. To use them after that, you’ll need your own plan.",
+      "leave": "Leave team",
+      "sharedHours": "You’re on @{{owner}}’s team, and share its hours.",
+      "removeTitle": "Remove @{{handle}} from your team?",
+      "removeAbout": "Their cloud computers go to sleep within a few minutes and are kept for 30 days. You can give the seat to someone else.",
+      "title": "Your team",
+      "about": "{{taken}} of {{seats}} seats taken. Everyone uses the same hours, on computers only they can open.",
+      "owner": "You. You pay for the team.",
+      "used": "{{hours}} hours used this month",
+      "waiting": "Hasn’t signed in yet. In Ceruden, they choose Cloud computer and sign in with GitHub.",
+      "full": "Every seat is taken. To let someone else in, change your seats.",
+      "username": "GitHub username",
+      "adding": "Adding…",
+      "add": "Add to team"
+    },
+    "plan": {
+      "title": "Change plan",
+      "seatsTitle": "Change seats",
+      "seatsAbout": "Each seat lets one more person in and adds {{hours}} hours a month for everyone to share.",
+      "about": "It starts as soon as you pay, with your computers and files as they are.",
+      "perPerson": "{{price}} a person, a month",
+      "perMonth": "{{price}} a month",
+      "teamPoints": "{{hours}} hours a person in one shared pool, and {{maxOn}} computers on at once each",
+      "points": "{{hours}} hours a month, and {{maxOn}} computers on at once",
+      "seats": "Seats, counting you",
+      "fewer": "One seat fewer",
+      "more": "One more seat",
+      "same": "You pay {{monthly}} a month now.",
+      "costsMore": "About {{today}} now for the rest of this month, then {{monthly}} a month.",
+      "costsLess": "Nothing to pay now, and {{monthly}} a month from your next payment. You keep this month’s hours.",
+      "pay": "Pay and change",
+      "change": "Change",
+      "cloud": "Cloud",
+      "pro": "Pro",
+      "team": "Team"
+    }
   },
   "landing": {
     "githubSignInSteps": "Press Enter, then follow the steps in your browser. This closes when you’re signed in.",

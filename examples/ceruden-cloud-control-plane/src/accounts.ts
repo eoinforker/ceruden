@@ -1,6 +1,15 @@
 import { DurableObject } from 'cloudflare:workers'
-import { hashToken, randomToken, SCHEMA_SQL, toAccount, type Account } from './ledger-rows'
-import { bankExtraSeconds, isPlanId, PLANS } from './plans'
+import {
+  hashToken,
+  LATER_USER_COLUMNS,
+  randomToken,
+  SCHEMA_SQL,
+  TEAM_OF_SQL,
+  toAccount,
+  type Account,
+  type Row
+} from './ledger-rows'
+import { bankExtraSeconds, isPlanId } from './plans'
 
 const SESSION_MS = 90 * 24 * 3600_000
 /** The app waits this long for the browser too. */
@@ -11,6 +20,12 @@ export class AccountStore extends DurableObject {
   constructor(ctx: DurableObjectState, env: Record<string, unknown>) {
     super(ctx, env)
     ctx.storage.sql.exec(SCHEMA_SQL)
+    const columns = new Set(this.sql('PRAGMA table_info(users)').map((row) => row.name))
+    for (const [name, type] of Object.entries(LATER_USER_COLUMNS)) {
+      if (!columns.has(name)) {
+        this.sql(`ALTER TABLE users ADD COLUMN ${name} ${type}`)
+      }
+    }
   }
 
   createOAuthState(desktopState: string): string {
@@ -50,7 +65,7 @@ export class AccountStore extends DurableObject {
       await hashToken(token),
       Date.now()
     )
-    return row ? toAccount(row) : null
+    return row ? this.withPlan(row) : null
   }
 
   /** Lets this browser pay for the account it just signed in to, then hand the app its session. */
@@ -82,7 +97,7 @@ export class AccountStore extends DurableObject {
       await hashToken(link),
       Date.now()
     )
-    return row ? toAccount(row) : null
+    return row ? this.withPlan(row) : null
   }
 
   /** Works once, and only for an account that has paid. */
@@ -92,14 +107,14 @@ export class AccountStore extends DurableObject {
     const tokenHash = await hashToken(token)
     const now = Date.now()
     const [row] = this.sql(
-      `DELETE FROM checkouts WHERE link_hash = ? AND expires_at > ?
-       AND user_id IN (SELECT id FROM users WHERE plan IS NOT NULL) RETURNING *`,
+      'SELECT * FROM checkouts WHERE link_hash = ? AND expires_at > ?',
       linkHash,
       now
     )
-    if (!row) {
+    if (!row || !this.account(String(row.user_id))?.plan) {
       return null
     }
+    this.sql('DELETE FROM checkouts WHERE link_hash = ?', linkHash)
     this.sql(
       'INSERT INTO sessions VALUES (?, ?, ?)',
       tokenHash,
@@ -109,9 +124,10 @@ export class AccountStore extends DurableObject {
     return { token, desktopState: String(row.desktop_state) }
   }
 
+  /** People with a paid plan or seat. */
   customerCount(): number {
     const [row] = this.sql(
-      'SELECT COUNT(*) AS total FROM users WHERE plan IS NOT NULL AND period_end > ?',
+      'SELECT COALESCE(SUM(seats), 0) AS total FROM users WHERE plan IS NOT NULL AND period_end > ?',
       Date.now()
     )
     return Number(row.total)
@@ -139,13 +155,13 @@ export class AccountStore extends DurableObject {
   protected bankExtra(userId: string): void {
     // Read from the row: an account whose paid period just ended still used that plan's hours.
     const [row] = this.sql(
-      'SELECT plan, used_seconds, extra_seconds FROM users WHERE id = ?',
+      'SELECT plan, used_seconds, included_seconds, extra_seconds FROM users WHERE id = ?',
       userId
     )
     if (isPlanId(row?.plan)) {
       const banked = bankExtraSeconds({
         usedSeconds: Number(row.used_seconds),
-        includedSeconds: PLANS[row.plan].includedSeconds,
+        includedSeconds: Number(row.included_seconds),
         extraSeconds: Number(row.extra_seconds)
       })
       this.sql(
@@ -159,7 +175,14 @@ export class AccountStore extends DurableObject {
 
   protected account(userId: string): Account | null {
     const [row] = this.sql('SELECT * FROM users WHERE id = ?', userId)
-    return row ? toAccount(row) : null
+    return row ? this.withPlan(row) : null
+  }
+
+  /** Their own plan if they pay for one, and otherwise their team's. */
+  private withPlan(row: Row): Account {
+    const own = toAccount(row)
+    const [team] = own.plan ? [] : this.sql(TEAM_OF_SQL, own.githubId, Date.now())
+    return team ? toAccount(row, team) : own
   }
 
   protected sql(query: string, ...values: (string | number | null)[]) {

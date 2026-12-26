@@ -9,6 +9,8 @@ const BASE = 'https://cloud.test'
 const HOUR = 3600
 const boat = { machines: new Map(), calls: [], next: 1, failNext: null, activity: 'busy' }
 const stripe = new Map()
+const gitHubPeople = { ola: 31, pam: 32, quin: 33 }
+let cardWorks = true
 let gitHubUser = { id: 1, login: 'ana' }
 let mf
 
@@ -20,9 +22,26 @@ async function outbound(request) {
     return json({ access_token: 'gho_test' })
   }
   if (url.host === 'api.github.com') {
+    const named = gitHubPeople[url.pathname.split('/users/')[1]]
+    if (url.pathname !== '/user') {
+      return named ? json({ id: named, login: url.pathname.slice(7), type: 'User' }) : json({}, 404)
+    }
     return json(gitHubUser)
   }
   if (url.host === 'api.stripe.com') {
+    const subscription = stripe.get(url.pathname.split('/').at(-1))
+    if (request.method === 'POST' && subscription) {
+      const form = new URLSearchParams(await request.text())
+      stripe.set('last change', form.get('proration_behavior'))
+      if (!cardWorks) {
+        return json({ error: { type: 'card_error' } }, 402)
+      }
+      const [item] = subscription.items.data
+      assert.equal(form.get('items[0][id]'), item.id)
+      item.price.id = form.get('items[0][price]')
+      item.quantity = Number(form.get('items[0][quantity]'))
+      return json(subscription)
+    }
     if (request.method === 'POST') {
       const form = new URLSearchParams(await request.text())
       const key = request.headers.get('idempotency-key') ?? `once_${stripe.size}`
@@ -162,6 +181,8 @@ function setSubscription(userId, price, changes = {}) {
     items: {
       data: [
         {
+          id: `si_${userId}`,
+          quantity: 1,
           price: { id: price },
           current_period_start: now - 10,
           current_period_end: now + 30 * 24 * HOUR,
@@ -209,10 +230,11 @@ before(async () => {
       APP_BASE_URL: BASE,
       BOAT_API_BASE: 'https://boat.dev/api/v1',
       SIZES: 'small,default',
-      BOAT_STARTS_PER_DAY: '144',
-      MAY_SUBSCRIBE: 'ana,ben,cat,dan,eve,fay,gus,hal,ivy,late',
+      BOAT_STARTS_PER_DAY: '240',
+      MAY_SUBSCRIBE: 'ana,ben,cat,dan,eve,fay,gus,hal,ivy,late,ned',
       STRIPE_PRICE_CLOUD: 'price_cloud',
       STRIPE_PRICE_PRO: 'price_pro',
+      STRIPE_PRICE_TEAM: 'price_team',
       STRIPE_PRICE_EXTRA_HOURS: 'price_extra',
       BOAT_API_KEY: 'boat_secret',
       GITHUB_CLIENT_ID: 'id',
@@ -355,6 +377,96 @@ test('extra hours count once per payment, come after the plan’s, and outlast t
   assert.deepEqual(await codeOf(await create(token, 'request-gus-2')), [402, 'out_of_hours'])
 })
 
+test('a team shares its owner’s hours, and only paid seats let people in', async () => {
+  const owner = await join(30, 'ned', 'pro')
+  const me = async (token) => (await call('/v1/me', { token })).json()
+  const post = (path, body, token = owner.token) => call(path, { token, method: 'POST', body })
+  const invite = (handle) => post('/v1/team/people', { handle })
+  const change = (body, token) => post('/v1/billing/plan', body, token)
+  const signIn = async (id, login) =>
+    /t=(cer_[0-9a-f]{56})/.exec(await (await reachPlans(id, login)).text())?.[1]
+
+  assert.deepEqual(await codeOf(await invite('ola')), [403, 'no_team'])
+  assert.equal(await signIn(31, 'ola'), undefined)
+  // Halfway through the month, half of the added hours come with it.
+  const now = Math.floor(Date.now() / 1000)
+  const half = {
+    current_period_start: now - 15 * 24 * HOUR,
+    current_period_end: now + 15 * 24 * HOUR
+  }
+  await editBooks(() => [
+    `UPDATE users SET period_start = ${half.current_period_start * 1000} WHERE id = '${owner.userId}'`
+  ])
+  setSubscription(owner.userId, 'price_pro', { item: half })
+  cardWorks = false
+  assert.deepEqual(await codeOf(await change({ plan: 'team', seats: 2 })), [402, 'card_refused'])
+  assert.equal((await me(owner.token)).plan, 'pro')
+  cardWorks = true
+  assert.equal((await change({ plan: 'team', seats: 2 })).status, 200)
+  assert.equal(stripe.get('last change'), 'always_invoice')
+  assert.equal(Math.round((await me(owner.token)).includedHours), 800)
+
+  assert.deepEqual(await codeOf(await invite('nobody-at-all')), [404, 'no_person'])
+  assert.deepEqual(await codeOf(await invite('../user')), [400, 'invalid_request'])
+  assert.equal((await invite('@ola')).status, 200)
+  assert.deepEqual(await codeOf(await invite('pam')), [409, 'no_seat'])
+  assert.equal(await signIn(32, 'pam'), undefined)
+  // Someone else who takes the name later is not the person who was invited.
+  assert.equal(await signIn(999, 'ola'), undefined)
+  const ola = await signIn(31, 'ola')
+  const hers = await me(ola)
+  assert.deepEqual([hers.plan, hers.teamOf], ['team', 'ned'])
+  assert.deepEqual(await codeOf(await change({ plan: 'team', seats: 9 }, ola)), [403, 'no_plan'])
+  assert.equal((await call('/v1/team', { token: ola })).status, 403)
+
+  // Her computer runs on the team's hours, and the owner can't reach it.
+  const { sandbox } = await (await create(ola, 'request-ola-1')).json()
+  await editBooks((at) => [
+    `UPDATE computers SET metered_at = ${at - HOUR * 1000} WHERE boat_id = '${sandbox.id}'`
+  ])
+  assert.ok((await me(owner.token)).usedHours >= 1)
+  const { people } = await (await call('/v1/team', { token: owner.token })).json()
+  assert.deepEqual(
+    [people[0].handle, people[0].hasJoined, Math.round(people[0].usedHours)],
+    ['ola', true, 1]
+  )
+  const path = `/v1/boat/sandboxes/${sandbox.id}`
+  assert.equal((await call(path, { token: owner.token })).status, 404)
+  // What her computer could still use is set aside for everyone.
+  await editBooks(() => [
+    `UPDATE users SET used_seconds = included_seconds - ${HOUR} WHERE id = '${owner.userId}'`
+  ])
+  assert.deepEqual(await codeOf(await create(owner.token, 'request-ned-1')), [402, 'out_of_hours'])
+
+  // Fewer seats give no money and take no hours back, or a month could be used and then refunded.
+  assert.equal((await change({ plan: 'team', seats: 3 })).status, 200)
+  const before = (await me(owner.token)).includedHours
+  assert.equal((await change({ plan: 'team', seats: 2 })).status, 200)
+  assert.equal(stripe.get('last change'), 'none')
+  assert.equal((await me(owner.token)).includedHours, before)
+
+  assert.equal(
+    (await call('/v1/team/people/31', { token: owner.token, method: 'DELETE' })).status,
+    200
+  )
+  assert.equal((await me(ola)).plan, null)
+  await editBooks((at) => [
+    `UPDATE computers SET changed_at = ${at - HOUR * 1000} WHERE boat_id = '${sandbox.id}'`
+  ])
+  await runCron()
+  assert.equal(boat.machines.get(sandbox.id).state, 'archived')
+
+  assert.equal((await invite('pam')).status, 200)
+  const pam = await signIn(32, 'pam')
+  assert.equal((await me(pam)).plan, 'team')
+  setSubscription(owner.userId, 'price_team', {
+    item: { ...half, quantity: 2 },
+    subscription: { status: 'canceled' }
+  })
+  await sendStripeEvent(`sub_${owner.userId}`)
+  assert.equal((await me(pam)).plan, null)
+})
+
 test('a sleeping computer can’t be used until it is woken on paid hours', async () => {
   const { token } = await join(5, 'eve')
   const { sandbox } = await (await create(token, 'request-eve-1')).json()
@@ -470,7 +582,7 @@ test('signing out ends the session', async () => {
 test('sign-ups pause when our Boat plan is full', async () => {
   await editBooks((now) =>
     Array.from(
-      { length: 12 },
+      { length: 20 },
       (_, index) =>
         `INSERT INTO users (id, github_id, handle, plan, period_end, created_at)
          VALUES ('full_${index}', 'full_${index}', 'x', 'cloud', ${now + 1e9}, 0)`

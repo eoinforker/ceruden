@@ -1,9 +1,18 @@
 // What each plan includes, and how sizes use up its hours. No Workers imports, so it can be tested alone.
 export const PLANS = {
   cloud: { dollars: 15, includedSeconds: 200 * 3600, maxOn: 5, maxKept: 10 },
-  pro: { dollars: 39, includedSeconds: 600 * 3600, maxOn: 10, maxKept: 25 }
+  pro: { dollars: 39, includedSeconds: 600 * 3600, maxOn: 10, maxKept: 25 },
+  /** For each seat. The hours are one pool for the team; the computers are each person's own. */
+  team: { dollars: 45, includedSeconds: 500 * 3600, maxOn: 10, maxKept: 25 }
 } as const
 export type PlanId = keyof typeof PLANS
+
+export const MIN_TEAM_SEATS = 2
+export const MAX_TEAM_SEATS = 50
+
+export function monthlyDollars(plan: PlanId, seats: number): number {
+  return PLANS[plan].dollars * seats
+}
 
 /** Bought one at a time by someone with a plan. Used after the plan's own hours, and kept until then. */
 export const EXTRA_HOURS = { dollars: 10, seconds: 100 * 3600 } as const
@@ -28,12 +37,36 @@ export function maxCustomers(boatStartsPerDay: number): number {
 }
 
 export function isPlanId(value: unknown): value is PlanId {
-  return value === 'cloud' || value === 'pro'
+  return value === 'cloud' || value === 'pro' || value === 'team'
 }
 
 export function sizeOf(value: unknown, offered: string): Size | null {
   const known = value === 'small' || value === 'default' || value === 'large'
   return known && offered.split(',').includes(value) ? value : null
+}
+
+/**
+ * Hours for the paid month after its plan or seats change. Adding some partway is charged for the rest
+ * of the month, so it brings that share of the hours; what was already paid for is never taken back.
+ */
+export function includedAfterChange(args: {
+  isNewPeriod: boolean
+  fullSeconds: number
+  before: { includedSeconds: number; fullSeconds: number }
+  periodStart: number
+  periodEnd: number
+  now: number
+}): number {
+  if (args.isNewPeriod) {
+    return args.fullSeconds
+  }
+  const added = Math.max(0, args.fullSeconds - args.before.fullSeconds)
+  return args.before.includedSeconds + added * periodLeft(args)
+}
+
+export function periodLeft(args: { periodStart: number; periodEnd: number; now: number }): number {
+  const length = Math.max(1, args.periodEnd - args.periodStart)
+  return Math.min(1, Math.max(0, (args.periodEnd - args.now) / length))
 }
 
 /** Takes what went past the plan out of the extra hours, before the month or the plan changes. */

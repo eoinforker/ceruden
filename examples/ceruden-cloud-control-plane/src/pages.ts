@@ -28,15 +28,15 @@ export function renderSignedInPage(deepLink: string): Response {
   )
 }
 
-export function renderPlansPage(link: string, handle: string): Response {
+export function renderPlansPage(link: string, handle: string, hasTeam: boolean): Response {
   const card = (id: PlanId, name: string): string => {
     const { dollars, includedSeconds, maxOn } = PLANS[id]
     const hours = includedSeconds / 3600
-    return `<section class="plan"><h2>${name}</h2><p class="price">$${dollars}<span> a month</span></p><ul><li>${hours} working hours on 4 cores and 8 GB, or ${(hours * 2).toLocaleString('en-US')} on 2 cores and 4 GB</li><li>Sleeps half an hour after your agents finish</li><li>${maxOn} computers working at once</li><li>Use it for work</li></ul><a class="button" href="/plans/${link}/${id}">Choose ${name}</a></section>`
+    return `<section class="plan"><h2>${name}</h2><p class="price">$${dollars}<span>${id === 'team' ? ' a person, a month' : ' a month'}</span></p><ul><li>${hours} working hours${id === 'team' ? ' a person' : ''} on 4 cores and 8 GB, or ${(hours * 2).toLocaleString('en-US')} on 2 cores and 4 GB</li><li>${id === 'team' ? 'Everyone’s hours go in one pool' : 'Sleeps half an hour after your agents finish'}</li><li>${maxOn} computers working at once${id === 'team' ? ' each' : ''}</li><li>Use it for work</li></ul><a class="button" href="/plans/${link}/${id}">Choose ${name}</a></section>`
   }
   return page(
     'Pick a plan to start your computer',
-    `<p>Signed in as @${escapeText(handle)}. Bring your own Claude or ChatGPT plan. Never an extra charge: if your hours run out, your computers sleep until the next month or until you add more.</p><div class="plans">${card('cloud', 'Cloud')}${card('pro', 'Pro')}</div><p class="small">Paid by card through Stripe. It renews each month until you cancel.</p>`
+    `<p>Signed in as @${escapeText(handle)}. Bring your own Claude or ChatGPT plan. Never an extra charge: if your hours run out, your computers sleep until the next month or until you add more.</p><div class="plans">${card('cloud', 'Cloud')}${card('pro', 'Pro')}${hasTeam ? card('team', 'Team') : ''}</div><p class="small">Paid by card through Stripe. It renews each month until you cancel.</p>`
   )
 }
 

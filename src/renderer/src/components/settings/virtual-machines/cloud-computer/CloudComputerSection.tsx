@@ -25,6 +25,7 @@ import { CloudComputerKeyForm } from './CloudComputerKeyForm'
 import { CloudComputerListGroup } from './CloudComputerListGroup'
 import { CloudComputerManagedAccountRow } from './CloudComputerManagedAccountRow'
 import { CloudComputerSetup } from './CloudComputerSetup'
+import { CloudTeamGroup } from './CloudTeamGroup'
 
 const NEVER = 0
 
@@ -155,6 +156,7 @@ export function CloudComputerSection(): React.JSX.Element | null {
                 account={status.managedAccount}
                 keyHint={status.keyHint}
                 onSignOut={() => void removeKey()}
+                onChanged={() => void refresh()}
               />
             ) : (
               <SettingsRow
@@ -269,6 +271,9 @@ export function CloudComputerSection(): React.JSX.Element | null {
           </>
         )}
       </SettingsGroup>
+      {meta.managed && status.managedAccount?.plan === 'team' && !status.managedAccount.teamOf ? (
+        <CloudTeamGroup account={status.managedAccount} onChanged={() => void refresh()} />
+      ) : null}
       {list && (saved || list.computers.length > 0) ? (
         <CloudComputerListGroup list={list} loading={loading} refresh={refreshList} />
       ) : null}

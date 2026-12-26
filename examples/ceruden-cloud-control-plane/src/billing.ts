@@ -1,4 +1,4 @@
-import { ledgerOf, maySubscribe, type Env } from './env'
+import { ledgerOf, maySubscribe, seatsLeft, type Env } from './env'
 import { openApp } from './auth'
 import { errorResponse, jsonResponse, readRecord, readString } from './http'
 import type { Account } from './ledger-rows'
@@ -8,22 +8,21 @@ import {
   renderPlansPage,
   renderStillPayingPage
 } from './pages'
-import { EXTRA_HOURS, isPlanId, type PlanId } from './plans'
+import { EXTRA_HOURS, isPlanId, MAX_TEAM_SEATS, MIN_TEAM_SEATS, PLANS, type PlanId } from './plans'
 import { callStripe, isStripeSignatureValid, readSubscription } from './stripe'
 
-function priceOf(env: Env, plan: PlanId): string | undefined {
-  return plan === 'pro' ? env.STRIPE_PRICE_PRO : env.STRIPE_PRICE_CLOUD
+export function planPrice(env: Env, plan: PlanId): string | undefined {
+  return { cloud: env.STRIPE_PRICE_CLOUD, pro: env.STRIPE_PRICE_PRO, team: env.STRIPE_PRICE_TEAM }[
+    plan
+  ]
 }
 
 function planOf(env: Env, priceId: string): PlanId | null {
-  if (!priceId) {
-    return null
-  }
-  return priceId === env.STRIPE_PRICE_PRO
-    ? 'pro'
-    : priceId === env.STRIPE_PRICE_CLOUD
-      ? 'cloud'
-      : null
+  return priceId ? (Object.keys(PLANS).find(isPlanPriced(env, priceId)) ?? null) : null
+}
+
+function isPlanPriced(env: Env, priceId: string): (id: string) => id is PlanId {
+  return (id): id is PlanId => isPlanId(id) && planPrice(env, id) === priceId
 }
 
 /** `/plans/<link>` shows the plans, `/plans/<link>/<plan>` pays, `/plans/<link>/paid` opens the app. */
@@ -45,10 +44,12 @@ export async function handlePlans(url: URL, env: Env): Promise<Response> {
     return renderStillPayingPage()
   }
   if (!step) {
-    return renderPlansPage(link, account.handle)
+    return renderPlansPage(link, account.handle, Boolean(env.STRIPE_PRICE_TEAM))
   }
-  const price = isPlanId(step) ? priceOf(env, step) : undefined
-  if (!price || !(await maySubscribe(env, account))) {
+  const price = isPlanId(step) ? planPrice(env, step) : undefined
+  const mostSeats = Math.min(MAX_TEAM_SEATS, await seatsLeft(env))
+  const isFull = step === 'team' && mostSeats < MIN_TEAM_SEATS
+  if (!price || isFull || !(await maySubscribe(env, account))) {
     return renderNotOpenPage(account.handle)
   }
   const session = await callStripe(
@@ -57,7 +58,14 @@ export async function handlePlans(url: URL, env: Env): Promise<Response> {
     {
       mode: 'subscription',
       'line_items[0][price]': price,
-      'line_items[0][quantity]': '1',
+      ...(step === 'team'
+        ? {
+            'line_items[0][quantity]': String(MIN_TEAM_SEATS),
+            'line_items[0][adjustable_quantity][enabled]': 'true',
+            'line_items[0][adjustable_quantity][minimum]': String(MIN_TEAM_SEATS),
+            'line_items[0][adjustable_quantity][maximum]': String(mostSeats)
+          }
+        : { 'line_items[0][quantity]': '1' }),
       client_reference_id: account.id,
       'subscription_data[metadata][user_id]': account.id,
       success_url: `${env.APP_BASE_URL}/plans/${link}/paid?session_id={CHECKOUT_SESSION_ID}`,
@@ -82,7 +90,7 @@ async function readPaidCheckout(sessionId: string, account: Account, env: Env): 
   }
 }
 
-async function syncSubscription(id: string, env: Env, secretKey: string): Promise<void> {
+export async function syncSubscription(id: string, env: Env, secretKey: string): Promise<void> {
   const current = readSubscription(
     await callStripe(secretKey, `/subscriptions/${encodeURIComponent(id)}`)
   )
@@ -92,6 +100,7 @@ async function syncSubscription(id: string, env: Env, secretKey: string): Promis
       subscriptionId: current.id,
       customerId: current.customerId,
       plan: current.isPaid ? planOf(env, current.priceId) : null,
+      seats: current.seats,
       periodStart: current.periodStart,
       periodEnd: current.periodEnd
     })
@@ -107,7 +116,7 @@ export async function buyExtraHours(account: Account, env: Env): Promise<Respons
     'line_items[0][price]': env.STRIPE_PRICE_EXTRA_HOURS,
     'line_items[0][quantity]': '1',
     client_reference_id: account.id,
-    'metadata[extra_hours_for]': account.id,
+    'metadata[extra_hours_for]': account.payerId,
     success_url: `${env.APP_BASE_URL}/billing/closed`,
     cancel_url: `${env.APP_BASE_URL}/billing/closed`,
     ...(account.customerId ? { customer: account.customerId } : {})
@@ -126,7 +135,7 @@ async function creditExtraHours(id: string, env: Env, secretKey: string): Promis
 
 export async function createPortal(account: Account, env: Env): Promise<Response> {
   if (!env.STRIPE_SECRET_KEY || !account.customerId) {
-    return errorResponse(400, 'no_plan', 'You don’t have a Ceruden Cloud plan yet.')
+    return errorResponse(400, 'no_plan', 'You don’t pay for a Ceruden Cloud plan.')
   }
   const session = await callStripe(env.STRIPE_SECRET_KEY, '/billing_portal/sessions', {
     customer: account.customerId,

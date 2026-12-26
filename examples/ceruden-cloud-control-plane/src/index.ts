@@ -1,13 +1,15 @@
 // Ceruden Cloud: signs people in, sells hours, and stands between the app and the computers at Boat.
 import { authenticate, bearerToken, finishGitHubSignIn, startGitHubSignIn } from './auth'
-import { buyExtraHours, createPortal, handlePlans, handleStripeEvent } from './billing'
+import { buyExtraHours, createPortal, handlePlans, handleStripeEvent, planPrice } from './billing'
+import { changePlan } from './change-plan'
 import { handleComputers } from './computers'
 import { ledgerOf, maySubscribe, type Env } from './env'
 import { errorResponse, jsonResponse } from './http'
 import { CloudLedger } from './ledger'
 import type { Account } from './ledger-rows'
 import { renderBillingClosedPage } from './pages'
-import { PLANS } from './plans'
+import { isPlanId, periodLeft, PLANS } from './plans'
+import { handleTeam } from './team'
 import { keepUp } from './upkeep'
 
 export { CloudLedger }
@@ -51,12 +53,17 @@ async function route(request: Request, env: Env): Promise<Response> {
   if (url.pathname.startsWith('/v1/boat/')) {
     return handleComputers(request, url.pathname.slice('/v1/boat'.length), url, account, env)
   }
+  if (/^\/v1\/team(\/|$)/.test(url.pathname)) {
+    return handleTeam(request, url.pathname.slice('/v1/team'.length), account, env)
+  }
   switch (`${request.method} ${url.pathname}`) {
     case 'GET /v1/me':
       return showAccount(account, env)
     case 'DELETE /v1/session':
       await ledgerOf(env).signOut(bearerToken(request))
       return jsonResponse({ ok: true })
+    case 'POST /v1/billing/plan':
+      return changePlan(request, account, env)
     case 'POST /v1/billing/extra-hours':
       return buyExtraHours(account, env)
     case 'POST /v1/billing/portal':
@@ -67,19 +74,31 @@ async function route(request: Request, env: Env): Promise<Response> {
 }
 
 async function showAccount(account: Account, env: Env): Promise<Response> {
-  const { usedSeconds, extraSeconds, on } = await ledgerOf(env).usage(account.id)
+  const { usedSeconds, on } = await ledgerOf(env).usage(account.id)
   const plan = account.plan ? PLANS[account.plan] : null
   return jsonResponse({
     userId: account.id,
     handle: account.handle,
     plan: account.plan,
     usedHours: usedSeconds / 3600,
-    includedHours: plan ? plan.includedSeconds / 3600 : 0,
-    extraHours: extraSeconds / 3600,
+    includedHours: plan ? account.includedSeconds / 3600 : 0,
+    extraHours: account.extraSeconds / 3600,
     canBuyHours: Boolean(plan && env.STRIPE_PRICE_EXTRA_HOURS),
     renewsAt: account.plan ? account.periodEnd : null,
     on,
     maxOn: plan?.maxOn ?? 0,
-    canSubscribe: await maySubscribe(env, account)
+    canSubscribe: await maySubscribe(env, account),
+    seats: plan ? account.seats : 0,
+    /** Set when someone else pays: they are on that person's team. */
+    teamOf: plan && account.payerId !== account.id ? account.payerHandle : null,
+    periodLeft: periodLeft({ ...account, now: Date.now() }),
+    plans: Object.entries(PLANS)
+      .filter(([id]) => isPlanId(id) && planPrice(env, id))
+      .map(([id, { dollars, includedSeconds, maxOn: most }]) => ({
+        id,
+        dollars,
+        hours: includedSeconds / 3600,
+        maxOn: most
+      }))
   })
 }
