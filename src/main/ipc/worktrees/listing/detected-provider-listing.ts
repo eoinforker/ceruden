@@ -14,7 +14,11 @@ import { getRepoKind, isFolderRepo } from '../../../../shared/repository/repo-ki
 import { projectWorktreeLineageWithHostPeers } from '../../../workspaces/catalog/worktree-lineage-host-peers'
 import type { DirectSshDetectedWorktreeRequest } from '../../../../shared/worktree/catalog/detected-worktree-provider-contract'
 import { isAdmissibleDirectSshAuthority } from '../../../../shared/remote-runtime/ssh/ssh-retained-payload-admission'
-import { createSshWorktreeMetaIndex, listDisconnectedSshWorktrees } from './ssh-worktree-fallback'
+import {
+  buildDetectedGitWorktrees,
+  createSshWorktreeMetaIndex,
+  listDisconnectedSshWorktrees
+} from './ssh-worktree-fallback'
 import { buildDetectedWorktreeRows } from './detected-worktree-rows'
 import {
   buildDisconnectedDetectedWorktrees,
@@ -228,12 +232,10 @@ export async function listDetectedWorktreesForCapturedRepo(
         if (!liveRepo) {
           return { superseded: false, result: abortedResult() ?? null }
         }
-        const detected = await buildDetectedWorktreeRows(
-          store,
-          liveRepo,
-          localRows,
-          () => !providerAbort?.signal.aborted && isCurrent() && scanStillCurrent()
-        )
+        const detected = await buildDetectedWorktreeRows(store, liveRepo, localRows, {
+          isCurrent: () => !providerAbort?.signal.aborted && isCurrent() && scanStillCurrent(),
+          buildHere: () => buildDetectedGitWorktrees(store, liveRepo, localRows)
+        })
         if (detected === null) {
           return supersedeOrStop()
         }

@@ -12,9 +12,8 @@ function idleChats(over: Partial<Deps> = {}): Deps {
   const sessions = new Map(ids.map((id) => [id, { child: { phase: 'ready' } }]))
   return {
     sessions: Object.assign(sessions, {
-      lastActivityAt: (id: string) => NOW - SPARE_AGENT_IDLE_MS - ids.indexOf(id),
-      touch: () => {}
-    }) as unknown as Deps['sessions'],
+      lastActivityAt: (id: string) => NOW - SPARE_AGENT_IDLE_MS - ids.indexOf(id)
+    }),
     now: () => NOW,
     hasOpenDispatch: () => false,
     childWorkOpen: () => false,

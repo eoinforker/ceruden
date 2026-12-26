@@ -13,7 +13,7 @@ import type { StructuredAgentSessionLogger } from '../host/structured-agent-sess
 import type { StructuredAgentSessionCurrentWorkHost } from '../observations/structured-agent-session-host-current-work'
 import { readHostStructuredAgentSessionWork } from '../observations/structured-agent-session-read-work'
 import type { JournalWorkAnswer } from '../../agent-session-journal/journal-work-read'
-import { SPARE_AGENT_IDLE_MS, spareAgents } from './structured-agent-session-spare-agents'
+import { StructuredAgentSessionSpareAgentStop } from './structured-agent-session-spare-agents'
 import { unchangedStructuredAgentSessionChild } from './structured-agent-session-unchanged-child'
 
 type RunningChild = NonNullable<StructuredAgentSessionHostSession['child']>
@@ -25,6 +25,7 @@ export type StructuredAgentSessionIdleSweepDeps = {
   sessions: ReadonlyMap<string, StructuredAgentSessionHostSession> & {
     lastActivityAt: (sessionId: string) => number | undefined
     touch: (sessionId: string) => void
+    onTouch?: () => void
   }
   serialize: <T>(sessionId: string, task: () => Promise<T>) => Promise<T>
   now: () => number
@@ -95,10 +96,15 @@ export function structuredAgentSessionChildHasOpenWork(
 
 export class StructuredAgentSessionIdleSweep {
   private timer: ReturnType<typeof setInterval> | null = null
-  private spareTimer: ReturnType<typeof setInterval> | null = null
+  private readonly spareAgents: StructuredAgentSessionSpareAgentStop
   private running = false
 
-  constructor(private readonly deps: StructuredAgentSessionIdleSweepDeps) {}
+  constructor(private readonly deps: StructuredAgentSessionIdleSweepDeps) {
+    this.spareAgents = new StructuredAgentSessionSpareAgentStop(deps, {
+      idleWindow: (id) => this.idleWindow(id),
+      stop: (id, window) => this.sweepSession(id, null, window)
+    })
+  }
 
   start(): void {
     this.timer = setInterval(
@@ -106,8 +112,7 @@ export class StructuredAgentSessionIdleSweep {
       this.deps.intervalMs ?? STRUCTURED_AGENT_SESSION_IDLE_SWEEP_INTERVAL_MS
     )
     this.timer.unref?.()
-    this.spareTimer = setInterval(() => void this.stopSpareAgents(), SPARE_AGENT_IDLE_MS / 2)
-    this.spareTimer.unref?.()
+    this.deps.sessions.onTouch = this.spareAgents.watch
   }
 
   dispose(): void {
@@ -115,10 +120,7 @@ export class StructuredAgentSessionIdleSweep {
       clearInterval(this.timer)
       this.timer = null
     }
-    if (this.spareTimer) {
-      clearInterval(this.spareTimer)
-      this.spareTimer = null
-    }
+    this.spareAgents.dispose()
   }
 
   /** Run sessions concurrently; skip overlapping ticks so one locked start cannot delay others. */
@@ -152,28 +154,6 @@ export class StructuredAgentSessionIdleSweep {
     } finally {
       this.running = false
     }
-  }
-
-  /** Each idle agent holds its own process, so only the newest few wait in memory for a reply. */
-  async stopSpareAgents(): Promise<void> {
-    if (this.deps.isDisposed()) {
-      return
-    }
-    await Promise.allSettled(
-      spareAgents(this.deps, (id) => this.idleWindow(id)).map((id) =>
-        this.sweepSession(id, SPARE_AGENT_IDLE_MS, () =>
-          spareAgents(this.deps, (other) => this.idleWindow(other)).includes(id)
-            ? SPARE_AGENT_IDLE_MS
-            : null
-        ).catch((error: unknown) =>
-          this.deps.logger.warn('stopping a spare idle agent failed', {
-            scope: 'idle-sweep',
-            sessionId: id,
-            error
-          })
-        )
-      )
-    )
   }
 
   /** Stop now what a sweep past the window would, for a finished run nobody watches; Never keeps

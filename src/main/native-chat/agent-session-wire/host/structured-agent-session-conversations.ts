@@ -33,6 +33,7 @@ export class StructuredAgentSessionConversations extends Map<
     { journal: AgentSessionJournal; release: () => void }
   >()
   private ended = false
+  onTouch?: () => void
   private readonly activity = new Map<string, number>()
   private readonly settledTurns: StructuredAgentSessionSettledTurnRoutes
   private readonly snapshots: StructuredAgentSessionSnapshotRoutes
@@ -293,6 +294,7 @@ export class StructuredAgentSessionConversations extends Map<
   touch(sessionId: string): void {
     if (this.has(sessionId)) {
       this.activity.set(sessionId, this.delivery.now())
+      this.onTouch?.()
     }
   }
 
