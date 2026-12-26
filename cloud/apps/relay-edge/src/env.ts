@@ -29,6 +29,12 @@ export type Env = {
   // and signs host sessions; RELAY_TOKEN_SIGNING_JWK is the ES256 private JWK relay tokens are signed with.
   HOST_TOKEN_SECRET?: string
   RELAY_TOKEN_SIGNING_JWK?: string
+  // Allowances per UTC day, both directions, for computers without an account (host-usage.ts): one
+  // computer's (default 2 GiB) and all of them together (default 200 GiB). '0' is unlimited.
+  HOST_DAILY_BYTES?: string
+  SERVICE_DAILY_BYTES?: string
+  // '1' turns the relay off: every request but /health is answered 503.
+  RELAY_OFF?: string
   PING_INTERVAL_MS: string
   SILENCE_TIMEOUT_MS: string
   ORPHAN_GRACE_MS: string
@@ -106,6 +112,9 @@ export type EdgeConfig = {
   sweepIntervalMs: number
   leftRetentionMs: number
   clientKeepalive: boolean
+  // 0: unlimited.
+  hostDailyBytes: number
+  serviceDailyBytes: number
   // Empty when that mode is off (unset, or switched off by a problem below).
   ingressSecrets: string[]
   ingressToken: { tokens: string[]; origins: string[]; sourceCidrs: Cidr[] }
@@ -119,6 +128,11 @@ function positiveInt(name: string, value: string | undefined): number {
   const parsed = Number(value)
   if (!Number.isSafeInteger(parsed) || parsed <= 0) { throw new Error(`relay_edge_config_${name}`) }
   return parsed
+}
+
+const GIB = 1024 ** 3
+function dailyBytes(name: string, value: string | undefined, fallback: number): number {
+  return value === '0' ? 0 : positiveInt(name, value || String(fallback))
 }
 
 // Validated once per isolate. A misconfigured deploy fails every request loudly (500) rather than
@@ -157,6 +171,8 @@ export function edgeConfig(env: Env): EdgeConfig {
     sweepIntervalMs: positiveInt('sweep_interval', env.SWEEP_INTERVAL_MS ?? String(24 * 60 * 60 * 1000)),
     leftRetentionMs: positiveInt('left_retention', env.LEFT_RETENTION_MS ?? String(30 * 24 * 60 * 60 * 1000)),
     clientKeepalive: env.CLIENT_KEEPALIVE !== '0',
+    hostDailyBytes: dailyBytes('host_daily_bytes', env.HOST_DAILY_BYTES, 2 * GIB),
+    serviceDailyBytes: dailyBytes('service_daily_bytes', env.SERVICE_DAILY_BYTES, 200 * GIB),
     ...ingress
   }
   // The offer carries the ping interval, which the contract bounds to 1..60 s.

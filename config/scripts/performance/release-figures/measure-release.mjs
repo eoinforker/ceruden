@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Measures a packaged Ceruden as a user runs it. Usage: docs/readme/release-figures.md.
-import { execFileSync } from 'node:child_process'
 import { cpus, homedir, release, totalmem } from 'node:os'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { setUp, askForLongReply, launchApp, openChat, sayHi, typingDelays } from './app-driver.mjs'
 import { readFootprint, stopTree } from './process-footprint.mjs'
+import { createProject } from './scratch-project.mjs'
 import { startStandInModel } from './stand-in-model.mjs'
 
 const LAUNCHES = 5
@@ -41,19 +41,7 @@ const quantile = (values, q) => {
 const summary = (values) => ({ median: quantile(values, 0.5), runs: values.map(Math.round) })
 
 const project = path.join(homedir(), 'release-figures-project')
-mkdirSync(project, { recursive: true })
-const git = (...args) => execFileSync('git', ['-C', project, ...args], { stdio: 'ignore' })
-git('init')
-git(
-  '-c',
-  'user.name=figures',
-  '-c',
-  'user.email=figures@localhost',
-  'commit',
-  '--allow-empty',
-  '-m',
-  'start'
-)
+createProject(project)
 
 const model = await startStandInModel()
 let running
@@ -66,6 +54,7 @@ const launch = async () => {
     executable: options.app,
     args: appArgs,
     port: options.port,
+    failurePicture: options.out.replace(/\.json$/, '-failed.png'),
     env: {
       ...process.env,
       ANTHROPIC_BASE_URL: model.url,

@@ -10,5 +10,9 @@ export const MOBILE_RELAY_CLOSE_CODE = {
 // Mirror cloud/packages/relay-contract RELAY_PHONE_CLOSE_REASON for phone sockets, distinct from host control closes. Older peers omit unknown reasons.
 export const MOBILE_RELAY_PHONE_CLOSE_REASON = {
   // 4404 with live control but missed data attach deadline; allow one quick same-cell redial.
-  HOST_ATTACH_TIMEOUT: 'attach-timeout'
+  HOST_ATTACH_TIMEOUT: 'attach-timeout',
+  // 4429: the computer's daily relay allowance is used up; it resets at 00:00 UTC.
+  DAILY_LIMIT: 'daily-limit',
+  // 4429: as many phones as one computer may have on the relay are already connected.
+  TOO_MANY_PHONES: 'too-many-phones'
 } as const

@@ -1,6 +1,6 @@
 name: Release figures
 
-# Measures the newest release build on GitHub's own Apple Silicon Mac: docs/readme/release-figures.md
+# Measures the newest release build, and its launch against the one before, on GitHub's own Apple Silicon Mac: docs/readme/release-figures.md
 on:
   push:
     branches-ignore: [main]
@@ -30,26 +30,54 @@ jobs:
         with:
           node-version: 24
 
-      - name: Get the newest release build
+      - name: Get the two newest release builds
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          run=$(gh run list --workflow perient-release.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-          gh run download "$run" --name release-macos-arm64 --dir "$RUNNER_TEMP/release"
-          ditto -xk "$(find "$RUNNER_TEMP/release" -name 'ceruden-macos-arm64.zip')" "$RUNNER_TEMP/app"
-          app=$(find "$RUNNER_TEMP/app" -maxdepth 1 -name '*.app')
-          plist="$app/Contents/Info.plist"
-          echo "APP=$app/Contents/MacOS/$(defaults read "$plist" CFBundleExecutable)" >> "$GITHUB_ENV"
-          echo "VERSION=$(defaults read "$plist" CFBundleShortVersionString)" >> "$GITHUB_ENV"
+          name=NEW
+          for run in $(gh run list --workflow perient-release.yml --status success --limit 2 --json databaseId --jq '.[].databaseId'); do
+            gh run download "$run" --name release-macos-arm64 --dir "$RUNNER_TEMP/$name"
+            ditto -xk "$(find "$RUNNER_TEMP/$name" -name 'ceruden-macos-arm64.zip')" "$RUNNER_TEMP/$name-app"
+            app=$(find "$RUNNER_TEMP/$name-app" -maxdepth 1 -name '*.app')
+            plist="$app/Contents/Info.plist"
+            echo "${name}_APP=$app/Contents/MacOS/$(defaults read "$plist" CFBundleExecutable)" >> "$GITHUB_ENV"
+            echo "${name}_VERSION=$(defaults read "$plist" CFBundleShortVersionString)" >> "$GITHUB_ENV"
+            name=OLD
+          done
 
-      - name: Measure
+      - name: Install the measuring tools
         run: |
           cp -R config/scripts/performance/release-figures "$RUNNER_TEMP/figures"
           cd "$RUNNER_TEMP/figures"
           npm install --no-save @playwright/test@1.66.0 @anthropic-ai/claude-code@2.1.358
-          export PATH="$PWD/node_modules/.bin:$PATH"
-          node measure-release.mjs --app "$APP" --version "$VERSION" --fresh-profile --out release-figures.json
+          echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
+
+      - name: Compare its launch with the release before
+        working-directory: ${{ runner.temp }}/figures
+        run: |
+          node compare-launch.mjs --out release-figures-launch.json --trace release-figures-trace.json "$OLD_VERSION=$OLD_APP" "$NEW_VERSION=$NEW_APP"
+          { echo '```json'; cat release-figures-launch.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Measure
+        if: always()
+        working-directory: ${{ runner.temp }}/figures
+        run: |
+          node measure-release.mjs --app "$NEW_APP" --version "$NEW_VERSION" --fresh-profile --out release-figures.json
           { echo '```json'; cat release-figures.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      # Pictures the whole screen, as macOS may ask something the app's own window can't show.
+      - name: Update from the release before
+        if: always()
+        timeout-minutes: 3
+        run: |
+          for build in OLD NEW; do
+            app="${build}_APP"
+            "${!app}" >/dev/null 2>&1 &
+            sleep 30
+            screencapture -x "$RUNNER_TEMP/figures/release-figures-update-$build.png"
+            ps -axo pid,comm | grep -iE "SecurityAgent|Ceruden$" || true
+            kill -9 %% || true
+          done
 
       - uses: actions/upload-artifact@v7
         if: always()

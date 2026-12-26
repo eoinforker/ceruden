@@ -12,7 +12,11 @@ export type RelayCloseCode = (typeof RELAY_CLOSE_CODE)[keyof typeof RELAY_CLOSE_
 // Mirror src/shared/mobile-relay-close-codes.ts; these refine phone close codes, while RELAY_HOST_CLOSE_REASON describes host controls.
 export const RELAY_PHONE_CLOSE_REASON = {
   // Live control with missed hostAttachDeadlineMs: phone retries same cell once quickly.
-  HOST_ATTACH_TIMEOUT: 'attach-timeout'
+  HOST_ATTACH_TIMEOUT: 'attach-timeout',
+  // 4429: the computer used its daily relay allowance; it comes back at the next UTC day.
+  DAILY_LIMIT: 'daily-limit',
+  // 4429: the computer already has as many phones connected as the relay allows.
+  TOO_MANY_PHONES: 'too-many-phones'
 } as const
 
 export type RelayPhoneCloseReason =

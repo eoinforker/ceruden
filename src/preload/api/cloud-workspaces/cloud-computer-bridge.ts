@@ -1,5 +1,8 @@
 import { ipcRenderer } from 'electron'
 import type {
+  CerudenCloudAccountChange,
+  CerudenCloudChangeResult,
+  CerudenCloudTeam,
   CloudComputerActionResult,
   CloudComputerKeyResult,
   CloudComputerList,
@@ -17,6 +20,10 @@ export type CloudComputerApi = {
   createBillingPortal: () => Promise<CloudComputerUrlResult>
   /** The Stripe page that adds 100 hours to a plan. */
   buyExtraHours: () => Promise<CloudComputerUrlResult>
+  /** Null unless this account pays for a team. */
+  team: () => Promise<CerudenCloudTeam | null>
+  /** Changes the plan, its seats, or who has them. */
+  changeAccount: (change: CerudenCloudAccountChange) => Promise<CerudenCloudChangeResult>
   /** Subscribes to deep-link auth completion events from main process. */
   onStatusChanged: (
     listener: (result: { ok: true; handle: string } | { ok: false; error: string }) => void
@@ -47,6 +54,8 @@ export const cloudComputerApi: CloudComputerApi = {
   startSignIn: () => ipcRenderer.invoke('cloudComputer:startSignIn'),
   createBillingPortal: () => ipcRenderer.invoke('cloudComputer:createBillingPortal'),
   buyExtraHours: () => ipcRenderer.invoke('cloudComputer:buyExtraHours'),
+  team: () => ipcRenderer.invoke('cloudComputer:team'),
+  changeAccount: (change) => ipcRenderer.invoke('cloudComputer:changeAccount', change),
   onStatusChanged: (listener) => {
     const wrapped = (
       _event: Electron.IpcRendererEvent,

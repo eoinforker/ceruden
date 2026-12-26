@@ -3,6 +3,15 @@ import { readRecord, readString } from './http'
 
 const SIGNATURE_TOLERANCE_SECONDS = 300
 
+export class StripeError extends Error {
+  constructor(
+    path: string,
+    readonly status: number
+  ) {
+    super(`Stripe ${path} failed with ${status}`)
+  }
+}
+
 export async function callStripe(
   secretKey: string,
   path: string,
@@ -20,7 +29,7 @@ export async function callStripe(
   })
   const body = readRecord(await response.json().catch(() => null))
   if (!response.ok) {
-    throw new Error(`Stripe ${path} failed with ${response.status}`)
+    throw new StripeError(path, response.status)
   }
   return body
 }
@@ -29,7 +38,9 @@ export type StripeSubscription = {
   id: string
   customerId: string
   userId: string
+  itemId: string
   priceId: string
+  seats: number
   isPaid: boolean
   periodStart: number
   periodEnd: number
@@ -44,6 +55,8 @@ export function readSubscription(body: Record<string, unknown>): StripeSubscript
     id: readString(body, 'id'),
     customerId: readString(body, 'customer'),
     userId: readString(readRecord(body.metadata), 'user_id'),
+    itemId: readString(item, 'id'),
+    seats: Math.max(1, Number(item.quantity) || 1),
     priceId: readString(readRecord(item.price), 'id'),
     isPaid: body.status === 'active',
     periodStart: seconds('current_period_start'),

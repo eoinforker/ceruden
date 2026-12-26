@@ -6,18 +6,33 @@ const CHAT = '[data-native-chat-root="true"]'
 const LAUNCH_TIMEOUT_MS = 60_000
 
 /** Launches the app and times it from the spawn until its sidebar has painted. */
-export async function launchApp({ executable, args, port, env }) {
+export async function launchApp({ executable, args, port, env, failurePicture }) {
   const startedAt = performance.now()
   const child = spawn(executable, [`--remote-debugging-port=${port}`, ...args], {
     env,
-    stdio: 'ignore'
+    stdio: ['ignore', 'ignore', 'pipe']
   })
-  const browser = await untilReady(() => chromium.connectOverCDP(`http://127.0.0.1:${port}`))
+  let said = ''
+  child.stderr.on('data', (chunk) => (said = `${said}${chunk}`.slice(-3000)))
+  // The app's helpers outlive it holding this pipe, which would keep this program running.
+  child.stderr.unref()
+  let browser
+  let shown
   const page = await untilReady(async () => {
+    browser ??= await chromium.connectOverCDP(`http://127.0.0.1:${port}`)
     const pages = browser.contexts().flatMap((context) => context.pages())
-    const found = pages.find((candidate) => candidate.url().includes('renderer/index.html'))
-    await found.getByRole('button', { name: 'New bot' }).first().waitFor({ timeout: 250 })
-    return found
+    shown = pages.find((candidate) => candidate.url().includes('renderer/index.html')) ?? shown
+    await shown.getByRole('button', { name: 'New bot' }).first().waitFor({ timeout: 250 })
+    return shown
+  }).catch(async (error) => {
+    const window = shown?.evaluate(() => [document.visibilityState, document.body.innerText])
+    const noAnswer = new Promise((resolve) => setTimeout(resolve, 5000, 'gave no answer'))
+    console.error('The window:', await Promise.race([window, noAnswer]).catch(String))
+    console.error('The app said:', said)
+    await shown?.screenshot({ path: failurePicture, timeout: 5000 }).catch(() => {})
+    // Left running, it would keep this program from ending.
+    stopTree(child.pid)
+    throw error
   })
   const readyMs = performance.now() - startedAt
   const session = await page.context().newCDPSession(page)
@@ -28,10 +43,29 @@ export async function launchApp({ executable, args, port, env }) {
   })
   await session.send('Page.startScreencast', { format: 'jpeg', quality: 10, maxWidth: 64 })
   const quit = async () => {
+    const exited = new Promise((resolve) => child.once('exit', resolve))
+    // A normal quit: after two kills the next launch would be a recovery.
+    await browser
+      .newBrowserCDPSession()
+      .then((session) => session.send('Browser.close'))
+      .catch(() => {})
+    await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 8000))])
     stopTree(child.pid)
     await browser.close().catch(() => {})
   }
-  return { page, pid: child.pid, readyMs, quit }
+  return { page, pid: child.pid, startedAt, readyMs, quit }
+}
+
+/** Times the launch until the chat left open has the cursor, so typing is accepted. */
+export async function typingAcceptedMs({ page, startedAt }) {
+  await page.waitForFunction(
+    (chat) =>
+      document.activeElement?.closest(chat) &&
+      document.activeElement.matches('textarea,[contenteditable]'),
+    CHAT,
+    { polling: 'raf', timeout: LAUNCH_TIMEOUT_MS }
+  )
+  return performance.now() - startedAt
 }
 
 async function untilReady(attempt) {

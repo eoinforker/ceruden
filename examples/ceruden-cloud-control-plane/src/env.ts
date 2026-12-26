@@ -14,6 +14,8 @@ export type Env = {
   BOAT_STARTS_PER_DAY: string
   STRIPE_PRICE_CLOUD?: string
   STRIPE_PRICE_PRO?: string
+  /** $45 a month for each seat. Without it, Team isn't offered. */
+  STRIPE_PRICE_TEAM?: string
   /** One payment of $10, for 100 extra hours. */
   STRIPE_PRICE_EXTRA_HOURS?: string
   BOAT_API_KEY?: string
@@ -30,8 +32,10 @@ export function ledgerOf(env: Env): DurableObjectStub<CloudLedger> {
 export async function maySubscribe(env: Env, account: Account): Promise<boolean> {
   const names = env.MAY_SUBSCRIBE.toLowerCase().split(',')
   const isInvited = names.includes('*') || names.includes(account.handle.toLowerCase())
-  return (
-    isInvited &&
-    (await ledgerOf(env).customerCount()) < maxCustomers(Number(env.BOAT_STARTS_PER_DAY) || 0)
-  )
+  return isInvited && (await seatsLeft(env)) > 0
+}
+
+export async function seatsLeft(env: Env): Promise<number> {
+  const taken = await ledgerOf(env).customerCount()
+  return Math.max(0, maxCustomers(Number(env.BOAT_STARTS_PER_DAY) || 0) - taken)
 }

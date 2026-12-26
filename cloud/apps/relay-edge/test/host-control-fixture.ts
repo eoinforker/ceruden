@@ -40,7 +40,8 @@ function hostKey() {
   return { relayHostId, publicKeyB64: Buffer.from(keys.publicKey).toString('base64') }
 }
 
-export function setup() {
+// `accountFree`: seat the host as a computer without an account; `vars` add to the environment.
+export function setup({ accountFree = false, vars = {} }: { accountFree?: boolean; vars?: Record<string, unknown> } = {}) {
   const key = hostKey()
   const state = fakeObjectState()
   const sockets: ObjectSocket[] = []
@@ -68,9 +69,9 @@ export function setup() {
       }
     }
   )
-  const env: Record<string, unknown> = { ...baseEnv('{"keys":[]}') }
+  const env: Record<string, unknown> = { ...baseEnv('{"keys":[]}'), ...vars }
   const relay = new HostRelay(ctx as never, env as never)
-  const claims = { userId: USER, profileId: 'profile-1', organizationId: '', relayHostId: key.relayHostId, exp: Date.now() + 300_000 }
+  const claims = { userId: accountFree ? `host-${key.relayHostId}` : USER, profileId: 'profile-1', organizationId: '', relayHostId: key.relayHostId, exp: Date.now() + 300_000 }
 
   // `caps`: the x-ceruden-host-capabilities header (e.g. 'client-keepalive-v1').
   const open = async (caps = ''): Promise<ObjectSocket> => {

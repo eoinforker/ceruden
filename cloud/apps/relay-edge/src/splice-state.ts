@@ -9,12 +9,14 @@ export type State = {
   expectRedundantAuth?: boolean
   expectRedundantHostAuth?: boolean
   earlyE2eeRequested?: boolean
+  metered?: boolean
 }
 export type SocketKind = 'phone' | 'data'
 // Per-direction flood guard: bytes forwarded to a peer since that peer last sent anything.
 // place: client ingress '<continent>/<colo>', for metrics.
+// reportedBytes: how much of what this socket sent the host's object already counted (metered splices only).
 // sentBytes/sentFrames: what this socket sent, kept on the attachment so it survives hibernation.
-export type GuardAttachment = { silentBytes: number; windowStart: number; place?: string; sentBytes?: number; sentFrames?: number }
+export type GuardAttachment = { silentBytes: number; windowStart: number; place?: string; sentBytes?: number; sentFrames?: number; reportedBytes?: number }
 
 export const NO_DEADLINE = Number.MAX_SAFE_INTEGER
 export const KEY_PREFIX = 'splice:'

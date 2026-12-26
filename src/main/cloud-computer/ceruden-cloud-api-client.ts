@@ -1,7 +1,12 @@
 // Ceruden Cloud managed control-plane HTTP API client (https://cloud.ceruden.com).
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
-import type { CerudenCloudAccountSummary } from '../../shared/cloud-computer/cloud-computer'
+import {
+  CERUDEN_CLOUD_PLANS,
+  type CerudenCloudAccountChange,
+  type CerudenCloudAccountSummary,
+  type CerudenCloudTeam
+} from '../../shared/cloud-computer/cloud-computer'
 import { getMainHttpClient, type MainHttpClient } from '../network/http-client'
 import { BoatApiClient } from './boat-api-client'
 import { BoatApiError, parseJson, toApiError } from './boat-api-errors'
@@ -19,7 +24,7 @@ const ManagedAccountSchema = lazyZodSchema(() =>
   z.object({
     userId: z.string().min(1),
     handle: z.string().min(1),
-    plan: z.enum(['cloud', 'pro']).nullable().catch(null),
+    plan: z.enum(CERUDEN_CLOUD_PLANS).nullable().catch(null),
     usedHours: z.number().finite().nonnegative().catch(0),
     includedHours: z.number().finite().nonnegative().catch(0),
     extraHours: z.number().finite().nonnegative().catch(0),
@@ -27,7 +32,34 @@ const ManagedAccountSchema = lazyZodSchema(() =>
     renewsAt: z.number().finite().nullable().catch(null),
     on: z.number().int().nonnegative().catch(0),
     maxOn: z.number().int().nonnegative().catch(0),
-    canSubscribe: z.boolean().catch(false)
+    canSubscribe: z.boolean().catch(false),
+    seats: z.number().int().nonnegative().catch(1),
+    teamOf: z.string().nullable().catch(null),
+    periodLeft: z.number().min(0).max(1).catch(1),
+    plans: z
+      .array(
+        z.object({
+          id: z.enum(CERUDEN_CLOUD_PLANS),
+          dollars: z.number().nonnegative(),
+          hours: z.number().nonnegative(),
+          maxOn: z.number().int().nonnegative()
+        })
+      )
+      .catch([])
+  })
+)
+
+const TeamSchema = lazyZodSchema(() =>
+  z.object({
+    seats: z.number().int().nonnegative(),
+    people: z.array(
+      z.object({
+        githubId: z.string().regex(/^\d{1,20}$/),
+        handle: z.string().min(1),
+        hasJoined: z.boolean(),
+        usedHours: z.number().finite().nonnegative()
+      })
+    )
   })
 )
 
@@ -116,6 +148,29 @@ export class CerudenCloudApiClient {
 
   async buyExtraHours(): Promise<string> {
     return (await this.request('POST', '/v1/billing/extra-hours', UrlResponseSchema, {})).url
+  }
+
+  async team(): Promise<CerudenCloudTeam> {
+    return this.request('GET', '/v1/team', TeamSchema)
+  }
+
+  async change(change: CerudenCloudAccountChange): Promise<void> {
+    switch (change.kind) {
+      case 'plan':
+        await this.request('POST', '/v1/billing/plan', AnythingSchema, {
+          plan: change.plan,
+          seats: change.seats
+        })
+        return
+      case 'addPerson':
+        await this.request('POST', '/v1/team/people', AnythingSchema, { handle: change.handle })
+        return
+      case 'removePerson':
+        await this.request('DELETE', `/v1/team/people/${change.githubId}`, AnythingSchema)
+        return
+      case 'leaveTeam':
+        await this.request('POST', '/v1/team/leave', AnythingSchema, {})
+    }
   }
 
   async signOut(): Promise<void> {

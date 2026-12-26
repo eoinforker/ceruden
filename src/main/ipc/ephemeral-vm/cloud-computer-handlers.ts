@@ -48,6 +48,7 @@ import {
   readProviderKey,
   saveProviderKey
 } from '../../cloud-computer/provider-key-store'
+import { changeCloudAccount, readCloudTeam } from '../../cloud-computer/ceruden-cloud-team'
 import { cleanupOwnedEphemeralVmRuntime } from '../../ephemeral-vm/owned-runtime-cleanup'
 
 async function readProviderKeyStatus(
@@ -248,6 +249,8 @@ export function registerCloudComputerHandlers(store: Store, ipc: IpcHandleRegist
     return { ok: true, url: signInUrl }
   })
   ipc.handle('cloudComputer:createBillingPortal', () => createBillingUrl('createBillingPortal'))
+  ipc.handle('cloudComputer:team', () => readCloudTeam())
+  ipc.handle('cloudComputer:changeAccount', (_event, change: unknown) => changeCloudAccount(change))
   ipc.handle('cloudComputer:buyExtraHours', () => createBillingUrl('buyExtraHours'))
   ipc.handle(
     'cloudComputer:saveKey',

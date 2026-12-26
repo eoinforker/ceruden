@@ -143,6 +143,7 @@ export default {
       if (region) { return regionProbeHealth(env, request, region) }
       return Response.json({ ok: true, connectionCapacityProtocol: 2 })
     }
+    if (env.RELAY_OFF === '1') { return reject(503, 3600) }
     if (url.search) { return reject(400) }
     if (url.pathname === '/__health/object') { return objectHealth(env, request) }
     // Director admin calls are signature-authenticated and never go through a front door: matched

@@ -1,14 +1,18 @@
 import React, { useState } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { toast } from 'sonner'
+import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
 import { Button } from '@/components/ui/button'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
-import type {
-  CerudenCloudAccountSummary,
-  CloudComputerUrlResult
+import {
+  biggerCloudPlans,
+  type CerudenCloudAccountSummary,
+  type CloudComputerUrlResult
 } from '../../../../../../shared/cloud-computer/cloud-computer'
 import { SettingsRow } from '../../form-controls/SettingsFormControls'
+import { changeCloudAccount } from './cloud-account-change'
+import { CloudPlanDialog } from './CloudPlanDialog'
 
 async function openManagedBillingLink(
   request: () => Promise<CloudComputerUrlResult>,
@@ -34,15 +38,19 @@ async function openManagedBillingLink(
 export function CloudComputerManagedAccountRow({
   account,
   keyHint,
-  onSignOut
+  onSignOut,
+  onChanged
 }: {
   account: CerudenCloudAccountSummary | null | undefined
   keyHint: string | null
   onSignOut: () => void
+  onChanged: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const locale = useIntlLocale()
+  const confirm = useConfirmationDialog()
   const [busy, setBusy] = useState<string | null>(null)
+  const [changingPlan, setChangingPlan] = useState(false)
 
   const openPlans = (): void => {
     void openManagedBillingLink(() => window.api.cloudComputer.startSignIn(), setBusy, 'plans')
@@ -58,6 +66,30 @@ export function CloudComputerManagedAccountRow({
 
   const buyHours = (): void => {
     void openManagedBillingLink(() => window.api.cloudComputer.buyExtraHours(), setBusy, 'hours')
+  }
+
+  const leaveTeam = async (): Promise<void> => {
+    const confirmed = await confirm({
+      title: t('cloudComputer.team.leaveTitle', 'Leave @{{owner}}’s team?', {
+        owner: account?.teamOf ?? ''
+      }),
+      description: t(
+        'cloudComputer.team.leaveAbout',
+        'Your cloud computers go to sleep within a few minutes and are kept for 30 days. To use them after that, you’ll need your own plan.'
+      ),
+      confirmLabel: t('cloudComputer.team.leave', 'Leave team'),
+      confirmVariant: 'destructive'
+    })
+    if (!confirmed) {
+      return
+    }
+    setBusy('leave')
+    const failure = await changeCloudAccount({ kind: 'leaveTeam' })
+    setBusy(null)
+    if (failure !== null) {
+      toast.error(failure)
+    }
+    onChanged()
   }
 
   const totalHours = account ? account.includedHours + account.extraHours : 0
@@ -101,7 +133,11 @@ export function CloudComputerManagedAccountRow({
     <SettingsRow
       alignTop
       label={t('cloudComputer.managed.accountLabel', 'Ceruden Cloud account')}
-      description={description}
+      description={
+        account?.teamOf
+          ? `${description} ${t('cloudComputer.team.sharedHours', 'You’re on @{{owner}}’s team, and share its hours.', { owner: account.teamOf })}`
+          : description
+      }
       control={
         <div className="flex flex-wrap items-center justify-end gap-2">
           {account?.canBuyHours && (
@@ -110,7 +146,26 @@ export function CloudComputerManagedAccountRow({
               <ExternalLink />
             </Button>
           )}
-          {account?.plan ? (
+          {account && biggerCloudPlans(account).length > 0 && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy !== null}
+              onClick={() => setChangingPlan(true)}
+            >
+              {t('cloudComputer.plan.title', 'Change plan')}
+            </Button>
+          )}
+          {account?.teamOf ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={busy !== null}
+              onClick={() => void leaveTeam()}
+            >
+              {t('cloudComputer.team.leave', 'Leave team')}
+            </Button>
+          ) : account?.plan ? (
             <Button size="sm" variant="outline" disabled={busy !== null} onClick={openPortal}>
               {t('cloudComputer.managed.manageBilling', 'Manage billing')}
               <ExternalLink />
@@ -124,6 +179,15 @@ export function CloudComputerManagedAccountRow({
           <Button size="sm" variant="ghost" disabled={busy !== null} onClick={onSignOut}>
             {t('cloudComputer.managed.signOut', 'Sign out')}
           </Button>
+          {account ? (
+            <CloudPlanDialog
+              account={account}
+              seatsTaken={1}
+              open={changingPlan}
+              onOpenChange={setChangingPlan}
+              onChanged={onChanged}
+            />
+          ) : null}
         </div>
       }
     />

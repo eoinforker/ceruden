@@ -1,4 +1,3 @@
-import { AccountStore } from './accounts'
 import { toComputer, type Computer } from './ledger-rows'
 import {
   allowedOnSeconds,
@@ -7,9 +6,9 @@ import {
   MAX_STARTS_PER_DAY,
   PLANS,
   secondsUsed,
-  type PlanId,
   type Size
 } from './plans'
+import { TeamStore } from './team-store'
 
 const DAY_MS = 24 * 3600_000
 /** How long Boat may take to show a change we just asked for. */
@@ -32,41 +31,11 @@ export type StartRefusal =
 export type StartResult = { ok: true; ttlSeconds: number } | { ok: false; reason: StartRefusal }
 
 /** Accounts, sessions and hours. One Durable Object, so every check and write happens in order. */
-export class CloudLedger extends AccountStore {
-  /** Mirrors what Stripe says now, so repeated or late events change nothing. */
-  applySubscription(args: {
-    userId: string
-    subscriptionId: string
-    customerId: string
-    plan: PlanId | null
-    periodStart: number
-    periodEnd: number
-  }): void {
-    const current = this.account(args.userId)
-    if (!current || (args.plan === null && current.subscriptionId !== args.subscriptionId)) {
-      return
-    }
-    this.settleAll(args.userId, Date.now())
-    this.bankExtra(args.userId)
-    this.sql(
-      `UPDATE users SET customer_id = ?, subscription_id = ?, plan = ?,
-       used_seconds = CASE WHEN period_start < ? THEN 0 ELSE used_seconds END,
-       period_start = MAX(period_start, ?), period_end = ? WHERE id = ?`,
-      args.customerId,
-      args.subscriptionId,
-      args.plan,
-      args.periodStart,
-      args.periodStart,
-      args.periodEnd,
-      args.userId
-    )
-  }
-
-  usage(userId: string): { usedSeconds: number; extraSeconds: number; on: number } {
-    this.settleAll(userId, Date.now())
+export class CloudLedger extends TeamStore {
+  usage(userId: string): { usedSeconds: number; on: number } {
+    this.settleAll(this.account(userId)?.payerId ?? userId, Date.now())
     const on = this.computers(userId).filter(({ isOn }) => isOn).length
-    const account = this.account(userId)
-    return { usedSeconds: account?.usedSeconds ?? 0, extraSeconds: account?.extraSeconds ?? 0, on }
+    return { usedSeconds: this.account(userId)?.usedSeconds ?? 0, on }
   }
 
   owned(userId: string, boatId: string): Computer | null {
@@ -136,7 +105,7 @@ export class CloudLedger extends AccountStore {
   /** For waking a computer, or changing how long one that is on may stay on. */
   reserveOn(userId: string, boatId: string, requestedSeconds: number | null): StartResult {
     const now = Date.now()
-    this.settleAll(userId, now)
+    this.settleAll(this.account(userId)?.payerId ?? userId, now)
     const computer = this.owned(userId, boatId)
     if (!computer) {
       return { ok: false, reason: 'gone' }
@@ -210,6 +179,7 @@ export class CloudLedger extends AccountStore {
     toRefresh: string[]
   } {
     const now = Date.now()
+    this.noteMembers(now)
     const toCheck = this.sql(
       'SELECT * FROM computers WHERE is_on = 1 AND boat_id IS NOT NULL AND stops_at > ? AND changed_at < ?',
       now,
@@ -224,7 +194,7 @@ export class CloudLedger extends AccountStore {
       }))
     const toRefresh = this.sql(
       `UPDATE computers SET changed_at = ? WHERE is_on = 0 AND boat_id IS NOT NULL AND changed_at < ?
-       AND user_id IN (SELECT id FROM users WHERE period_end > ?) RETURNING boat_id`,
+       AND user_id IN (SELECT id FROM users WHERE MAX(period_end, member_until) > ?) RETURNING boat_id`,
       now,
       now - REFRESH_AFTER_MS,
       now - KEPT_AFTER_PLAN_MS
@@ -249,14 +219,16 @@ export class CloudLedger extends AccountStore {
     now: number,
     countsAsStart = true
   ): StartResult {
-    this.settleAll(userId, now)
+    this.settleAll(this.account(userId)?.payerId ?? userId, now)
     const account = this.account(userId)
     if (!account?.plan) {
       return { ok: false, reason: 'no_plan' }
     }
     const plan = PLANS[account.plan]
-    const on = this.computers(userId).filter(({ isOn, stopsAt }) => isOn && stopsAt > now)
-    if (on.length >= plan.maxOn) {
+    const on = this.pooledComputers(account.payerId).filter(
+      ({ isOn, stopsAt }) => isOn && stopsAt > now
+    )
+    if (on.filter((computer) => computer.userId === userId).length >= plan.maxOn) {
       return { ok: false, reason: 'limit_reached' }
     }
     const reservedSeconds = on.reduce(
@@ -266,7 +238,7 @@ export class CloudLedger extends AccountStore {
     const ttlSeconds = allowedOnSeconds({
       size,
       requestedSeconds,
-      includedSeconds: plan.includedSeconds + account.extraSeconds,
+      includedSeconds: account.includedSeconds + account.extraSeconds,
       usedSeconds: account.usedSeconds,
       reservedSeconds
     })
@@ -289,17 +261,13 @@ export class CloudLedger extends AccountStore {
     )
     const starts = Number(row?.starts)
     if (starts > FREE_STARTS_PER_DAY && starts <= MAX_STARTS_PER_DAY) {
-      this.sql(
-        'UPDATE users SET used_seconds = used_seconds + ? WHERE id = ?',
-        EXTRA_START_SECONDS,
-        userId
-      )
+      this.chargeSeconds(userId, EXTRA_START_SECONDS)
     }
     return starts <= MAX_STARTS_PER_DAY
   }
 
-  private settleAll(userId: string, now: number): void {
-    for (const computer of this.computers(userId)) {
+  protected settleAll(payerId: string, now: number): void {
+    for (const computer of this.pooledComputers(payerId)) {
       this.settle(computer, now)
     }
   }
@@ -309,11 +277,7 @@ export class CloudLedger extends AccountStore {
     if (!computer.isOn || !computer.boatId) {
       return
     }
-    this.sql(
-      'UPDATE users SET used_seconds = used_seconds + ? WHERE id = ?',
-      secondsUsed({ ...computer, now }),
-      computer.userId
-    )
+    this.chargeSeconds(computer.userId, secondsUsed({ ...computer, now }))
     this.sql(
       'UPDATE computers SET metered_at = MAX(metered_at, ?) WHERE boat_id = ?',
       Math.min(now, computer.stopsAt),
@@ -331,7 +295,7 @@ export class CloudLedger extends AccountStore {
     )
   }
 
-  private computers(userId: string): Computer[] {
+  protected computers(userId: string): Computer[] {
     return this.sql('SELECT * FROM computers WHERE user_id = ?', userId).map(toComputer)
   }
 }

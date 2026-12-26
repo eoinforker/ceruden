@@ -27,6 +27,7 @@ import {
 } from '../../../packages/push-contract/src/push-host-proof-transcript'
 import type { Env } from './env'
 import { readBearer } from './jwt'
+import { HOST_PRINCIPAL_PREFIX } from './host-usage'
 import { sourceKey } from './preauth'
 
 export const HOST_TOKEN_PATHS = {
@@ -42,7 +43,6 @@ const RELAY_TOKEN_TTL_MS = 60 * 60_000
 const BODY_MAX = 4 * 1024
 const KEY_ID = 'host-token-1'
 // sub/prof for account-free hosts: the host is its own principal and has one default profile.
-const HOST_PRINCIPAL_PREFIX = 'host-'
 const DEFAULT_PROFILE = 'default'
 
 export function hostTokensEnabled(env: Env): boolean {

@@ -82,7 +82,7 @@ export type CloudComputerProviderKeyStatus = {
   keyProtection: SecretAtRestProtection | null
 }
 
-export const CERUDEN_CLOUD_PLANS = ['cloud', 'pro'] as const
+export const CERUDEN_CLOUD_PLANS = ['cloud', 'pro', 'team'] as const
 export type CerudenCloudPlan = (typeof CERUDEN_CLOUD_PLANS)[number]
 
 export type CerudenCloudAccountSummary = {
@@ -100,7 +100,44 @@ export type CerudenCloudAccountSummary = {
   on: number
   maxOn: number
   canSubscribe: boolean
+  seats: number
+  /** Who pays, when it is someone else: this person is on their team. */
+  teamOf: string | null
+  /** The share of the paid month still to come. A change partway is charged for that much. */
+  periodLeft: number
+  plans: CerudenCloudPlanOffer[]
 }
+
+/** `dollars`, `hours` and `maxOn` are for one seat. */
+export type CerudenCloudPlanOffer = {
+  id: CerudenCloudPlan
+  dollars: number
+  hours: number
+  maxOn: number
+}
+
+/** Plans this account can move up to from the app. Moving down is done by cancelling and picking again. */
+export function biggerCloudPlans({
+  plan,
+  plans,
+  teamOf
+}: CerudenCloudAccountSummary): CerudenCloudPlanOffer[] {
+  const rank = (id: CerudenCloudPlan): number => CERUDEN_CLOUD_PLANS.indexOf(id)
+  return plan && teamOf === null ? plans.filter(({ id }) => rank(id) > rank(plan)) : []
+}
+
+export type CerudenCloudTeam = {
+  seats: number
+  people: { githubId: string; handle: string; hasJoined: boolean; usedHours: number }[]
+}
+
+export type CerudenCloudAccountChange =
+  | { kind: 'plan'; plan: CerudenCloudPlan; seats: number }
+  | { kind: 'addPerson'; handle: string }
+  | { kind: 'removePerson'; githubId: string }
+  | { kind: 'leaveTeam' }
+
+export type CerudenCloudChangeResult = { ok: true } | { ok: false; error: string }
 
 export type CloudComputerStatus = Required<CloudComputerPreferences> &
   CloudComputerProviderKeyStatus & {
