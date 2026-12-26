@@ -19,29 +19,52 @@ permissions:
 
 jobs:
   practice:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-15, macos-26]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      # The suite answers in the model's place, so this only has to look like a key.
+      ANTHROPIC_API_KEY: sk-ant-api03-placeholder
+      ADEMARK_RUN_USER: runner
+      ADEMARK_AGENT: 'off'
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
 
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
       - name: Get the suite and ready the Mac
         run: bash config/scripts/performance/speed-practice/prepare-mac.sh "$RUNNER_TEMP/suite"
 
+      - name: Install the tools that drive the app
+        run: |
+          mkdir "$RUNNER_TEMP/practice"
+          cp -R config/scripts/performance/release-figures "$RUNNER_TEMP/tools"
+          cp config/scripts/performance/speed-practice/* "$RUNNER_TEMP/tools"
+          cd "$RUNNER_TEMP/tools"
+          npm install --no-save @playwright/test@1.66.0 @anthropic-ai/claude-code@2.1.358
+          sudo ln -s "$PWD/node_modules/.bin/claude" /usr/local/bin/claude
+          launchctl setenv ANTHROPIC_API_KEY "$ANTHROPIC_API_KEY"
+
+      - name: Add the newest release build to the suite
+        timeout-minutes: 8
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash "$RUNNER_TEMP/tools/add-to-suite.sh" "$RUNNER_TEMP/suite" "$RUNNER_TEMP/practice"
+
+      - name: Rehearse
+        timeout-minutes: 20
+        run: bash "$RUNNER_TEMP/tools/practice.sh" "$RUNNER_TEMP/suite" "$RUNNER_TEMP/practice"
+
       - name: Picture the screen
         if: always()
-        run: |
-          screencapture -x "$RUNNER_TEMP/screen.png"
-          top -l 2 -s 5 -n 12 -stats pid,ppid,cpu,command | tail -13
+        run: screencapture -x "$RUNNER_TEMP/practice/screen.png"
 
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: speed-practice-${{ matrix.os }}
-          path: ${{ runner.temp }}/screen.png
+          name: speed-practice
+          path: ${{ runner.temp }}/practice
           if-no-files-found: ignore

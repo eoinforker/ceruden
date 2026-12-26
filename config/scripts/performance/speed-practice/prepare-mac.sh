@@ -18,8 +18,10 @@ for service in kTCCServiceAccessibility kTCCServiceScreenCapture; do
 done
 
 screen=$(displayplacer list | sed -n 's/^Persistent screen id: //p' | head -1)
-displayplacer list
-displayplacer "id:$screen res:1920x1080 hz:60 color_depth:8 enabled:true scaling:off origin:(0,0) degree:0" || true
-system_profiler SPDisplaysDataType | grep -i resolution || true
+displayplacer "id:$screen res:1920x1080 hz:60 color_depth:7 enabled:true scaling:off origin:(0,0) degree:0"
 "$helper" permissions
+# Indexing a fresh disk would hold up the suite's wait for a quiet Mac.
+sudo mdutil -a -i off >/dev/null
+sudo install -d -o root -g wheel /usr/local/libexec
+sudo install -o root -g wheel -m 755 "$suite/bench/ops/machine.zsh" /usr/local/libexec/ademark-machine
 "$helper" selftest
