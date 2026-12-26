@@ -47,9 +47,16 @@ export function showLaunchMessageBox(): void {
   card.style.width = `${saved.width}px`
   card.style.minHeight = `${saved.height}px`
   card.style.setProperty('--composer-atomic-width', 'calc(var(--spacing) * 10)')
-  if (saved.dark === isDark()) {
-    CHAT_COLORS.forEach((name, index) => card.style.setProperty(name, saved.colors[index]))
+  const color = (): void => {
+    const sameTheme = saved.dark === isDark()
+    CHAT_COLORS.forEach((name, index) =>
+      card.style.setProperty(name, sameTheme ? saved.colors[index] : '')
+    )
   }
+  color()
+  // The app applies its theme after this first frame.
+  const themeChanges = new MutationObserver(color)
+  themeChanges.observe(document.documentElement, { attributeFilter: ['class'] })
 
   const input = document.createElement('textarea')
   input.className =
@@ -65,13 +72,19 @@ export function showLaunchMessageBox(): void {
       card.hidden = true
     }
   }
-  const giveUp = window.setTimeout(() => box.close(), GIVE_UP_MS)
+  const giveUp = window.setTimeout(() => {
+    // Text waits for the next chat instead of being dropped.
+    if (!input.value) {
+      box.close()
+    }
+  }, GIVE_UP_MS)
   const box: OpenBox = {
     card,
     input,
     composing: false,
     close: () => {
       window.clearTimeout(giveUp)
+      themeChanges.disconnect()
       document.removeEventListener('pointerdown', stepAside, true)
       document.removeEventListener('focusin', stepAside, true)
       window.removeEventListener('resize', stepAside)
@@ -97,7 +110,10 @@ export function showLaunchMessageBox(): void {
 
 /** Moves what was typed, and the cursor, into the chat's own message box once it can take them. */
 export function handOffLaunchMessage(
-  composer: () => Pick<NativeChatComposerHandle, 'acceptsText' | 'focus' | 'insertTypedText'> | null
+  composer: () => Pick<
+    NativeChatComposerHandle,
+    'acceptsText' | 'appendText' | 'focus' | 'insertTypedText'
+  > | null
 ): () => void {
   let frame = 0
   const attempt = (): void => {
@@ -110,14 +126,12 @@ export function handOffLaunchMessage(
       return
     }
     const { input, close } = open
-    const text = input.value
-    const focused = document.activeElement === input
-    if (text && !target.insertTypedText(text)) {
-      frame = requestAnimationFrame(attempt)
-      return
-    }
-    if (focused) {
-      target.focus()
+    if (document.activeElement === input) {
+      // After any saved draft, as typing it there would.
+      target.focus({ caretAtEnd: true })
+      target.insertTypedText(input.value)
+    } else if (input.value) {
+      target.appendText(input.value)
     }
     close()
   }
