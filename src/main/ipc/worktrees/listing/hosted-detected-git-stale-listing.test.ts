@@ -31,6 +31,8 @@ import { buildDetectedGitWorktreesAsync } from './hosted-detected-git-worktrees'
 import { buildDetectedGitWorktrees } from './ssh-worktree-fallback'
 
 const execFileAsync = promisify(execFile)
+// Only a listing this large is handed to the helper these cases interrupt.
+const MANY_IMPORTED_PATHS = Array.from({ length: 60 }, (_, i) => `/imported/elsewhere-${i}`)
 installRealWorkerThreadChildProcesses()
 
 function isDetectedRequest(value: unknown): value is BuildDetectedGitWorktreesRequest {
@@ -104,7 +106,8 @@ describe('hosted detected git listing stale-refresh and worker-death recovery', 
       displayName: 'repo',
       badgeColor: '#3b82f6',
       addedAt: 0,
-      kind: 'git'
+      kind: 'git',
+      importedExternalWorktreePaths: MANY_IMPORTED_PATHS
     }
     const metadata: Record<string, ReturnType<typeof mergeWorktreeMetaForWrite>> = {}
     const fixtureStore = partialRuntimeStore({
@@ -312,8 +315,7 @@ describe('hosted detected git listing stale-refresh and worker-death recovery', 
 
     let currentRepo: Repo = {
       ...repo,
-      externalWorktreeVisibility: 'hide',
-      importedExternalWorktreePaths: []
+      externalWorktreeVisibility: 'hide'
     }
     const metadata: Record<string, ReturnType<typeof mergeWorktreeMetaForWrite>> = {}
     const policyStore = partialRuntimeStore({
@@ -376,7 +378,7 @@ describe('hosted detected git listing stale-refresh and worker-death recovery', 
     // User imports the external worktree while the old listing is awaiting classification.
     currentRepo = {
       ...currentRepo,
-      importedExternalWorktreePaths: [externalPath]
+      importedExternalWorktreePaths: [...MANY_IMPORTED_PATHS, externalPath]
     }
     invalidateDetectedWorktreeScanCache(currentRepo.id)
     releaseFirstReply()
