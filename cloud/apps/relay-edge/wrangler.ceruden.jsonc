@@ -1,0 +1,66 @@
+// Ceruden relay: one Worker, no external database, no accounts.
+//
+// Two hostnames route to this Worker:
+//   DIRECTOR_HOSTNAME    desktops ask it for relay tokens and their assignment
+//   DIRECTOR_EDGE_URL    hosts' control sockets and phones' data sockets
+// They must differ: the edge-native director answers every path on its own hostname.
+//
+// Secrets required before first deploy:
+//   HOST_TOKEN_SECRET        random string of 32+ chars
+//   RELAY_TOKEN_SIGNING_JWK  ES256 private JWK (P-256)
+//   ADMIN_SIGNING_KEY        random string of 32+ chars
+// Set with: wrangler secret put <NAME> -c wrangler.ceruden.jsonc
+// Deploy:   wrangler deploy -c wrangler.ceruden.jsonc
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ceruden-relay",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-24",
+  "compatibility_flags": ["nodejs_compat"],
+  // Errors only: request logs would keep people's addresses and which computer they reached.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false },
+    "traces": { "enabled": false }
+  },
+  "alias": {
+    "@ceruden-cloud/relay-contract": "../../packages/relay-contract/src/index.ts",
+    "@ceruden-cloud/relay-contract/persistence-invariants": "../../packages/relay-contract/src/persistence-invariants.ts",
+    "@ceruden-cloud/relay-contract/protocol-limits": "../../packages/relay-contract/src/protocol-limits.ts"
+  },
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "relay-director.ceruden.com", "custom_domain": true },
+    { "pattern": "relay.ceruden.com", "custom_domain": true }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "HOST_RELAY", "class_name": "HostRelay" },
+      { "name": "SPLICE_RELAY", "class_name": "SpliceRelay" },
+      { "name": "USER_HOSTS", "class_name": "UserHosts" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["HostRelay"] },
+    { "tag": "v2", "new_sqlite_classes": ["SpliceRelay"] },
+    { "tag": "v3", "new_sqlite_classes": ["UserHosts"] }
+  ],
+  "ratelimits": [
+    { "name": "PREAUTH_LIMITER", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }
+  ],
+  "vars": {
+    "EDGE_BACKEND": "object",
+    "EDGE_CELL_ID": "edge",
+    "RELAY_JWT_AUDIENCE": "ceruden-relay",
+    "RELAY_AUTH_ISSUER": "ceruden-relay",
+    "ADMIN_ISSUER": "https://relay-director.ceruden.com",
+    "DIRECTOR_HOSTNAME": "relay-director.ceruden.com",
+    "DIRECTOR_EDGE_URL": "https://relay.ceruden.com",
+    "PING_INTERVAL_MS": "30000",
+    "SILENCE_TIMEOUT_MS": "75000",
+    "ORPHAN_GRACE_MS": "30000",
+    // Per UTC day: 2 GiB for one computer, 1 TiB for all of them. "RELAY_OFF": "1" turns it off.
+    "HOST_DAILY_BYTES": "2147483648",
+    "SERVICE_DAILY_BYTES": "1099511627776"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "manifestVersion": 2,
+  "execution": "data",
+  "id": "dracula",
+  "publisher": "eoinforker",
+  "name": "Dracula",
+  "version": "1.0.0",
+  "description": "The classic: purple, pink and green on charcoal.",
+  "license": "MIT",
+  "repository": "https://github.com/eoinforker/ceruden/tree/main/resources/plugins/launch/eoinforker.dracula",
+  "homepage": "https://ceruden.com/plugins/dracula/",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.webp",
+    "alt": "Code in Dracula"
+  },
+  "screenshots": [
+    {
+      "path": "images/dracula.webp",
+      "alt": "A code review in Dracula",
+      "caption": "Dracula",
+      "theme": "dark"
+    }
+  ],
+  "engines": {
+    "ceruden": ">=1.4.246"
+  },
+  "contributes": {
+    "themes": [
+      {
+        "id": "dracula",
+        "title": "Dracula",
+        "path": "themes/dracula.json"
+      }
+    ],
+    "terminalThemes": [
+      {
+        "id": "dracula",
+        "title": "Dracula",
+        "path": "terminal/dracula.json"
+      }
+    ]
+  },
+  "capabilities": []
+}

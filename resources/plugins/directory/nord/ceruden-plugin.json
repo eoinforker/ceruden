@@ -1,0 +1,44 @@
+{
+  "manifestVersion": 2,
+  "execution": "data",
+  "id": "nord",
+  "name": "Nord",
+  "version": "1.0.0",
+  "description": "Cool grey blues with very little noise.",
+  "license": "MIT",
+  "repository": "https://github.com/eoinforker/ceruden/tree/main/resources/plugins/directory/nord",
+  "homepage": "https://ceruden.com/plugins/nord/",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.webp",
+    "alt": "Code in Nord"
+  },
+  "screenshots": [
+    {
+      "path": "images/nord.webp",
+      "alt": "A code review in Nord",
+      "caption": "Nord",
+      "theme": "dark"
+    }
+  ],
+  "engines": {
+    "ceruden": ">=1.4.246"
+  },
+  "contributes": {
+    "themes": [
+      {
+        "id": "nord",
+        "title": "Nord",
+        "path": "themes/nord.json"
+      }
+    ],
+    "terminalThemes": [
+      {
+        "id": "nord",
+        "title": "Nord",
+        "path": "terminal/nord.json"
+      }
+    ]
+  },
+  "capabilities": []
+}

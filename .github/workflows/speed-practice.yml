@@ -1,0 +1,114 @@
+name: Speed practice
+
+# Runs a public speed suite for coding apps against the newest release build, as a rehearsal: its figures are never published.
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - .github/workflows/speed-practice.yml
+      - config/scripts/performance/speed-practice/**
+  workflow_dispatch:
+
+concurrency:
+  group: speed-practice-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  practice:
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      # The suite answers in the model's place, so this only has to look like a key.
+      ANTHROPIC_API_KEY: sk-ant-api03-placeholder
+      ADEMARK_RUN_USER: runner
+      ADEMARK_AGENT: 'off'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Get the suite and ready the Mac
+        run: bash config/scripts/performance/speed-practice/prepare-mac.sh "$RUNNER_TEMP/suite"
+
+      - name: Install the tools that drive the app
+        run: |
+          mkdir "$RUNNER_TEMP/practice"
+          bash config/scripts/performance/speed-practice/install-tools.sh "$RUNNER_TEMP/tools"
+          launchctl setenv ANTHROPIC_API_KEY "$ANTHROPIC_API_KEY"
+
+      - name: Add the newest release build to the suite
+        timeout-minutes: 8
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash "$RUNNER_TEMP/tools/add-to-suite.sh" "$RUNNER_TEMP/suite" "$RUNNER_TEMP/practice"
+
+      - name: Rehearse
+        timeout-minutes: 25
+        run: bash "$RUNNER_TEMP/tools/practice.sh" "$RUNNER_TEMP/suite" "$RUNNER_TEMP/practice"
+
+      - name: Picture the screen
+        if: always()
+        run: screencapture -x "$RUNNER_TEMP/practice/screen.png"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: speed-practice
+          path: ${{ runner.temp }}/practice
+          if-no-files-found: ignore
+
+  # Proves the script people run on their own Mac.
+  own-mac:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Ready the Mac and install the newest release build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash config/scripts/performance/speed-practice/prepare-mac.sh "$HOME/ceruden-speed/suite"
+          bash config/scripts/performance/speed-practice/install-app.sh
+          brew install -q --cask ghostty
+          # Nobody is here to answer macOS when it asks about a downloaded app.
+          xattr -dr com.apple.quarantine /Applications/Ghostty.app
+
+      - name: Rehearse
+        timeout-minutes: 45
+        run: |
+          bash config/scripts/performance/speed-practice/own-mac.sh --rented --rehearse
+          log="$HOME/ceruden-speed/log.txt"
+          sleep 45 && screencapture -x "$HOME/ceruden-speed/start.png"
+          [ -f "$log" ]
+          tail -f "$log" & until [ -f "$HOME/Desktop/ceruden-speed.zip" ]; do sleep 5; done
+          jq -r '[.ade, .test_id, .variant, .value, .unit, .valid, .invalid_reason // ""] | @tsv' "$HOME"/ceruden-speed/suite/results/*/rows.jsonl
+
+      - name: Picture the screen
+        if: always()
+        run: screencapture -x "$HOME/ceruden-speed/screen.png"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: own-mac
+          path: |
+            ~/Desktop/ceruden-speed.zip
+            ~/ceruden-speed/log.txt
+            ~/ceruden-speed/screen.png
+            ~/ceruden-speed/start.png
+          if-no-files-found: ignore

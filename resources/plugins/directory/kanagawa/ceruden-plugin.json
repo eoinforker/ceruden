@@ -1,0 +1,60 @@
+{
+  "manifestVersion": 2,
+  "execution": "data",
+  "id": "kanagawa",
+  "name": "Kanagawa",
+  "version": "1.0.0",
+  "description": "Ink and wave colors from a woodblock print.",
+  "license": "MIT",
+  "repository": "https://github.com/eoinforker/ceruden/tree/main/resources/plugins/directory/kanagawa",
+  "homepage": "https://ceruden.com/plugins/kanagawa/",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.webp",
+    "alt": "Code in Kanagawa Lotus and Wave"
+  },
+  "screenshots": [
+    {
+      "path": "images/kanagawa-wave.webp",
+      "alt": "A code review in Kanagawa Wave",
+      "caption": "Kanagawa Wave",
+      "theme": "dark"
+    },
+    {
+      "path": "images/kanagawa-lotus.webp",
+      "alt": "A code review in Kanagawa Lotus",
+      "caption": "Kanagawa Lotus",
+      "theme": "light"
+    }
+  ],
+  "engines": {
+    "ceruden": ">=1.4.246"
+  },
+  "contributes": {
+    "themes": [
+      {
+        "id": "kanagawa-wave",
+        "title": "Kanagawa Wave",
+        "path": "themes/kanagawa-wave.json"
+      },
+      {
+        "id": "kanagawa-lotus",
+        "title": "Kanagawa Lotus",
+        "path": "themes/kanagawa-lotus.json"
+      }
+    ],
+    "terminalThemes": [
+      {
+        "id": "kanagawa-wave",
+        "title": "Kanagawa Wave",
+        "path": "terminal/kanagawa-wave.json"
+      },
+      {
+        "id": "kanagawa-lotus",
+        "title": "Kanagawa Lotus",
+        "path": "terminal/kanagawa-lotus.json"
+      }
+    ]
+  },
+  "capabilities": []
+}

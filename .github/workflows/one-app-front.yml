@@ -1,0 +1,66 @@
+name: One app takes typing at once
+
+# Opens the newest kept "One app on a Mac" build again and again, typing at once.
+# Name a run to test its build as it was.
+on:
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: Run id of the "One app on a Mac" build to test, or empty for the newest
+        required: false
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  front:
+    runs-on: macos-15
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [1, 2]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Install the one-app build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN: ${{ inputs.build_run }}
+        run: bash config/scripts/performance/speed-practice/install-one-app.sh "$BUILD_RUN"
+
+      - name: Give a build from before it its start without a Dock icon
+        run: |
+          app=/Applications/Ceruden.app
+          framework="$app/Contents/Frameworks/Electron Framework.framework"
+          if ! otool -L "$framework/Electron Framework" | grep -q start-without-dock-icon; then
+            node config/scripts/chat-window/start-without-dock-icon.mjs "$app"
+            codesign --force --sign - "$app/Contents/Frameworks/libceruden-start-without-dock-icon.dylib"
+            codesign --force --sign - "$framework"
+            codesign --force --sign - --entitlements resources/build/entitlements.mac.plist "$app"
+            codesign --verify --strict "$app"
+          fi
+          otool -L "$framework/Electron Framework"
+
+      - name: Ready the Mac
+        run: bash config/scripts/performance/speed-practice/prepare-mac.sh "$RUNNER_TEMP/suite"
+
+      - name: Open it and type at once, again and again
+        run: |
+          swiftc -O config/scripts/performance/chat-window/watch-front.swift -o "$RUNNER_TEMP/watch-front"
+          node config/scripts/performance/chat-window/measure-typing-at-once.mjs /Applications/Ceruden.app \
+            "$RUNNER_TEMP/suite/bench/native/bin/ademark-native" "$RUNNER_TEMP/figures" 12 "$RUNNER_TEMP/watch-front"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: one-app-front-${{ matrix.mac }}
+          path: ${{ runner.temp }}/figures
+          if-no-files-found: ignore

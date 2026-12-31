@@ -1,0 +1,150 @@
+/*
+ * Scoped semantic-token styles for Ceruden Studio rulers, before/after slider,
+ * viewport checks, motion recorder, design memory, and Blank Canvas.
+ */
+
+.ceruden-rulers-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 18;
+  overflow: hidden;
+}
+
+.ceruden-ruler-top {
+  position: absolute;
+  top: 0;
+  left: 20px;
+  right: 0;
+  height: 20px;
+  background: color-mix(in oklch, var(--card) 92%, transparent);
+  border-bottom: 1px solid var(--border);
+  pointer-events: auto;
+  cursor: col-resize;
+  user-select: none;
+}
+
+.ceruden-ruler-left {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  bottom: 0;
+  width: 20px;
+  background: color-mix(in oklch, var(--card) 92%, transparent);
+  border-right: 1px solid var(--border);
+  pointer-events: auto;
+  cursor: row-resize;
+  user-select: none;
+}
+
+.ceruden-ruler-corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: 9px;
+  font-family: var(--font-mono);
+  pointer-events: auto;
+}
+
+.ceruden-ruler-tick-x {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  background: var(--border);
+}
+
+.ceruden-ruler-tick-x[data-major='true'] {
+  height: 10px;
+  background: var(--muted-foreground);
+}
+
+.ceruden-ruler-tick-x[data-major='false'] {
+  height: 5px;
+}
+
+.ceruden-ruler-tick-y {
+  position: absolute;
+  right: 0;
+  height: 1px;
+  background: var(--border);
+}
+
+.ceruden-ruler-tick-y[data-major='true'] {
+  width: 10px;
+  background: var(--muted-foreground);
+}
+
+.ceruden-ruler-tick-y[data-major='false'] {
+  width: 5px;
+}
+
+.ceruden-ruler-label {
+  position: absolute;
+  font-size: 8.5px;
+  line-height: 1;
+  font-family: var(--font-mono);
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+
+.ceruden-guide-line {
+  position: absolute;
+  pointer-events: auto;
+  background: var(--accent-foreground, var(--primary));
+  opacity: 0.85;
+}
+
+.ceruden-guide-line[data-orientation='vertical'] {
+  top: 20px;
+  bottom: 0;
+  width: 1px;
+  cursor: ew-resize;
+}
+
+.ceruden-guide-line[data-orientation='horizontal'] {
+  left: 20px;
+  right: 0;
+  height: 1px;
+  cursor: ns-resize;
+}
+
+.ceruden-guide-pill {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 9px;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.ceruden-compare-stage {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  min-height: 112px;
+}
+
+.ceruden-compare-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--primary);
+  pointer-events: none;
+}

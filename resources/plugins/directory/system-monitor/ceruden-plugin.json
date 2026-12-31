@@ -1,0 +1,41 @@
+{
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "system-monitor",
+  "name": "System Monitor",
+  "version": "1.0.0",
+  "description": "Processor, memory and load on the computer your agents share, so you know when to stop adding more.",
+  "license": "MIT",
+  "repository": "https://github.com/eoinforker/ceruden/tree/main/resources/plugins/directory/system-monitor",
+  "homepage": "https://ceruden.com/plugins/system-monitor/",
+  "icon": "images/icon.png",
+  "screenshots": [
+    {
+      "path": "images/monitor.webp",
+      "alt": "Processor, memory and core use in the System Monitor panel",
+      "caption": "Up close"
+    },
+    {
+      "path": "images/full.webp",
+      "alt": "The System Monitor panel beside a diff",
+      "caption": "In the app"
+    }
+  ],
+  "engines": {
+    "ceruden": ">=1.4.248"
+  },
+  "pluginApi": 1,
+  "main": "worker/main.mjs",
+  "contributes": {
+    "panels": [
+      {
+        "id": "monitor",
+        "title": "System Monitor",
+        "icon": "gauge",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ]
+  },
+  "capabilities": []
+}

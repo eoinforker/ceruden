@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Workspaces | Ceruden docs</title>
+    <meta name="description" content="A workspace is one task's own copy of your project. It has its own branch, files, terminals and browser tabs, so agents can't get in each other's way." />
+    <link rel="canonical" href="https://ceruden.com/docs/workspaces" />
+    <meta name="theme-color" content="#0b0f13" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ceruden" />
+    <meta property="og:title" content="Workspaces | Ceruden docs" />
+    <meta property="og:description" content="A workspace is one task's own copy of your project. It has its own branch, files, terminals and browser tabs, so agents can't get in each other's way." />
+    <meta property="og:url" content="https://ceruden.com/docs/workspaces" />
+    <meta property="og:image" content="https://ceruden.com/assets/og-agents.jpg?v=2" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+    <link rel="preload" href="/assets/fonts/Newsreader-Headline.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/Geist-Latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/den.css?v=7" />
+    <link rel="stylesheet" href="/foot.css" />
+    <link rel="stylesheet" href="/docs/docs.css" />
+    <script src="/base.js?v=2" defer></script>
+    <script src="/docs/docs.js" defer></script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav" data-nav>
+      <div class="nav-in">
+        <a class="brand" href="/" aria-label="Ceruden home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M24 22 L16 10 L8 26.8 V30 L32 54 L56 30 V26.8 L48 10 L40 22" stroke-width="8"/><path d="M18.8 29.6 q3.2 3 6.4 0 M38.8 29.6 q3.2 3 6.4 0" stroke-width="4"/><path class="nose" d="M28.8 40.8 H35.2 L32 45 Z" stroke-width="2.8"/></g></svg><span>ceruden</span></a>
+        <nav class="nav-links" aria-label="Primary"><a href="/#run">Agents</a><a href="/#den">Bots</a><a href="/plugins/">Plugins</a><a href="/pricing">Pricing</a><a href="/blog/">Blog</a><a href="/docs/" aria-current="page">Docs</a></nav>
+        <div class="nav-end">
+          <a class="nav-gh" href="https://github.com/eoinforker/ceruden" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn btn-cream btn-sm" href="/download">Download</a>
+          <button type="button" class="menu" aria-expanded="false" aria-controls="sheet" aria-label="Open menu" data-menu><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+        </div>
+      </div>
+      <nav class="sheet" id="sheet" aria-label="Mobile" hidden><a href="/#run">Agents</a><a href="/#den">Bots</a><a href="/plugins/">Plugins</a><a href="/pricing">Pricing</a><a href="/blog/">Blog</a><a href="/docs/" aria-current="page">Docs</a><a href="https://github.com/eoinforker/ceruden" target="_blank" rel="noopener">GitHub</a></nav>
+    </header>
+
+    <div class="docs">
+      <aside class="side">
+        <button type="button" class="find" data-find aria-label="Search the docs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+        <button type="button" class="where" aria-expanded="false" aria-controls="tree" data-tree><span>Get started</span><b>Workspaces</b></button>
+        <nav class="tree" id="tree" aria-label="Docs"><div><b>Get started</b><a href="/docs/">Overview</a><a href="/docs/why-ceruden">Why Ceruden</a><a href="/docs/faq">FAQ</a><a href="/docs/install">Install</a><a href="/docs/first-session">Your first agents</a><a href="/docs/workspaces" aria-current="page">Workspaces</a><a href="/docs/switching">Bring existing worktrees</a></div><div><b>Agents</b><a href="/docs/agents">Supported agents</a><a href="/docs/chat">Chat and terminal</a><a href="/docs/sessions">Sessions and restore</a><a href="/docs/memory">Project memory</a><a href="/docs/mcp">MCP servers</a><a href="/docs/usage">Usage and accounts</a><a href="/docs/queue">Heavy commands</a></div><div><b>Review and ship</b><a href="/docs/review">Read the changes</a><a href="/docs/ship">Commit and open a pull request</a><a href="/docs/issues">GitHub, Linear and Jira</a><a href="/docs/browser">Browser</a></div><div><b>Bots</b><a href="/docs/bots">Bots</a><a href="/docs/connectors">Connect a bot</a><a href="/docs/schedules">Schedules</a><a href="/docs/bot-safety">Keep bots safe</a></div><div><b>Run anywhere</b><a href="/docs/remote">Ways to run</a><a href="/docs/ssh">SSH</a><a href="/docs/cloud-computers">Cloud computers</a><a href="/docs/server">Ceruden as a server</a><a href="/docs/fast-window">The fast window</a><a href="/docs/phone">Phone</a></div><div><b>Reference</b><a href="/docs/commands">Command line</a><a href="/docs/ceruden-yaml">ceruden.yaml</a><a href="/docs/secrets">Secrets and environment</a><a href="/docs/shortcuts">Keyboard shortcuts</a><a href="/docs/terminal">Terminal</a><a href="/docs/plugins">Plugins</a></div><div><b>Help</b><a href="/docs/privacy">Privacy and data</a><a href="/docs/troubleshooting">Troubleshooting</a></div></nav>
+      </aside>
+      <main id="main">
+        <article>
+          <h1>Workspaces</h1>
+          <div class="lead"><p>A workspace is one task&#39;s own copy of your project. It has its own branch, files, terminals and browser tabs, so agents can&#39;t get in each other&#39;s way.</p>
+</div>
+<p>Under the hood it&#39;s a <a href="https://git-scm.com/docs/git-worktree" target="_blank" rel="noopener">git worktree</a>: a second checkout that shares history with the first. You can open one in any other tool.</p>
+<h2 id="create-one">Create one</h2>
+<p>Press <kbd data-mac="⌘N">Ctrl+N</kbd>, choose the project, name the task and pick an agent. You can also start from a GitHub, GitLab, Linear or Jira issue, and the name and link are filled in for you.</p>
+<p><strong>Branch from</strong> decides where the work starts. It&#39;s your main branch unless you pick another branch, a remote branch or a commit.</p>
+<p>Creating runs in the background. Keep working while it checks out.</p>
+<h2 id="carry-over-files-git-ignores">Carry over files git ignores</h2>
+<p>A new copy has no <code>node_modules</code> and no <code>.env</code>. There are two ways to bring them along.</p>
+<p><strong>Copy</strong> small files, such as secrets, by listing them in <code>.worktreeinclude</code> at the root of your repository:</p>
+<div class="code"><pre tabindex="0"><code>.env
+.env.local</code></pre><button type="button" class="copy" data-copy aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15"/></svg></button></div>
+<p><strong>Share</strong> big folders by listing them in <code>ceruden.yaml</code>:</p>
+<div class="code"><pre tabindex="0"><code><i class="c6">worktree</i>:
+  <i class="c6">sharedDirectories</i>:
+    - <i class="c3">node_modules</i>
+    - <i class="c3">.cache</i></code></pre><button type="button" class="copy" data-copy aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15"/></svg></button></div>
+<p>Both only work for paths that git ignores. See <a href="/docs/ceruden-yaml">ceruden.yaml</a> for the rest.</p>
+<h2 id="run-something-in-every-new-workspace">Run something in every new workspace</h2>
+<div class="code"><pre tabindex="0"><code><i class="c6">scripts</i>:
+  <i class="c6">setup</i>: <i class="c2">|</i>
+<i class="c3">    pnpm install</i></code></pre><button type="button" class="copy" data-copy aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15"/></svg></button></div>
+<p>The setup script runs in its own tab as soon as the workspace is ready.</p>
+<h2 id="clean-up">Clean up</h2>
+<p>Delete a workspace from its menu in the sidebar. That removes the folder and its branch. If there are changes you haven&#39;t committed, Ceruden asks first.</p>
+<h2 id="folders-that-aren-39-t-git">Folders that aren&#39;t git</h2>
+<p>You can add a plain folder too. Agents work directly in it, so there are no separate copies and no diffs against a branch.</p>
+
+          <nav class="steps" aria-label="More pages"><a class="prev" href="/docs/first-session"><span>Back</span><b>Your first agents</b></a><a class="next" href="/docs/switching"><span>Next</span><b>Bring existing worktrees</b></a></nav>
+          <p class="edit"><a href="https://github.com/eoinforker/ceruden/edit/main/cloud/apps/web/source" target="_blank" rel="noopener">Suggest a change</a><a href="https://github.com/eoinforker/ceruden/issues" target="_blank" rel="noopener">Report a problem</a></p>
+        </article>
+      </main>
+      <nav class="toc" aria-label="On this page"><b>On this page</b><a href="#create-one">Create one</a><a href="#carry-over-files-git-ignores">Carry over files git ignores</a><a href="#run-something-in-every-new-workspace">Run something in every new workspace</a><a href="#clean-up">Clean up</a><a href="#folders-that-aren-39-t-git">Folders that aren't git</a></nav>
+    </div>
+    <dialog class="search" data-search aria-label="Search the docs"><form method="dialog"><label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false" /></label><button value="close">Esc</button></form><div class="hits" role="listbox" aria-label="Results"></div></dialog>
+
+  </body>
+</html>

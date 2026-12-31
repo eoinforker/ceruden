@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "jsxImportSource": "ceruden",
+    "lib": ["ES2022", "DOM"],
+    "skipLibCheck": false
+  },
+  "files": [
+    "../../../resources/plugins/declarative/ceruden.d.ts",
+    "../../../resources/plugins/declarative/ceruden-components.d.ts",
+    "../../../resources/plugins/declarative/ceruden-components-layout.d.ts",
+    "../../../resources/plugins/declarative/ceruden-components-data.d.ts",
+    "src/panel.tsx"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "manifestVersion": 2,
+  "execution": "data",
+  "id": "material-icons",
+  "publisher": "eoinforker",
+  "name": "Material Icons",
+  "version": "1.0.0",
+  "description": "The colorful file icons most people already know, for hundreds of file and folder names.",
+  "license": "MIT",
+  "repository": "https://github.com/eoinforker/ceruden/tree/main/resources/plugins/launch/eoinforker.material-icons",
+  "homepage": "https://ceruden.com/plugins/material-icons/",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.webp",
+    "alt": "Files and folders in Material Icons"
+  },
+  "screenshots": [
+    {
+      "path": "images/files.webp",
+      "alt": "The file tree with Material Icons",
+      "caption": "Up close"
+    },
+    {
+      "path": "images/full.webp",
+      "alt": "Material Icons in the file tree",
+      "caption": "In the app"
+    }
+  ],
+  "engines": {
+    "ceruden": ">=1.4.246"
+  },
+  "contributes": {
+    "iconThemes": [
+      {
+        "id": "material",
+        "title": "Material Icons",
+        "path": "icons/theme.json"
+      }
+    ]
+  },
+  "capabilities": []
+}

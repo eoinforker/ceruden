@@ -1,0 +1,11 @@
+{
+  "extraKnownMarketplaces": {
+    "ceruden-agent-plugins": {
+      "source": { "source": "directory", "path": "./config/agent-plugins" }
+    }
+  },
+  "enabledPlugins": {
+    "ceruden-typescript@ceruden-agent-plugins": true,
+    "typescript-lsp@claude-plugins-official": false
+  }
+}

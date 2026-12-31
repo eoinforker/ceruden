@@ -1,0 +1,76 @@
+{
+  "manifestVersion": 2,
+  "execution": "data",
+  "id": "ayu",
+  "name": "Ayu",
+  "version": "1.0.0",
+  "description": "Bright orange on ink, mist or white.",
+  "license": "MIT",
+  "repository": "https://github.com/eoinforker/ceruden/tree/main/resources/plugins/directory/ayu",
+  "homepage": "https://ceruden.com/plugins/ayu/",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.webp",
+    "alt": "Code in Ayu Light, Mirage and Dark"
+  },
+  "screenshots": [
+    {
+      "path": "images/ayu-dark.webp",
+      "alt": "A code review in Ayu Dark",
+      "caption": "Ayu Dark",
+      "theme": "dark"
+    },
+    {
+      "path": "images/ayu-mirage.webp",
+      "alt": "A code review in Ayu Mirage",
+      "caption": "Ayu Mirage",
+      "theme": "dark"
+    },
+    {
+      "path": "images/ayu-light.webp",
+      "alt": "A code review in Ayu Light",
+      "caption": "Ayu Light",
+      "theme": "light"
+    }
+  ],
+  "engines": {
+    "ceruden": ">=1.4.246"
+  },
+  "contributes": {
+    "themes": [
+      {
+        "id": "ayu-dark",
+        "title": "Ayu Dark",
+        "path": "themes/ayu-dark.json"
+      },
+      {
+        "id": "ayu-mirage",
+        "title": "Ayu Mirage",
+        "path": "themes/ayu-mirage.json"
+      },
+      {
+        "id": "ayu-light",
+        "title": "Ayu Light",
+        "path": "themes/ayu-light.json"
+      }
+    ],
+    "terminalThemes": [
+      {
+        "id": "ayu-dark",
+        "title": "Ayu Dark",
+        "path": "terminal/ayu-dark.json"
+      },
+      {
+        "id": "ayu-mirage",
+        "title": "Ayu Mirage",
+        "path": "terminal/ayu-mirage.json"
+      },
+      {
+        "id": "ayu-light",
+        "title": "Ayu Light",
+        "path": "terminal/ayu-light.json"
+      }
+    ]
+  },
+  "capabilities": []
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ceruden-cloud-control-plane",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-24",
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false },
+    "traces": { "enabled": false }
+  },
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
+  "vars": {
+    "APP_BASE_URL": "https://cloud.ceruden.com",
+    "BOAT_API_BASE": "https://boat.dev/api/v1",
+    "SIZES": "small,default,large",
+    "BOAT_STARTS_PER_DAY": "924",
+    "MAY_SUBSCRIBE": ""
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "class_name": "CloudLedger",
+        "name": "LEDGER"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["Sandbox", "CloudLedger"]
+    },
+    {
+      "tag": "v2",
+      "deleted_classes": ["Sandbox"]
+    }
+  ]
+}

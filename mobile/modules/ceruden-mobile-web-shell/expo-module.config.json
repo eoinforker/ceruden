@@ -1,0 +1,9 @@
+{
+  "platforms": ["ios", "android"],
+  "ios": {
+    "modules": ["CerudenMobileWebShellModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.cerudenmobilewebshell.CerudenMobileWebShellModule"]
+  }
+}

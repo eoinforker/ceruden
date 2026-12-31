@@ -1,0 +1,40 @@
+{
+  "manifestVersion": 2,
+  "execution": "sandboxed-ui",
+  "id": "toolbox",
+  "name": "Toolbox",
+  "version": "1.0.0",
+  "description": "The small jobs you open ten tabs for: JSON, JWTs, Base64, URLs, IDs, timestamps and contrast. Nothing leaves your machine.",
+  "license": "MIT",
+  "repository": "https://github.com/eoinforker/ceruden/tree/main/resources/plugins/directory/toolbox",
+  "homepage": "https://ceruden.com/plugins/toolbox/",
+  "icon": "images/icon.png",
+  "screenshots": [
+    {
+      "path": "images/json.webp",
+      "alt": "A pasted line of JSON, formatted in the Toolbox panel",
+      "caption": "Up close"
+    },
+    {
+      "path": "images/full.webp",
+      "alt": "The Toolbox panel beside an open file",
+      "caption": "In the app"
+    }
+  ],
+  "engines": {
+    "ceruden": ">=1.4.248"
+  },
+  "pluginApi": 1,
+  "contributes": {
+    "panels": [
+      {
+        "id": "toolbox",
+        "title": "Toolbox",
+        "icon": "wrench",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ]
+  },
+  "capabilities": []
+}

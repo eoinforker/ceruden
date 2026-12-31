@@ -1,0 +1,44 @@
+{
+  "manifestVersion": 2,
+  "execution": "data",
+  "id": "tokyo-night",
+  "name": "Tokyo Night",
+  "version": "1.0.0",
+  "description": "Deep blue with neon accents, for late hours.",
+  "license": "MIT",
+  "repository": "https://github.com/eoinforker/ceruden/tree/main/resources/plugins/directory/tokyo-night",
+  "homepage": "https://ceruden.com/plugins/tokyo-night/",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.webp",
+    "alt": "Code in Tokyo Night"
+  },
+  "screenshots": [
+    {
+      "path": "images/tokyo-night.webp",
+      "alt": "A code review in Tokyo Night",
+      "caption": "Tokyo Night",
+      "theme": "dark"
+    }
+  ],
+  "engines": {
+    "ceruden": ">=1.4.246"
+  },
+  "contributes": {
+    "themes": [
+      {
+        "id": "tokyo-night",
+        "title": "Tokyo Night",
+        "path": "themes/tokyo-night.json"
+      }
+    ],
+    "terminalThemes": [
+      {
+        "id": "tokyo-night",
+        "title": "Tokyo Night",
+        "path": "terminal/tokyo-night.json"
+      }
+    ]
+  },
+  "capabilities": []
+}

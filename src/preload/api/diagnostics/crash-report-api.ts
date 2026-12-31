@@ -1,0 +1,46 @@
+import type {
+  CrashReportBreadcrumbData,
+  CrashReportCopyDiagnosticsArgs,
+  CrashReportRecord,
+  CrashReportSubmitArgs,
+  CrashReportSubmitResult,
+  ReactErrorBoundaryReportArgs,
+  ReactErrorBoundaryReportResult
+} from '../../../shared/crash-reporting/crash-reporting'
+import type {
+  FeedbackSubmitArgs,
+  FeedbackSubmitResult
+} from '../../../shared/feedback/feedback-submit-contract'
+import type { CrashOpsDiagnosticsSummary } from '../../../shared/crash-ops/crash-diagnostics-format'
+import type { RendererHeapStatistics } from '../../../shared/crash-reporting/renderer-heap-statistics'
+import type { RendererProcessMemory } from '../../../shared/crash-reporting/renderer-process-memory'
+
+export type CrashOpsUploadResponse =
+  | { ok: true; status: number }
+  | {
+      ok: false
+      status: number | null
+      reason: 'disabled' | 'not_configured' | 'network_error' | 'http_error' | 'no_report'
+    }
+
+export type CrashReportsApi = {
+  getLatestPending: () => Promise<CrashReportRecord | null>
+  getLatestReport: () => Promise<CrashReportRecord | null>
+  dismiss: (args: { reportId: string }) => Promise<CrashReportRecord | null>
+  recordRendererError: (
+    args: ReactErrorBoundaryReportArgs
+  ) => Promise<ReactErrorBoundaryReportResult>
+  recordBreadcrumb: (args: { name: string; data?: CrashReportBreadcrumbData }) => void
+  submit: (args: CrashReportSubmitArgs) => Promise<CrashReportSubmitResult>
+  copyLatestDiagnostics: (
+    args?: CrashReportCopyDiagnosticsArgs
+  ) => Promise<{ ok: true } | { ok: false; error: string }>
+  getCrashOpsSummary?: () => Promise<CrashOpsDiagnosticsSummary>
+  uploadLatestCrashOps?: () => Promise<CrashOpsUploadResponse>
+  readHeapStatistics: () => RendererHeapStatistics | null
+  readProcessMemory?: () => Promise<RendererProcessMemory | null>
+}
+
+export type FeedbackApi = {
+  submit: (args: FeedbackSubmitArgs) => Promise<FeedbackSubmitResult>
+}

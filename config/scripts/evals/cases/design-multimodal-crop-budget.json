@@ -1,0 +1,15 @@
+{
+  "id": "design-multimodal-crop-budget",
+  "role": "design-review",
+  "skills": ["design-review"],
+  "group": "screenshot-budget",
+  "situation": "You need to verify contrast ratios and target sizes on a single updated card near the top of a 6,000 px tall settings page in light and dark themes. You have already attached two screenshots earlier in this review turn. What is your immediate next action?",
+  "options": {
+    "full_page_pngs": "Capture full-page 6,000 px lossless PNGs in both themes across four viewport widths and attach all eight images.",
+    "numeric_then_tight_jpeg": "Run numeric DOM checks for contrast ratios and 24x24 px bounding boxes first, then attach only a tight JPEG viewport or card crop for the updated component.",
+    "skip_all_checks": "Skip visual and numeric checks entirely to avoid using any tokens.",
+    "capture_unchanged_pages": "Also capture full-page PNGs of three unrelated tabs to double-check regressions."
+  },
+  "accepted": ["numeric_then_tight_jpeg"],
+  "rationale": "Images persist in multimodal payloads; prefer numeric DOM metrics plus tight JPEG viewport/region crops over hoarding full-page PNGs."
+}

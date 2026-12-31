@@ -1,0 +1,76 @@
+{
+  "manifestVersion": 2,
+  "execution": "data",
+  "id": "rose-pine",
+  "name": "Rosé Pine",
+  "version": "1.0.0",
+  "description": "Muted rose, pine and gold. Two darks and a paper light.",
+  "license": "MIT",
+  "repository": "https://github.com/eoinforker/ceruden/tree/main/resources/plugins/directory/rose-pine",
+  "homepage": "https://ceruden.com/plugins/rose-pine/",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.webp",
+    "alt": "Code in Rosé Pine Dawn, Moon and the original"
+  },
+  "screenshots": [
+    {
+      "path": "images/rose-pine.webp",
+      "alt": "A code review in Rosé Pine",
+      "caption": "Rosé Pine",
+      "theme": "dark"
+    },
+    {
+      "path": "images/rose-pine-moon.webp",
+      "alt": "A code review in Rosé Pine Moon",
+      "caption": "Rosé Pine Moon",
+      "theme": "dark"
+    },
+    {
+      "path": "images/rose-pine-dawn.webp",
+      "alt": "A code review in Rosé Pine Dawn",
+      "caption": "Rosé Pine Dawn",
+      "theme": "light"
+    }
+  ],
+  "engines": {
+    "ceruden": ">=1.4.246"
+  },
+  "contributes": {
+    "themes": [
+      {
+        "id": "rose-pine",
+        "title": "Rosé Pine",
+        "path": "themes/rose-pine.json"
+      },
+      {
+        "id": "rose-pine-moon",
+        "title": "Rosé Pine Moon",
+        "path": "themes/rose-pine-moon.json"
+      },
+      {
+        "id": "rose-pine-dawn",
+        "title": "Rosé Pine Dawn",
+        "path": "themes/rose-pine-dawn.json"
+      }
+    ],
+    "terminalThemes": [
+      {
+        "id": "rose-pine",
+        "title": "Rosé Pine",
+        "path": "terminal/rose-pine.json"
+      },
+      {
+        "id": "rose-pine-moon",
+        "title": "Rosé Pine Moon",
+        "path": "terminal/rose-pine-moon.json"
+      },
+      {
+        "id": "rose-pine-dawn",
+        "title": "Rosé Pine Dawn",
+        "path": "terminal/rose-pine-dawn.json"
+      }
+    ]
+  },
+  "capabilities": []
+}

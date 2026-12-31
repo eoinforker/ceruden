@@ -1,0 +1,65 @@
+{
+  "manifestVersion": 2,
+  "id": "ceruden-vscode-default-themes",
+  "publisher": "eoinforker",
+  "name": "VS Code Default Themes for Ceruden",
+  "version": "1.0.0",
+  "execution": "data",
+  "description": "Unofficial ports of VS Code's default color themes: Dark Modern, Light Modern, Dark+ and Light+.",
+  "license": "MIT",
+  "repository": "https://github.com/eoinforker/ceruden/tree/main/resources/plugins/launch/eoinforker.ceruden-vscode-default-themes",
+  "engines": {
+    "ceruden": ">=1.4.246"
+  },
+  "cover": {
+    "path": "images/cover.webp",
+    "alt": "Code in VS Code Light Modern and Dark Modern"
+  },
+  "screenshots": [
+    {
+      "path": "images/vs-code-dark-modern.webp",
+      "alt": "A code review in VS Code Dark Modern",
+      "caption": "VS Code Dark Modern"
+    },
+    {
+      "path": "images/vs-code-light-modern.webp",
+      "alt": "A code review in VS Code Light Modern",
+      "caption": "VS Code Light Modern"
+    },
+    {
+      "path": "images/vs-code-dark.webp",
+      "alt": "A code review in VS Code Dark+",
+      "caption": "VS Code Dark+"
+    },
+    {
+      "path": "images/vs-code-light.webp",
+      "alt": "A code review in VS Code Light+",
+      "caption": "VS Code Light+"
+    }
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "id": "vs-code-dark",
+        "title": "VS Code Dark+",
+        "path": "themes/vs-code-dark.json"
+      },
+      {
+        "id": "vs-code-dark-modern",
+        "title": "VS Code Dark Modern",
+        "path": "themes/vs-code-dark-modern.json"
+      },
+      {
+        "id": "vs-code-light",
+        "title": "VS Code Light+",
+        "path": "themes/vs-code-light.json"
+      },
+      {
+        "id": "vs-code-light-modern",
+        "title": "VS Code Light Modern",
+        "path": "themes/vs-code-light-modern.json"
+      }
+    ]
+  },
+  "capabilities": []
+}

@@ -1,0 +1,60 @@
+{
+  "manifestVersion": 2,
+  "execution": "data",
+  "id": "cerulean",
+  "name": "Cerulean",
+  "version": "1.0.0",
+  "description": "Our own colors: the night of ceruden.com and a warm paper light, with an ember for errors.",
+  "license": "MIT",
+  "repository": "https://github.com/eoinforker/ceruden/tree/main/resources/plugins/directory/cerulean",
+  "homepage": "https://ceruden.com/plugins/cerulean/",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.webp",
+    "alt": "Code in Cerulean Paper and Night"
+  },
+  "screenshots": [
+    {
+      "path": "images/cerulean-night.webp",
+      "alt": "A code review in Cerulean Night",
+      "caption": "Cerulean Night",
+      "theme": "dark"
+    },
+    {
+      "path": "images/cerulean-paper.webp",
+      "alt": "A code review in Cerulean Paper",
+      "caption": "Cerulean Paper",
+      "theme": "light"
+    }
+  ],
+  "engines": {
+    "ceruden": ">=1.4.246"
+  },
+  "contributes": {
+    "themes": [
+      {
+        "id": "cerulean-night",
+        "title": "Cerulean Night",
+        "path": "themes/cerulean-night.json"
+      },
+      {
+        "id": "cerulean-paper",
+        "title": "Cerulean Paper",
+        "path": "themes/cerulean-paper.json"
+      }
+    ],
+    "terminalThemes": [
+      {
+        "id": "cerulean-night",
+        "title": "Cerulean Night",
+        "path": "terminal/cerulean-night.json"
+      },
+      {
+        "id": "cerulean-paper",
+        "title": "Cerulean Paper",
+        "path": "terminal/cerulean-paper.json"
+      }
+    ]
+  },
+  "capabilities": []
+}

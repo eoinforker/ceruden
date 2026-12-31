@@ -1,0 +1,28 @@
+---
+title: Install Ceruden Mobile on Android
+description: Ceruden Mobile for Android isn't on Google Play and has no APK download yet. Build it from source and install it on your phone.
+---
+
+Ceruden Mobile isn't on Google Play and there is no APK to download yet. Until there is, build it from source and install it over USB. If you find a Ceruden app in a store today, it isn't ours.
+
+## Build and install it
+
+You need Node 24, pnpm and Android Studio.
+
+1. On your phone, turn on **Developer options → USB debugging** and plug it into your computer.
+1. Get the code and install it on the phone:
+
+   ```bash
+   git clone https://github.com/eoinforker/ceruden.git
+   cd ceruden/mobile
+   pnpm install
+   pnpm expo run:android --device
+   ```
+
+1. On your computer, open **Settings → Mobile** in Ceruden and show the pairing code. In the phone app, choose **Pair** and scan it. Your phone and computer need to be on the same Wi-Fi or the same tailnet.
+
+See [Mobile companion](/docs/mobile) for what the app can do.
+
+## Samsung Galaxy: Auto Blocker
+
+If **Auto Blocker** stops the install, open **Settings → Security and privacy → Auto Blocker** on the phone, turn it off while you install Ceruden, then turn it back on. Leave Play Protect on.

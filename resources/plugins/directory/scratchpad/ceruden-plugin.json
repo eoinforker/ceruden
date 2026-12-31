@@ -1,0 +1,40 @@
+{
+  "manifestVersion": 2,
+  "execution": "sandboxed-ui",
+  "id": "scratchpad",
+  "name": "Scratchpad",
+  "version": "1.0.0",
+  "description": "A note and a checklist that belong to the workspace you are in. Switch branch and it switches with you.",
+  "license": "MIT",
+  "repository": "https://github.com/eoinforker/ceruden/tree/main/resources/plugins/directory/scratchpad",
+  "homepage": "https://ceruden.com/plugins/scratchpad/",
+  "icon": "images/icon.png",
+  "screenshots": [
+    {
+      "path": "images/note.webp",
+      "alt": "A note and a checklist for the current workspace",
+      "caption": "Up close"
+    },
+    {
+      "path": "images/full.webp",
+      "alt": "The Scratchpad panel beside an open file",
+      "caption": "In the app"
+    }
+  ],
+  "engines": {
+    "ceruden": ">=1.4.248"
+  },
+  "pluginApi": 1,
+  "contributes": {
+    "panels": [
+      {
+        "id": "scratchpad",
+        "title": "Scratchpad",
+        "icon": "file-text",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ]
+  },
+  "capabilities": []
+}

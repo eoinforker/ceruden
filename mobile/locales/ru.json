@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Разрешите Ceruden использовать камеру для сканирования QR-кодов.",
+    "NSLocalNetworkUsageDescription": "Ceruden подключается к настольному приложению в вашей локальной сети.",
+    "NSMicrophoneUsageDescription": "Разрешите Ceruden использовать микрофон для голосовой диктовки. Речь распознаётся на этом телефоне или на связанном компьютере.",
+    "NSPhotoLibraryAddUsageDescription": "Разрешите Ceruden сохранять изображения из ваших сессий в Фото.",
+    "NSPhotoLibraryUsageDescription": "Разрешите Ceruden прикреплять фотографии из медиатеки к сессии терминала на связанном компьютере."
+  }
+}

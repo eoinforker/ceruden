@@ -1,0 +1,94 @@
+name: One app speed practice
+
+# Rehearses a public speed suite with Ceruden opening in its fast window, and the plain agent on the same Mac to scale by.
+# Its figures are never published. It uses the newest build "One app on a Mac" kept, from this branch when there is one.
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - .github/workflows/one-app-practice.yml
+      - config/scripts/performance/speed-practice/*one-app*
+      - config/scripts/performance/speed-practice/adapt-suite.mjs
+      - config/scripts/performance/speed-practice/compare-figures.mjs
+      - config/scripts/performance/speed-practice/count-tokens.ts
+      - config/scripts/performance/speed-practice/suite-places.mjs
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: Run id of the "One app on a Mac" build to test, or empty for the newest
+        required: false
+
+concurrency:
+  group: one-app-practice-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  practice:
+    runs-on: macos-15
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Install the one-app build
+        timeout-minutes: 10
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN: ${{ inputs.build_run }}
+        run: bash config/scripts/performance/speed-practice/install-one-app.sh "$BUILD_RUN"
+
+      - name: Ready the Mac
+        timeout-minutes: 15
+        run: |
+          bash config/scripts/performance/speed-practice/prepare-mac.sh "$HOME/ceruden-speed/suite"
+          brew install -q --cask ghostty
+          # Nobody is here to answer macOS when it asks about a downloaded app.
+          xattr -dr com.apple.quarantine /Applications/Ghostty.app
+          # The suite's window is as tall as the screen without the Dock.
+          defaults write com.apple.dock autohide -bool true
+          killall Dock
+          # On this small screen the suite reads "m" as "ffl" in Ghostty's own font, and never sees what it typed.
+          mkdir -p "$HOME/.config/ghostty"
+          printf 'font-family = Menlo\nfont-size = 14\n' > "$HOME/.config/ghostty/config"
+
+      - name: Rehearse
+        timeout-minutes: 140
+        run: |
+          home="$HOME/ceruden-speed"
+          bash config/scripts/performance/speed-practice/own-mac.sh --rented --one-app
+          sleep 45 && screencapture -x "$home/start.png"
+          [ -f "$home/log.txt" ]
+          tail -f "$home/log.txt" & until [ -f "$HOME/Desktop/ceruden-speed.zip" ]; do sleep 5; done
+          tee -a "$GITHUB_STEP_SUMMARY" < "$home/table.md"
+          jq -e 'map(select(.ours == null or .here == null) | .key) | if . == [] then true else "Missing: \(join(", "))" | halt_error end' "$home/table.json"
+
+      - name: Picture the screen
+        if: always()
+        run: screencapture -x "$HOME/ceruden-speed/screen.png"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: one-app-practice
+          path: |
+            ~/Desktop/ceruden-speed.zip
+            ~/ceruden-speed/log.txt
+            ~/ceruden-speed/table.md
+            ~/ceruden-speed/table.json
+            ~/ceruden-speed/pictures
+            ~/ceruden-speed/*.png
+            ~/ceruden-speed/suite/results/**/*.png
+            ~/ceruden-speed/suite/results/**/rows.jsonl
+            ~/ceruden-speed/suite/results/**/A1/**/*.json
+            ~/ceruden-speed/suite/results/**/A11/**/*.json
+            ~/Library/Application Support/ceruden/logs/chat-window-engine.log
+          if-no-files-found: ignore

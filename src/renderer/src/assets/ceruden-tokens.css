@@ -1,0 +1,945 @@
+/*
+ * Ceruden motion, elevation, hairline, atmosphere-swatch, scroll-fade, and
+ * Split Atelier design tokens.
+ *
+ * Adapted from:
+ * - raphaelsalaja/pond (MIT, Copyright (c) 2026 Raphael Salaja): zero-JS
+ *   physics-computed CSS linear() springs, layered oklch elevation shadows,
+ *   --ceruden-gloss, and [data-ceruden-scroll-fade] edge-fade masks.
+ * - bflycomputer/pond-interface (BSD-3-Clause, Copyright (c) 2026 Butterfly
+ *   Interaction Inc.): Motion.qml easing curve, PanelBorder.qml fading
+ *   top-edge hairline, and Hazel/North palette cues.
+ *
+ * See resources/licenses/ for third-party license notices.
+ *
+ * Intentionally avoids :has() on root/shell containers, universal sibling
+ * combinators (* + *, * ~ *), and [attr] * rules so check-has-restyle-scope
+ * stays clean.
+ */
+
+@property --scroll-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --scroll-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+:root {
+  --ceruden-border-width: 1px;
+
+  /* Motion durations & easings (adapted from @pond/theme motion.css + pond-interface Motion.qml). */
+  --ceruden-duration-fast: 80ms;
+  --ceruden-duration-snap: 150ms;
+  --ceruden-duration-medium: 200ms;
+  --ceruden-duration-emphasized: 250ms;
+  --ceruden-duration-pond: 300ms;
+  --ceruden-duration-slow: 350ms;
+  /* Damped spring (350ms response, 0.2 bounce): ~1.5% overshoot, settles at 517ms. */
+  --ceruden-duration-spring: 517ms;
+  /* Critically damped spring (270ms response): no overshoot, settles at 390ms. */
+  --ceruden-duration-glide: 390ms;
+  /* Damped spring (300ms response, 0.45 bounce): ~12.6% overshoot, settles at 544ms. */
+  --ceruden-duration-bounce: 544ms;
+  --ceruden-duration-menu-open: 390ms;
+  --ceruden-duration-menu-open-opacity: 52ms;
+  --ceruden-duration-menu-close: 149ms;
+
+  --ceruden-ease-standard: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ceruden-ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+  --ceruden-ease-decelerate: cubic-bezier(0.165, 0.84, 0.44, 1);
+  --ceruden-ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
+  --ceruden-ease-pond: cubic-bezier(0.2, 0, 0, 1);
+  --ceruden-ease-spring: linear(
+    0,
+    0.0381,
+    0.1296,
+    0.2478,
+    0.3741,
+    0.4965,
+    0.6079,
+    0.7046,
+    0.7854,
+    0.8506,
+    0.9015,
+    0.9401,
+    0.9682,
+    0.9878,
+    1.0009,
+    1.0089,
+    1.0132,
+    1.015,
+    1.015,
+    1.014,
+    1.0123,
+    1.0105,
+    1.0086,
+    1.0068,
+    1.0052,
+    1.0038,
+    1.0027,
+    1.0019,
+    1.0012,
+    1.0007,
+    1.0003,
+    1
+  );
+  --ceruden-ease-glide: linear(
+    0,
+    0.0765,
+    0.2303,
+    0.3948,
+    0.5417,
+    0.6619,
+    0.7554,
+    0.8257,
+    0.8773,
+    0.9144,
+    0.9408,
+    0.9593,
+    0.9722,
+    0.9811,
+    0.9872,
+    0.9914,
+    0.9942,
+    0.9961,
+    0.9974,
+    0.9983,
+    1
+  );
+  --ceruden-ease-bounce: linear(
+    0,
+    0.0444,
+    0.1559,
+    0.3054,
+    0.4692,
+    0.6294,
+    0.7736,
+    0.8944,
+    0.9885,
+    1.0559,
+    1.0988,
+    1.1208,
+    1.1262,
+    1.1195,
+    1.1047,
+    1.0854,
+    1.0647,
+    1.0446,
+    1.0267,
+    1.0118,
+    1.0003,
+    0.9922,
+    0.9871,
+    0.9846,
+    0.9841,
+    0.9851,
+    0.987,
+    0.9895,
+    0.9921,
+    0.9946,
+    0.9969,
+    0.9987,
+    1.0001,
+    1.0011,
+    1.0017,
+    1.002,
+    1
+  );
+  --ceruden-ease-menu-open: linear(
+    0,
+    0.0522,
+    0.1573,
+    0.2728,
+    0.3818,
+    0.4786,
+    0.562,
+    0.6329,
+    0.6927,
+    0.7429,
+    0.785,
+    0.8202,
+    0.8497,
+    0.8744,
+    0.895,
+    0.9122,
+    0.9266,
+    0.9386,
+    0.9487,
+    0.9571,
+    0.9642,
+    0.97,
+    0.9749,
+    0.9791,
+    0.9825,
+    0.9854,
+    0.9878,
+    0.9898,
+    0.9915,
+    0.9929,
+    0.994,
+    0.995,
+    0.9958,
+    0.9965,
+    0.9971,
+    0.9976,
+    0.998,
+    0.9983,
+    0.9986,
+    0.9988,
+    1
+  );
+  --ceruden-ease-menu-open-opacity: linear(
+    0,
+    0.0024,
+    0.0091,
+    0.0197,
+    0.0336,
+    0.0505,
+    0.0698,
+    0.0913,
+    0.1147,
+    0.1396,
+    0.1659,
+    0.1933,
+    0.2215,
+    0.2505,
+    0.2801,
+    0.3102,
+    0.3405,
+    0.371,
+    0.4017,
+    0.4324,
+    0.463,
+    0.4935,
+    0.5239,
+    0.554,
+    0.5838,
+    0.6134,
+    0.6426,
+    0.6714,
+    0.6999,
+    0.728,
+    0.7556,
+    0.7828,
+    0.8096,
+    0.8359,
+    0.8617,
+    0.8871,
+    0.912,
+    0.9364,
+    0.9604,
+    0.9839,
+    1
+  );
+  --ceruden-ease-menu-close: linear(
+    0,
+    0.0153,
+    0.0543,
+    0.1085,
+    0.1716,
+    0.239,
+    0.3074,
+    0.3745,
+    0.4388,
+    0.4993,
+    0.5555,
+    0.607,
+    0.6539,
+    0.6962,
+    0.7341,
+    0.7679,
+    0.7978,
+    0.8243,
+    0.8477,
+    0.8682,
+    0.8861,
+    0.9017,
+    0.9153,
+    0.9271,
+    0.9374,
+    0.9463,
+    0.9539,
+    0.9605,
+    0.9662,
+    0.9711,
+    0.9753,
+    0.9789,
+    0.982,
+    0.9847,
+    0.987,
+    0.9889,
+    0.9906,
+    0.992,
+    0.9932,
+    0.9942,
+    1
+  );
+  --ceruden-ease-menu-close-opacity: linear(
+    0,
+    0,
+    0.111,
+    0.2141,
+    0.3078,
+    0.3923,
+    0.4681,
+    0.5357,
+    0.5957,
+    0.6487,
+    0.6954,
+    0.7363,
+    0.7721,
+    0.8034,
+    0.8306,
+    0.8543,
+    0.8748,
+    0.8925,
+    0.9078,
+    0.9211,
+    0.9324,
+    0.9422,
+    0.9507,
+    0.9579,
+    0.9641,
+    0.9694,
+    0.9739,
+    0.9778,
+    0.9811,
+    0.984,
+    0.9864,
+    0.9884,
+    1
+  );
+
+  /* Layered oklch elevation shadows — light (adapted from @pond/theme shadow.css). */
+  --ceruden-shadow-color: oklch(0 0 0 / 0.205);
+  --ceruden-gloss: linear-gradient(oklch(1 0 0 / 0.14), oklch(1 0 0 / 0));
+
+  --ceruden-shadow-border-light:
+    0 0 0 var(--ceruden-border-width) rgb(38 32 20 / 0.09), 0 3px 6px -2px oklch(0 0 0 / 0.02),
+    0 1px 1px oklch(0 0 0 / 0.04);
+  --ceruden-shadow-low-light: 0 3px 6px -2px oklch(0 0 0 / 0.02), 0 1px 1px 0 oklch(0 0 0 / 0.04);
+  --ceruden-shadow-raised-light:
+    0 0 0 0.5px rgb(34 28 16 / 0.08), 0 1px 1px -1px oklch(0 0 0 / 0.1),
+    0 2px 4px -1px oklch(0 0 0 / 0.05);
+  --ceruden-shadow-control-light:
+    inset 0 1px oklch(1 0 0 / 0.53), inset 0 0 1px 1px oklch(1 0 0 / 0.53),
+    0 0.5px 1px oklch(0 0 0 / 0.094), 0 0 1px oklch(0 0 0 / 0.067),
+    0 0 4px -1px oklch(0 0 0 / 0.067);
+  --ceruden-shadow-button-light:
+    inset 0 1px 1px oklch(1 0 0 / 0.16), 0 2px 3px oklch(0.2 0.04 155 / 0.24),
+    0 1px 1px oklch(0 0 0 / 0.2);
+  --ceruden-shadow-menu-light:
+    0 6px 18px 0 oklch(0 0 0 / 0.02), 0 3px 9px 0 oklch(0 0 0 / 0.04),
+    0 1px 1px 0 oklch(0 0 0 / 0.04);
+  --ceruden-shadow-overlay-light:
+    0 0 0 0.5px rgb(34 28 16 / 0.1), 0 2px 3px -2px oklch(0 0 0 / 0.06),
+    0 8px 24px -6px oklch(0 0 0 / 0.14), 0 16px 32px -12px oklch(0 0 0 / 0.09);
+  --ceruden-shadow-dialog-light:
+    0 0 0 var(--ceruden-border-width) rgb(38 32 20 / 0.09), 0 0 3px oklch(0 0 0 / 0.12),
+    0 16px 24px oklch(0 0 0 / 0.06);
+
+  --ceruden-shadow-border: var(--ceruden-shadow-border-light);
+  --ceruden-shadow-low: var(--ceruden-shadow-low-light);
+  --ceruden-shadow-raised: var(--ceruden-shadow-raised-light);
+  --ceruden-shadow-control: var(--ceruden-shadow-control-light);
+  --ceruden-shadow-button: var(--ceruden-shadow-button-light);
+  --ceruden-shadow-menu: var(--ceruden-shadow-menu-light);
+  --ceruden-shadow-overlay: var(--ceruden-shadow-overlay-light);
+  --ceruden-shadow-dialog: var(--ceruden-shadow-dialog-light);
+
+  --ceruden-sheet-shadow:
+    0 0 0 0.5px rgb(34 28 16 / 0.07), 0 1px 2px oklch(0 0 0 / 0.04),
+    0 10px 28px -12px oklch(0 0 0 / 0.08);
+  --ceruden-top-hairline: linear-gradient(to bottom, rgb(255 255 255 / 0.88), rgb(255 255 255 / 0));
+
+  /* Whisper-subtle click-through dimming veil for unfocused split panes. */
+  --ceruden-unfocused-veil-opacity: 0.32;
+  --ceruden-unfocused-veil-tint: #f5f2ec;
+
+  /* Calm light-mode surfaces, frosted sidebar tint, hairlines, checkpoint pills & Cite chips. */
+  --ceruden-calm-canvas: #ffffff;
+  --ceruden-calm-sidebar-tint: rgb(246 244 240 / 0.84);
+  --ceruden-calm-sidebar-backdrop: blur(16px) saturate(135%);
+  --ceruden-calm-hairline: rgb(22 20 15 / 0.08);
+  --ceruden-calm-card-surface: #ffffff;
+  --ceruden-calm-card-hover: #faf9f6;
+
+  --ceruden-pill-needs-you-bg: rgb(217 119 6 / 0.11);
+  --ceruden-pill-needs-you-fg: #9a4a0c;
+  --ceruden-pill-needs-you-border: rgb(217 119 6 / 0.24);
+
+  --ceruden-pill-to-verify-bg: rgb(10 100 150 / 0.1);
+  --ceruden-pill-to-verify-fg: #0a5885;
+  --ceruden-pill-to-verify-border: rgb(10 100 150 / 0.22);
+
+  --ceruden-pill-in-progress-bg: rgb(19 104 63 / 0.1);
+  --ceruden-pill-in-progress-fg: #0f5a36;
+  --ceruden-pill-in-progress-border: rgb(19 104 63 / 0.22);
+
+  --ceruden-pill-queued-bg: rgb(38 32 20 / 0.055);
+  --ceruden-pill-queued-fg: #575146;
+  --ceruden-pill-queued-border: rgb(38 32 20 / 0.11);
+
+  --ceruden-pill-done-bg: rgb(22 163 74 / 0.1);
+  --ceruden-pill-done-fg: #156235;
+  --ceruden-pill-done-border: rgb(22 163 74 / 0.22);
+
+  --ceruden-cite-chip-bg: rgb(10 100 150 / 0.08);
+  --ceruden-cite-chip-fg: #0a5580;
+  --ceruden-cite-chip-border: rgb(10 100 150 / 0.2);
+}
+
+/* Dark surfaces move edges inside and deepen contact/drop layers. */
+.dark {
+  --ceruden-shadow-color: oklch(0 0 0 / 0.36);
+
+  --ceruden-shadow-border: 0 0 0 var(--ceruden-border-width) var(--border);
+  --ceruden-shadow-low: 0 0.5px 1px 1px oklch(0 0 0 / 0.3);
+  --ceruden-shadow-raised:
+    inset 0 0.5px 0
+      color-mix(in srgb, var(--floating-border, var(--floating-border-default)) 55%, transparent),
+    0 1px 2px oklch(0 0 0 / 0.36);
+  --ceruden-shadow-control:
+    inset 0 0 0 var(--ceruden-border-width) var(--border), 0 0.5px 1px oklch(0 0 0 / 0.3);
+  --ceruden-shadow-button: inset 0 1px 1px oklch(1 0 0 / 0.24), 0 1px 2px oklch(0 0 0 / 0.4);
+  --ceruden-shadow-menu:
+    0 3px 8px 0 oklch(0 0 0 / 0.125), 0 2px 5px 0 oklch(0 0 0 / 0.125),
+    0 1px 1px 0 oklch(0 0 0 / 0.125);
+  --ceruden-shadow-overlay:
+    inset 0 0.5px 0 var(--floating-border, var(--floating-border-default)),
+    0 0 0 0.5px
+      color-mix(in srgb, var(--floating-border, var(--floating-border-default)) 64%, transparent),
+    0 6px 18px -4px oklch(0 0 0 / 0.48), 0 18px 38px -10px oklch(0 0 0 / 0.62);
+  --ceruden-shadow-dialog:
+    inset 0 0 0 var(--ceruden-border-width) var(--border), inset 0 0 4px oklch(1 0 0 / 0.05),
+    0 0 3px oklch(0 0 0 / 0.12), 0 16px 24px oklch(0 0 0 / 0.06);
+
+  --ceruden-sheet-shadow: 0 0 0 0.5px var(--border), 0 14px 36px -14px oklch(0 0 0 / 0.55);
+  --ceruden-top-hairline: linear-gradient(
+    to bottom,
+    var(--floating-border, var(--floating-border-default)),
+    transparent
+  );
+  --ceruden-unfocused-veil-opacity: 0.14;
+  --ceruden-unfocused-veil-tint: oklch(0 0 0);
+
+  --ceruden-calm-canvas: var(--background);
+  --ceruden-calm-sidebar-tint: rgb(18 24 30 / 0.84);
+  --ceruden-calm-sidebar-backdrop: blur(16px) saturate(125%);
+  --ceruden-calm-hairline: rgb(167 206 232 / 0.1);
+  --ceruden-calm-card-surface: var(--card);
+  --ceruden-calm-card-hover: var(--accent);
+
+  --ceruden-pill-needs-you-bg: rgb(240 158 101 / 0.16);
+  --ceruden-pill-needs-you-fg: #f6b586;
+  --ceruden-pill-needs-you-border: rgb(240 158 101 / 0.32);
+
+  --ceruden-pill-to-verify-bg: rgb(103 198 255 / 0.14);
+  --ceruden-pill-to-verify-fg: #8fd4ff;
+  --ceruden-pill-to-verify-border: rgb(103 198 255 / 0.3);
+
+  --ceruden-pill-in-progress-bg: rgb(74 222 128 / 0.14);
+  --ceruden-pill-in-progress-fg: #86efac;
+  --ceruden-pill-in-progress-border: rgb(74 222 128 / 0.28);
+
+  --ceruden-pill-queued-bg: rgb(167 206 232 / 0.1);
+  --ceruden-pill-queued-fg: #b8c4cc;
+  --ceruden-pill-queued-border: rgb(167 206 232 / 0.2);
+
+  --ceruden-pill-done-bg: rgb(74 222 128 / 0.12);
+  --ceruden-pill-done-fg: #86efac;
+  --ceruden-pill-done-border: rgb(74 222 128 / 0.24);
+
+  --ceruden-cite-chip-bg: rgb(103 198 255 / 0.14);
+  --ceruden-cite-chip-fg: #9bd9ff;
+  --ceruden-cite-chip-border: rgb(103 198 255 / 0.3);
+}
+
+/* Fading top-edge hairline adapted from pond-interface PanelBorder.qml. */
+@layer components {
+  .ceruden-calm-drawer-surface {
+    background-color: var(--ceruden-calm-sidebar-tint);
+    backdrop-filter: var(--ceruden-calm-sidebar-backdrop);
+  }
+
+  :root[data-reduce-effects] .ceruden-calm-drawer-surface {
+    background-color: var(--sidebar);
+    backdrop-filter: none;
+  }
+
+  .ceruden-calm-card {
+    background-color: var(--ceruden-calm-card-surface);
+    border-color: var(--ceruden-calm-hairline);
+    box-shadow: var(--ceruden-shadow-low);
+  }
+
+  .ceruden-calm-card:hover {
+    background-color: var(--ceruden-calm-card-hover);
+  }
+
+  .ceruden-pill-needs-you {
+    background-color: var(--ceruden-pill-needs-you-bg);
+    color: var(--ceruden-pill-needs-you-fg);
+    border-color: var(--ceruden-pill-needs-you-border);
+  }
+
+  .ceruden-pill-to-verify {
+    background-color: var(--ceruden-pill-to-verify-bg);
+    color: var(--ceruden-pill-to-verify-fg);
+    border-color: var(--ceruden-pill-to-verify-border);
+  }
+
+  .ceruden-pill-in-progress {
+    background-color: var(--ceruden-pill-in-progress-bg);
+    color: var(--ceruden-pill-in-progress-fg);
+    border-color: var(--ceruden-pill-in-progress-border);
+  }
+
+  .ceruden-pill-queued {
+    background-color: var(--ceruden-pill-queued-bg);
+    color: var(--ceruden-pill-queued-fg);
+    border-color: var(--ceruden-pill-queued-border);
+  }
+
+  .ceruden-pill-done {
+    background-color: var(--ceruden-pill-done-bg);
+    color: var(--ceruden-pill-done-fg);
+    border-color: var(--ceruden-pill-done-border);
+  }
+
+  .ceruden-cite-chip {
+    background-color: var(--ceruden-cite-chip-bg);
+    color: var(--ceruden-cite-chip-fg);
+    border-color: var(--ceruden-cite-chip-border);
+  }
+
+  .ceruden-hairline-fade {
+    position: relative;
+  }
+
+  .ceruden-hairline-fade::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: var(--ceruden-top-hairline);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Click-through unfocused split-pane veil: inactive splits gently recede while active pane pops. */
+  .ceruden-split-pane-veil {
+    position: relative;
+  }
+
+  .ceruden-split-pane-veil::after,
+  [data-split-group] > [data-tab-group-body-id]:not([data-translucent-tab-body])::after,
+  [data-retained-pane-host]::after,
+  .terminal-pane-root.has-multiple-panes:not([data-pane-zoomed]) .pane::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--ceruden-unfocused-veil-tint);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 20;
+    transition: opacity var(--ceruden-duration-medium) var(--ceruden-ease-glide);
+  }
+
+  .ceruden-split-pane-veil[data-pane-unfocused='true']::after,
+  [data-unfocused-split-group] > [data-tab-group-body-id]:not([data-translucent-tab-body])::after,
+  [data-retained-pane-host][data-unfocused-split-group]::after,
+  .terminal-pane-root.has-multiple-panes:not([data-pane-zoomed])
+    .pane:not([data-active-pane])::after {
+    opacity: var(--ceruden-unfocused-veil-opacity);
+  }
+
+  /* Avoid stacking a second veil on nested terminal splits when their owning tab group is unfocused. */
+  [data-unfocused-split-group]
+    .terminal-pane-root.has-multiple-panes:not([data-pane-zoomed])
+    .pane:not([data-active-pane])::after {
+    opacity: 0;
+  }
+}
+
+/* Production Split Atelier: Daylight workspace sheet inside the Night frame.
+   Paired with Ceruden's native .nc-l variant on [data-workspace-shell-content]. */
+[data-workspace-shell-content][data-ceruden-split-sheet='true'] {
+  color-scheme: light;
+  --background: #ffffff;
+  --editor-surface: #fdfcfa;
+  --foreground: #16140f;
+  --card: #fcfbf8;
+  --card-foreground: #16140f;
+  --popover: #ffffff;
+  --popover-foreground: #16140f;
+  --primary: #0a6496;
+  --primary-foreground: #f6f9fc;
+  --theme-accent-fill: #0a6496;
+  --theme-accent-foreground: #f6f9fc;
+  --ceruden-unthemed-accent-fill: #0a6496;
+  --ceruden-unthemed-accent-foreground: #f6f9fc;
+  --callout-note: #0a6496;
+  --secondary: #f2efe9;
+  --secondary-foreground: #1e1b14;
+  --muted: #f4f1eb;
+  --muted-foreground: #5f594d;
+  --quiet-banner-surface: color-mix(in srgb, #f4f1eb 70%, transparent);
+  --accent: #ede9e0;
+  --accent-foreground: #181510;
+  --border: rgb(38 32 20 / 0.09);
+  --input: rgb(38 32 20 / 0.14);
+  --ring: rgb(23 160 223 / 0.55);
+  --floating-surface: rgb(252 251 247 / 0.9);
+  --dialog-surface: rgb(255 255 255 / 0.96);
+  --panel-surface: #ffffff;
+  --floating-border-default: rgb(38 32 20 / 0.13);
+  --panel-border-default: rgb(38 32 20 / 0.22);
+  --menu-border-default: rgb(38 32 20 / 0.08);
+  --menu-separator-default: rgb(38 32 20 / 0.08);
+  --ceruden-shadow-border: var(--ceruden-shadow-border-light);
+  --ceruden-shadow-low: var(--ceruden-shadow-low-light);
+  --ceruden-shadow-raised: var(--ceruden-shadow-raised-light);
+  --ceruden-shadow-control: var(--ceruden-shadow-control-light);
+  --ceruden-shadow-button: var(--ceruden-shadow-button-light);
+  --ceruden-shadow-menu: var(--ceruden-shadow-menu-light);
+  --ceruden-shadow-overlay: var(--ceruden-shadow-overlay-light);
+  --ceruden-shadow-dialog: var(--ceruden-shadow-dialog-light);
+  --ceruden-top-hairline: linear-gradient(to bottom, rgb(255 255 255 / 0.92), rgb(255 255 255 / 0));
+  --shadow-floating: var(--ceruden-shadow-overlay-light);
+  --tab-contrast-mix: 8%;
+  --tab-bar: #ffffff;
+  --tab-active-base: #ffffff;
+  --tab-active: color-mix(in srgb, #16140f 8%, #ffffff);
+  --pane-header: #ffffff;
+  --tab-strip-divider: rgb(38 32 20 / 0.1);
+  --strip-border: rgb(38 32 20 / 0.07);
+  --split-divider: rgb(38 32 20 / 0.12);
+  --split-divider-hover: #6b6456;
+  --app-canvas: #f6f3ed;
+  --toolbar-field: #f3f0ea;
+  --pill-hover-mix: 5%;
+  --pill-active-unfocused-mix: 35%;
+  --strip-bg-unfocused-group: color-mix(in srgb, black 4%, #ffffff);
+  --pill-active-bg-unfocused-group: color-mix(
+    in srgb,
+    var(--tab-active) 35%,
+    var(--strip-bg-unfocused-group)
+  );
+  --color-background: #ffffff;
+  --color-foreground: #16140f;
+  --color-pane-header: #ffffff;
+  --color-toolbar-field: #f3f0ea;
+  --color-tab-bar: #ffffff;
+  background-color: #ffffff;
+  color: #16140f;
+  --agent-working: #13683f;
+  --agent-working-text: #0c4d2e;
+  --agent-question: #c25b1c;
+  --agent-question-text: #964210;
+  --destructive: #e40014;
+  --destructive-foreground: #ffffff;
+  --status-success: #13683f;
+  --status-success-background: color-mix(in srgb, #13683f 10%, transparent);
+  --status-success-border: color-mix(in srgb, #13683f 25%, transparent);
+  --status-warning: #ca8a04;
+  --status-warning-text: color-mix(in srgb, #ca8a04 60%, #16140f);
+  --status-warning-background: color-mix(in srgb, #ca8a04 10%, transparent);
+  --status-warning-border: color-mix(in srgb, #ca8a04 25%, transparent);
+  --status-warning-foreground: color-mix(in srgb, #ca8a04 60%, #16140f);
+  --unread: #0a6496;
+  --chat-canvas-mix: 0%;
+  --chat-sheet-mix: 0%;
+  --chat-faint-mix: 100%;
+  --chat-hint-mix: 72%;
+  --chat-user-mix: 3.5%;
+  --chat-user-border-mix: 8%;
+  --chat-code-mix: 2%;
+  --chat-code-base: #ffffff;
+  --chat-inline-code-mix: 4%;
+  --chat-inline-code-base: #ffffff;
+  --chat-inline-code-border-mix: 9%;
+  --chat-composer-mix: 0%;
+  --chat-composer-base: #ffffff;
+  --chat-composer-border-mix: 13%;
+  --chat-source-background: #ffffff;
+  --chat-source-foreground: #16140f;
+  --chat-source-muted-foreground: #5f594d;
+  --chat-canvas: #ffffff;
+  --chat-pane: #ffffff;
+  --chat-sheet: #ffffff;
+  --chat-foreground: color-mix(in srgb, #16140f 88%, #ffffff);
+  --chat-foreground-strong: color-mix(in srgb, #16140f 98%, #ffffff);
+  --chat-foreground-faint: #5f594d;
+  --chat-hint: #847e72;
+  --chat-composer-surface: #ffffff;
+  --chat-composer-border: rgb(38 32 20 / 0.13);
+  --chat-focus-ring: color-mix(in srgb, #16140f 50%, #ffffff);
+  --chat-user-surface: color-mix(in srgb, #16140f 3.5%, #ffffff);
+  --chat-user-border: rgb(38 32 20 / 0.08);
+  --chat-code-surface: #f7f5f0;
+  --chat-code-border: rgb(38 32 20 / 0.08);
+  --chat-code-foreground: #1f1c16;
+  --chat-inline-code-surface: #f2efe9;
+  --chat-inline-code-border-color: rgb(38 32 20 / 0.1);
+  --git-decoration-added: #1c6b3a;
+  --git-decoration-deleted: #a3261d;
+  --diff-added: #1c6b3a;
+  --diff-removed: #a3261d;
+  --diff-added-background: rgb(28 107 58 / 0.1);
+  --diff-removed-background: rgb(163 38 29 / 0.09);
+  --ceruden-unfocused-veil-opacity: 0.32;
+  --ceruden-unfocused-veil-tint: #f5f2ec;
+  --ceruden-calm-canvas: #ffffff;
+  --ceruden-calm-sidebar-tint: rgb(246 244 240 / 0.84);
+  --ceruden-calm-hairline: rgb(22 20 15 / 0.08);
+  --ceruden-calm-card-surface: #ffffff;
+  --ceruden-calm-card-hover: #faf9f6;
+  --ceruden-pill-needs-you-bg: rgb(217 119 6 / 0.11);
+  --ceruden-pill-needs-you-fg: #9a4a0c;
+  --ceruden-pill-needs-you-border: rgb(217 119 6 / 0.24);
+  --ceruden-pill-to-verify-bg: rgb(10 100 150 / 0.1);
+  --ceruden-pill-to-verify-fg: #0a5885;
+  --ceruden-pill-to-verify-border: rgb(10 100 150 / 0.22);
+  --ceruden-pill-in-progress-bg: rgb(19 104 63 / 0.1);
+  --ceruden-pill-in-progress-fg: #0f5a36;
+  --ceruden-pill-in-progress-border: rgb(19 104 63 / 0.22);
+  --ceruden-pill-queued-bg: rgb(38 32 20 / 0.055);
+  --ceruden-pill-queued-fg: #575146;
+  --ceruden-pill-queued-border: rgb(38 32 20 / 0.11);
+  --ceruden-pill-done-bg: rgb(22 163 74 / 0.1);
+  --ceruden-pill-done-fg: #156235;
+  --ceruden-pill-done-border: rgb(22 163 74 / 0.22);
+  --ceruden-cite-chip-bg: rgb(10 100 150 / 0.08);
+  --ceruden-cite-chip-fg: #0a5580;
+  --ceruden-cite-chip-border: rgb(10 100 150 / 0.2);
+}
+
+.dark [data-workspace-shell-content][data-ceruden-split-sheet='true'] {
+  --shell-card-radius: 13px;
+  --sidebar-border: rgb(167 206 232 / 0.2);
+  --ceruden-sheet-shadow: 0 0 0 0.5px rgb(167 206 232 / 0.24), 0 14px 36px -12px rgb(0 0 0 / 0.52);
+}
+
+/* When the card starts below the header row in Split Atelier, the top strip stays on the dark frame. */
+.dark
+  [data-workspace-shell-content][data-ceruden-split-sheet='true'][data-shell-card-below-header]
+  :is([data-tab-group-strip-id][data-shell-top-strip], [data-creation-tab-strip]) {
+  --foreground: #f4f0e6;
+  --muted-foreground: #a7b2ba;
+  --tab-bar: initial;
+  --tab-active-base: var(--shell-frame);
+  --tab-active: color-mix(in srgb, #f4f0e6 13%, var(--shell-frame));
+  --tab-active-foreground: #fffaf0;
+  --tab-inactive-foreground: #a7b2ba;
+  color: #f4f0e6;
+}
+
+/* Compact atmosphere swatch dots for AtmosphereSwitcher (zero raw colors in TSX). */
+.ceruden-swatch-daylight {
+  background: #f0ede6;
+  border: 1px solid #0a6496;
+}
+
+.ceruden-swatch-night {
+  background: #131b20;
+  border: 1px solid #67c6ff;
+}
+
+.ceruden-swatch-hazel {
+  background: #1d1911;
+  border: 1px solid #d8c290;
+}
+
+.ceruden-swatch-split {
+  background: linear-gradient(90deg, #131b20 50%, #ffffff 50%);
+  border: 1px solid #7a8791;
+}
+
+.ceruden-swatch-north {
+  background: #0c171c;
+  border: 1px solid #99daee;
+}
+
+.ceruden-swatch-wisteria {
+  background: #151529;
+  border: 1px solid #d1c9ff;
+}
+
+.ceruden-swatch-paper {
+  background: #f6f6f6;
+  border: 1px solid #1f62d0;
+}
+
+.ceruden-swatch-moss {
+  background: #151c19;
+  border: 1px solid #a0c4a2;
+}
+
+/* Inset hairline keeps the 24px capsule without shrinking 24x24 WCAG 2.5.8 hit targets. */
+.ceruden-atmosphere-bar {
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.ceruden-atmosphere-trigger {
+  transition:
+    color var(--ceruden-duration-snap) var(--ceruden-ease-glide),
+    background-color var(--ceruden-duration-snap) var(--ceruden-ease-glide),
+    box-shadow var(--ceruden-duration-snap) var(--ceruden-ease-glide);
+}
+
+.ceruden-atmosphere-swatch-dot {
+  transition:
+    transform var(--ceruden-duration-spring) var(--ceruden-ease-spring),
+    box-shadow var(--ceruden-duration-snap) var(--ceruden-ease-glide);
+}
+
+.ceruden-atmosphere-trigger:hover .ceruden-atmosphere-swatch-dot {
+  transform: scale(1.18);
+}
+
+.ceruden-atmosphere-trigger:active .ceruden-atmosphere-swatch-dot {
+  transform: scale(0.92);
+}
+
+.ceruden-atmosphere-trigger[data-active='true'] .ceruden-atmosphere-swatch-dot {
+  transform: scale(1.08);
+  box-shadow:
+    0 0 0 1.5px var(--shell-frame),
+    0 0 0 2.75px var(--ring);
+}
+
+[data-ceruden-atmosphere-menu][data-state='open'] {
+  animation-duration: var(--ceruden-duration-menu-open);
+  animation-timing-function: var(--ceruden-ease-menu-open);
+}
+
+[data-ceruden-atmosphere-menu][data-state='closed'] {
+  animation-duration: var(--ceruden-duration-menu-close);
+  animation-timing-function: var(--ceruden-ease-menu-close);
+}
+
+[data-slot='tooltip-content'][data-state='delayed-open'],
+[data-slot='tooltip-content'][data-state='instant-open'] {
+  animation-duration: var(--ceruden-duration-snap);
+  animation-timing-function: var(--ceruden-ease-glide);
+}
+
+[data-slot='tooltip-content'][data-state='closed'] {
+  animation-duration: var(--ceruden-duration-fast);
+  animation-timing-function: var(--ceruden-ease-glide);
+}
+
+/* Shared Studio surface transitions kept in tokens to avoid colliding with studio.css ownership. */
+.studio-drawer {
+  transition:
+    transform var(--ceruden-duration-glide) var(--ceruden-ease-glide),
+    opacity var(--ceruden-duration-snap) var(--ceruden-ease-glide);
+}
+
+.studio-toolbar {
+  transition:
+    background-color var(--ceruden-duration-snap) var(--ceruden-ease-glide),
+    border-color var(--ceruden-duration-snap) var(--ceruden-ease-glide);
+}
+
+/* Edge fades driven by src/renderer/src/lib/scroll-fade.ts (data-ceruden-scroll-fade avoids
+   colliding with [data-account-scroll-list][data-scroll-fade] in main.css). */
+[data-ceruden-scroll-fade] {
+  --scroll-fade-size: 24px;
+  --scroll-fade-start-size: var(--scroll-fade-size);
+  --scroll-fade-end-size: var(--scroll-fade-size);
+  --scroll-fade-start: var(--sf-start, 0px);
+  --scroll-fade-end: var(--sf-end, 0px);
+  overscroll-behavior: contain;
+}
+
+[data-ceruden-scroll-fade][data-fade-active='on'] {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black var(--scroll-fade-start),
+    black calc(100% - var(--scroll-fade-end)),
+    transparent
+  );
+}
+
+[data-ceruden-scroll-fade='horizontal'] {
+  overscroll-behavior: contain auto;
+}
+
+[data-ceruden-scroll-fade='horizontal'][data-fade-active='on'] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--scroll-fade-start),
+    black calc(100% - var(--scroll-fade-end)),
+    transparent
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ceruden-duration-fast: 0ms;
+    --ceruden-duration-snap: 0ms;
+    --ceruden-duration-medium: 0ms;
+    --ceruden-duration-emphasized: 0ms;
+    --ceruden-duration-pond: 0ms;
+    --ceruden-duration-slow: 0ms;
+    --ceruden-duration-spring: 0ms;
+    --ceruden-duration-glide: 0ms;
+    --ceruden-duration-bounce: 0ms;
+    --ceruden-duration-menu-open: 0ms;
+    --ceruden-duration-menu-open-opacity: 0ms;
+    --ceruden-duration-menu-close: 0ms;
+    --ceruden-ease-standard: linear;
+    --ceruden-ease-snap: linear;
+    --ceruden-ease-decelerate: linear;
+    --ceruden-ease-in-out: linear;
+    --ceruden-ease-pond: linear;
+    --ceruden-ease-spring: linear;
+    --ceruden-ease-glide: linear;
+    --ceruden-ease-bounce: linear;
+    --ceruden-ease-menu-open: linear;
+    --ceruden-ease-menu-open-opacity: linear;
+    --ceruden-ease-menu-close: linear;
+    --ceruden-ease-menu-close-opacity: linear;
+  }
+
+  .ceruden-atmosphere-trigger:hover .ceruden-atmosphere-swatch-dot,
+  .ceruden-atmosphere-trigger:active .ceruden-atmosphere-swatch-dot,
+  .ceruden-atmosphere-trigger[data-active='true'] .ceruden-atmosphere-swatch-dot {
+    transform: none;
+  }
+
+  .ceruden-split-pane-veil::after,
+  [data-split-group] > [data-tab-group-body-id]:not([data-translucent-tab-body])::after,
+  [data-retained-pane-host]::after,
+  .terminal-pane-root.has-multiple-panes:not([data-pane-zoomed]) .pane::after {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ceruden-split-pane-veil::after,
+  [data-split-group] > [data-tab-group-body-id]:not([data-translucent-tab-body])::after,
+  [data-retained-pane-host]::after,
+  .terminal-pane-root.has-multiple-panes:not([data-pane-zoomed]) .pane::after {
+    display: none;
+  }
+}

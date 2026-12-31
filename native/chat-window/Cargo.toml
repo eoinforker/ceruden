@@ -1,0 +1,129 @@
+[package]
+name = "ceruden-chat-window"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+alacritty_terminal = { version = "0.26", default-features = false }
+rune = { git = "https://github.com/anomalyco/rune", rev = "46d482a99c575cacd11a435662526dd2b35d618f", features = [
+  "woff2"
+] }
+rune-markdown = { git = "https://github.com/anomalyco/rune", rev = "46d482a99c575cacd11a435662526dd2b35d618f" }
+rune-highlights = { git = "https://github.com/anomalyco/rune", rev = "46d482a99c575cacd11a435662526dd2b35d618f" }
+rune-jpeg = { git = "https://github.com/anomalyco/rune", rev = "46d482a99c575cacd11a435662526dd2b35d618f" }
+serde_json = "1"
+sha2 = "0.10"
+
+# Reads and writes one named pipe at the same time; the standard library's files take turns.
+[target.'cfg(windows)'.dependencies]
+interprocess = "2.4"
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+[profile.release.build-override]
+opt-level = 0
+debug = 0
+
+[profile.release.package.rune]
+codegen-units = 16
+
+[profile.release.package.rune-runtime]
+codegen-units = 16
+
+[profile.release.package.rune-runtime-a11y]
+codegen-units = 16
+
+[profile.release.package.rune-runtime-paint]
+codegen-units = 16
+
+[profile.release.package.rune-host]
+codegen-units = 16
+
+[profile.release.package.rune-shell]
+codegen-units = 16
+
+[profile.release.package.rune-devtools]
+codegen-units = 16
+
+[profile.release.package.rune-el]
+codegen-units = 8
+
+[profile.release.package.rune-text]
+codegen-units = 8
+
+[profile.release.package.rune-text-fonts]
+codegen-units = 8
+
+[profile.release.package.rune-text-raster]
+codegen-units = 8
+
+[profile.release.package.rune-render-core]
+codegen-units = 8
+
+[profile.release.package.rune-render-fx]
+codegen-units = 8
+
+[profile.release.package.rune-image]
+codegen-units = 8
+
+[profile.release.package.rune-core]
+codegen-units = 8
+
+[profile.release.package.rune-cpu-boot]
+opt-level = 3
+codegen-units = 4
+
+[profile.release.package.rune-gpu]
+codegen-units = 8
+
+[profile.release.package.rune-window]
+codegen-units = 8
+
+[profile.release.package.rune-media-surface]
+codegen-units = 8
+
+[profile.release.package.rune-media-av]
+codegen-units = 8
+
+[profile.release.package.rune-edit]
+codegen-units = 8
+
+[profile.release.package.rune-font]
+codegen-units = 8
+
+[profile.release.package.rune-wgsl]
+codegen-units = 8
+
+[profile.release.package.rune-present]
+codegen-units = 4
+
+[profile.release.package.rune-motion]
+opt-level = 3
+codegen-units = 4
+[profile.release.package.rune-paint]
+opt-level = 3
+[profile.release.package.rune-layout]
+opt-level = 3
+codegen-units = 4
+[profile.release.package.rune-shape]
+opt-level = 3
+[profile.release.package.rune-svg]
+opt-level = 3
+codegen-units = 4

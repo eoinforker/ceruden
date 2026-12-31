@@ -1,0 +1,40 @@
+---
+title: What is Ceruden?
+description: 'Ceruden is the open-source desktop IDE for running Claude Code, Codex, Gemini CLI, and other coding agents side by side in isolated git worktrees.'
+---
+
+import { Callout, ImagePlaceholder } from '@/components/docs/prose'
+
+Ceruden is a desktop IDE for running multiple AI coding agents side by side. Every task gets its own git worktree, its own agent terminal, and its own browser tab. So you can fan out work across Claude Code, Codex, Cursor CLI, and friends without stashing, branch-juggling, or losing flow.
+
+<ImagePlaceholder
+  src="/docs/app/agents.webp"
+  width={1800}
+  height={1125}
+  alt="Ceruden with projects and bots in the sidebar, a finished Claude Code chat in the middle and the changed files on the right."
+  caption="Every task in the sidebar, a chat with its agent, and the changes it made."
+/>
+
+## When to use Ceruden
+
+- You want three agents trying the same bug in parallel and to pick the winner.
+- You want to review AI-generated diffs seriously before you ship them.
+- You already pay for Claude Code, Codex, or Cursor CLI and want one place to orchestrate them.
+- You want agents to run remotely, over SSH, on a self-hosted Ceruden server, or in an on-demand VM, without giving up your IDE.
+- You want an AI teammate with its own name, memory, and automations that you can message in the app or on Telegram. See [Bots](/docs/bots).
+
+## Who it's for
+
+Ceruden is designed for people who already write code for a living and want to use AI as leverage, not as a replacement. It assumes you read diffs, care about commits, and keep a worktree tidy. If you're looking for a no-code tool, Ceruden is not that.
+
+## What Ceruden is not
+
+- **Not a model.** Ceruden runs agents you already use, bring your own Claude, Codex, or OpenCode subscription.
+- **Not a git replacement.** Every worktree is a real git worktree. You can `cd` in and use plain git whenever you want.
+- **Not a hosted VPS product.** Ceruden runs on your desktop by default. Remote compute uses machines and cloud accounts you control, [SSH targets](/docs/ssh), [self-hosted Ceruden servers](/docs/remote-servers), or [Cloud VMs / per-workspace environments](/docs/ways-to-run#5-cloud-vms-per-workspace-environments).
+
+<Callout title="Next steps">
+  Head to [Install](/docs/install), then walk through [Your first 3-agent
+  session](/docs/first-session). The single most important page in these docs. When you're ready to
+  move agents off the laptop, start with [Ways to run Ceruden](/docs/ways-to-run).
+</Callout>

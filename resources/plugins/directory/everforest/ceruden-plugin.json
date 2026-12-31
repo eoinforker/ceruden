@@ -1,0 +1,60 @@
+{
+  "manifestVersion": 2,
+  "execution": "data",
+  "id": "everforest",
+  "name": "Everforest",
+  "version": "1.0.0",
+  "description": "Quiet greens for dark and light rooms.",
+  "license": "MIT",
+  "repository": "https://github.com/eoinforker/ceruden/tree/main/resources/plugins/directory/everforest",
+  "homepage": "https://ceruden.com/plugins/everforest/",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.webp",
+    "alt": "Code in Everforest Light and Dark"
+  },
+  "screenshots": [
+    {
+      "path": "images/everforest-dark.webp",
+      "alt": "A code review in Everforest Dark",
+      "caption": "Everforest Dark",
+      "theme": "dark"
+    },
+    {
+      "path": "images/everforest-light.webp",
+      "alt": "A code review in Everforest Light",
+      "caption": "Everforest Light",
+      "theme": "light"
+    }
+  ],
+  "engines": {
+    "ceruden": ">=1.4.246"
+  },
+  "contributes": {
+    "themes": [
+      {
+        "id": "everforest-dark",
+        "title": "Everforest Dark",
+        "path": "themes/everforest-dark.json"
+      },
+      {
+        "id": "everforest-light",
+        "title": "Everforest Light",
+        "path": "themes/everforest-light.json"
+      }
+    ],
+    "terminalThemes": [
+      {
+        "id": "everforest-dark",
+        "title": "Everforest Dark",
+        "path": "terminal/everforest-dark.json"
+      },
+      {
+        "id": "everforest-light",
+        "title": "Everforest Light",
+        "path": "terminal/everforest-light.json"
+      }
+    ]
+  },
+  "capabilities": []
+}

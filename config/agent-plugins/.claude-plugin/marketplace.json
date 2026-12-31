@@ -1,0 +1,12 @@
+{
+  "name": "ceruden-agent-plugins",
+  "owner": { "name": "Ceruden" },
+  "description": "Repository-local plugins for coding agents working in Ceruden",
+  "plugins": [
+    {
+      "name": "ceruden-typescript",
+      "source": "./ceruden-typescript",
+      "description": "TypeScript 7 diagnostics and code navigation from the repo's own compiler"
+    }
+  ]
+}

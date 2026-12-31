@@ -1,0 +1,60 @@
+{
+  "manifestVersion": 2,
+  "execution": "data",
+  "id": "gruvbox",
+  "name": "Gruvbox",
+  "version": "1.0.0",
+  "description": "Warm, retro and easy on the eyes, dark and light.",
+  "license": "MIT",
+  "repository": "https://github.com/eoinforker/ceruden/tree/main/resources/plugins/directory/gruvbox",
+  "homepage": "https://ceruden.com/plugins/gruvbox/",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.webp",
+    "alt": "Code in Gruvbox Light and Dark"
+  },
+  "screenshots": [
+    {
+      "path": "images/gruvbox-dark-medium.webp",
+      "alt": "A code review in Gruvbox Dark",
+      "caption": "Gruvbox Dark",
+      "theme": "dark"
+    },
+    {
+      "path": "images/gruvbox-light-medium.webp",
+      "alt": "A code review in Gruvbox Light",
+      "caption": "Gruvbox Light",
+      "theme": "light"
+    }
+  ],
+  "engines": {
+    "ceruden": ">=1.4.246"
+  },
+  "contributes": {
+    "themes": [
+      {
+        "id": "gruvbox-dark-medium",
+        "title": "Gruvbox Dark",
+        "path": "themes/gruvbox-dark-medium.json"
+      },
+      {
+        "id": "gruvbox-light-medium",
+        "title": "Gruvbox Light",
+        "path": "themes/gruvbox-light-medium.json"
+      }
+    ],
+    "terminalThemes": [
+      {
+        "id": "gruvbox-dark-medium",
+        "title": "Gruvbox Dark",
+        "path": "terminal/gruvbox-dark-medium.json"
+      },
+      {
+        "id": "gruvbox-light-medium",
+        "title": "Gruvbox Light",
+        "path": "terminal/gruvbox-light-medium.json"
+      }
+    ]
+  },
+  "capabilities": []
+}

@@ -1,0 +1,38 @@
+import type { MobilePalette } from './mobile-theme'
+
+/** Hazel: what the dark palette swaps for its warm walnut grounds. */
+export const hazelOverrides: Partial<MobilePalette> = {
+  bgBase: '#12100c',
+  bgPanel: '#181510',
+  bgRaised: '#231e16',
+  borderSubtle: 'rgba(255, 243, 214, 0.075)',
+  separator: 'rgba(255, 243, 214, 0.08)',
+  editorSurface: '#15120d',
+  sheetSurface: '#1a1711',
+  sheetGroup: '#1c1913',
+  groupedPage: '#12100c',
+  translucentFill: 'rgba(216, 204, 180, 0.16)',
+  composerSurface: '#1c1913',
+  composerBorder: 'rgba(255, 243, 214, 0.10)',
+  composerControl: '#272219',
+  floatingCardBorder: 'rgba(255, 243, 214, 0.18)',
+  answerCardSurface: '#282218',
+  answerCardBorder: '#4e4332',
+  answerCardInset: '#1a1711',
+  answerCardRow: '#352d20',
+  answerCardTextSecondary: '#d8ceb9',
+  choiceBorder: 'rgba(255, 243, 214, 0.34)',
+  cardPillFill: '#272219',
+  inputBorder: '#867c6a',
+  chatUserSurface: '#221e16',
+  chatUserBorder: 'rgba(255, 243, 214, 0.08)',
+  chatForegroundStrong: '#f6f1e6',
+  chatCanvas: '#12100c',
+  chatPanel: '#1f1b14',
+  textPrimary: '#f6f1e6',
+  textSecondary: '#b4a994',
+  textMuted: '#998f7c',
+  surfaceBright: '#f3e9d2',
+  onCreateActionFill: '#12100c',
+  onAccent: '#12100c'
+}

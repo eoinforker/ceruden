@@ -1,0 +1,81 @@
+name: Chat window on a Mac
+
+# Builds the native chat window and the engine, then drives them on a throwaway Mac; its figures are never published.
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - .github/workflows/chat-window-mac.yml
+      - config/scripts/chat-window/**
+      - config/scripts/performance/chat-window/**
+      - native/chat-window/**
+  workflow_dispatch:
+
+concurrency:
+  group: chat-window-mac-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      # A stand-in answers in the model's place, so this only has to look like a key.
+      ANTHROPIC_API_KEY: sk-ant-api03-placeholder
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            native/chat-window/target
+          key: chat-window-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('native/chat-window/Cargo.lock', 'native/chat-window/Cargo.toml') }}
+
+      - name: Build the window
+        working-directory: native/chat-window
+        run: |
+          cargo test
+          cargo build --release
+
+      - uses: ./.github/actions/install-node-dependencies
+      - uses: ./.github/actions/prepare-cerudend-prebuilds
+      - name: Build the engine
+        run: |
+          node config/scripts/build/mobile-web-app/write-placeholder-mobile-web-bundle.mjs
+          pnpm build:cerudend
+
+      - name: Pack it as people get it
+        run: |
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/chat-window/package-chat-window.mjs \
+            --binary native/chat-window/target/release/ceruden-chat-window --engine out/cerudend --out "$RUNNER_TEMP/packed"
+          ls -l "$RUNNER_TEMP/packed"
+          codesign --verify --strict "$RUNNER_TEMP/packed/Ceruden Chats.app"
+
+      - name: Ready the Mac
+        run: |
+          bash config/scripts/performance/speed-practice/prepare-mac.sh "$RUNNER_TEMP/suite"
+          bash config/scripts/performance/speed-practice/install-tools.sh "$RUNNER_TEMP/tools"
+          node config/scripts/performance/speed-practice/skip-claude-welcome.mjs "$ANTHROPIC_API_KEY"
+
+      - name: Drive it
+        timeout-minutes: 14
+        run: |
+          node config/scripts/performance/chat-window/measure-on-mac.mjs \
+            "$RUNNER_TEMP/packed/Ceruden Chats.app" \
+            "$RUNNER_TEMP/suite/bench/native/bin/ademark-native" "$RUNNER_TEMP/figures"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: chat-window-mac
+          path: ${{ runner.temp }}/figures
+          if-no-files-found: ignore

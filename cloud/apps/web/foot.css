@@ -1,0 +1,16 @@
+/* Shared footer for the home, blog and brand pages. */
+.foot { padding: 96px 0 0; overflow: clip; }
+.foot .foot-in { display: grid; grid-template-columns: 1fr auto; gap: 48px 80px; align-items: start; }
+.foot-id p { max-width: 240px; margin: 18px 0 0; font-size: 17px; }
+.foot .foot-nav { display: grid; grid-template-columns: repeat(3, minmax(120px, 1fr)); gap: 40px 56px; }
+.foot-nav b { display: block; margin-bottom: 10px; color: var(--cream); font-weight: 500; }
+.foot-nav a { display: block; width: fit-content; padding: 6px 0; font-size: 16px; }
+.foot .legal { margin: 72px 0 0; }
+.foot-word { display: block; width: 100%; aspect-ratio: 10.2; margin: 26px 0 56px; }
+@media (max-width: 860px) {
+  .foot { padding-top: 72px; }
+  .foot .foot-in { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .foot .foot-nav { grid-template-columns: 1fr 1fr; gap: 32px 24px; }
+}

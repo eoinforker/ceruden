@@ -1,0 +1,799 @@
+/*
+ * Dev-only preview stylesheet scoping Ceruden's candidate theme blends onto
+ * Ceruden's real CSS custom properties and real component DOM selectors.
+ *
+ * Adapted from:
+ * - raphaelsalaja/pond (MIT): oklch contact shadows, inset dark hairlines,
+ *   --ds-gloss, and 0-JS CSS linear() springs.
+ * - bflycomputer/pond-interface (BSD-3-Clause): Hazel & North glass palettes,
+ *   Ceruden Cerulean (#0a6496 Daylight / #0C3554 + #7CD0FF Hazel), and PanelBorder
+ *   fading top-edge hairline gradient.
+ *
+ * Intentionally contains zero :has() rules and zero universal sibling selectors
+ * to match Ceruden's check-has-restyle-scope.mjs rules.
+ */
+
+/* Shared Pond motion & elevation primitives */
+[data-ceruden-preview] {
+  --ceruden-border-width: 1px;
+  --ceruden-gloss: linear-gradient(oklch(1 0 0 / 0.14), oklch(1 0 0 / 0));
+  --ceruden-duration-fast: 80ms;
+  --ceruden-duration-snap: 150ms;
+  --ceruden-duration-glide: 390ms;
+  --ceruden-easing-snap: cubic-bezier(0.22, 1, 0.36, 1);
+  --ceruden-easing-butterfly: cubic-bezier(0.2, 0, 0, 1);
+  --ceruden-easing-glide: linear(
+    0,
+    0.0765,
+    0.2303,
+    0.3948,
+    0.5417,
+    0.6619,
+    0.7554,
+    0.8257,
+    0.8773,
+    0.9144,
+    0.9408,
+    0.9593,
+    0.9722,
+    0.9811,
+    0.9872,
+    0.9914,
+    0.9942,
+    0.9961,
+    0.9974,
+    0.9983,
+    1
+  );
+  --ceruden-shadow-raised-light:
+    0 0 0 0.5px rgb(34 28 16 / 0.08), 0 1px 1px -1px oklch(0 0 0 / 0.1),
+    0 2px 4px -1px oklch(0 0 0 / 0.05);
+  --ceruden-shadow-overlay-light:
+    0 0 0 0.5px rgb(34 28 16 / 0.1), 0 2px 3px -2px oklch(0 0 0 / 0.06),
+    0 8px 24px -6px oklch(0 0 0 / 0.12), 0 16px 32px -12px oklch(0 0 0 / 0.08);
+  --ceruden-shadow-sheet-light:
+    0 0 0 0.5px rgb(34 28 16 / 0.07), 0 1px 2px oklch(0 0 0 / 0.04),
+    0 10px 28px -12px oklch(0 0 0 / 0.08);
+  --ceruden-shadow-button-light:
+    inset 0 1px 0 oklch(1 0 0 / 0.18), 0 1px 2px oklch(0.2 0.04 155 / 0.28),
+    0 1px 1px oklch(0 0 0 / 0.2);
+
+  --ceruden-shadow-raised-dark:
+    inset 0 0.5px 0 rgb(255 239 183 / 0.12), 0 1px 2px oklch(0 0 0 / 0.36);
+  --ceruden-shadow-overlay-dark:
+    inset 0 0.5px 0 rgb(255 239 183 / 0.22), 0 0 0 0.5px rgb(255 239 183 / 0.14),
+    0 6px 18px -4px oklch(0 0 0 / 0.48), 0 18px 38px -10px oklch(0 0 0 / 0.62);
+  --ceruden-shadow-sheet-dark:
+    0 0 0 0.5px rgb(255 239 183 / 0.08), 0 14px 36px -14px oklch(0 0 0 / 0.55);
+  --ceruden-shadow-button-dark: inset 0 1px 0 oklch(1 0 0 / 0.28), 0 1px 2px oklch(0 0 0 / 0.4);
+}
+
+/* Studio stage backdrop (original CSS gradients, no external wallpaper images) */
+.ceruden-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 22px 16px;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.ceruden-stage-window {
+  position: relative;
+  width: 100%;
+  height: 736px;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.22),
+    0 24px 64px -16px rgb(0 0 0 / 0.48),
+    0 8px 20px -6px rgb(0 0 0 / 0.28);
+}
+
+.ceruden-stage-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 0 2px;
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.01em;
+}
+
+.ceruden-stage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 9999px;
+  padding: 2px 9px;
+  font-size: 10.5px;
+  font-weight: 500;
+  backdrop-filter: blur(12px);
+}
+
+/* Stage backdrops per candidate */
+.ceruden-stage[data-stage-tone='baseline-dark'] {
+  background:
+    radial-gradient(900px 520px at 18% 12%, rgb(68 104 166 / 0.55), transparent 62%),
+    radial-gradient(760px 480px at 84% 88%, rgb(58 122 88 / 0.5), transparent 60%),
+    linear-gradient(145deg, #1b2234 0%, #141923 52%, #18231d 100%);
+  color: rgb(255 255 255 / 0.82);
+}
+
+.ceruden-stage[data-stage-tone='baseline-light'] {
+  background:
+    radial-gradient(880px 520px at 16% 14%, rgb(219 228 242 / 0.85), transparent 62%),
+    radial-gradient(760px 500px at 86% 86%, rgb(225 232 238 / 0.8), transparent 60%),
+    linear-gradient(145deg, #dde3ec 0%, #e7ebf0 52%, #d9e0e8 100%);
+  color: rgb(20 22 28 / 0.72);
+}
+
+.ceruden-stage[data-stage-tone='daylight'] {
+  background:
+    radial-gradient(920px 540px at 14% 10%, rgb(246 241 228 / 0.92), transparent 62%),
+    radial-gradient(820px 520px at 86% 88%, rgb(196 208 190 / 0.7), transparent 60%),
+    radial-gradient(640px 420px at 68% 16%, rgb(228 214 186 / 0.52), transparent 58%),
+    linear-gradient(148deg, #e5dfd3 0%, #dad3c4 52%, #cfd4c7 100%);
+  color: rgb(26 24 18 / 0.78);
+}
+
+.ceruden-stage[data-stage-tone='hazel'] {
+  background:
+    radial-gradient(920px 560px at 18% 10%, rgb(92 74 44 / 0.62), transparent 60%),
+    radial-gradient(780px 500px at 84% 88%, rgb(24 58 38 / 0.62), transparent 60%),
+    radial-gradient(560px 380px at 78% 14%, rgb(120 94 52 / 0.28), transparent 55%),
+    linear-gradient(148deg, #162028 0%, #0b0f13 54%, #131c15 100%);
+  color: rgb(245 239 226 / 0.84);
+}
+
+.ceruden-stage[data-stage-tone='split'] {
+  background:
+    radial-gradient(860px 540px at 14% 20%, rgb(86 68 40 / 0.65), transparent 60%),
+    radial-gradient(860px 540px at 88% 82%, rgb(214 206 188 / 0.45), transparent 62%),
+    linear-gradient(135deg, #282115 0%, #3a3224 42%, #726959 76%, #b6aea0 100%);
+  color: rgb(248 244 235 / 0.88);
+}
+
+.ceruden-stage[data-stage-tone='north'] {
+  background:
+    radial-gradient(920px 560px at 16% 12%, rgb(58 106 122 / 0.58), transparent 62%),
+    radial-gradient(780px 500px at 85% 88%, rgb(22 62 72 / 0.64), transparent 60%),
+    linear-gradient(148deg, #13252c 0%, #0a1419 54%, #112126 100%);
+  color: rgb(224 241 251 / 0.84);
+}
+
+/* ============================================================================
+ * MIX 1 — CERUDEN DAYLIGHT (Direction A leading + Direction B warmth & accents)
+ * ============================================================================ */
+[data-ceruden-preview='daylight'] {
+  --shell-card-radius: 12px;
+  --shell-card-inset: 7px;
+  --radius: 0.625rem;
+  --ceruden-mark-cutout: #f0ede6;
+
+  --worktree-sidebar: #f0ede6;
+  --worktree-sidebar-foreground: #191712;
+  --worktree-sidebar-accent: #e4dfd5;
+  --worktree-sidebar-accent-foreground: #14120e;
+  --worktree-sidebar-border: rgb(38 32 20 / 0.09);
+  --worktree-sidebar-section-divider: rgb(38 32 20 / 0.14);
+  --worktree-sidebar-ring: #0a6496;
+  --shell-frame: var(--worktree-sidebar);
+
+  --sidebar: #f5f2ec;
+  --sidebar-foreground: #191712;
+  --sidebar-accent: #e7e2d8;
+  --sidebar-accent-foreground: #14120e;
+  --sidebar-border: rgb(38 32 20 / 0.1);
+  --sidebar-ring: #0a6496;
+
+  --background: #ffffff;
+  --editor-surface: #fdfcfa;
+  --foreground: #16140f;
+  --card: #fcfbf8;
+  --card-foreground: #16140f;
+  --popover: #ffffff;
+  --popover-foreground: #16140f;
+
+  --primary: #0a6496;
+  --primary-foreground: #f6f9fc;
+  --theme-accent-fill: #0a6496;
+  --theme-accent-foreground: #f6f9fc;
+  --callout-note: #0a6496;
+
+  --secondary: #f2efe9;
+  --secondary-foreground: #1e1b14;
+  --muted: #f4f1eb;
+  --muted-foreground: #5f594d;
+  --accent: #ede9e0;
+  --accent-foreground: #181510;
+  --border: rgb(38 32 20 / 0.09);
+  --input: rgb(38 32 20 / 0.14);
+  --ring: rgb(23 160 223 / 0.55);
+
+  --floating-surface: rgb(252 251 247 / 0.88);
+  --floating-border-default: rgb(38 32 20 / 0.13);
+  --menu-border-default: rgb(38 32 20 / 0.08);
+  --menu-separator-default: rgb(38 32 20 / 0.08);
+  --shadow-floating: var(--ceruden-shadow-overlay-light);
+
+  --tab-contrast-mix: 8%;
+  --tab-active-base: var(--background);
+  --tab-strip-divider: rgb(38 32 20 / 0.1);
+  --strip-border: rgb(38 32 20 / 0.07);
+  --split-divider: rgb(38 32 20 / 0.12);
+  --app-canvas: var(--sidebar);
+  --toolbar-field: #f3f0ea;
+
+  --agent-working: #13683f;
+  --agent-working-text: #0c4d2e;
+  --agent-question: #c25b1c;
+  --agent-question-text: #964210;
+  color-scheme: light;
+  --status-success: #13683f;
+  --status-success-background: color-mix(in srgb, #13683f 10%, transparent);
+  --status-success-border: color-mix(in srgb, #13683f 25%, transparent);
+  --status-warning: #ca8a04;
+  --status-warning-text: color-mix(in srgb, #ca8a04 60%, #16140f);
+  --status-warning-background: color-mix(in srgb, #ca8a04 10%, transparent);
+  --status-warning-border: color-mix(in srgb, #ca8a04 25%, transparent);
+  --status-warning-foreground: color-mix(in srgb, #ca8a04 60%, #16140f);
+  --unread: #0a6496;
+  --activity-bell-dot: #13683f;
+  --chat-code-mix: 2%;
+  --chat-code-base: #ffffff;
+  --chat-inline-code-mix: 4%;
+  --chat-inline-code-base: #ffffff;
+  --chat-inline-code-border-mix: 9%;
+  --chat-composer-border-mix: 13%;
+  --chat-user-mix: 3.5%;
+  --chat-user-border-mix: 8%;
+
+  --ceruden-top-hairline: linear-gradient(to bottom, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0));
+  --ceruden-frame-bg: linear-gradient(180deg, #f2efe9 0%, #ebe7de 100%);
+  --ceruden-active-sheet-shadow: var(--ceruden-shadow-sheet-light);
+  --ceruden-composer-shadow: var(--ceruden-shadow-raised-light);
+  --ceruden-palette-shadow: var(--ceruden-shadow-overlay-light);
+  --ceruden-send-shadow: var(--ceruden-shadow-button-light);
+  --ceruden-live-dot: #167948;
+  --ceruden-live-ring: rgb(176 255 79 / 0.55);
+}
+
+/* ============================================================================
+ * MIX 2 — CERUDEN HAZEL (Direction B leading + Direction A floating-sheet clarity)
+ * ============================================================================ */
+[data-ceruden-preview='hazel'] {
+  --shell-card-radius: 12px;
+  --shell-card-inset: 7px;
+  --radius: 0.625rem;
+  --ceruden-mark-cutout: #121a1f;
+
+  /* Adapted from pond-interface Hazel.qml (#111b22 -> #1f2930 -> #2e3840, text #fffaf0) */
+  --worktree-sidebar: #131b20;
+  --worktree-sidebar-foreground: #f4f0e6;
+  --worktree-sidebar-accent: #1e2830;
+  --worktree-sidebar-accent-foreground: #fffaf0;
+  --worktree-sidebar-border: rgb(167 206 232 / 0.09);
+  --worktree-sidebar-section-divider: rgb(167 206 232 / 0.14);
+  --worktree-sidebar-ring: rgb(167 206 232 / 0.42);
+  --shell-frame: var(--worktree-sidebar);
+
+  --sidebar: #0f161b;
+  --sidebar-foreground: #f4f0e6;
+  --sidebar-accent: #1c262e;
+  --sidebar-accent-foreground: #fffaf0;
+  --sidebar-border: rgb(167 206 232 / 0.11);
+  --sidebar-ring: rgb(167 206 232 / 0.35);
+
+  --background: #0b0f13;
+  --editor-surface: #0e1419;
+  --foreground: #f4f0e6;
+  --card: #12181e;
+  --card-foreground: #f4f0e6;
+  --popover: #151e25;
+  --popover-foreground: #fffaf0;
+
+  --primary: #f4f0e6;
+  --primary-foreground: #0b0f13;
+  /* Ceruden Cerulean Hazel pair: #8ed6ff on #0b4a70 clears 7.46:1 WCAG AAA */
+  --theme-accent-fill: #0b4a70;
+  --theme-accent-foreground: #8ed6ff;
+  --callout-note: #6cc5f5;
+
+  --secondary: #18222a;
+  --secondary-foreground: #f4f0e6;
+  --muted: #172128;
+  --muted-foreground: #a7b2ba;
+  --accent: #212c33;
+  --accent-foreground: #fffaf0;
+  --border: rgb(167 206 232 / 0.09);
+  --input: rgb(167 206 232 / 0.16);
+  --ring: rgb(167 206 232 / 0.4);
+
+  --floating-surface: rgb(20 27 34 / 0.88);
+  --dialog-surface: rgb(17 23 29 / 0.96);
+  --panel-surface: #151e25;
+  --floating-border-default: rgb(167 206 232 / 0.22);
+  --menu-border-default: rgb(167 206 232 / 0.12);
+  --menu-separator-default: rgb(167 206 232 / 0.1);
+  --shadow-floating: var(--ceruden-shadow-overlay-dark);
+
+  --tab-contrast-mix: 13%;
+  --tab-active-base: var(--background);
+  --tab-strip-divider: rgb(167 206 232 / 0.14);
+  --strip-border: rgb(167 206 232 / 0.08);
+  --split-divider: rgb(167 206 232 / 0.14);
+  --app-canvas: #0f161b;
+  --toolbar-field: #151e24;
+
+  --agent-working: #67c6ff;
+  --agent-working-text: #c7f27a;
+  --agent-question: #f09e65;
+  --agent-question-text: #f6b586;
+  color-scheme: dark;
+  --status-success: #67c6ff;
+  --status-success-background: color-mix(in srgb, #67c6ff 10%, transparent);
+  --status-success-border: color-mix(in srgb, #67c6ff 25%, transparent);
+  --status-warning: #eab308;
+  --status-warning-text: #eab308;
+  --status-warning-background: color-mix(in srgb, #eab308 10%, transparent);
+  --status-warning-border: color-mix(in srgb, #eab308 25%, transparent);
+  --status-warning-foreground: color-mix(in srgb, #eab308 70%, #f4f0e6);
+  --unread: #f0b27a;
+  --activity-bell-dot: #67c6ff;
+
+  --chat-source-background: #0b0f13;
+  --chat-source-foreground: #f4f0e6;
+  --chat-source-muted-foreground: #a7b2ba;
+  --chat-canvas-mix: 2%;
+  --chat-code-mix: 3.5%;
+  --chat-code-base: transparent;
+  --chat-inline-code-mix: 6%;
+  --chat-inline-code-base: transparent;
+  --chat-inline-code-border-mix: 8%;
+  --chat-composer-mix: 4.5%;
+  --chat-composer-border-mix: 12%;
+  --chat-user-mix: 6.5%;
+  --chat-user-border-mix: 9%;
+
+  --ceruden-top-hairline: linear-gradient(to bottom, rgb(167 206 232 / 0.34), rgb(167 206 232 / 0));
+  --ceruden-frame-bg: linear-gradient(175deg, #121b21 0%, #172128 68%, #1e2930 100%);
+  --ceruden-active-sheet-shadow: var(--ceruden-shadow-sheet-dark);
+  --ceruden-composer-shadow: var(--ceruden-shadow-raised-dark);
+  --ceruden-palette-shadow: var(--ceruden-shadow-overlay-dark);
+  --ceruden-send-shadow: var(--ceruden-shadow-button-dark);
+  --ceruden-live-dot: #67c6ff;
+  --ceruden-live-ring: rgb(176 255 79 / 0.22);
+}
+
+/* ============================================================================
+ * MIX 3 — SPLIT ATELIER (Literal 1 + 2: Hazel walnut frame + Daylight sheet)
+ * Uses Ceruden's native .nc-l variant on [data-workspace-shell-content]!
+ * ============================================================================ */
+[data-ceruden-preview='split'] {
+  --shell-card-radius: 13px;
+  --shell-card-inset: 7px;
+  --radius: 0.625rem;
+  --ceruden-mark-cutout: #1d1911;
+
+  --worktree-sidebar: #1d1911;
+  --worktree-sidebar-foreground: #f5efe2;
+  --worktree-sidebar-accent: #2c261a;
+  --worktree-sidebar-accent-foreground: #fff7e9;
+  --worktree-sidebar-border: rgb(255 239 183 / 0.09);
+  --worktree-sidebar-section-divider: rgb(255 239 183 / 0.14);
+  --worktree-sidebar-ring: rgb(255 239 183 / 0.42);
+  --shell-frame: var(--worktree-sidebar);
+
+  --sidebar: #19150e;
+  --sidebar-foreground: #f5efe2;
+  --sidebar-accent: #2b2519;
+  --sidebar-accent-foreground: #fff7e9;
+  --sidebar-border: rgb(255 239 183 / 0.18);
+  --foreground: #f5efe2;
+  --muted: #262015;
+  --muted-foreground: #b5aa94;
+  --accent: #30281b;
+  --accent-foreground: #fff7e9;
+  --border: rgb(255 239 183 / 0.1);
+  --agent-working: #67c6ff;
+  --agent-working-text: #c7f27a;
+  --agent-question: #f09e65;
+  --agent-question-text: #f6b586;
+  --status-success: #67c6ff;
+  --unread: #e6cf96;
+  --activity-bell-dot: #67c6ff;
+
+  --ceruden-frame-bg: linear-gradient(175deg, #1d1910 0%, #241f14 70%, #2c2417 100%);
+  --ceruden-top-hairline: linear-gradient(to bottom, rgb(255 255 255 / 0.92), rgb(255 255 255 / 0));
+  --ceruden-active-sheet-shadow:
+    0 0 0 0.5px rgb(255 239 183 / 0.24), 0 14px 36px -12px rgb(0 0 0 / 0.52);
+  --ceruden-composer-shadow: var(--ceruden-shadow-raised-light);
+  --ceruden-palette-shadow: var(--ceruden-shadow-overlay-light);
+  --ceruden-send-shadow: var(--ceruden-shadow-button-light);
+  --ceruden-live-dot: #67c6ff;
+  --ceruden-live-ring: rgb(176 255 79 / 0.24);
+}
+
+[data-ceruden-preview='split'] .ceruden-split-sheet {
+  color-scheme: light;
+  --background: #ffffff;
+  --editor-surface: #fdfcfa;
+  --foreground: #16140f;
+  --card: #fcfbf8;
+  --card-foreground: #16140f;
+  --popover: #ffffff;
+  --popover-foreground: #16140f;
+  --primary: #0a6496;
+  --primary-foreground: #f6f9fc;
+  --theme-accent-fill: #0a6496;
+  --theme-accent-foreground: #f6f9fc;
+  --callout-note: #0a6496;
+  --secondary: #f2efe9;
+  --secondary-foreground: #1e1b14;
+  --muted: #f4f1eb;
+  --muted-foreground: #5f594d;
+  --accent: #ede9e0;
+  --accent-foreground: #181510;
+  --border: rgb(38 32 20 / 0.09);
+  --input: rgb(38 32 20 / 0.14);
+  --ring: rgb(23 160 223 / 0.55);
+  --floating-surface: rgb(252 251 247 / 0.9);
+  --floating-border-default: rgb(38 32 20 / 0.13);
+  --menu-border-default: rgb(38 32 20 / 0.08);
+  --menu-separator-default: rgb(38 32 20 / 0.08);
+  --shadow-floating: var(--ceruden-shadow-overlay-light);
+  --tab-contrast-mix: 8%;
+  --tab-bar: #ffffff;
+  --tab-active-base: #ffffff;
+  --tab-active: color-mix(in srgb, #16140f 8%, #ffffff);
+  --pane-header: #ffffff;
+  --tab-strip-divider: rgb(38 32 20 / 0.1);
+  --strip-border: rgb(38 32 20 / 0.07);
+  --split-divider: rgb(38 32 20 / 0.12);
+  --app-canvas: #f6f3ed;
+  --toolbar-field: #f3f0ea;
+  --color-pane-header: #ffffff;
+  --color-toolbar-field: #f3f0ea;
+  --color-tab-bar: #ffffff;
+  color: #16140f;
+  background-color: #ffffff;
+  --sidebar-border: rgb(255 239 183 / 0.2);
+  --agent-working: #13683f;
+  --agent-working-text: #0c4d2e;
+  --agent-question: #c25b1c;
+  color-scheme: light;
+  --agent-question-text: #964210;
+  --status-success: #13683f;
+  --status-success-background: color-mix(in srgb, #13683f 10%, transparent);
+  --status-success-border: color-mix(in srgb, #13683f 25%, transparent);
+  --status-warning: #ca8a04;
+  --status-warning-text: color-mix(in srgb, #ca8a04 60%, #16140f);
+  --status-warning-background: color-mix(in srgb, #ca8a04 10%, transparent);
+  --status-warning-border: color-mix(in srgb, #ca8a04 25%, transparent);
+  --status-warning-foreground: color-mix(in srgb, #ca8a04 60%, #16140f);
+  --unread: #0a6496;
+  --chat-source-background: #ffffff;
+  --chat-source-foreground: #16140f;
+  --chat-source-muted-foreground: #5f594d;
+  --chat-canvas: #ffffff;
+  --chat-pane: #ffffff;
+  --chat-sheet: #ffffff;
+  --chat-foreground: color-mix(in srgb, #16140f 88%, #ffffff);
+  --chat-foreground-strong: color-mix(in srgb, #16140f 98%, #ffffff);
+  --chat-foreground-faint: #5f594d;
+  --chat-hint: #847e72;
+  --chat-composer-surface: #ffffff;
+  --chat-composer-border: rgb(38 32 20 / 0.13);
+  --chat-user-surface: color-mix(in srgb, #16140f 3.5%, #ffffff);
+  --chat-user-border: rgb(38 32 20 / 0.08);
+  --chat-code-surface: #f7f5f0;
+  --chat-code-border: rgb(38 32 20 / 0.08);
+  --chat-code-foreground: #1f1c16;
+  --chat-inline-code-surface: #f2efe9;
+  --chat-inline-code-border-color: rgb(38 32 20 / 0.1);
+  --git-decoration-added: #1c6b3a;
+  --git-decoration-deleted: #a3261d;
+  --diff-added: #1c6b3a;
+  --diff-removed: #a3261d;
+  --diff-added-background: rgb(28 107 58 / 0.1);
+  --diff-removed-background: rgb(163 38 29 / 0.09);
+}
+
+/* ============================================================================
+ * BONUS — CERUDEN NORTH (pond-interface North.qml arctic slate-teal dark)
+ * ============================================================================ */
+[data-ceruden-preview='north'] {
+  --shell-card-radius: 12px;
+  --shell-card-inset: 7px;
+  --radius: 0.625rem;
+  --ceruden-mark-cutout: #102025;
+
+  --worktree-sidebar: #0f1d22;
+  --worktree-sidebar-foreground: #e6f2f8;
+  --worktree-sidebar-accent: #182c33;
+  --worktree-sidebar-accent-foreground: #f2f9fd;
+  --worktree-sidebar-border: rgb(153 218 238 / 0.11);
+  --worktree-sidebar-section-divider: rgb(153 218 238 / 0.16);
+  --shell-frame: var(--worktree-sidebar);
+
+  --sidebar: #0c171b;
+  --sidebar-foreground: #e6f2f8;
+  --sidebar-accent: #162930;
+  --sidebar-accent-foreground: #f2f9fd;
+  --sidebar-border: rgb(153 218 238 / 0.13);
+
+  --background: #091115;
+  --editor-surface: #0b1419;
+  --foreground: #e6f2f8;
+  --card: #101d22;
+  --card-foreground: #e6f2f8;
+  --popover: #112127;
+  --popover-foreground: #f2f9fd;
+
+  --primary: #e0f1fb;
+  --primary-foreground: #091216;
+  --theme-accent-fill: #15404d;
+  --theme-accent-foreground: #c8f0fc;
+  --callout-note: #99daee;
+
+  --secondary: #15262c;
+  --secondary-foreground: #e6f2f8;
+  --muted: #132329;
+  --muted-foreground: #92b0bc;
+  --accent: #1d343d;
+  --accent-foreground: #f2f9fd;
+  --border: rgb(153 218 238 / 0.1);
+  --input: rgb(153 218 238 / 0.18);
+  --ring: rgb(153 218 238 / 0.42);
+
+  --floating-surface: rgb(14 29 35 / 0.88);
+  --floating-border-default: rgb(153 218 238 / 0.24);
+  --menu-border-default: rgb(153 218 238 / 0.12);
+  --menu-separator-default: rgb(153 218 238 / 0.1);
+  --shadow-floating:
+    inset 0 0.5px 0 rgb(153 218 238 / 0.24), 0 0 0 0.5px rgb(153 218 238 / 0.16),
+    0 8px 24px -4px oklch(0 0 0 / 0.54);
+
+  --tab-contrast-mix: 13%;
+  --tab-active-base: var(--background);
+  --tab-strip-divider: rgb(153 218 238 / 0.14);
+  --strip-border: rgb(153 218 238 / 0.08);
+  --split-divider: rgb(153 218 238 / 0.14);
+  --app-canvas: #0c171b;
+  --toolbar-field: #12232a;
+
+  --agent-working: #99daee;
+  --agent-working-text: #b7e6f5;
+  --agent-question: #f0a875;
+  color-scheme: dark;
+  --status-success: #99e2b4;
+  --status-success-background: color-mix(in srgb, #99e2b4 10%, transparent);
+  --status-success-border: color-mix(in srgb, #99e2b4 25%, transparent);
+  --status-warning: #eab308;
+  --status-warning-text: #eab308;
+  --status-warning-background: color-mix(in srgb, #eab308 10%, transparent);
+  --status-warning-border: color-mix(in srgb, #eab308 25%, transparent);
+  --status-warning-foreground: color-mix(in srgb, #eab308 70%, #e6f2f8);
+  --unread: #99daee;
+  --activity-bell-dot: #99daee;
+
+  --chat-source-background: #091115;
+  --chat-source-foreground: #e6f2f8;
+  --chat-source-muted-foreground: #92b0bc;
+  --chat-canvas-mix: 2%;
+  --chat-code-mix: 3.5%;
+  --chat-code-base: transparent;
+  --chat-inline-code-mix: 6%;
+  --chat-inline-code-base: transparent;
+  --chat-inline-code-border-mix: 8%;
+  --chat-composer-mix: 4.5%;
+  --chat-composer-border-mix: 13%;
+  --chat-user-mix: 6.5%;
+  --chat-user-border-mix: 10%;
+
+  --ceruden-top-hairline: linear-gradient(to bottom, rgb(153 218 238 / 0.36), rgb(153 218 238 / 0));
+  --ceruden-frame-bg: linear-gradient(175deg, #102025 0%, #0b161b 62%, #13252c 100%);
+  --ceruden-active-sheet-shadow:
+    0 0 0 0.5px rgb(153 218 238 / 0.1), 0 14px 36px -14px oklch(0 0 0 / 0.6);
+  --ceruden-composer-shadow: inset 0 0.5px 0 rgb(153 218 238 / 0.14), 0 1px 2px oklch(0 0 0 / 0.38);
+  --ceruden-palette-shadow: var(--shadow-floating);
+  --ceruden-send-shadow: var(--ceruden-shadow-button-dark);
+  --ceruden-live-dot: #99daee;
+  --ceruden-live-ring: rgb(153 218 238 / 0.24);
+}
+
+/* ============================================================================
+ * Tactile surface polish applied ONLY on Ceruden-themed previews (not baseline)
+ * ============================================================================ */
+[data-ceruden-themed='true'] .ceruden-shell-root {
+  background: var(--ceruden-frame-bg, var(--shell-frame));
+  padding-top: var(--shell-card-inset);
+  padding-right: var(--shell-card-inset);
+}
+
+[data-ceruden-themed='true'] .ceruden-shell-root [data-workspace-shell-content] {
+  border-top: 1px solid var(--sidebar-border);
+  border-radius: var(--shell-card-radius);
+  box-shadow: var(--ceruden-active-sheet-shadow);
+  overflow: hidden;
+}
+
+/* Butterfly PanelBorder fading top-edge hairline (pure CSS mask-composite) */
+[data-ceruden-themed='true'] .ceruden-shell-root [data-workspace-shell-content]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--ceruden-top-hairline);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 50;
+}
+
+/* Tactile Pond contact shadow on real Ceruden composer card */
+[data-ceruden-themed='true'] .native-chat-composer-card {
+  box-shadow: var(--ceruden-composer-shadow);
+  border-radius: 13px;
+  transition:
+    box-shadow var(--ceruden-duration-snap) var(--ceruden-easing-snap),
+    border-color var(--ceruden-duration-snap) var(--ceruden-easing-snap);
+}
+
+/* Subtle Pond --ds-gloss on real Ceruden primary send buttons */
+[data-ceruden-themed='true'] button[aria-label='Send'] {
+  background-image: var(--ceruden-gloss);
+  box-shadow: var(--ceruden-send-shadow);
+}
+
+/* Real Ceruden floating BrowserAnnotateToolPalette — Pond glass + Butterfly fading hairline */
+[data-ceruden-themed='true'] [data-browser-annotate-palette] {
+  border-radius: 13px;
+  background-color: var(--floating-surface);
+  border-color: var(--floating-border-default);
+  box-shadow: var(--ceruden-palette-shadow);
+  backdrop-filter: blur(18px) saturate(1.45);
+}
+
+[data-ceruden-themed='true'] [data-browser-annotate-palette] button[aria-pressed='true'] {
+  background-image: var(--ceruden-gloss);
+  border-radius: 8px;
+}
+
+/* Ensure real WorktreeSidebar & AppRail sit cleanly on the gradient frame */
+[data-ceruden-themed='true'] .ceruden-transparent-rail,
+[data-ceruden-themed='true'] .ceruden-transparent-rail aside,
+[data-ceruden-themed='true'] .ceruden-transparent-rail nav {
+  background-color: transparent;
+}
+
+/* Re-evaluate Ceruden's chat canvas & ink cleanly inside scoped preview roots */
+[data-ceruden-preview='daylight'] .native-chat-appearance,
+[data-ceruden-preview='hazel'] .native-chat-appearance,
+[data-ceruden-preview='north'] .native-chat-appearance {
+  --chat-source-background: var(--background);
+  --chat-source-foreground: var(--foreground);
+  --chat-source-muted-foreground: var(--muted-foreground);
+  --chat-canvas: var(--background);
+  --chat-pane: var(--background);
+  --chat-sheet: var(--card);
+  --chat-foreground: color-mix(in srgb, var(--foreground) 88%, var(--background));
+  --chat-foreground-strong: color-mix(in srgb, var(--foreground) 98%, var(--background));
+  --chat-foreground-faint: var(--muted-foreground);
+  --chat-hint: color-mix(in srgb, var(--muted-foreground) 72%, var(--background));
+  --chat-composer-surface: var(--card);
+  --chat-composer-border: color-mix(
+    in srgb,
+    var(--foreground) var(--chat-composer-border-mix, 12%),
+    transparent
+  );
+  --chat-user-surface: color-mix(
+    in srgb,
+    var(--foreground) var(--chat-user-mix, 5%),
+    var(--background)
+  );
+  --chat-user-border: color-mix(
+    in srgb,
+    var(--foreground) var(--chat-user-border-mix, 8%),
+    transparent
+  );
+  --chat-code-foreground: color-mix(in srgb, var(--foreground) 85%, var(--background));
+  --chat-code-surface: color-mix(
+    in srgb,
+    var(--foreground) var(--chat-code-mix, 3%),
+    var(--chat-code-base, var(--background))
+  );
+  --chat-code-border: color-mix(in srgb, var(--foreground) 7%, transparent);
+  --chat-inline-code-surface: color-mix(
+    in srgb,
+    var(--foreground) var(--chat-inline-code-mix, 5%),
+    var(--chat-inline-code-base, var(--background))
+  );
+  --chat-inline-code-border-color: color-mix(
+    in srgb,
+    var(--foreground) var(--chat-inline-code-border-mix, 8%),
+    transparent
+  );
+}
+
+/* Remove extra outer frame padding inside our full-bleed showcase fixture */
+[data-ceruden-fullbleed='true'] {
+  margin: -16px;
+}
+
+/* Re-evaluate inherited derived tab & pane header tokens on each scoped preview root */
+[data-ceruden-preview='daylight'] {
+  --tab-bar: #ffffff;
+  --pane-header: #ffffff;
+  --tab-active: color-mix(in srgb, #16140f 8%, #ffffff);
+}
+
+[data-ceruden-preview='hazel'] {
+  --tab-bar: #14110b;
+  --pane-header: #14110b;
+  --tab-active: color-mix(in srgb, #f5efe2 13%, #14110b);
+}
+
+[data-ceruden-preview='north'] {
+  --tab-bar: #091115;
+  --pane-header: #091115;
+  --tab-active: color-mix(in srgb, #e6f2f8 13%, #091115);
+}
+
+/* Split Atelier: force light toolbar surface inside dark document root */
+[data-ceruden-preview='split'] .ceruden-split-toolbar > div {
+  background-color: #ffffff;
+  color: #16140f;
+}
+
+[data-ceruden-preview='split'] .ceruden-split-toolbar [data-ceruden-browser-address-bar='true'] {
+  color: #16140f;
+}
+
+/* Tucked Tasks tray directly joined above composer card */
+.ceruden-tucked-tray {
+  margin: 0 10px -1px;
+  border: 1px solid var(--chat-composer-border);
+  border-bottom: none;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+  background-color: color-mix(in srgb, var(--muted) 58%, var(--background));
+  padding: 0 4px;
+}
+
+/* 4-dot atmosphere switcher pill in status bar */
+.ceruden-atmo-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  border: 1px solid var(--worktree-sidebar-border);
+  background: color-mix(in srgb, var(--worktree-sidebar-accent) 70%, transparent);
+}
+
+.ceruden-atmo-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+}
+
+.ceruden-atmo-dot[data-active='true'] {
+  box-shadow:
+    0 0 0 1.5px var(--worktree-sidebar),
+    0 0 0 2.5px var(--ceruden-live-dot, var(--foreground));
+}

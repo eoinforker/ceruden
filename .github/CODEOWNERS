@@ -1,0 +1,8 @@
+/src/renderer/src/i18n/locales/ @eoinforker
+/config/scripts/*localization*.mjs @eoinforker
+/config/scripts/*locale*.mjs @eoinforker
+/config/i18next.config.ts @eoinforker
+
+/cloud/ @eoinforker
+/.github/workflows/cloud-*.yml @eoinforker
+/.github/actions/cloud-sql-rollout-lease/ @eoinforker

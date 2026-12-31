@@ -1,0 +1,146 @@
+{
+  "manifestVersion": 2,
+  "execution": "data",
+  "id": "more-languages",
+  "name": "More Languages",
+  "version": "1.0.0",
+  "description": "Colors for fourteen languages Ceruden does not know yet, from Prisma and Nix to Typst and GDScript.",
+  "license": "MIT AND Apache-2.0 AND BSD-3-Clause",
+  "repository": "https://github.com/eoinforker/ceruden/tree/main/resources/plugins/directory/more-languages",
+  "homepage": "https://ceruden.com/plugins/more-languages/",
+  "icon": "images/icon.png",
+  "screenshots": [
+    {
+      "path": "images/prisma.webp",
+      "alt": "A Prisma schema with syntax colours",
+      "caption": "Prisma"
+    },
+    {
+      "path": "images/full.webp",
+      "alt": "A Prisma schema open in Ceruden",
+      "caption": "In the app"
+    }
+  ],
+  "engines": {
+    "ceruden": ">=1.4.246"
+  },
+  "contributes": {
+    "syntaxes": [
+      {
+        "id": "prisma",
+        "title": "Prisma",
+        "scopeName": "source.prisma",
+        "path": "syntaxes/prisma.tmLanguage.json",
+        "configuration": "syntaxes/prisma.configuration.json",
+        "extensions": [".prisma"]
+      },
+      {
+        "id": "nix",
+        "title": "Nix",
+        "scopeName": "source.nix",
+        "path": "syntaxes/nix.tmLanguage.json",
+        "configuration": "syntaxes/nix.configuration.json",
+        "extensions": [".nix"]
+      },
+      {
+        "id": "gleam",
+        "title": "Gleam",
+        "scopeName": "source.gleam",
+        "path": "syntaxes/gleam.tmLanguage.json",
+        "configuration": "syntaxes/gleam.configuration.json",
+        "extensions": [".gleam"]
+      },
+      {
+        "id": "haskell",
+        "title": "Haskell",
+        "scopeName": "source.haskell",
+        "path": "syntaxes/haskell.tmLanguage.json",
+        "configuration": "syntaxes/haskell.configuration.json",
+        "extensions": [".hs"]
+      },
+      {
+        "id": "ocaml",
+        "title": "OCaml",
+        "scopeName": "source.ocaml",
+        "path": "syntaxes/ocaml.tmLanguage.json",
+        "configuration": "syntaxes/ocaml.configuration.json",
+        "extensions": [".ml", ".mli"]
+      },
+      {
+        "id": "erlang",
+        "title": "Erlang",
+        "scopeName": "source.erlang",
+        "path": "syntaxes/erlang.tmLanguage.json",
+        "configuration": "syntaxes/erlang.configuration.json",
+        "extensions": [".erl", ".hrl"],
+        "filenames": ["rebar.config"]
+      },
+      {
+        "id": "odin",
+        "title": "Odin",
+        "scopeName": "source.odin",
+        "path": "syntaxes/odin.tmLanguage.json",
+        "configuration": "syntaxes/odin.configuration.json",
+        "extensions": [".odin"]
+      },
+      {
+        "id": "typst",
+        "title": "Typst",
+        "scopeName": "source.typst",
+        "path": "syntaxes/typst.tmLanguage.json",
+        "configuration": "syntaxes/typst.configuration.json",
+        "extensions": [".typ"]
+      },
+      {
+        "id": "just",
+        "title": "Just",
+        "scopeName": "source.just",
+        "path": "syntaxes/just.tmLanguage.json",
+        "configuration": "syntaxes/just.configuration.json",
+        "extensions": [".just"],
+        "filenames": ["justfile", ".justfile"]
+      },
+      {
+        "id": "nushell",
+        "title": "Nushell",
+        "scopeName": "source.nushell",
+        "path": "syntaxes/nushell.tmLanguage.json",
+        "configuration": "syntaxes/nushell.configuration.json",
+        "extensions": [".nu"]
+      },
+      {
+        "id": "http",
+        "title": "HTTP requests",
+        "scopeName": "source.http",
+        "path": "syntaxes/http.tmLanguage.json",
+        "configuration": "syntaxes/http.configuration.json",
+        "extensions": [".http", ".rest"]
+      },
+      {
+        "id": "systemd",
+        "title": "systemd units",
+        "scopeName": "source.systemd",
+        "path": "syntaxes/systemd.tmLanguage.json",
+        "configuration": "syntaxes/systemd.configuration.json",
+        "extensions": [".service", ".socket", ".timer", ".mount", ".target"]
+      },
+      {
+        "id": "gdscript",
+        "title": "GDScript",
+        "scopeName": "source.gdscript",
+        "path": "syntaxes/gdscript.tmLanguage.json",
+        "configuration": "syntaxes/gdscript.configuration.json",
+        "extensions": [".gd"]
+      },
+      {
+        "id": "latex",
+        "title": "LaTeX",
+        "scopeName": "text.tex.latex",
+        "path": "syntaxes/latex.tmLanguage.json",
+        "configuration": "syntaxes/latex.configuration.json",
+        "extensions": [".tex", ".sty", ".cls"]
+      }
+    ]
+  },
+  "capabilities": []
+}

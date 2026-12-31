@@ -1,0 +1,583 @@
+name: Ceruden Desktop Release
+
+run-name: >-
+  Ceruden Release ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+  ${{ github.event_name == 'workflow_dispatch' && inputs.allow_unsigned && '(unsigned)' || '' }}
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag to build and attach to a draft release (e.g. v0.1.0)
+        required: true
+        type: string
+      allow_unsigned:
+        description: Build unsigned alpha/local artifacts (skips macOS/Windows code signing and notarization)
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: perient-release-${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Preflight & Typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      release_tag: ${{ steps.resolve.outputs.release_tag }}
+      version: ${{ steps.resolve.outputs.version }}
+      allow_unsigned: ${{ steps.resolve.outputs.allow_unsigned }}
+    steps:
+      - name: Resolve release metadata
+        id: resolve
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.release_tag }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_ALLOW_UNSIGNED: ${{ inputs.allow_unsigned }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            tag="$INPUT_TAG"
+            if [[ "$INPUT_ALLOW_UNSIGNED" == "true" ]]; then
+              allow_unsigned="true"
+            else
+              allow_unsigned="false"
+            fi
+          else
+            tag="$REF_NAME"
+            # Tagged releases always fail closed unless dispatched explicitly as unsigned.
+            allow_unsigned="false"
+          fi
+
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.+-]+)?$ ]]; then
+            echo "::error::Invalid release tag '$tag'. Expected semver tag like v0.1.0 or v0.1.0-alpha.1."
+            exit 1
+          fi
+
+          version="${tag#v}"
+          echo "release_tag=$tag" >>"$GITHUB_OUTPUT"
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+          echo "allow_unsigned=$allow_unsigned" >>"$GITHUB_OUTPUT"
+          echo "Prepared release $tag (version $version, allow_unsigned=$allow_unsigned)"
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: ./.github/actions/setup-pnpm
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck node, cli, and web
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: |
+          pnpm run tc:node
+          pnpm run tc:cli
+          pnpm run tc:web
+
+      - name: Build and verify CLI binaries
+        run: |
+          pnpm run build:cli
+          pnpm run verify:cli-bin
+
+  # SSH hosts and cloud computers run this server; an app packaged without it cannot reach either.
+  cerudend-template:
+    name: Server template
+    needs: preflight
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/qualified-cerudend-template.yml
+    with:
+      ref: ${{ github.sha }}
+
+  build-macos:
+    name: Build macOS (${{ matrix.arch }})
+    needs: [preflight, cerudend-template]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+          - arch: x64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    env:
+      CERUDEN_BACKGROUND_LAUNCH: '1'
+      CERUDEN_REQUIRE_CERUDEND_TEMPLATE: '1'
+      NODE_OPTIONS: --max-old-space-size=4096
+      ALLOW_UNSIGNED: ${{ needs.preflight.outputs.allow_unsigned }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: ./.github/actions/setup-pnpm
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --cpu=current,${{ matrix.arch }}
+
+      - name: Install mobile dependencies
+        uses: ./.github/actions/install-mobile-dependencies
+
+      - name: Build the fast window
+        uses: ./.github/actions/build-fast-window
+
+      - name: Verify macOS entitlements
+        run: pnpm run verify:macos-entitlements
+
+      - name: Validate macOS signing secrets and stage API key
+        if: needs.preflight.outputs.allow_unsigned != 'true'
+        shell: bash
+        env:
+          PERIENT_MAC_TEAM_ID: ${{ secrets.PERIENT_MAC_TEAM_ID }}
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_API_KEY_CONTENT: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          set -euo pipefail
+          missing=()
+          for var in PERIENT_MAC_TEAM_ID CSC_LINK CSC_KEY_PASSWORD APPLE_API_KEY_CONTENT APPLE_API_KEY_ID APPLE_API_ISSUER; do
+            if [[ -z "${!var// }" ]]; then
+              missing+=("${var%_CONTENT}")
+            fi
+          done
+          if (( ${#missing[@]} > 0 )); then
+            echo "::error::Missing required macOS signing/notarization GitHub Secrets: ${missing[*]}"
+            exit 1
+          fi
+
+          key_path="$RUNNER_TEMP/AuthKey.p8"
+          umask 077
+          if [[ "$APPLE_API_KEY_CONTENT" == *"BEGIN PRIVATE KEY"* ]]; then
+            printf '%s\n' "$APPLE_API_KEY_CONTENT" > "$key_path"
+          else
+            printf '%s' "$APPLE_API_KEY_CONTENT" | base64 --decode > "$key_path"
+          fi
+          chmod 600 "$key_path"
+          echo "APPLE_API_KEY=$key_path" >>"$GITHUB_ENV"
+
+      - name: Build release bundle
+        env:
+          PERIENT_ALLOW_UNSIGNED: ${{ needs.preflight.outputs.allow_unsigned == 'true' && '1' || '0' }}
+        run: pnpm run build:release
+
+      - name: Verify CLI binaries
+        run: pnpm run verify:cli-bin
+
+      # After the bundle build, so nothing that cleans out/ can drop it.
+      - name: Download the server template
+        uses: actions/download-artifact@v8
+        with:
+          name: cerudend-template
+          path: out/cerudend-template
+
+      - name: Prepare Electron native runtime and pinned Node
+        shell: bash
+        env:
+          TARGET_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/cerudend-distribution/prebuilds/pinned-node-downloads.mjs "darwin-${TARGET_ARCH}"
+          node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=electron
+
+      - name: Package macOS installers
+        shell: bash
+        env:
+          CERUDEN_MAC_RELEASE: '1'
+          PERIENT_MAC_RELEASE: '1'
+          PERIENT_ALLOW_UNSIGNED: ${{ needs.preflight.outputs.allow_unsigned == 'true' && '1' || '0' }}
+          CSC_IDENTITY_AUTO_DISCOVERY: ${{ needs.preflight.outputs.allow_unsigned == 'true' && 'false' || 'true' }}
+          PERIENT_MAC_TEAM_ID: ${{ needs.preflight.outputs.allow_unsigned != 'true' && secrets.PERIENT_MAC_TEAM_ID || '' }}
+          CSC_LINK: ${{ needs.preflight.outputs.allow_unsigned != 'true' && secrets.CSC_LINK || '' }}
+          CSC_KEY_PASSWORD: ${{ needs.preflight.outputs.allow_unsigned != 'true' && secrets.CSC_KEY_PASSWORD || '' }}
+          APPLE_API_KEY_ID: ${{ needs.preflight.outputs.allow_unsigned != 'true' && secrets.APPLE_API_KEY_ID || '' }}
+          APPLE_API_ISSUER: ${{ needs.preflight.outputs.allow_unsigned != 'true' && secrets.APPLE_API_ISSUER || '' }}
+          APPLE_TEAM_ID: ${{ needs.preflight.outputs.allow_unsigned != 'true' && secrets.PERIENT_MAC_TEAM_ID || '' }}
+          TARGET_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          if [[ "$PERIENT_ALLOW_UNSIGNED" == "1" ]]; then
+            # An empty CSC_LINK is read as a path to a certificate.
+            unset CSC_LINK CSC_KEY_PASSWORD
+          fi
+          pnpm exec electron-builder \
+            --config config/electron-builder.one-app.config.cjs \
+            --mac dmg zip \
+            "--${TARGET_ARCH}" \
+            --publish never
+
+      - name: Verify the unsigned macOS app is sealed
+        if: needs.preflight.outputs.allow_unsigned == 'true'
+        shell: bash
+        env:
+          TARGET_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          app_dir="dist/mac"
+          if [[ "$TARGET_ARCH" == "arm64" ]]; then
+            app_dir="dist/mac-arm64"
+          fi
+          codesign --verify --deep --strict --verbose=2 "$app_dir/Ceruden.app"
+
+      - name: Verify macOS code signature and notarization ticket
+        if: needs.preflight.outputs.allow_unsigned != 'true'
+        shell: bash
+        env:
+          TARGET_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          app_dir="dist/mac"
+          if [[ "$TARGET_ARCH" == "arm64" ]]; then
+            app_dir="dist/mac-arm64"
+          fi
+          codesign --verify --deep --strict "$app_dir/Ceruden.app"
+          xcrun stapler validate "$app_dir/Ceruden.app"
+          spctl --assess --type execute --verbose=2 "$app_dir/Ceruden.app"
+
+      - name: Gate macOS updater manifest
+        shell: bash
+        env:
+          TARGET_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          node config/scripts/desktop-distribution/macos/gate-mac-update-manifests.mjs dist
+          cp dist/latest-mac.yml "dist/latest-mac-${TARGET_ARCH}.yml"
+
+      - name: Clean up temporary Apple API key
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8"
+
+      - name: Upload macOS release artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-macos-${{ matrix.arch }}
+          path: |
+            dist/ceruden-macos-${{ matrix.arch }}.dmg
+            dist/ceruden-macos-${{ matrix.arch }}.dmg.blockmap
+            dist/ceruden-macos-${{ matrix.arch }}.zip
+            dist/ceruden-macos-${{ matrix.arch }}.zip.blockmap
+            dist/latest-mac-${{ matrix.arch }}.yml
+          if-no-files-found: error
+          retention-days: 7
+
+  build-windows:
+    name: Build Windows (x64)
+    needs: [preflight, cerudend-template]
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      CERUDEN_BACKGROUND_LAUNCH: '1'
+      CERUDEN_REQUIRE_CERUDEND_TEMPLATE: '1'
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: ./.github/actions/setup-pnpm
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install mobile dependencies
+        uses: ./.github/actions/install-mobile-dependencies
+
+      - name: Build the fast window
+        uses: ./.github/actions/build-fast-window
+
+      - name: Validate Windows signing secrets
+        if: needs.preflight.outputs.allow_unsigned != 'true'
+        shell: pwsh
+        env:
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+        run: |
+          $missing = @()
+          if ([string]::IsNullOrWhiteSpace($env:WIN_CSC_LINK)) { $missing += 'WIN_CSC_LINK' }
+          if ([string]::IsNullOrWhiteSpace($env:WIN_CSC_KEY_PASSWORD)) { $missing += 'WIN_CSC_KEY_PASSWORD' }
+          if ($missing.Count -gt 0) {
+            Write-Error ("Missing required Windows signing GitHub Secrets: " + ($missing -join ', '))
+            exit 1
+          }
+
+      - name: Build release bundle
+        run: pnpm run build:release
+
+      - name: Verify CLI binaries
+        run: pnpm run verify:cli-bin
+
+      # After the bundle build, so nothing that cleans out/ can drop it.
+      - name: Download the server template
+        uses: actions/download-artifact@v8
+        with:
+          name: cerudend-template
+          path: out/cerudend-template
+
+      - name: Prepare Electron native runtime
+        run: node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=electron
+
+      - name: Package Windows installer
+        shell: pwsh
+        env:
+          PERIENT_ALLOW_UNSIGNED: ${{ needs.preflight.outputs.allow_unsigned == 'true' && '1' || '0' }}
+          CSC_IDENTITY_AUTO_DISCOVERY: ${{ needs.preflight.outputs.allow_unsigned == 'true' && 'false' || 'true' }}
+          WIN_CSC_LINK: ${{ needs.preflight.outputs.allow_unsigned != 'true' && secrets.WIN_CSC_LINK || '' }}
+          WIN_CSC_KEY_PASSWORD: ${{ needs.preflight.outputs.allow_unsigned != 'true' && secrets.WIN_CSC_KEY_PASSWORD || '' }}
+        run: |
+          pnpm exec electron-builder --config config/electron-builder.one-app.config.cjs --win --x64 --publish never
+
+      - name: Upload Windows release artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-windows-x64
+          path: |
+            dist/ceruden-windows-setup.exe
+            dist/ceruden-windows-setup.exe.blockmap
+            dist/latest.yml
+          if-no-files-found: error
+          retention-days: 7
+
+  build-linux:
+    name: Build Linux (x64)
+    needs: [preflight, cerudend-template]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CERUDEN_BACKGROUND_LAUNCH: '1'
+      CERUDEN_REQUIRE_CERUDEND_TEMPLATE: '1'
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      # build:release verifies the accessibility provider with these; rpm backs the rpm package.
+      - name: Install Linux system packages
+        run: sudo apt-get update && sudo apt-get install -y python3-gi gir1.2-atspi-2.0 at-spi2-core xclip xdotool rpm
+
+      - name: Setup pnpm
+        uses: ./.github/actions/setup-pnpm
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install mobile dependencies
+        uses: ./.github/actions/install-mobile-dependencies
+
+      - name: Build the fast window
+        uses: ./.github/actions/build-fast-window
+
+      - name: Build release bundle
+        run: pnpm run build:release
+
+      - name: Verify CLI binaries
+        run: pnpm run verify:cli-bin
+
+      # After the bundle build, so nothing that cleans out/ can drop it.
+      - name: Download the server template
+        uses: actions/download-artifact@v8
+        with:
+          name: cerudend-template
+          path: out/cerudend-template
+
+      - name: Prepare Electron native runtime
+        run: node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=electron
+
+      - name: Package Linux artifacts
+        run: |
+          pnpm exec electron-builder \
+            --config config/electron-builder.one-app.config.cjs \
+            --linux AppImage deb rpm \
+            --x64 \
+            --publish never
+
+      - name: Upload Linux release artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-linux-x64
+          path: |
+            dist/ceruden-linux.AppImage
+            dist/ceruden_*.deb
+            dist/ceruden-*.rpm
+            dist/latest-linux.yml
+          if-no-files-found: error
+          retention-days: 7
+
+  publish-draft-release:
+    name: Publish Draft GitHub Release
+    needs: [preflight, build-macos, build-windows, build-linux]
+    if: ${{ !cancelled() && github.repository == 'eoinforker/ceruden' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout release notes
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/release-notes
+          path: source
+
+      - name: Download all platform artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: release-assets
+
+      - name: Merge macOS updater manifests into latest-mac.yml
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const { readFileSync, unlinkSync, writeFileSync } = require('node:fs')
+
+          const armPath = 'release-assets/latest-mac-arm64.yml'
+          const x64Path = 'release-assets/latest-mac-x64.yml'
+          const armText = readFileSync(armPath, 'utf8')
+          const x64Text = readFileSync(x64Path, 'utf8')
+
+          const field = (text, name) => {
+            const match = new RegExp(`^${name}:\\s*(.+)$`, 'm').exec(text)
+            return match ? match[1].trim() : null
+          }
+          const extractFilesBlock = (text, label) => {
+            const lines = text.replace(/\r\n/g, '\n').split('\n')
+            const start = lines.findIndex((line) => line === 'files:')
+            if (start === -1) throw new Error(`Missing files: section in ${label}`)
+            let end = start + 1
+            while (end < lines.length && lines[end].startsWith('  ')) {
+              end += 1
+            }
+            if (end === start + 1) throw new Error(`Empty files: section in ${label}`)
+            return { lines, start, end, entries: lines.slice(start + 1, end) }
+          }
+
+          if (field(armText, 'version') !== field(x64Text, 'version')) {
+            throw new Error('Mismatched macOS versions across arm64 and x64 manifests')
+          }
+          if (field(armText, 'minimumSystemVersion') !== field(x64Text, 'minimumSystemVersion')) {
+            throw new Error('Mismatched minimumSystemVersion across arm64 and x64 manifests')
+          }
+
+          const arm = extractFilesBlock(armText, armPath)
+          const x64 = extractFilesBlock(x64Text, x64Path)
+          const mergedLines = [
+            ...arm.lines.slice(0, arm.end),
+            ...x64.entries,
+            ...arm.lines.slice(arm.end)
+          ]
+          const merged = `${mergedLines.join('\n').replace(/\n+$/, '')}\n`
+          if (!merged.includes('ceruden-macos-arm64.zip') || !merged.includes('ceruden-macos-x64.zip')) {
+            throw new Error('Merged latest-mac.yml is missing required architecture zip entries')
+          }
+          writeFileSync('release-assets/latest-mac.yml', merged, 'utf8')
+          unlinkSync(armPath)
+          unlinkSync(x64Path)
+          NODE
+
+      - name: Verify updater manifests and generate SHA256SUMS.txt
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release-assets
+          for file in latest-mac.yml latest.yml latest-linux.yml; do
+            if [[ ! -s "$file" ]]; then
+              echo "::error::Missing required release file: $file"
+              exit 1
+            fi
+          done
+          rm -f SHA256SUMS.txt
+          LC_ALL=C find . -maxdepth 1 -type f ! -name 'SHA256SUMS.txt' -printf '%f\n' \
+            | LC_ALL=C sort \
+            | xargs -r sha256sum > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create or update draft GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ needs.preflight.outputs.release_tag }}
+          ALLOW_UNSIGNED: ${{ needs.preflight.outputs.allow_unsigned }}
+          RELEASE_REPO: eoinforker/ceruden
+        run: |
+          set -euo pipefail
+          if ! gh release view "$RELEASE_TAG" --repo "$RELEASE_REPO" >/dev/null 2>&1; then
+            notes="Draft Ceruden desktop release for ${RELEASE_TAG}. Verify SHA256SUMS.txt, signatures, and updater manifests before publishing."
+            if [[ "$ALLOW_UNSIGNED" == "true" ]]; then
+              notes="${notes} Built with allow_unsigned=true (unsigned alpha build)."
+            fi
+            notes_file="$GITHUB_WORKSPACE/source/.github/release-notes/${RELEASE_TAG}.md"
+            if [[ -s "$notes_file" ]]; then
+              notes="$(cat "$notes_file")"
+            fi
+            gh release create "$RELEASE_TAG" \
+              --repo "$RELEASE_REPO" \
+              --target "$GITHUB_SHA" \
+              --draft \
+              --title "Ceruden ${RELEASE_TAG#v}" \
+              --notes "$notes"
+          fi
+
+          gh release upload "$RELEASE_TAG" release-assets/* \
+            --repo "$RELEASE_REPO" \
+            --clobber
+
+          is_draft="$(gh release view "$RELEASE_TAG" --repo "$RELEASE_REPO" --json isDraft --jq '.isDraft')"
+          if [[ "$is_draft" != "true" ]]; then
+            echo "::error::Release $RELEASE_TAG is not a draft (isDraft=$is_draft); aborting."
+            exit 1
+          fi
+          echo "Draft release $RELEASE_TAG updated on $RELEASE_REPO."

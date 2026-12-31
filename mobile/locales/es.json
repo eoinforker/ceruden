@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Permite que Ceruden use la cámara para escanear códigos QR.",
+    "NSLocalNetworkUsageDescription": "Ceruden se conecta a la aplicación de escritorio en tu LAN.",
+    "NSMicrophoneUsageDescription": "Permite que Ceruden use tu micrófono para el dictado por voz, transcrito en este teléfono o en tu ordenador vinculado.",
+    "NSPhotoLibraryAddUsageDescription": "Permite que Ceruden guarde imágenes de tus sesiones en Fotos.",
+    "NSPhotoLibraryUsageDescription": "Permite que Ceruden adjunte fotos de tu fototeca a una sesión de terminal en tu escritorio emparejado."
+  }
+}

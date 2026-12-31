@@ -1,0 +1,4 @@
+provider: github
+owner: eoinforker
+repo: ceruden
+updaterCacheDirName: ceruden-updater

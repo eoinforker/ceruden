@@ -1,0 +1,132 @@
+---
+title: Ceruden CLI overview
+description: Use the Ceruden CLI to script Ceruden from a terminal, manage worktrees, control agent terminals, automate the built-in browser, and install agent skills.
+keywords:
+  - ceru cli
+  - Ceruden CLI
+  - ceru command line
+  - Ceruden skills
+  - npx skills add
+  - agent CLI
+---
+
+import { Callout } from '@/components/docs/prose'
+
+The Ceruden CLI is the `ceru` command-line interface for scripting a running Ceruden editor from any shell. Use it to create and inspect worktrees, drive agent terminals, open files and diffs, automate the built-in browser, run scheduled automations, share HTML/Markdown artifacts, and control Ceruden-native tools from scripts or AI agents.
+
+It ships with the desktop app; register it under [Settings → General → Ceruden CLI](/docs/settings). The command is `ceru` on macOS, Windows and Linux; see [Install → The ceru command](/docs/install#the-ceru-command) for where each one puts it. Ceruden keeps its own `ceru` command first on a terminal's `PATH` even when a shell startup file adds an older global install, so scripts and agents call the CLI that matches the running app.
+
+Agents can install the matching Ceruden CLI skill with:
+
+```bash
+npx skills add https://github.com/eoinforker/ceruden --skill ceruden-cli
+# headless / no Settings UI:
+ceru skills install --skill ceruden-cli
+```
+
+See [Skills registry & MCP](/docs/cli/skills) for every installable Ceruden skill, including `ceru skills install` / `ceru skills update`.
+
+## Install & verify
+
+```
+command -v ceru
+ceru status --json
+```
+
+## Worktree commands
+
+```
+ceru worktree ps --json
+ceru worktree create --repo id:<repoId> --name my-task --issue 123 --json
+ceru worktree create --repo id:<repoId> --name review-pr-123 --pr 123 --json
+ceru worktree current --json
+ceru worktree set --worktree active --comment "reproduced bug" --json
+ceru worktree set --worktree active --gitlab-issue 42 --gitlab-mr 77 --json
+ceru worktree set --worktree active --pr null --json
+ceru worktree rm --worktree id:<id> --force --json
+```
+
+For selectors, setup flags, parent/child worktrees, and the broader command map, see [Ceruden CLI reference](/docs/cli/reference).
+
+## Terminal commands
+
+```
+ceru terminal list --json
+ceru terminal read --json
+ceru terminal send --text "npm test" --enter --json
+ceru terminal wait --for tui-idle --timeout-ms 30000 --json
+ceru terminal create --worktree path:/projects/app --command "npm test" --json
+ceru terminal split --direction vertical --command "npm run dev" --json
+```
+
+`terminal send` is for shells, dev servers and REPLs. To message another agent, use `ceru orchestration send`; for tracked multi-agent work, use [Orchestration](/docs/cli/orchestration).
+
+## File commands
+
+Open files and diffs as tabs in their Ceruden worktree from a shell. They open without changing what you are looking at; add `--focus` to be brought to the file:
+
+```
+ceru file open src/App.tsx
+ceru file diff src/App.tsx --staged
+ceru file open-changed --mode both
+```
+
+Use `--worktree <selector>` when the shell's current directory is not inside the target worktree.
+
+## Browser profiles
+
+Browser profiles isolate tab session state, so a script or agent can test with different cookies, local storage, and logged-in identities. The CLI exposes profile commands under `ceru tab profile`; start with `ceru tab profile list --json`, then use `create`, `set`, `clone`, or `use-default` as needed.
+
+## Scheduled automations
+
+Use `ceru automations` to create, inspect, run, and remove scheduled Ceruden tasks from a shell. Start with [Scheduled automations](/docs/cli/automations) when you want a recurring prompt to run against a repo or an existing worktree.
+
+## Artifacts
+
+<Callout title="Not available yet">
+  Artifact links need a Ceruden account, and Ceruden's sign-in service isn't running yet. This
+  section describes how it will work.
+</Callout>
+
+Share HTML or Markdown as public view links through the signed-in Ceruden account (`ceru artifacts share|update|list|delete`). Publishing follows **Settings → Artifacts → Allow publishing public artifact links**: on by default for new profiles, while profiles created before this default keep their previous setting. Command details: [CLI reference → Artifacts](/docs/cli/reference#artifacts).
+
+## Browser automation
+
+The CLI also drives the built-in browser with a snapshot-interact-re-snapshot loop:
+
+```
+ceru goto --url https://example.com --json
+ceru snapshot --json     # returns refs like @e1, @e3
+ceru click --element @e3 --json
+ceru fill --element @e1 --value "user@example.com" --json
+ceru screenshot --json
+```
+
+For responsive browser checks, switch the active tab to a named device profile:
+
+```
+ceru set device --name "iPhone 12" --json
+ceru screenshot --json
+```
+
+## Mobile emulator
+
+The CLI can also drive an iOS Simulator through Ceruden's mobile emulator bridge. It is scoped to the active worktree, so agents and scripts can attach a simulator, list the worktree's attached devices with `ceru emulator list`, tap normalized coordinates, type text, send gestures, rotate the device, and shut it down without leaving Ceruden.
+
+```
+ceru emulator list --json
+ceru emulator attach "<device-name-or-udid>" --json
+ceru emulator tap 0.5 0.7 --json
+ceru emulator type "hello" --json
+ceru emulator gesture '[{"type":"begin","x":0.5,"y":0.8},{"type":"move","x":0.5,"y":0.4},{"type":"end","x":0.5,"y":0.2}]' --json
+ceru emulator rotate landscape_left --json
+ceru emulator kill --json
+```
+
+Use `--worktree <selector>`, `--device <udid-or-name>`, or `--emulator <id>` when a script needs an explicit target.
+
+<Callout>
+  For the full command surface including tabs, waits, cookies, and frames, see [Ceruden CLI
+  reference](/docs/cli/reference), then install the Ceruden CLI skill (see [Skills
+  registry](/docs/cli/skills)) and point your agent at it.
+</Callout>

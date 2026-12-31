@@ -1,0 +1,51 @@
+{
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "agent-board",
+  "name": "Agent Board",
+  "version": "1.0.0",
+  "description": "Every agent in every workspace, sorted by who needs you first. Click one to go to it.",
+  "license": "MIT",
+  "repository": "https://github.com/eoinforker/ceruden/tree/main/resources/plugins/directory/agent-board",
+  "homepage": "https://ceruden.com/plugins/agent-board/",
+  "icon": "images/icon.png",
+  "screenshots": [
+    {
+      "path": "images/board.webp",
+      "alt": "One agent working and two done, listed in the Agent Board panel",
+      "caption": "Up close"
+    },
+    {
+      "path": "images/full.webp",
+      "alt": "The Agent Board panel beside a diff",
+      "caption": "In the app"
+    }
+  ],
+  "engines": {
+    "ceruden": ">=1.4.260"
+  },
+  "pluginApi": 1,
+  "main": "worker/main.mjs",
+  "contributes": {
+    "panels": [
+      {
+        "id": "board",
+        "title": "Agent Board",
+        "icon": "agent",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:write"
+    },
+    {
+      "kind": "agent:read"
+    }
+  ]
+}

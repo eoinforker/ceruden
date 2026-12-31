@@ -1,0 +1,5 @@
+{
+  "title": "Editing in Ceruden",
+  "defaultOpen": true,
+  "pages": ["monaco", "markdown", "viewers", "file-explorer"]
+}

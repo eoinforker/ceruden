@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ceruden: run all your coding agents side by side</title>
+    <meta name="description" content="Run Claude Code, Codex, Cursor and 36 more coding agents in parallel, each in its own copy of your repo. Review and ship from one free, open source app." />
+    <link rel="canonical" href="https://ceruden.com/" />
+    <meta name="theme-color" content="#0a547c" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ceruden" />
+    <meta property="og:title" content="Ceruden: run all your coding agents side by side" />
+    <meta property="og:description" content="Run Claude Code, Codex, Cursor and 36 more coding agents in parallel, each in its own copy of your repo. Review and ship from one free, open source app." />
+    <meta property="og:url" content="https://ceruden.com/" />
+    <meta property="og:image" content="https://ceruden.com/assets/og-agents.jpg?v=2" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" type="text/markdown" href="./index.md" title="Ceruden (Markdown)" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2" />
+    <link rel="preload" href="./assets/fonts/Newsreader-Headline.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/fonts/Geist-Latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/fonts/AniDisplay.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./den.css?v=7" />
+    <link rel="stylesheet" href="./demo.css?v=8" />
+    <link rel="stylesheet" href="./foot.css" />
+    <link rel="stylesheet" href="./tour.css?v=8" />
+    <link rel="stylesheet" href="./scenes.css?v=5" />
+    <link rel="stylesheet" href="./yours.css" />
+    <script src="./base.js?v=2" defer></script>
+    <script src="./demo.js?v=16" defer></script>
+    <script src="./den.js?v=3" defer></script>
+    <script src="./dots.js" defer></script>
+    <script src="./tour.js?v=2" defer></script>
+    <script src="./yours.js" defer></script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav" data-nav>
+      <div class="nav-in">
+        <a class="brand" href="#top" aria-label="Ceruden home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M24 22 L16 10 L8 26.8 V30 L32 54 L56 30 V26.8 L48 10 L40 22" stroke-width="8"/><path d="M18.8 29.6 q3.2 3 6.4 0 M38.8 29.6 q3.2 3 6.4 0" stroke-width="4"/><path class="nose" d="M28.8 40.8 H35.2 L32 45 Z" stroke-width="2.8"/></g></svg><span>ceruden</span></a>
+        <nav class="nav-links" aria-label="Primary"><a href="#run">Agents</a><a href="#den">Bots</a><a href="/plugins/">Plugins</a><a href="/pricing">Pricing</a><a href="./blog/">Blog</a><a href="/docs/">Docs</a></nav>
+        <div class="nav-end">
+          <a class="nav-gh" href="https://github.com/eoinforker/ceruden" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn btn-cream btn-sm" href="/download">Download</a>
+          <button type="button" class="menu" aria-expanded="false" aria-controls="sheet" aria-label="Open menu" data-menu><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+        </div>
+      </div>
+      <nav class="sheet" id="sheet" aria-label="Mobile" hidden><a href="#run">Agents</a><a href="#den">Bots</a><a href="/plugins/">Plugins</a><a href="/pricing">Pricing</a><a href="./blog/">Blog</a><a href="/docs/">Docs</a><a href="https://github.com/eoinforker/ceruden" target="_blank" rel="noopener">GitHub</a></nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="relief" data-relief data-protect aria-hidden="true"></div>
+        <div class="wrap hero-copy">
+          <h1 id="hero-title"><span class="line"><span>All your coding agents,</span></span><span class="line"><span>working at once.</span></span></h1>
+          <p>Run Claude Code, Codex, Cursor and 36 more side by side, each in its own copy of your repo. Compare the results, review the diff and ship it.</p>
+          <div class="btns">
+            <a class="btn btn-cream" href="/download">Get it free</a>
+            <a class="btn btn-glass" href="#demo">Try the live demo</a>
+          </div>
+          <p class="hero-free">Start free — no account or API key needed to try.</p>
+          <div class="hero-install" data-install>
+            <div class="hi-tabs" role="tablist" aria-label="Quick install">
+              <button type="button" role="tab" id="hi-0" aria-controls="hi-p0" aria-selected="true" data-os="macos linux">macOS / Linux curl</button>
+              <button type="button" role="tab" id="hi-1" aria-controls="hi-p1" aria-selected="false" tabindex="-1" data-os="windows">Windows PowerShell</button>
+              <button type="button" role="tab" id="hi-2" aria-controls="hi-p2" aria-selected="false" tabindex="-1" data-os="homebrew">Homebrew</button>
+              <button type="button" role="tab" id="hi-3" aria-controls="hi-p3" aria-selected="false" tabindex="-1" data-os="direct">Direct download</button>
+            </div>
+            <div id="hi-p0" role="tabpanel" aria-labelledby="hi-0">
+              <div class="hi-cmd"><pre><span class="hi-p" aria-hidden="true">$</span><code>curl -fsSL https://ceruden.com/install.sh | bash</code></pre><button type="button" class="hi-copy" data-copy-cmd aria-label="Copy macOS and Linux install command"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15"/></svg><span>Copy</span></button></div>
+            </div>
+            <div id="hi-p1" role="tabpanel" aria-labelledby="hi-1" hidden>
+              <div class="hi-cmd"><pre><span class="hi-p" aria-hidden="true">&gt;</span><code>irm https://ceruden.com/install.ps1 | iex</code></pre><button type="button" class="hi-copy" data-copy-cmd aria-label="Copy Windows PowerShell install command"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15"/></svg><span>Copy</span></button></div>
+            </div>
+            <div id="hi-p2" role="tabpanel" aria-labelledby="hi-2" hidden>
+              <div class="hi-cmd"><pre><span class="hi-p" aria-hidden="true">$</span><code>brew tap eoinforker/ceruden https://github.com/eoinforker/ceruden &amp;&amp; brew install --cask ceruden</code></pre><button type="button" class="hi-copy" data-copy-cmd aria-label="Copy Homebrew install command"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15"/></svg><span>Copy</span></button></div>
+            </div>
+            <div id="hi-p3" role="tabpanel" aria-labelledby="hi-3" hidden>
+              <div class="hi-direct"><span>macOS (.dmg), Windows (.exe), Linux (.AppImage, .deb, .rpm)</span><a href="/download#direct-downloads">Choose installer →</a></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wrap stage" id="demo">
+          <div class="demo-head">
+            <div class="tour" role="tablist" aria-label="What to see in the demo" data-tour>
+              <button type="button" role="tab" id="tour-0" aria-controls="demo-app" aria-selected="true">Fast Window<i></i></button>
+              <button type="button" role="tab" id="tour-1" aria-controls="demo-app" aria-selected="false" tabindex="-1">Artifacts &amp; Tasks<i></i></button>
+              <button type="button" role="tab" id="tour-2" aria-controls="demo-app" aria-selected="false" tabindex="-1">Team Invite<i></i></button>
+              <button type="button" role="tab" id="tour-3" aria-controls="demo-app" aria-selected="false" tabindex="-1">Full Studio<i></i></button>
+            </div>
+            <div class="theme-bar" role="group" aria-label="Pick a theme" data-themes>
+              <span class="theme-label">Theme</span>
+              <button type="button" class="theme-pill" data-theme-pick="calm-light" aria-pressed="true">Calm Light</button>
+              <button type="button" class="theme-pill" data-theme-pick="warm-paper" aria-pressed="false">Warm Paper</button>
+              <button type="button" class="theme-pill" data-theme-pick="studio-dark" aria-pressed="false">Studio Dark</button>
+              <button type="button" class="theme-pill" data-theme-pick="midnight" aria-pressed="false">Midnight</button>
+            </div>
+          </div>
+          <div class="stand"><div class="app" id="demo-app" data-app data-theme="calm-light" role="tabpanel" aria-label="A working demo of the Ceruden app"><img src="./assets/screens/app-agents-1440.webp" width="1440" height="900" alt="The Ceruden app: bots and workspaces on the left, a chat with Claude Code in the middle, the project files on the right." /></div><div class="hand" data-hand aria-hidden="true"></div></div>
+          <p class="stage-note"><span>Go on, click around — switch views, cite an artifact, toggle invite roles, or pick a theme.</span><button type="button" class="pause" data-pause hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5.5 4v8M10.5 4v8"/><path class="i-play" d="M5.5 3.5v9l7-4.5z"/></svg><span>Pause</span></button></p>
+        </div>
+      </section>
+
+      <section class="names" aria-labelledby="names-title">
+        <div class="wrap" data-in>
+          <h2 id="names-title">Bring the agents you already pay for.</h2>
+        </div>
+        <div class="reel" data-in>
+          <div class="reel-row"><ul><li><img src="./assets/agents/claude.svg?v=2" width="96" height="96" alt="" draggable="false" />Claude Code</li><li><img src="./assets/agents/codex.svg?v=2" width="96" height="96" alt="" draggable="false" />Codex</li><li><img src="./assets/agents/cursor.svg?v=2" width="96" height="96" alt="" draggable="false" />Cursor CLI</li><li><img src="./assets/agents/antigravity.svg?v=2" width="96" height="96" alt="" draggable="false" />Antigravity</li><li><img src="./assets/agents/opencode.svg?v=2" width="96" height="96" alt="" draggable="false" />OpenCode</li><li><img src="./assets/agents/copilot.svg?v=2" width="96" height="96" alt="" draggable="false" />GitHub Copilot CLI</li><li><img src="./assets/agents/grok.svg?v=2" width="96" height="96" alt="" draggable="false" />Grok</li><li><img src="./assets/agents/gemini.svg?v=2" width="96" height="96" alt="" draggable="false" />Gemini CLI</li><li><img src="./assets/agents/amp.svg?v=2" width="96" height="96" alt="" draggable="false" />Amp</li><li><img src="./assets/agents/devin.svg?v=2" width="96" height="96" alt="" draggable="false" />Devin</li><li><img src="./assets/agents/pi.svg?v=2" width="96" height="96" alt="" draggable="false" />Pi</li><li><img src="./assets/agents/droid.svg?v=2" width="96" height="96" alt="" draggable="false" />Droid</li><li><img src="./assets/agents/kimi.svg?v=2" width="96" height="96" alt="" draggable="false" />Kimi Code</li></ul><ul aria-hidden="true"><li><img src="./assets/agents/claude.svg?v=2" width="96" height="96" alt="" draggable="false" />Claude Code</li><li><img src="./assets/agents/codex.svg?v=2" width="96" height="96" alt="" draggable="false" />Codex</li><li><img src="./assets/agents/cursor.svg?v=2" width="96" height="96" alt="" draggable="false" />Cursor CLI</li><li><img src="./assets/agents/antigravity.svg?v=2" width="96" height="96" alt="" draggable="false" />Antigravity</li><li><img src="./assets/agents/opencode.svg?v=2" width="96" height="96" alt="" draggable="false" />OpenCode</li><li><img src="./assets/agents/copilot.svg?v=2" width="96" height="96" alt="" draggable="false" />GitHub Copilot CLI</li><li><img src="./assets/agents/grok.svg?v=2" width="96" height="96" alt="" draggable="false" />Grok</li><li><img src="./assets/agents/gemini.svg?v=2" width="96" height="96" alt="" draggable="false" />Gemini CLI</li><li><img src="./assets/agents/amp.svg?v=2" width="96" height="96" alt="" draggable="false" />Amp</li><li><img src="./assets/agents/devin.svg?v=2" width="96" height="96" alt="" draggable="false" />Devin</li><li><img src="./assets/agents/pi.svg?v=2" width="96" height="96" alt="" draggable="false" />Pi</li><li><img src="./assets/agents/droid.svg?v=2" width="96" height="96" alt="" draggable="false" />Droid</li><li><img src="./assets/agents/kimi.svg?v=2" width="96" height="96" alt="" draggable="false" />Kimi Code</li></ul></div>
+          <div class="reel-row"><ul><li><img src="./assets/agents/goose.svg?v=2" width="96" height="96" alt="" draggable="false" />Goose</li><li><img src="./assets/agents/qwen.svg?v=2" width="96" height="96" alt="" draggable="false" />Qwen Code</li><li><img src="./assets/agents/mistral.svg?v=2" width="96" height="96" alt="" draggable="false" />Mistral Vibe</li><li><img src="./assets/agents/cline.svg?v=2" width="96" height="96" alt="" draggable="false" />Cline</li><li><img src="./assets/agents/kiro.svg?v=2" width="96" height="96" alt="" draggable="false" />Kiro</li><li><img src="./assets/agents/deepseek.svg?v=2" width="96" height="96" alt="" draggable="false" />DeepSeek Harness</li><li><img src="./assets/agents/aider.svg?v=2" width="96" height="96" alt="" draggable="false" />Aider</li><li><img src="./assets/agents/crush.webp?v=2" width="96" height="96" alt="" draggable="false" />Crush</li><li><img src="./assets/agents/auggie.svg?v=2" width="96" height="96" alt="" draggable="false" />Auggie</li><li><img src="./assets/agents/openclaw.svg?v=2" width="96" height="96" alt="" draggable="false" />OpenClaw</li><li><img src="./assets/agents/hermes.svg?v=2" width="96" height="96" alt="" draggable="false" />Hermes</li><li><img src="./assets/agents/muse.svg?v=2" width="96" height="96" alt="" draggable="false" />Muse Code</li><li><img src="./assets/agents/rovo.webp?v=2" width="96" height="96" alt="" draggable="false" />Rovo Dev</li></ul><ul aria-hidden="true"><li><img src="./assets/agents/goose.svg?v=2" width="96" height="96" alt="" draggable="false" />Goose</li><li><img src="./assets/agents/qwen.svg?v=2" width="96" height="96" alt="" draggable="false" />Qwen Code</li><li><img src="./assets/agents/mistral.svg?v=2" width="96" height="96" alt="" draggable="false" />Mistral Vibe</li><li><img src="./assets/agents/cline.svg?v=2" width="96" height="96" alt="" draggable="false" />Cline</li><li><img src="./assets/agents/kiro.svg?v=2" width="96" height="96" alt="" draggable="false" />Kiro</li><li><img src="./assets/agents/deepseek.svg?v=2" width="96" height="96" alt="" draggable="false" />DeepSeek Harness</li><li><img src="./assets/agents/aider.svg?v=2" width="96" height="96" alt="" draggable="false" />Aider</li><li><img src="./assets/agents/crush.webp?v=2" width="96" height="96" alt="" draggable="false" />Crush</li><li><img src="./assets/agents/auggie.svg?v=2" width="96" height="96" alt="" draggable="false" />Auggie</li><li><img src="./assets/agents/openclaw.svg?v=2" width="96" height="96" alt="" draggable="false" />OpenClaw</li><li><img src="./assets/agents/hermes.svg?v=2" width="96" height="96" alt="" draggable="false" />Hermes</li><li><img src="./assets/agents/muse.svg?v=2" width="96" height="96" alt="" draggable="false" />Muse Code</li><li><img src="./assets/agents/rovo.webp?v=2" width="96" height="96" alt="" draggable="false" />Rovo Dev</li></ul></div>
+          <div class="reel-row"><ul><li><img src="./assets/agents/kilo.svg?v=2" width="96" height="96" alt="" draggable="false" />Kilo Code</li><li><img src="./assets/agents/zcode.webp?v=2" width="96" height="96" alt="" draggable="false" />ZCode</li><li><img src="./assets/agents/qoder.webp?v=2" width="96" height="96" alt="" draggable="false" />Qoder</li><li><img src="./assets/agents/trae.svg?v=2" width="96" height="96" alt="" draggable="false" />Trae</li><li><img src="./assets/agents/minimax.svg?v=2" width="96" height="96" alt="" draggable="false" />MiniMax Code</li><li><img src="./assets/agents/mimo.svg?v=2" width="96" height="96" alt="" draggable="false" />MiMo Code</li><li><img src="./assets/agents/codebuddy.svg?v=2" width="96" height="96" alt="" draggable="false" />CodeBuddy</li><li><img src="./assets/agents/commandcode.svg?v=2" width="96" height="96" alt="" draggable="false" />Command Code</li><li><img src="./assets/agents/omp.svg?v=2" width="96" height="96" alt="" draggable="false" />OMP</li><li><img src="./assets/agents/ante.webp?v=2" width="96" height="96" alt="" draggable="false" />Ante</li><li><img src="./assets/agents/freebuff.webp?v=2" width="96" height="96" alt="" draggable="false" />Freebuff</li><li><img src="./assets/agents/autohand.svg?v=2" width="96" height="96" alt="" draggable="false" />Autohand Code</li><li><img src="./assets/agents/prime.webp?v=2" width="96" height="96" alt="" draggable="false" />Prime Agent</li></ul><ul aria-hidden="true"><li><img src="./assets/agents/kilo.svg?v=2" width="96" height="96" alt="" draggable="false" />Kilo Code</li><li><img src="./assets/agents/zcode.webp?v=2" width="96" height="96" alt="" draggable="false" />ZCode</li><li><img src="./assets/agents/qoder.webp?v=2" width="96" height="96" alt="" draggable="false" />Qoder</li><li><img src="./assets/agents/trae.svg?v=2" width="96" height="96" alt="" draggable="false" />Trae</li><li><img src="./assets/agents/minimax.svg?v=2" width="96" height="96" alt="" draggable="false" />MiniMax Code</li><li><img src="./assets/agents/mimo.svg?v=2" width="96" height="96" alt="" draggable="false" />MiMo Code</li><li><img src="./assets/agents/codebuddy.svg?v=2" width="96" height="96" alt="" draggable="false" />CodeBuddy</li><li><img src="./assets/agents/commandcode.svg?v=2" width="96" height="96" alt="" draggable="false" />Command Code</li><li><img src="./assets/agents/omp.svg?v=2" width="96" height="96" alt="" draggable="false" />OMP</li><li><img src="./assets/agents/ante.webp?v=2" width="96" height="96" alt="" draggable="false" />Ante</li><li><img src="./assets/agents/freebuff.webp?v=2" width="96" height="96" alt="" draggable="false" />Freebuff</li><li><img src="./assets/agents/autohand.svg?v=2" width="96" height="96" alt="" draggable="false" />Autohand Code</li><li><img src="./assets/agents/prime.webp?v=2" width="96" height="96" alt="" draggable="false" />Prime Agent</li></ul></div>
+        </div>
+        <p class="any">And anything else that runs in a terminal.</p>
+      </section>
+
+      <section class="flow" id="how" aria-labelledby="how-title">
+        <div class="wrap">
+          <div class="head" data-in>
+            <h2 id="how-title">From one sentence to a merged pull request.</h2>
+          </div>
+          <div class="strip" data-steps="6200">
+            <article class="leg l-sky is-on" data-step>
+              <img class="leg-pet" src="./assets/mascots/E1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" />
+              <button type="button" aria-expanded="true"><b>Ask</b></button>
+              <p>Type it, or start from a GitHub or Linear issue.</p>
+              <div class="leg-art" aria-hidden="true"><div class="ask"><p><span>Login hangs on slow networks. Find out why.</span></p><div><i><img src="./assets/mascots/J1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></i><i><img src="./assets/mascots/K2.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></i><i><img src="./assets/mascots/R3.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></i><em></em></div></div></div>
+            </article>
+            <article class="leg l-ember" data-step>
+              <img class="leg-pet" src="./assets/mascots/S2.webp" width="512" height="512" alt="" loading="lazy" draggable="false" />
+              <button type="button" aria-expanded="false"><b>Race</b></button>
+              <p>Each agent works in its own copy of the repo.</p>
+              <div class="leg-art" aria-hidden="true"><div class="race"><div><img src="./assets/mascots/J1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><span>Reading session.ts</span><s></s></div><div><img src="./assets/mascots/K2.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><span>Running 24 tests</span><s></s></div><div><img src="./assets/mascots/R3.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><span>Writing a fix</span><s></s></div></div></div>
+            </article>
+            <article class="leg l-dusk" data-step>
+              <img class="leg-pet" src="./assets/mascots/M1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" />
+              <button type="button" aria-expanded="false"><b>Choose</b></button>
+              <p>Compare what came back and keep the one you like.</p>
+              <div class="leg-art" aria-hidden="true"><div class="pick"><div><img src="./assets/mascots/K2.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><b>Adds a timeout</b><span>+18 −4</span><u>Tests pass</u></div><div><img src="./assets/mascots/R3.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><b>Rewrites the client</b><span>+212 −96</span><u>2 tests fail</u></div></div></div>
+            </article>
+            <article class="leg l-pine" data-step>
+              <img class="leg-pet" src="./assets/mascots/T1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" />
+              <button type="button" aria-expanded="false"><b>Merge</b></button>
+              <p>Open the pull request, watch the checks and merge it here.</p>
+              <div class="leg-art" aria-hidden="true"><div class="pr"><b>Add a timeout to login</b><ul><li>Tests</li><li>Lint</li><li>Build</li></ul><div class="go"><span>Merge</span><span>Merged</span></div></div></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="run" id="run" aria-labelledby="run-title">
+        <div class="wrap">
+          <div class="head" data-in>
+            <h2 id="run-title">Race them on one task, or split a big one between them.</h2>
+            <p>Every agent gets its own git worktree, so nobody overwrites anybody. The pieces come back to you as one pull request.</p>
+          </div>
+          <div class="tracks is-done" data-tracks data-in>
+            <svg aria-hidden="true"></svg>
+            <div class="stop stop-ask"><small>You</small><b>“Launch the new checkout”</b></div>
+            <div class="stop stop-pr"><small>For you</small><b>One pull request</b><span>14 files, all checks passed</span></div>
+            <button type="button" class="again" data-again hidden>Play again</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="den" id="den" aria-labelledby="den-title">
+        <div class="wrap">
+          <div class="head" data-in>
+            <h2 id="den-title">Hand the repeat work to a bot.</h2>
+            <p>A bot has a name, a memory and a job. Message it like a teammate, or put it on a schedule. It works on your computer and asks when it needs a decision.</p>
+          </div>
+          <div class="shelves" role="group" aria-label="Meet the den" data-den data-in>
+          <div class="shelf"><button type="button" class="peep" aria-pressed="false" aria-label="Meet Builder" data-name="Builder" data-role="Runs the big refactors and keeps the tests green."><img src="./assets/mascots/B1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></button><button type="button" class="peep" aria-pressed="false" aria-label="Meet Shiba" data-name="Shiba" data-role="Keeps review notes pinned to the right place."><img src="./assets/mascots/O1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></button><button type="button" class="peep" aria-pressed="false" aria-label="Meet Motion" data-name="Motion" data-role="Makes sure animations feel smooth and respect reduced motion."><img src="./assets/mascots/D1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></button><button type="button" class="peep" aria-pressed="false" aria-label="Meet Panda" data-name="Panda" data-role="Brings your old AI chats in, without duplicates."><img src="./assets/mascots/Q1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></button><button type="button" class="peep is-on" aria-pressed="true" aria-label="Meet Critic" data-name="Critic" data-role="Reviews every change and catches colors that drift."><img src="./assets/mascots/A1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></button><button type="button" class="peep" aria-pressed="false" aria-label="Meet Frog" data-name="Frog" data-role="Spots anything clipped, overlapping or off the edge."><img src="./assets/mascots/R3.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></button><button type="button" class="peep" aria-pressed="false" aria-label="Meet Arctic" data-name="Arctic" data-role="Checks text is easy to read and buttons are easy to hit."><img src="./assets/mascots/K2.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></button><button type="button" class="peep" aria-pressed="false" aria-label="Meet Kitsune" data-name="Kitsune" data-role="Races several models on one task and picks the best."><img src="./assets/mascots/P3.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></button><button type="button" class="peep" aria-pressed="false" aria-label="Meet Coffee" data-name="Coffee" data-role="Works the night shift and briefs you in the morning."><img src="./assets/mascots/G1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></button><button type="button" class="peep" aria-pressed="false" aria-label="Meet Penguin" data-name="Penguin" data-role="Keeps your phone connected to your laptop."><img src="./assets/mascots/S2.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></button></div>
+          <div class="shelf"><button type="button" class="peep" aria-pressed="false" aria-label="Meet Otter" data-name="Otter" data-role="Keeps dependencies fresh and pull requests tidy."><img src="./assets/mascots/J1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></button><button type="button" class="peep" aria-pressed="false" aria-label="Meet Wave" data-name="Wave" data-role="Says hello, shows you around and handles quick questions."><img src="./assets/mascots/E1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></button><button type="button" class="peep" aria-pressed="false" aria-label="Meet Bunny" data-name="Bunny" data-role="Tries your layout on phones and tablets."><img src="./assets/mascots/L2.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></button><button type="button" class="peep" aria-pressed="false" aria-label="Meet Beret" data-name="Beret" data-role="Sketches new directions on the canvas."><img src="./assets/mascots/F1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></button><button type="button" class="peep" aria-pressed="false" aria-label="Meet Capybara" data-name="Capybara" data-role="Calms flaky tests and keeps spending in check."><img src="./assets/mascots/N1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></button><button type="button" class="peep" aria-pressed="false" aria-label="Meet Explorer" data-name="Explorer" data-role="Finds the right tools and connectors for the job."><img src="./assets/mascots/H1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></button><button type="button" class="peep" aria-pressed="false" aria-label="Meet Cat" data-name="Cat" data-role="Watches for leaked secrets and odd licenses."><img src="./assets/mascots/M1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></button><button type="button" class="peep" aria-pressed="false" aria-label="Meet Red Panda" data-name="Red Panda" data-role="Turns repeated feedback into house rules."><img src="./assets/mascots/T1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></button><button type="button" class="peep" aria-pressed="false" aria-label="Meet Owl" data-name="Owl" data-role="Runs scheduled checks and only wakes you when it matters."><img src="./assets/mascots/I1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></button><button type="button" class="peep" aria-pressed="false" aria-label="Meet Beanie" data-name="Beanie" data-role="Looks after models running on your own machine."><img src="./assets/mascots/H2.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></button></div>
+          </div>
+          <div class="who" aria-live="polite" data-who><p class="w-name"><b>Critic</b><span>Reviews every change and catches colors that drift.</span></p></div>
+          <ul class="calls" data-in>
+            <li><small>Telegram</small><b>“Scout, checkout breaks on Safari”</b></li>
+            <li><small>In the app</small><b>“What broke overnight?”</b></li>
+            <li><small>Your phone</small><b>“Ship it”</b></li>
+            <li><small>Schedule</small><b>Weekdays at 9:00</b></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="work" id="work" aria-labelledby="work-title">
+        <span id="features"></span><span id="screens"></span>
+        <div class="wrap">
+          <div class="head" data-in>
+            <h2 id="work-title">Everything between the ask and the merge.</h2>
+            <p>Terminals, browser, editor, diff and pull request share one window, so you stop hopping between six.</p>
+          </div>
+          <div class="feat" data-steps="7400">
+            <div class="feat-copy">
+              <h3>Say what’s wrong right where you see it.</h3>
+              <ul>
+              <li class="is-on" data-step><button type="button" aria-expanded="true">Review it like a colleague’s work</button><div><p>Comment on any line of the diff and send your notes back to the agent. Or undo the turn, files included.</p></div></li>
+              <li data-step><button type="button" aria-expanded="false">Point at your real app</button><div><p>Click any element in the built-in browser and say what should change. The agent gets the element and the line of code that wrote it. If the page breaks, one button has an agent fix it.</p></div></li>
+              <li data-step><button type="button" aria-expanded="false">Design it before you build it</button><div><p>Type your words, then press space for a new layout, or see twelve at once. Keep the one you like and an agent builds it.</p></div></li>
+              </ul>
+            </div>
+            <div class="feat-art">
+              <div class="pane is-in" data-pane><div class="wall w-ember" aria-hidden="true"><div class="scene s-diff"><div class="win"><div class="tabs"><span><svg class="si " viewBox="0 0 24 24"><path d="m5 8 5 4-5 4M13 17h6"/></svg>login-timeout</span><span><img class="lg" src="./assets/agents/claude.svg?v=2" width="96" height="96" alt="" draggable="false" />Login hangs on slow…</span><span class="on"><svg class="si " viewBox="0 0 24 24"><path d="M15 6a9 9 0 0 0-9 9V3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/></svg>session.ts <em>M</em></span></div><div class="path">src/auth/session.ts<u>+12</u><s>−1</s></div><div class="src"><div class="ln "><b>8</b><code><i class="k-k">export</i> <i class="k-k">async</i> <i class="k-k">function</i> <i class="k-f">signIn</i>(email: <i class="k-t">string</i>, code: <i class="k-t">string</i>) {</code></div><div class="ln "><b>9</b><code>  <i class="k-k">for</i> (<i class="k-k">let</i> attempt = <i class="k-n">0</i>; attempt &lt; <i class="k-t">MAX_TRIES</i>; attempt += <i class="k-n">1</i>) {</code></div><div class="ln "><b>10</b><code>    <i class="k-k">const</i> res = <i class="k-k">await</i> <i class="k-f">fetch</i>(<i class="k-f">api</i>(<i class="k-s">'/session'</i>), {</code></div><div class="ln "><b>11</b><code>      method: <i class="k-s">'POST'</i>,</code></div><div class="ln ad"><b>12</b><code>      signal: <i class="k-t">AbortSignal</i>.<i class="k-f">timeout</i>(<i class="k-t">TIMEOUT_MS</i>),</code></div><div class="ln "><b>13</b><code>      body: <i class="k-t">JSON</i>.<i class="k-f">stringify</i>({ email, code })</code></div><div class="ln "><b>14</b><code>    })</code></div><div class="ln "><b>15</b><code>    <i class="k-k">if</i> (res.ok) <i class="k-k">return</i> res.<i class="k-f">json</i>()</code></div><div class="more"><div class="ln ad"><b>16</b><code>    <i class="k-k">if</i> (res.status === <i class="k-n">401</i>) {</code></div><div class="ln ad"><b>17</b><code>      <i class="k-k">throw</i> <i class="k-k">new</i> <i class="k-t">WrongCodeError</i>()</code></div><div class="ln ad"><b>18</b><code>    }</code></div></div><div class="ln ad tgt"><b>19</b><code>    <i class="k-k">await</i> <i class="k-f">backoff</i>(attempt)</code></div><div class="cm"><div class="cm-in"><p><b class="me">JL</b><span><strong>Jordan</strong>Don’t try again when the code is wrong.</span></p><p class="re"><b><img class="lg" src="./assets/agents/claude.svg?v=2" width="96" height="96" alt="" draggable="false" /></b><span><strong>Claude Code</strong>Good catch. It stops on a 401 now.</span></p><div class="cm-go"><span>Send to Claude Code</span></div></div></div><div class="ln "><b>20</b><code>  }</code></div><div class="ln "><b>21</b><code>  <i class="k-k">throw</i> <i class="k-k">new</i> <i class="k-t">Error</i>(<i class="k-s">'Could not sign in'</i>)</code></div><div class="ln "><b>22</b><code>}</code></div></div></div><svg class="cur" viewBox="0 0 24 24"><path d="M5 2.5v16.2l4.2-4.1 2.7 6.3 2.9-1.2-2.7-6.2h5.9z"/></svg></div></div></div>
+              <div class="pane" data-pane><div class="wall w-sky" aria-hidden="true"><div class="scene s-point"><div class="win"><div class="url"><svg class="si " viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg><svg class="si dim" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg><svg class="si " viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg><span><svg class="si " viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg>localhost:3000/checkout</span></div><div class="shop"><div class="shot"><img class="" src="./assets/mascots/E1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><em>1 of 4</em></div><div class="buy"><small>The Den Collection</small><h4>Critic, the plush</h4><p>Reads your work. Never sleeps. 28&nbsp;cm.</p><dl><div><dt>Colour</dt><dd><i></i><i></i><i></i></dd></div><div><dt>Total</dt><dd>€84.00</dd></div></dl><div class="pay"><span>Continue to payment</span><span>Pay €84.00</span></div><small class="ship">Free shipping. Back in 30 days.</small></div></div></div><div class="sel"><b>1</b><em>button "Continue to payment" 262×46</em></div><div class="pop"><div class="pop-h"><code>button</code> Continue to payment</div><div class="pop-t"><span>Make this green and say Pay €84.00</span></div><div class="pop-f"><span>Cancel</span><b>Add</b></div></div><div class="bar"><span>Grab</span><b>Annotate</b><span>Draw</span></div><svg class="cur" viewBox="0 0 24 24"><path d="M5 2.5v16.2l4.2-4.1 2.7 6.3 2.9-1.2-2.7-6.2h5.9z"/></svg></div></div></div>
+              <div class="pane" data-pane><div class="wall w-rose" aria-hidden="true"><div class="scene s-design"><div class="dz"><img src="./assets/screens/design-board.webp" width="1720" height="1132" alt="" loading="lazy" draggable="false" /><img src="./assets/screens/design-wall.webp" width="1720" height="1132" alt="" loading="lazy" draggable="false" /></div></div></div></div>
+            </div>
+          </div>
+          <div class="feat flip" data-steps="7400">
+            <div class="feat-copy">
+              <h3>Walk away. It keeps going.</h3>
+              <ul>
+              <li class="is-on" data-step><button type="button" aria-expanded="true">Answer from your phone</button><div><p>See every agent, reply when one is stuck and approve the change. Works on your Wi-Fi, over Tailscale or through the account-free encrypted relay, while your laptop stays awake until agents finish.</p></div></li>
+              <li data-step><button type="button" aria-expanded="false">See every machine in one sidebar</button><div><p>Your laptop, a box over SSH, a cloud computer and a server that never sleeps, all in the same list.</p></div></li>
+              <li data-step><button type="button" aria-expanded="false">Script all of it</button><div><p>The <code>ceru</code> command creates workspaces, starts agents and schedules jobs. Your agents can use it too.</p></div></li>
+              </ul>
+            </div>
+            <div class="feat-art">
+              <div class="pane is-in" data-pane><div class="wall w-dusk" aria-hidden="true"><div class="scene s-phone"><img class="desk" src="./assets/screens/app-agents-1440.webp" width="1440" height="900" alt="" loading="lazy" draggable="false" /><div class="ph"><div class="ph-in"><div class="st"><b>9:41</b><i></i><span></span></div><h4>Waiting for you</h4><div class="ask-c"><p><b><img class="lg" src="./assets/agents/claude.svg?v=2" width="96" height="96" alt="" draggable="false" /></b><span><strong>login-timeout</strong>Claude Code wants to run</span></p><code>git push origin login-timeout</code><div class="yn"><span>Deny</span><b>Allow</b></div><div class="done"><svg class="si " viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Pushed. All 14 checks passed.</div></div><h6>Working</h6><div class="ar busy"><b><img class="lg" src="./assets/agents/codex.svg?v=2" width="96" height="96" alt="" draggable="false" /></b><p><strong>eu-tax</strong><span>Running 24 tests</span></p><i></i></div><div class="ar busy"><b><img class="lg" src="./assets/agents/opencode.svg?v=2" width="96" height="96" alt="" draggable="false" /></b><p><strong>faster-search</strong><span>Reading search.ts</span></p><i></i></div><div class="ar fin"><b><img class="lg" src="./assets/agents/gemini.svg?v=2" width="96" height="96" alt="" draggable="false" /></b><p><strong>checkout-button</strong><span>Ready to review</span></p><i></i></div></div></div><div class="tap"></div></div></div></div>
+              <div class="pane" data-pane><div class="wall w-night" aria-hidden="true"><div class="scene s-hosts"><svg class="wires" viewBox="0 0 700 540"><path d="M338 118C420 118 420 92 500 92"/><path d="M338 278C420 278 420 262 500 262"/><path d="M338 428C420 428 420 440 500 440"/><path class="go" pathLength="100" d="M500 92C420 92 420 118 338 118"/><path class="go g2" pathLength="100" d="M500 262C420 262 420 278 338 278"/><path class="go g3" pathLength="100" d="M500 440C420 440 420 428 338 428"/></svg><div class="side"><div class="side-h"><b>Projects</b><span>3 machines</span></div><div class="hg"><h6><i></i>This Mac<span>local</span></h6><p class="busy"><img class="lg" src="./assets/agents/claude.svg?v=2" width="96" height="96" alt="" draggable="false" /><strong>login-timeout</strong><span>Editing session.ts</span><i></i></p><p class="fin"><img class="lg" src="./assets/agents/codex.svg?v=2" width="96" height="96" alt="" draggable="false" /><strong>eu-tax</strong><span>Done</span><i></i></p></div><div class="hg"><h6><i></i>gpu-box<span>SSH</span></h6><p class="busy"><img class="lg" src="./assets/agents/opencode.svg?v=2" width="96" height="96" alt="" draggable="false" /><strong>faster-search</strong><span>Running 412 tests</span><i></i></p><p class="busy"><img class="lg" src="./assets/agents/goose.svg?v=2" width="96" height="96" alt="" draggable="false" /><strong>index-rebuild</strong><span>72%</span><i></i></p></div><div class="hg"><h6><i></i>review-812<span>your cloud</span></h6><p class="fin"><img class="lg" src="./assets/agents/gemini.svg?v=2" width="96" height="96" alt="" draggable="false" /><strong>nightly-review</strong><span>3 notes for you</span><i></i></p><p class="fin"><img class="lg" src="./assets/agents/kimi.svg?v=2" width="96" height="96" alt="" draggable="false" /><strong>docs-sync</strong><span>Done</span><i></i></p></div></div><div class="dv dv1"><canvas data-dots="laptop"></canvas><b>This Mac</b></div><div class="dv dv2"><canvas data-dots="server"></canvas><b>gpu-box</b></div><div class="dv dv3"><canvas data-dots="cloud"></canvas><b>review-812</b></div></div></div></div>
+              <div class="pane" data-pane><div class="wall w-pine" aria-hidden="true"><div class="scene s-term"><div class="tw"><div class="tw-h"><svg class="si " viewBox="0 0 24 24"><path d="m5 8 5 4-5 4M13 17h6"/></svg>idyll<span>zsh</span></div><pre><p class="c1"><i>idyll</i> $ <span>ceru worktree create --name fix-bug</span></p><p class="o1">Created <b>fix-bug</b> from main</p><p class="c2"><i>idyll</i> $ <span>ceru automations create \</span></p><p class="c3">  <span>--name "Weekday triage" \</span></p><p class="c4">  <span>--trigger weekdays --time 09:00</span></p><p class="o2">Next run <b>Monday at 9:00</b></p><p class="c5"><i>idyll</i> $ <span class="caret"></span></p></pre></div><div class="tc tc1"><svg class="si " viewBox="0 0 24 24"><path d="M15 6a9 9 0 0 0-9 9V3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/></svg><p><strong>fix-bug</strong><span>New workspace, ready for an agent</span></p><i></i></div><div class="tc tc2"><b><img class="" src="./assets/mascots/T1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></b><p><strong>Weekday triage</strong><span>Mon to Fri at 9:00</span></p><em>On</em></div></div></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="layers" id="layers" aria-labelledby="layers-title">
+        <div class="wrap">
+          <div class="head" data-in>
+            <h2 id="layers-title">Simple for the whole team. Zero ceiling for engineers.</h2>
+            <p>Non-technical teammates get a clean place to ask, preview and approve — with no git jargon. Engineers get full worktrees, terminals and bots one click away.</p>
+          </div>
+          <div class="layer-grid" data-in>
+            <article class="layer-card">
+              <small>Layer 1 · Fast window &amp; browser link</small>
+              <h3>Open it and just talk.</h3>
+              <p>Instant composer, Threads with <strong>Needs you</strong> first, plain-English model and effort picker, live previews and 1-click approvals. Built in native Rust on a pure-Node engine (~160 MB idle RAM, ~0.2% idle CPU, instant 2,000-message chats).</p>
+            </article>
+            <article class="layer-card">
+              <small>Layer 2 · One click away</small>
+              <h3>Full Studio workbench.</h3>
+              <p>Switch anytime while agents keep working: isolated git worktrees, real PTY terminals, built-in browser and iPhone/Android emulators, inline diffs, scheduled and webhook bots, MCP servers, Linear, Jira, GitHub and cloud VMs.</p>
+            </article>
+            <article class="layer-card">
+              <small>Teams · Scoped invite links</small>
+              <h3>The right surface for every role.</h3>
+              <p>Share a bot or workspace as <code>Viewer</code>, <code>Chats</code> or <code>Collaborator</code>. PMs and designers review, chat and approve cleanly while engineers keep full worktrees and terminals — with real approval gates and host-window isolation.</p>
+            </article>
+          </div>
+          <p class="layers-more" data-in><a href="/docs/why-ceruden">See how the two layers and team roles work</a></p>
+        </div>
+      </section>
+
+      <section class="yours" id="yours" aria-labelledby="yours-title">
+        <div class="wrap">
+          <div class="head" data-in>
+            <h2 id="yours-title">Make it yours.</h2>
+            <p>Every task and every bot gets its own face, so you can spot it without reading. Pick the animals, the same crew drawn like our logo, or simple shapes with no animals at all.</p>
+          </div>
+          <div class="yours-in" data-yours data-in>
+            <div class="yours-pick" role="group" aria-label="Face style"><button type="button" data-face="animals" aria-pressed="true">Animals</button><button type="button" data-face="marks" aria-pressed="false">Marks</button><button type="button" data-face="shapes" aria-pressed="false">Shapes</button></div>
+            <div class="yours-crew" aria-hidden="true"><span><img src="./assets/mascots/P3.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/marks/P3.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /><img src="./assets/shapes/P3.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /></span><span><img src="./assets/mascots/M1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/marks/M1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /><img src="./assets/shapes/M1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /></span><span><img src="./assets/mascots/T1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/marks/T1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /><img src="./assets/shapes/T1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /></span><span><img src="./assets/mascots/I1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/marks/I1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /><img src="./assets/shapes/I1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /></span><span><img src="./assets/mascots/L2.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/marks/L2.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /><img src="./assets/shapes/L2.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /></span><span><img src="./assets/mascots/K2.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/marks/K2.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /><img src="./assets/shapes/K2.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /></span><span><img src="./assets/mascots/R3.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/marks/R3.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /><img src="./assets/shapes/R3.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /></span><span><img src="./assets/mascots/Q1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/marks/Q1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /><img src="./assets/shapes/Q1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /></span><span><img src="./assets/mascots/J1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/marks/J1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /><img src="./assets/shapes/J1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /></span><span><img src="./assets/mascots/N1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/marks/N1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /><img src="./assets/shapes/N1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /></span><span><img src="./assets/mascots/A1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/marks/A1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /><img src="./assets/shapes/A1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /></span><span><img src="./assets/mascots/O1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/marks/O1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /><img src="./assets/shapes/O1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /></span><span><img src="./assets/mascots/S2.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/marks/S2.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /><img src="./assets/shapes/S2.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /></span><span><img src="./assets/mascots/D1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/marks/D1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /><img src="./assets/shapes/D1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /></span><span><img src="./assets/mascots/E1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/marks/E1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /><img src="./assets/shapes/E1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /></span><span><img src="./assets/mascots/B1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/marks/B1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /><img src="./assets/shapes/B1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /></span><span><img src="./assets/mascots/F1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/marks/F1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /><img src="./assets/shapes/F1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /></span><span><img src="./assets/mascots/G1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/marks/G1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /><img src="./assets/shapes/G1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /></span><span><img src="./assets/mascots/H1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/marks/H1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /><img src="./assets/shapes/H1.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /></span><span><img src="./assets/mascots/H2.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/marks/H2.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /><img src="./assets/shapes/H2.webp" width="256" height="256" alt="" loading="lazy" draggable="false" /></span></div>
+          </div>
+          <div class="yours-more" data-in>
+            <div><div class="yours-icons" aria-hidden="true"><img src="./assets/screens/icon-sky.webp" width="288" height="288" alt="" loading="lazy" /><img src="./assets/screens/icon-deep.webp" width="288" height="288" alt="" loading="lazy" /><img src="./assets/screens/icon-night.webp" width="288" height="288" alt="" loading="lazy" /></div><h3>Three app icons</h3><p>Sky, Deep and Night. Or use a picture of your own.</p></div>
+            <div><h3>Your sidebar</h3><p>Show Threads, Projects and Bots, or hide the ones you don’t use.</p></div>
+            <div><h3>Your rules</h3><p>Choose what each agent can do alone and what has to ask you first.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="local" id="local" aria-labelledby="local-title">
+        <div class="wrap">
+          <div class="head" data-in>
+            <h2 id="local-title">Start on your machine. Scale to the cloud when you want.</h2>
+          </div>
+          <div class="places" data-in>
+            <div><canvas data-dots="laptop" aria-hidden="true"></canvas><h3>On your laptop</h3><p>Mac, Windows or Linux. Stays awake while agents work and resumes after a restart.</p></div>
+            <div><canvas data-dots="server" aria-hidden="true"></canvas><h3>On a box over SSH</h3><p>Use the big machine from the small one, or run <code>ceru serve</code> as a system service.</p></div>
+            <div><canvas data-dots="cloud" aria-hidden="true"></canvas><h3>In the cloud</h3><p>Bring InstaBox, Boat, exe.dev or Cloudflare. Our own cloud is coming, and its <a href="/pricing">founding list</a> is open.</p></div>
+          </div>
+          <dl data-in>
+            <div><dt>Your agents, your plans</dt><dd>Claude Code, Codex, Grok, Gemini, OpenCode, Pi and 30+ more with zero token markup and no vendor lock-in. In short chats it <a href="./docs/usage#uses-no-more-of-your-plan">uses no more of your plan</a> than running them on their own.</dd></div>
+            <div><dt>Native Rust speed</dt><dd>A pure-Node engine behind a native fast window: ~160 MB idle RAM, ~0.2% idle CPU, and instant 2,000-message chats.</dd></div>
+            <div><dt>Zero telemetry by default</dt><dd>Local work stays on your machine. Crash diagnostics are scrubbed and strictly opt-in, and the mobile relay is account-free and end-to-end encrypted.</dd></div>
+            <div><dt>Any cloud, or none</dt><dd>Run locally, over SSH, via <code>ceru serve</code>, or bring InstaBox ($0 free tier), Boat, exe.dev or Cloudflare Sandbox.</dd></div>
+            <div><dt>Built for whole teams</dt><dd>Scoped invite links (<code>Viewer</code>, <code>Chats</code>, <code>Collaborator</code>) give PMs and designers a clean chat and approval view while engineers keep full worktrees and terminals.</dd></div>
+            <div><dt>Open source</dt><dd>MIT licensed. Plain git branches, plain folders, no lock-in. Read it, audit it, fork it.</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="faq" id="faq" aria-labelledby="faq-title">
+        <div class="wrap">
+          <div class="faq-head" data-in>
+            <h2 id="faq-title">Straight answers.</h2>
+            <a href="/docs/faq">Full FAQ</a>
+          </div>
+          <div class="faq-grid" data-in>
+            <div>
+              <h3>Why Ceruden instead of one vendor’s AI app?</h3>
+              <p>One fast, vendor-neutral workspace for Claude Code, Codex, Grok, Gemini, OpenCode, Pi and 30+ more on your own plans, with zero token markup, native Rust speed, zero telemetry by default, an account-free mobile relay and optional cloud VMs. <a href="/docs/why-ceruden">Why Ceruden</a></p>
+            </div>
+            <div>
+              <h3>Can non-technical teammates use it without git jargon?</h3>
+              <p>Yes. Open the fast window or a scoped invite link (<code>Viewer</code> or <code>Chats</code>) for an instant composer, Threads sorted by <strong>Needs you</strong>, plain-English model pickers, live previews and 1-click approvals. Engineers open the full workbench one click away.</p>
+            </div>
+            <div>
+              <h3>How does Ceruden stay so fast and lightweight?</h3>
+              <p>A native Rust fast window runs on top of a pure-Node headless engine (~160 MB idle RAM, ~0.2% idle CPU, instant 2,000-message chats) with zero Chromium processes until you open the full Studio workbench. <a href="/docs/fast-window">How the fast window works</a></p>
+            </div>
+            <div>
+              <h3>Can agents keep working when my laptop is closed?</h3>
+              <p>Yes. Connect any SSH box, self-hosted <code>ceru serve</code> machine, or bring-your-own cloud computer (InstaBox, Boat, exe.dev, Cloudflare) in the same sidebar, and check progress from your phone over the encrypted relay. <a href="/docs/cloud-computers">Cloud computers</a></p>
+            </div>
+            <div>
+              <h3>Does Ceruden send telemetry or see my code?</h3>
+              <p>No. Ceruden sends zero usage telemetry by default. Code, chats and terminals stay on your machine or server. Crash diagnostics are scrubbed locally and strictly opt-in under Settings → Privacy. <a href="/privacy">Privacy policy</a></p>
+            </div>
+            <div>
+              <h3>How is it free, and do I need the cloud?</h3>
+              <p>The desktop app, CLI, self-hosted server and bring-your-own cloud providers (InstaBox, Boat, exe.dev, Cloudflare) are free and MIT licensed forever. Optional Ceruden Cloud managed VMs start at $15 a month when they open. <a href="/pricing">See pricing</a></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="notes" aria-labelledby="notes-title">
+        <div class="wrap">
+          <div class="notes-head" data-in><h2 id="notes-title">Notes from the den.</h2><a href="./blog/">Read the blog</a></div>
+          <div class="notes-in" data-in>
+            <a href="./blog/every-agent-one-window.html"><span class="cover"><img src="./assets/walls/rose.webp" width="1600" height="1000" alt="" loading="lazy" /><img src="./assets/mascots/Q1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></span><small>Dec 21, 2026</small><b>Every agent, one window</b></a>
+            <a href="./blog/design-on-your-real-app.html"><span class="cover"><img src="./assets/walls/sky.webp" width="1600" height="1000" alt="" loading="lazy" /><img src="./assets/mascots/O1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></span><small>Dec 18, 2026</small><b>Point at your real app</b></a>
+            <a href="./blog/critic-never-blinks.html"><span class="cover"><img src="./assets/walls/ember.webp" width="1600" height="1000" alt="" loading="lazy" /><img src="./assets/mascots/I1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></span><small>Dec 11, 2026</small><b>Reviewing code you did not write</b></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="end" id="get" aria-labelledby="end-title">
+        <div class="wrap">
+          <div class="end-in" data-in>
+            <div class="relief" data-relief aria-hidden="true"></div>
+            <h2 id="end-title">Put the whole den to work.</h2>
+            <div class="btns">
+              <a class="btn btn-cream" href="/download">Get it free</a>
+              <a class="btn btn-glass" href="https://github.com/eoinforker/ceruden" target="_blank" rel="noopener">View on GitHub</a>
+            </div>
+            <div class="crowd" aria-hidden="true"><img src="./assets/mascots/L2.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/mascots/O1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/mascots/R3.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/mascots/F1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/mascots/Q1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/mascots/S2.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /><img src="./assets/mascots/T1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" /></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <div class="foot-in">
+          <div class="foot-id"><a class="brand" href="#top" aria-label="Ceruden home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M24 22 L16 10 L8 26.8 V30 L32 54 L56 30 V26.8 L48 10 L40 22" stroke-width="8"/><path d="M18.8 29.6 q3.2 3 6.4 0 M38.8 29.6 q3.2 3 6.4 0" stroke-width="4"/><path class="nose" d="M28.8 40.8 H35.2 L32 45 Z" stroke-width="2.8"/></g></svg><span>ceruden</span></a><p>One fast workspace for every AI agent — solo or with your team.</p></div>
+          <nav class="foot-nav" aria-label="Footer">
+            <div><b>Product</b><a href="#run">Agents</a><a href="#den">Bots</a><a href="#work">Features</a><a href="/plugins/">Plugins</a><a href="/pricing">Pricing</a><a href="/download">Download</a></div>
+            <div><b>Learn</b><a href="/docs/">Docs</a><a href="/docs/why-ceruden">Why Ceruden</a><a href="/docs/faq">FAQ</a><a href="/docs/first-session">First session</a><a href="/docs/commands">Command line</a><a href="/blog/">Blog</a></div>
+            <div><b>Project</b><a href="https://github.com/eoinforker/ceruden" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/eoinforker/ceruden/issues" target="_blank" rel="noopener">Report a bug</a><a href="./brand/">Brand</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://github.com/eoinforker/ceruden/blob/main/LICENSE" target="_blank" rel="noopener">License</a></div>
+          </nav>
+        </div>
+        <p class="legal">© 2026 Ceruden. MIT licensed.</p>
+        <canvas class="foot-word" data-dots="word" aria-hidden="true"></canvas>
+      </div>
+    </footer>
+  </body>
+</html>

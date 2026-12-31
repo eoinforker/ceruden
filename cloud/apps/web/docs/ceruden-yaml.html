@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ceruden.yaml | Ceruden docs</title>
+    <meta name="description" content="Put a ceruden.yaml at the root of your repository to give every new workspace the same start. It's optional." />
+    <link rel="canonical" href="https://ceruden.com/docs/ceruden-yaml" />
+    <meta name="theme-color" content="#0b0f13" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ceruden" />
+    <meta property="og:title" content="ceruden.yaml | Ceruden docs" />
+    <meta property="og:description" content="Put a ceruden.yaml at the root of your repository to give every new workspace the same start. It's optional." />
+    <meta property="og:url" content="https://ceruden.com/docs/ceruden-yaml" />
+    <meta property="og:image" content="https://ceruden.com/assets/og-agents.jpg?v=2" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+    <link rel="preload" href="/assets/fonts/Newsreader-Headline.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/Geist-Latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/den.css?v=7" />
+    <link rel="stylesheet" href="/foot.css" />
+    <link rel="stylesheet" href="/docs/docs.css" />
+    <script src="/base.js?v=2" defer></script>
+    <script src="/docs/docs.js" defer></script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav" data-nav>
+      <div class="nav-in">
+        <a class="brand" href="/" aria-label="Ceruden home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M24 22 L16 10 L8 26.8 V30 L32 54 L56 30 V26.8 L48 10 L40 22" stroke-width="8"/><path d="M18.8 29.6 q3.2 3 6.4 0 M38.8 29.6 q3.2 3 6.4 0" stroke-width="4"/><path class="nose" d="M28.8 40.8 H35.2 L32 45 Z" stroke-width="2.8"/></g></svg><span>ceruden</span></a>
+        <nav class="nav-links" aria-label="Primary"><a href="/#run">Agents</a><a href="/#den">Bots</a><a href="/plugins/">Plugins</a><a href="/pricing">Pricing</a><a href="/blog/">Blog</a><a href="/docs/" aria-current="page">Docs</a></nav>
+        <div class="nav-end">
+          <a class="nav-gh" href="https://github.com/eoinforker/ceruden" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn btn-cream btn-sm" href="/download">Download</a>
+          <button type="button" class="menu" aria-expanded="false" aria-controls="sheet" aria-label="Open menu" data-menu><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+        </div>
+      </div>
+      <nav class="sheet" id="sheet" aria-label="Mobile" hidden><a href="/#run">Agents</a><a href="/#den">Bots</a><a href="/plugins/">Plugins</a><a href="/pricing">Pricing</a><a href="/blog/">Blog</a><a href="/docs/" aria-current="page">Docs</a><a href="https://github.com/eoinforker/ceruden" target="_blank" rel="noopener">GitHub</a></nav>
+    </header>
+
+    <div class="docs">
+      <aside class="side">
+        <button type="button" class="find" data-find aria-label="Search the docs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+        <button type="button" class="where" aria-expanded="false" aria-controls="tree" data-tree><span>Reference</span><b>ceruden.yaml</b></button>
+        <nav class="tree" id="tree" aria-label="Docs"><div><b>Get started</b><a href="/docs/">Overview</a><a href="/docs/why-ceruden">Why Ceruden</a><a href="/docs/faq">FAQ</a><a href="/docs/install">Install</a><a href="/docs/first-session">Your first agents</a><a href="/docs/workspaces">Workspaces</a><a href="/docs/switching">Bring existing worktrees</a></div><div><b>Agents</b><a href="/docs/agents">Supported agents</a><a href="/docs/chat">Chat and terminal</a><a href="/docs/sessions">Sessions and restore</a><a href="/docs/memory">Project memory</a><a href="/docs/mcp">MCP servers</a><a href="/docs/usage">Usage and accounts</a><a href="/docs/queue">Heavy commands</a></div><div><b>Review and ship</b><a href="/docs/review">Read the changes</a><a href="/docs/ship">Commit and open a pull request</a><a href="/docs/issues">GitHub, Linear and Jira</a><a href="/docs/browser">Browser</a></div><div><b>Bots</b><a href="/docs/bots">Bots</a><a href="/docs/connectors">Connect a bot</a><a href="/docs/schedules">Schedules</a><a href="/docs/bot-safety">Keep bots safe</a></div><div><b>Run anywhere</b><a href="/docs/remote">Ways to run</a><a href="/docs/ssh">SSH</a><a href="/docs/cloud-computers">Cloud computers</a><a href="/docs/server">Ceruden as a server</a><a href="/docs/fast-window">The fast window</a><a href="/docs/phone">Phone</a></div><div><b>Reference</b><a href="/docs/commands">Command line</a><a href="/docs/ceruden-yaml" aria-current="page">ceruden.yaml</a><a href="/docs/secrets">Secrets and environment</a><a href="/docs/shortcuts">Keyboard shortcuts</a><a href="/docs/terminal">Terminal</a><a href="/docs/plugins">Plugins</a></div><div><b>Help</b><a href="/docs/privacy">Privacy and data</a><a href="/docs/troubleshooting">Troubleshooting</a></div></nav>
+      </aside>
+      <main id="main">
+        <article>
+          <h1>ceruden.yaml</h1>
+          <div class="lead"><p>Put a <code>ceruden.yaml</code> at the root of your repository to give every new workspace the same start. It&#39;s optional.</p>
+</div>
+<div class="code"><pre tabindex="0"><code><i class="c6">scripts</i>:
+  <i class="c6">setup</i>: <i class="c2">|</i>
+<i class="c3">    pnpm install</i>
+  <i class="c6">archive</i>: <i class="c2">|</i>
+<i class="c3">    docker compose down</i>
+<i class="c6">setupAgentStartupPolicy</i>: <i class="c3">wait-for-setup</i>
+<i class="c6">defaultTabs</i>:
+  - <i class="c6">title</i>: <i class="c3">Agent</i>
+  - <i class="c6">title</i>: <i class="c3">Dev server</i>
+    <i class="c6">command</i>: <i class="c3">pnpm dev</i>
+<i class="c6">worktree</i>:
+  <i class="c6">sharedDirectories</i>:
+    - <i class="c3">.cache</i></code></pre><button type="button" class="copy" data-copy aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15"/></svg></button></div>
+<h2 id="keys">Keys</h2>
+<div class="table"><table><thead><tr><th>Key</th><th>What it does</th></tr></thead><tbody><tr><td><code>scripts.setup</code></td><td>Runs in each new workspace.</td></tr><tr><td><code>scripts.archive</code></td><td>Runs before a workspace is removed.</td></tr><tr><td><code>setupAgentStartupPolicy</code></td><td><code>wait-for-setup</code> holds the agent until setup is done. <code>start-immediately</code> is the default.</td></tr><tr><td><code>defaultTabs</code></td><td>Tabs to open, each with an optional <code>title</code>, <code>command</code> and <code>color</code>.</td></tr><tr><td><code>worktree.sharedDirectories</code></td><td>Ignored folders to share with your main copy instead of making them again.</td></tr><tr><td><code>issueCommand</code></td><td>A command template used when you start from an issue.</td></tr><tr><td><code>secrets</code></td><td>Names of the <a href="/docs/secrets">secrets</a> this project needs. Never the values.</td></tr></tbody></table></div>
+<h2 id="inside-a-script">Inside a script</h2>
+<div class="table"><table><thead><tr><th>Variable</th><th>Value</th></tr></thead><tbody><tr><td><code>CERUDEN_ROOT_PATH</code></td><td>Your main copy of the project</td></tr><tr><td><code>CERUDEN_WORKTREE_PATH</code></td><td>The new workspace</td></tr><tr><td><code>CERUDEN_WORKSPACE_NAME</code></td><td>The workspace&#39;s folder name</td></tr></tbody></table></div>
+<h2 id="good-to-know">Good to know</h2>
+<ul>
+<li>Setup and tabs are read from the new workspace&#39;s branch. Shared folders and the archive script are read from your main copy.</li>
+<li>A mistake in the YAML, such as the same key twice, makes Ceruden skip the whole file.</li>
+<li>Your own scripts in <strong>Settings → Repository</strong> can replace these or run after them.</li>
+</ul>
+
+          <nav class="steps" aria-label="More pages"><a class="prev" href="/docs/commands"><span>Back</span><b>Command line</b></a><a class="next" href="/docs/secrets"><span>Next</span><b>Secrets and environment</b></a></nav>
+          <p class="edit"><a href="https://github.com/eoinforker/ceruden/edit/main/cloud/apps/web/source" target="_blank" rel="noopener">Suggest a change</a><a href="https://github.com/eoinforker/ceruden/issues" target="_blank" rel="noopener">Report a problem</a></p>
+        </article>
+      </main>
+      <nav class="toc" aria-label="On this page"><b>On this page</b><a href="#keys">Keys</a><a href="#inside-a-script">Inside a script</a><a href="#good-to-know">Good to know</a></nav>
+    </div>
+    <dialog class="search" data-search aria-label="Search the docs"><form method="dialog"><label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false" /></label><button value="close">Esc</button></form><div class="hits" role="listbox" aria-label="Results"></div></dialog>
+
+  </body>
+</html>

@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Den Run</title>
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        overflow: hidden;
+        font: 13px var(--ceruden-font-family, system-ui, sans-serif);
+        color: var(--ceruden-foreground, #eee);
+        background: var(--ceruden-background, #111);
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 14px;
+        font-variant-numeric: tabular-nums;
+      }
+      header span {
+        color: var(--ceruden-muted-foreground, #999);
+      }
+      canvas {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        display: block;
+        cursor: pointer;
+      }
+      canvas:focus {
+        outline: none;
+      }
+    </style>
+  </head>
+  <body>
+    <header><b id="score">0</b><span id="best"></span></header>
+    <canvas id="view" tabindex="0" aria-label="Den Run. Press Space to jump."></canvas>
+    <script>
+      const view = document.getElementById('view')
+      const paint = view.getContext('2d')
+      const scoreText = document.getElementById('score')
+      const bestText = document.getElementById('best')
+      const token = (name, fallback) =>
+        getComputedStyle(document.documentElement).getPropertyValue(`--ceruden-${name}`).trim() ||
+        fallback
+      const GROUND = 0.72
+      let width = 0
+      let height = 0
+      let best = 0
+      let state = 'ready'
+      let fox, logs, stars, distance, last
+
+      function reset() {
+        fox = { y: 0, speed: 0 }
+        logs = []
+        distance = 0
+        stars = Array.from({ length: 26 }, () => [Math.random(), Math.random() * 0.55])
+      }
+
+      function resize() {
+        const ratio = devicePixelRatio || 1
+        width = view.clientWidth
+        height = view.clientHeight
+        view.width = width * ratio
+        view.height = height * ratio
+        paint.setTransform(ratio, 0, 0, ratio, 0, 0)
+        draw()
+      }
+
+      function jump() {
+        if (state !== 'running') {
+          if (state === 'over') {
+            reset()
+          }
+          state = 'running'
+          last = performance.now()
+          requestAnimationFrame(tick)
+        }
+        if (fox.y === 0) {
+          fox.speed = 620
+        }
+      }
+
+      function tick(now) {
+        if (state !== 'running') {
+          return
+        }
+        const time = Math.min(0.033, (now - last) / 1000)
+        last = now
+        const pace = 230 + Math.min(260, distance / 28)
+        distance += pace * time
+        fox.y = Math.max(0, fox.y + fox.speed * time)
+        fox.speed = fox.y === 0 ? 0 : fox.speed - 1750 * time
+        for (const log of logs) {
+          log.x -= pace * time
+        }
+        logs = logs.filter((log) => log.x > -60)
+        const newest = logs.at(-1)
+        if (!newest || newest.x < width - newest.gap) {
+          logs.push({
+            x: Math.max(width, 320) + 20,
+            tall: 18 + Math.random() * 20,
+            wide: 14 + Math.random() * 16,
+            gap: pace * (0.95 + Math.random() * 0.9)
+          })
+        }
+        if (logs.some((log) => log.x < 74 && log.x + log.wide > 48 && fox.y < log.tall - 4)) {
+          state = 'over'
+          const score = Math.floor(distance / 10)
+          if (score > best) {
+            best = score
+            void ceruden.host.call('storage.set', { key: 'best', value: best })
+          }
+        }
+        draw()
+        requestAnimationFrame(tick)
+      }
+
+      function drawFox(x, y) {
+        const stride = fox.y > 0 ? 6 : Math.sin(distance / 11) * 6
+        paint.save()
+        paint.translate(x, y)
+        paint.lineCap = paint.lineJoin = 'round'
+        paint.strokeStyle = paint.fillStyle = '#17a0df'
+        paint.lineWidth = 5
+        for (const [from, to] of [
+          [-8, stride],
+          [8, -stride]
+        ]) {
+          paint.beginPath()
+          paint.moveTo(from, -12)
+          paint.lineTo(from + to, 0)
+          paint.stroke()
+        }
+        paint.lineWidth = 8
+        paint.beginPath()
+        paint.moveTo(-12, -17)
+        paint.quadraticCurveTo(-26, -15, -31, -26)
+        paint.stroke()
+        paint.lineWidth = 14
+        paint.beginPath()
+        paint.moveTo(-9, -17)
+        paint.lineTo(9, -18)
+        paint.stroke()
+        paint.lineWidth = 5
+        paint.beginPath()
+        for (const [px, py] of [
+          [10, -30],
+          [12, -39],
+          [17, -32],
+          [23, -39],
+          [25, -29],
+          [31, -23],
+          [16, -20]
+        ]) {
+          paint.lineTo(px, py)
+        }
+        paint.closePath()
+        paint.fill()
+        paint.stroke()
+        paint.fillStyle = '#e2703a'
+        paint.beginPath()
+        paint.arc(32, -23, 2.8, 0, 7)
+        paint.fill()
+        paint.fillStyle = token('background', '#111')
+        paint.beginPath()
+        paint.arc(21, -27, 2, 0, 7)
+        paint.fill()
+        paint.restore()
+      }
+
+      function draw() {
+        const floor = height * GROUND
+        paint.clearRect(0, 0, width, height)
+        paint.fillStyle = token('muted-foreground', '#999')
+        for (const [x, y] of stars) {
+          paint.globalAlpha = 0.5
+          const left = (((x * width - distance * 0.06) % width) + width) % width
+          paint.fillRect(left, y * height, 2, 2)
+        }
+        paint.globalAlpha = 1
+        paint.fillStyle = token('border', '#333')
+        paint.beginPath()
+        paint.moveTo(0, floor)
+        for (let x = 0; x <= width; x += 12) {
+          paint.lineTo(x, floor - 34 - 22 * Math.sin((x + distance * 0.25) / 90))
+        }
+        paint.lineTo(width, floor)
+        paint.fill()
+        paint.fillStyle = token('muted-foreground', '#999')
+        paint.fillRect(0, floor, width, 2)
+        paint.fillStyle = '#e2703a'
+        for (const log of logs) {
+          paint.beginPath()
+          paint.roundRect(log.x, floor - log.tall, log.wide, log.tall, 5)
+          paint.fill()
+        }
+        drawFox(60, floor - fox.y)
+        scoreText.textContent = String(Math.floor(distance / 10))
+        bestText.textContent = best ? `Best ${best}` : ''
+        if (state !== 'running') {
+          paint.fillStyle = token('foreground', '#eee')
+          paint.textAlign = 'center'
+          paint.font = `600 15px ${getComputedStyle(document.body).fontFamily}`
+          const label = {
+            ready: 'Space to run',
+            over: 'Space to try again',
+            paused: 'Paused. Space to go on'
+          }
+          paint.fillText(label[state], width / 2, floor + 44)
+        }
+      }
+
+      function pause() {
+        if (state === 'running') {
+          state = 'paused'
+          draw()
+        }
+      }
+
+      addEventListener('keydown', (event) => {
+        if (event.code === 'Space' || event.code === 'ArrowUp') {
+          event.preventDefault()
+          jump()
+        }
+      })
+      view.addEventListener('pointerdown', () => {
+        view.focus()
+        jump()
+      })
+      addEventListener('blur', pause)
+      document.addEventListener('visibilitychange', pause)
+      new ResizeObserver(() => requestAnimationFrame(resize)).observe(view)
+      reset()
+      ceruden.host.call('storage.get', { key: 'best' }).then(({ value }) => {
+        best = typeof value === 'number' ? value : 0
+        draw()
+      })
+    </script>
+  </body>
+</html>

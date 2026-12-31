@@ -1,0 +1,100 @@
+name: Chat window on Windows
+
+# Builds the native chat window and the engine for releases, then proves on a throwaway Windows machine that the packed window works.
+on:
+  workflow_call:
+  push:
+    branches-ignore: [main]
+    paths:
+      - .github/workflows/chat-window-windows.yml
+      - config/scripts/chat-window/**
+      - native/chat-window/**
+  workflow_dispatch:
+
+concurrency:
+  group: chat-window-windows-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # PowerShell would carry on after a step's first command failed.
+    shell: bash
+
+jobs:
+  prove:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      # A stand-in answers in the model's place, so this only has to look like a key.
+      ANTHROPIC_API_KEY: sk-ant-api03-placeholder
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            native/chat-window/target
+          key: chat-window-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('native/chat-window/Cargo.lock', 'native/chat-window/Cargo.toml') }}
+
+      - name: Build the window
+        working-directory: native/chat-window
+        run: |
+          cargo test
+          cargo build --release
+
+      - uses: ./.github/actions/install-node-dependencies
+        with:
+          native-runtime: node
+      - uses: ./.github/actions/prepare-cerudend-prebuilds
+      - uses: ./.github/actions/prepare-windows-cli-launcher
+        with:
+          arches: x64
+      - name: Build the engine
+        env:
+          CERUDEN_REUSE_PREPARED_WINDOWS_SECURITY: 'true'
+        run: |
+          node config/scripts/build/mobile-web-app/write-placeholder-mobile-web-bundle.mjs
+          pnpm build:cerudend
+
+      - name: Pack it and unpack it as people get it
+        run: |
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/chat-window/package-chat-window.mjs \
+            --binary native/chat-window/target/release/ceruden-chat-window.exe --engine out/cerudend --out "$RUNNER_TEMP/packed"
+          ls -l "$RUNNER_TEMP/packed"
+          mkdir "$RUNNER_TEMP/downloaded"
+          "$SYSTEMROOT/System32/tar.exe" -xf "$RUNNER_TEMP/packed/ceruden-chats-windows-x64.zip" -C "$RUNNER_TEMP/downloaded"
+
+      - name: Ready the agent and the screen
+        run: |
+          npm install --global --no-audit --no-fund @anthropic-ai/claude-code@2.1.358
+          node config/scripts/performance/speed-practice/skip-claude-welcome.mjs "$ANTHROPIC_API_KEY"
+          powershell -NoProfile -Command 'Set-DisplayResolution -Width 1920 -Height 1080 -Force' || echo 'the screen stays as it is'
+
+      - name: Prove it
+        timeout-minutes: 12
+        run: |
+          node config/scripts/chat-window/prove-on-windows.mjs \
+            "$RUNNER_TEMP/downloaded/Ceruden Chats/Ceruden Chats.exe" "$RUNNER_TEMP/proof"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: chat-window-windows
+          path: ${{ runner.temp }}/proof
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-fast-window-windows-x64
+          path: ${{ runner.temp }}/packed/ceruden-chats-*.zip
+          if-no-files-found: error
+          retention-days: 7

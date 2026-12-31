@@ -1,0 +1,175 @@
+---
+title: Install
+description: Download and install Ceruden for macOS, Windows or Linux, open an unsigned build safely, and set up updates and the ceru command.
+---
+
+import { Callout } from '@/components/docs/prose'
+
+## Download
+
+<div className="my-4 rounded-md border border-border bg-card p-4 md:hidden">
+  <p className="mb-3 text-sm text-muted-foreground">
+    Ceruden is a desktop app. Download the latest build for your platform from GitHub:
+  </p>
+  <a
+    href="https://github.com/eoinforker/ceruden/releases/latest"
+    className="inline-flex min-h-10 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+  >
+    Download latest release
+  </a>
+</div>
+
+| Computer                      | Download                                                                                                                         |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Mac with Apple silicon        | [`ceruden-macos-arm64.dmg`](https://github.com/eoinforker/ceruden/releases/latest/download/ceruden-macos-arm64.dmg)              |
+| Mac with an Intel processor   | [`ceruden-macos-x64.dmg`](https://github.com/eoinforker/ceruden/releases/latest/download/ceruden-macos-x64.dmg)                  |
+| Windows (x64)                 | [`ceruden-windows-setup.exe`](https://github.com/eoinforker/ceruden/releases/latest/download/ceruden-windows-setup.exe)          |
+| Linux (x64), any distribution | [`ceruden-linux.AppImage`](https://github.com/eoinforker/ceruden/releases/latest/download/ceruden-linux.AppImage)                |
+| Linux (x64), Debian or Fedora | `.deb` or `.rpm` from the [Releases page](https://github.com/eoinforker/ceruden/releases). See [Linux](#linux) for which to pick |
+
+There are no ARM builds for Windows or Linux yet, and no Homebrew package. On a Mac, not sure which chip you have? Open **Apple menu → About This Mac**.
+
+Ceruden runs agents, it doesn't include one. Install and sign in to at least one, such as Claude Code or Codex. See [Supported agents](/docs/agents/supported).
+
+## Open an unsigned build
+
+Current builds aren't signed with an Apple or Microsoft certificate yet, so your computer warns you the first time you open one. Only continue if you downloaded the file from the [Ceruden Releases page](https://github.com/eoinforker/ceruden/releases). To be sure, [check the file](#check-the-file) first.
+
+### macOS says Ceruden was not opened
+
+1. Open the `.dmg` and drag Ceruden to **Applications**.
+1. Open Ceruden from **Applications**. macOS says it could not verify the app. Choose **Done**, not **Move to Trash**.
+1. Open **System Settings → Privacy & Security** and scroll down to **Security**.
+1. Next to the message about Ceruden, choose **Open Anyway**. The button is there for about an hour after you tried to open the app. If it's gone, open Ceruden again.
+1. Choose **Open Anyway** again and enter your password.
+
+You do this once per download. On a Mac managed by your company, **Open Anyway** may be turned off. Ask your IT team.
+
+### Windows protected your PC
+
+1. Run `ceruden-windows-setup.exe`. If your browser holds the download back, choose to keep the file first.
+1. When **Windows protected your PC** appears, select **More info**.
+1. Check that the app name is `ceruden-windows-setup.exe`, then select **Run anyway**.
+
+If there is no **Run anyway** button, your organization blocks unsigned apps. If **Smart App Control** blocks the installer, Windows has no way to allow a single app, so wait for a signed build rather than turning it off.
+
+### Check the file
+
+Each release includes `SHA256SUMS.txt`. Get the checksum of your download and compare it with the line for that file:
+
+```bash
+# macOS
+shasum -a 256 ~/Downloads/ceruden-macos-arm64.dmg
+# Linux
+sha256sum ~/Downloads/ceruden-linux.AppImage
+```
+
+```powershell
+# Windows
+Get-FileHash "$HOME\Downloads\ceruden-windows-setup.exe"
+```
+
+## First launch
+
+Ceruden asks you to pick a default agent and a look, and can import your Ghostty terminal settings if it finds them. Then you add your first project. [Your first 3-agent session](/docs/first-session) takes it from there.
+
+## Updates
+
+Ceruden checks the **stable** channel for updates. Under **Settings → General → Updates**, choose **Check** to check without automatic installation, **Install** to download, install, and relaunch automatically, or **Off** to stop background checks. Check is the default for existing installs. With Off, you can still check manually unless a team policy disables it; required team updates can override the local setting. Automatic installation follows your check cadence, channel, and update delay. Ceruden waits if installation would terminate a live or launching in-process terminal, a WSL move is active, or window state cannot be saved. Agent CLI update checks have a separate switch under **Settings → Agents**.
+
+When agents need to resume or updates need attention, the status bar shows a pill. Open it to find agent resume actions and updates for Ceruden, servers, skills, and agent CLIs.
+
+<Callout title="Updating an unsigned Mac build">
+  macOS won't let an unsigned app update itself. Ceruden still tells you when a new version is out.
+  Quit Ceruden, download the new `.dmg`, replace the app in **Applications**, and follow [the steps
+  above](#macos-says-ceruden-was-not-opened) again. Your projects and settings stay where they are.
+</Callout>
+
+On Linux, whether Ceruden can apply an update itself depends on which package you installed. See [Linux](#linux) before you pick one.
+
+There is no permanent in-app opt-in for the RC channel. Modifier clicks on **Check for Updates** ([Settings → General → Updates](/docs/settings), or the app / Help menu):
+
+| Modifier                                               | Effect                                                                            |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| **Shift+click**                                        | Include the latest **RC** prerelease                                              |
+| **Cmd+click** (macOS) / **Ctrl+click** (Windows/Linux) | Latest **perf**-tagged prerelease                                                 |
+| **Option+click** (macOS only)                          | Pick a **validated local macOS build** that passes Ceruden’s compatibility checks |
+
+You can still download any build directly from the [GitHub Releases page](https://github.com/eoinforker/ceruden/releases).
+
+<Callout title="Don't like the current update">
+  Older versions are always available on the [GitHub Releases
+  page](https://github.com/eoinforker/ceruden/releases). Ceruden will not force-downgrade your
+  worktree data if you go back.
+</Callout>
+
+## Platform notes
+
+### macOS
+
+Ceruden requires macOS 13.4 or later.
+
+### Windows
+
+Ceruden needs 64-bit Windows on an x64 processor. You can change the default shell to PowerShell, Command Prompt or WSL under [Settings → Terminal](/docs/settings).
+
+### Linux
+
+Each published release ships three Linux packages, an **AppImage**, a **`.deb`**, and an **`.rpm`**, all for x64. They contain the same app. What differs is how updates reach you, so pick on that.
+
+| Package      | Pick it when                                       | Updates                                                              |
+| ------------ | -------------------------------------------------- | -------------------------------------------------------------------- |
+| **AppImage** | You want Ceruden to update itself                  | Ceruden downloads and applies the update in place                    |
+| **`.deb`**   | You manage software with `apt` on Debian or Ubuntu | Ceruden tells you a version is out and hands you the install command |
+| **`.rpm`**   | You manage software with `dnf`, `yum`, or `zypper` | Same as `.deb`                                                       |
+
+The AppImage needs permission to run before you open it the first time:
+
+```bash
+chmod +x ceruden-linux.AppImage
+./ceruden-linux.AppImage
+```
+
+The `.deb` and `.rpm` filenames carry the version (`ceruden_<version>_amd64.deb` and `ceruden-<version>.x86_64.rpm`), so take those from the [Releases page](https://github.com/eoinforker/ceruden/releases). Install the one you downloaded with your package manager, which also pulls in what it needs:
+
+```bash
+# Debian, Ubuntu
+sudo apt install ./ceruden_<version>_amd64.deb
+# Fedora
+sudo dnf install ./ceruden-<version>.x86_64.rpm
+```
+
+#### How updating works
+
+**The AppImage self-updates.** Choose it if you want automatic updates. Ceruden checks for a new release, you click **Update**, and it replaces the AppImage in place.
+
+**The `.deb` and `.rpm` do not self-update.** Ceruden still notices the new version and downloads the package, then gives you a **Copy command** button. Copy it rather than retyping it: Ceruden resolves every program to an absolute path in a trusted system directory and single-quotes the package path, so what you paste looks like this:
+
+```
+/usr/bin/sudo /usr/bin/apt -o Binary::file::APT::Sandbox::User=root install -- '/home/you/.cache/ceruden-updater/pending/ceruden_1.4.194_amd64.deb'
+```
+
+Which package manager appears depends on what your system actually has: `apt`, else `dpkg -i`, for a `.deb`; `zypper`, `dnf`, `yum`, then `rpm -Uvh` for an `.rpm`. The download directory follows `XDG_CACHE_HOME` when that is set and falls back to `~/.cache` when it is not.
+
+**Quit Ceruden before you run the command**, then reopen it once the install finishes. You are replacing the files of a running application, and the package manager cannot swap them safely underneath a live process. Ceruden deliberately never escalates privileges to do this for you: installing a system package needs root, `ceru serve` runs as an unprivileged user, and a headless machine has no authentication agent to prompt.
+
+**A distro-managed build is left alone.** If you are running a repackaged Ceruden, an AUR build, a Nix derivation, Ceruden sees that no package manager it can drive owns this install and stops offering a download it could never apply. It still reports that a new version exists, so you can update the way you normally would.
+
+There is no apt or yum repository yet, so `.deb` and `.rpm` updates are the manual step described above.
+
+## The `ceru` command
+
+The [Ceruden CLI](/docs/cli/overview) is `ceru` on macOS, Windows and Linux. It already works in Ceruden's own terminals. To use it in other terminals:
+
+- **macOS:** choose **Settings → General → Ceruden CLI**. It installs `/usr/local/bin/ceru`, or `~/.local/bin/ceru` if your Mac has no `/usr/local/bin`.
+- **Windows:** choose **Settings → General → Ceruden CLI**. It adds Ceruden's own command folder to your user `PATH`. Open a new terminal afterwards.
+- **Linux `.deb` and `.rpm`:** nothing to do. The package installs `/usr/bin/ceru`.
+- **Linux AppImage:** choose **Settings → General → Ceruden CLI**. It installs `~/.local/bin/ceru`. On a server with no screen, run the AppImage itself instead: `./ceruden-linux.AppImage serve`.
+
+Two places use another name. Inside a WSL distro the command is `ceruden-ide`, and if you run Ceruden from source with `pnpm dev` it's `ceruden-dev`.
+
+Check that it works:
+
+```bash
+ceru status
+```

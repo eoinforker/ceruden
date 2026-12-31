@@ -1,0 +1,52 @@
+---
+title: Managed Configuration (MDM)
+description: Configure Ceruden Desktop, cerudend, and the Ceruden CLI via OS-level managed policies on macOS, Windows, and Linux.
+---
+
+import { Callout } from '@/components/docs/prose'
+
+By default, Ceruden is local-first and sign-in is optional. Administrators can optionally deploy a read-only OS-level managed configuration via MDM (Jamf Pro, Kandji, Microsoft Intune, Fleet, Group Policy, or Linux `/etc`) to disable telemetry or require signing in with an approved organization.
+
+Unmanaged machines are unaffected and keep Ceruden's default local-first behavior.
+
+For enterprise control over plugin sources, see [Centrally managed catalogs](/docs/plugins/catalogs#centrally-managed-catalogs).
+
+## Policy locations
+
+<Callout title="Don't require sign-in yet">
+  Ceruden's sign-in service isn't running yet. Setting `requireSignIn` or `allowedOrgIds` today
+  locks people out of Ceruden.
+</Callout>
+
+| Platform    | Location                                                                                                 |
+| ----------- | -------------------------------------------------------------------------------------------------------- |
+| **macOS**   | `/Library/Managed Preferences/com.eoinforker.ceruden.plist` (preference domain `com.eoinforker.ceruden`) |
+| **Windows** | `HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Ceruden\Ceruden`                                                   |
+| **Linux**   | `/etc/ceruden/managed-policy.json` (owned by `root:root`, mode `0644`, no symlinks)                      |
+
+## Configuration keys
+
+| Key                 | Type                                 | Default                            | Behavior                                                                                                       |
+| ------------------- | ------------------------------------ | ---------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `requireSignIn`     | Boolean (or DWORD `1`)               | `true` when `allowedOrgIds` is set | Requires signing in with an approved organization before using Ceruden Desktop, `cerudend`, or the `ceru` CLI. |
+| `allowedOrgIds`     | `string[]` or comma-separated string | _Optional_                         | Restricts sign-in and organization switching to specific organization IDs (`org_...`).                         |
+| `ssoDomainHint`     | Hostname string                      | _Optional_                         | Passed as `domain_hint` during sign-in to route directly to your identity provider.                            |
+| `offlineGraceHours` | Integer (`1`–`720`)                  | `72`                               | Hours a signed-in device may continue working offline before requiring an online refresh.                      |
+| `disableTelemetry`  | Boolean (or DWORD `1`)               | `false`                            | Forces desktop telemetry off regardless of local settings. Works standalone or alongside `requireSignIn`.      |
+
+Key names are matched case-insensitively (`RequireSignIn` and `requireSignIn` are both accepted).
+
+## Security model
+
+- **Fail-closed:** If an OS managed policy exists but is malformed, symlinked, or unreadable, Ceruden locks with a policy error rather than falling back to unmanaged mode.
+- **Endpoint pinning:** On packaged builds with an active managed policy, `CERUDEN_CLOUD_*` environment overrides are ignored.
+- **Full-surface gating:** While non-compliant, Ceruden blocks the workspace shell, direct PTY IPC, and non-auth `cerudend` / CLI RPCs.
+
+## Deploying with Ceruden Cloud
+
+<Callout title="Not available yet">
+  These downloads need a Ceruden account, and Ceruden's sign-in service isn't running yet. This
+  section describes how it will work.
+</Callout>
+
+Teams using Ceruden Cloud can download pre-filled macOS `.mobileconfig` profiles, Windows `Ceruden.admx` / `Ceruden.adml` templates, `.reg` files, and Linux `managed-policy.json` configs, along with step-by-step Jamf, Kandji, Intune, Group Policy, and verification instructions, from **Ceruden Cloud Console → Settings → Enterprise → Device management (MDM)**.

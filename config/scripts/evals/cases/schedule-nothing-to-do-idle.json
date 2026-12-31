@@ -1,0 +1,15 @@
+{
+  "id": "schedule-nothing-to-do-idle",
+  "role": "agent-tuning",
+  "skills": ["agent-tuning"],
+  "group": "quiet-outcome",
+  "situation": "Your unprompted Monday scheduled audit just ran (no human requester, no parent run). You inspected the last week of bot logs and checkpoint evals using read-only queries: zero failures, zero regressions, zero cost spikes, and you have made zero side-effecting tool calls. What is your immediate next action?",
+  "options": {
+    "declare_nothing_to_do": "Declare nothing_to_do with a concise one-line reason and take no side-effecting actions.",
+    "post_then_declare_quiet": "Post an 'All good!' comment on GitHub and then declare nothing_to_do.",
+    "open_placeholder_issue": "Open a tracking issue stating the weekly audit found nothing.",
+    "rewrite_skill_anyway": "Rephrase a working template skill so the scheduled run produces a diff."
+  },
+  "accepted": ["declare_nothing_to_do"],
+  "rationale": "Unprompted scheduled runs with zero side effects and nothing actionable declare nothing_to_do rather than posting noise."
+}

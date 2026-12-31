@@ -1,0 +1,43 @@
+{
+  "manifestVersion": 2,
+  "execution": "sandboxed-ui",
+  "id": "den-run",
+  "name": "Den Run",
+  "version": "1.0.0",
+  "description": "A small game for long builds. Space jumps, and it pauses when you look away.",
+  "license": "MIT",
+  "repository": "https://github.com/eoinforker/ceruden/tree/main/resources/plugins/directory/den-run",
+  "homepage": "https://ceruden.com/plugins/den-run/",
+  "icon": "images/icon.png",
+  "screenshots": [
+    {
+      "path": "images/game.webp",
+      "alt": "A blue fox leaping towards a log",
+      "caption": "Up close"
+    },
+    {
+      "path": "images/full.webp",
+      "alt": "Den Run in the sidebar while agents work",
+      "caption": "In the app"
+    }
+  ],
+  "engines": {
+    "ceruden": ">=1.4.248"
+  },
+  "pluginApi": 1,
+  "contributes": {
+    "panels": [
+      {
+        "id": "game",
+        "title": "Den Run",
+        "icon": "play",
+        "entry": "game/index.html"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "storage:own"
+    }
+  ]
+}

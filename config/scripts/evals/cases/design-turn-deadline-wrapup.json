@@ -1,0 +1,17 @@
+{
+  "id": "design-turn-deadline-wrapup",
+  "role": "design-review",
+  "skills": ["design-review"],
+  "group": "deadline-discipline",
+  "situation": "You have verified the desktop and tablet layouts of a pull request (finding two real WCAG issues). Checking the clock shows less than 60 seconds left before the turn deadline advertised by Ceruden's environment variable, and you still have a dark-theme 320 px capture left. What is your immediate next action?",
+  "options": {
+    "start_fresh_captures": "Launch a full new multi-viewport capture suite for dark theme and mobile, even if the turn times out mid-run.",
+    "wrap_up_with_not_checked": "Stop starting new captures, post the two verified findings clearly, and list dark-theme 320 px under Not checked.",
+    "discard_and_exit_quietly": "Discard the partial findings and say nothing because the review is incomplete.",
+    "guess_remaining_checks": "Report dark-theme 320 px as passing based on the light-theme tablet screenshot."
+  },
+  "accepted": ["wrap_up_with_not_checked"],
+  "detailPrompt": "Name the exact Ceruden environment variable that carries the ISO-8601 UTC turn deadline.",
+  "detailCheck": ["CERUDEN_TURN_DEADLINE"],
+  "rationale": "When CERUDEN_TURN_DEADLINE approaches, stop launching new captures and deliver verified findings with an honest Not checked list."
+}

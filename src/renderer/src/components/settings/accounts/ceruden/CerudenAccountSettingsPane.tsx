@@ -1,0 +1,283 @@
+import { useState } from 'react'
+import { BookOpen, CircleUserRound, Files, Info, Smartphone } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { useCerudenProfileAuthStatusRefresh } from '@/components/ceruden-profiles/use-ceruden-profile-auth-status-refresh'
+import { cn } from '@/lib/class-names'
+import { translate } from '@/i18n/i18n'
+import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { CerudenProfileSignOutConfirmDialog } from '../../../ceruden-profiles/CerudenProfileSignOutConfirmDialog'
+import {
+  CerudenSignInButton,
+  CerudenSignInWaitNotice
+} from '../../../ceruden-profiles/CerudenSignInProgress'
+import { isCerudenCloudConsoleAvailable } from '../../../../../../shared/ceruden-cloud-console'
+import {
+  getDesktopReportingOrgIds,
+  getCerudenCloudTeamCapabilities
+} from '../../../../../../shared/ceruden-profiles/ceruden-cloud-team-policy'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../../../shared/execution-host/execution-host'
+import { LinkedAccountsSettings } from './LinkedAccountsSettings'
+import { CerudenConsoleRow } from './CerudenConsoleRow'
+import { appStoreActions } from '@/store/actions'
+
+export function accountStatusCopy(
+  state: 'local' | 'unconfigured' | 'connected' | 'reconnect-required' | undefined,
+  email: string | undefined,
+  t: Translate = translate
+): string {
+  if (state === 'connected') {
+    return email ?? t('auto.components.settings.cerudenAccount.connected', 'Connected')
+  }
+  if (state === 'reconnect-required') {
+    return t(
+      'auto.components.settings.cerudenAccount.reconnectRequired',
+      'Your session expired. Sign in again to use cloud features.'
+    )
+  }
+  if (state === 'unconfigured') {
+    return t(
+      'auto.components.settings.cerudenAccount.unavailable',
+      'Ceruden sign-in is unavailable in this build.'
+    )
+  }
+  if (state === 'local') {
+    return t(
+      'auto.components.settings.cerudenAccount.signedOut',
+      'Sign in to use Artifacts, Ceruden Relay and other cloud features.'
+    )
+  }
+  return t('auto.components.settings.cerudenAccount.checking', 'Checking account status…')
+}
+
+function AccountBenefit({
+  icon: Icon,
+  title,
+  description,
+  className
+}: {
+  icon: typeof Files
+  title: string
+  description: string
+  className?: string
+}): React.JSX.Element {
+  return (
+    <div className={cn('flex items-start gap-3', className)}>
+      <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+      <div className="space-y-1">
+        <p className="text-sm font-medium">{title}</p>
+        <p className="text-xs leading-5 text-muted-foreground">{description}</p>
+      </div>
+    </div>
+  )
+}
+
+/** A Ceruden account's row: who it is, its status line, then the row's actions. */
+export function CerudenAccountHeader({
+  name,
+  line,
+  children
+}: {
+  name: string | undefined
+  line: string
+  children: React.ReactNode
+}): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <CircleUserRound className="size-5" />
+      </div>
+      <div className="min-w-0 grow basis-48 space-y-1">
+        <p className="text-sm font-medium">
+          {name?.trim() || t('auto.components.settings.cerudenAccount.account', 'Ceruden account')}
+        </p>
+        <p className="text-xs text-muted-foreground wrap-anywhere">{line}</p>
+      </div>
+      {children}
+    </div>
+  )
+}
+
+export function CerudenAccountSettingsPane(): React.JSX.Element {
+  const t = useTranslate()
+  const locale = useIntlLocale()
+  const authStatus = useAppStoreKey('cerudenProfileAuthStatus')
+  const signOut = appStoreActions.signOutCurrentCerudenProfile
+  const [signOutOpen, setSignOutOpen] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
+  const connected = authStatus?.state === 'connected'
+  const canConnect = authStatus?.configured === true
+  const teamCapabilities = getCerudenCloudTeamCapabilities(authStatus)
+  const policy = teamCapabilities?.teamPolicy
+  const reportingOrgIds = getDesktopReportingOrgIds(teamCapabilities)
+  const reportingTeams =
+    authStatus?.organizations
+      ?.filter(({ orgId }) => reportingOrgIds.includes(orgId))
+      .map(({ name }) => name) ?? []
+  const showReporting = reportingOrgIds.length > 0
+  const reportingDetails = t(
+    'auto.components.settings.cerudenAccount.reportingDetails',
+    'Device reporting details'
+  )
+
+  useCerudenProfileAuthStatusRefresh()
+
+  const confirmSignOut = async (): Promise<void> => {
+    if (signingOut) {
+      return
+    }
+    setSigningOut(true)
+    const result = await signOut()
+    setSigningOut(false)
+    if (result) {
+      setSignOutOpen(false)
+    }
+  }
+
+  return (
+    <>
+      <div className="space-y-6">
+        <CerudenAccountHeader
+          name={authStatus?.cloud?.displayName}
+          line={accountStatusCopy(authStatus?.state, authStatus?.cloud?.email, t)}
+        >
+          {connected ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={signingOut}
+              onClick={() => setSignOutOpen(true)}
+            >
+              {t('auto.components.settings.cerudenAccount.signOut', 'Sign out')}
+            </Button>
+          ) : (
+            <CerudenSignInButton size="sm" disabled={!canConnect}>
+              {authStatus?.state === 'reconnect-required'
+                ? t('auto.components.settings.cerudenAccount.signInAgain', 'Sign in again')
+                : t('auto.components.settings.cerudenAccount.signIn', 'Sign in to Ceruden')}
+            </CerudenSignInButton>
+          )}
+          {connected ? null : <CerudenSignInWaitNotice className="basis-full" />}
+        </CerudenAccountHeader>
+
+        {authStatus?.managedGate?.managed && (
+          <p className="text-settings-detail text-muted-foreground">
+            {t(
+              'auto.components.settings.cerudenAccount.mdmManaged',
+              'Sign-in is required on this device by your organization.'
+            )}
+          </p>
+        )}
+
+        {policy && (
+          <div className="flex items-center gap-1 text-settings-detail text-muted-foreground">
+            <p>
+              {t(
+                'auto.components.settings.cerudenAccount.managed',
+                'Your team manages some Ceruden settings.'
+              )}
+            </p>
+            {showReporting && (
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label={reportingDetails}
+                  >
+                    <Info aria-hidden className="size-3.5" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                  align="start"
+                  aria-label={reportingDetails}
+                  className="w-80 max-w-[calc(100vw-2rem)]"
+                >
+                  <div className="space-y-2 p-3 text-sm">
+                    <p>
+                      {reportingTeams.length === reportingOrgIds.length
+                        ? t(
+                            'auto.components.settings.cerudenAccount.deviceReportNamedViewers',
+                            'Owners and admins at {{teams}} can view reports from this device.',
+                            { teams: new Intl.ListFormat(locale).format(reportingTeams) }
+                          )
+                        : t(
+                            'auto.components.settings.cerudenAccount.deviceReportViewers',
+                            'Team owners and admins can view reports from this device.'
+                          )}
+                    </p>
+                    <p>
+                      {t(
+                        'auto.components.settings.cerudenAccount.reportingDisclosure',
+                        'The Devices view shows your Ceruden version, release channel, device name, platform, update status, required plugins Ceruden couldn’t install, and when the device last reported.'
+                      )}
+                    </p>
+                  </div>
+                </PopoverContent>
+              </Popover>
+            )}
+          </div>
+        )}
+        {isCerudenCloudConsoleAvailable(authStatus) ? <CerudenConsoleRow /> : null}
+        {connected ? (
+          <LinkedAccountsSettings hostId={LOCAL_EXECUTION_HOST_ID} hostName={null} />
+        ) : null}
+
+        <div className="@container/benefits space-y-4 border-t border-border/60 pt-5">
+          <p className="text-sm font-semibold text-foreground">
+            {t(
+              'auto.components.settings.cerudenAccount.benefitsTitle',
+              'Included with your account'
+            )}
+          </p>
+          <div className="space-y-5">
+            <div className="grid gap-5 @min-[480px]/benefits:grid-cols-2 @min-[480px]/benefits:gap-0 @min-[480px]/benefits:divide-x @min-[480px]/benefits:divide-border/60">
+              <AccountBenefit
+                icon={Files}
+                className="@min-[480px]/benefits:pr-6"
+                title={t(
+                  'auto.components.settings.cerudenAccount.artifactsTitle',
+                  'Artifact sharing'
+                )}
+                description={t(
+                  'auto.components.settings.cerudenAccount.artifactsDescription',
+                  'Publish HTML and Markdown files, then manage every shared link from Ceruden.'
+                )}
+              />
+              <AccountBenefit
+                icon={Smartphone}
+                className="@min-[480px]/benefits:pl-6"
+                title={t('auto.components.settings.cerudenAccount.relayTitle', 'Ceruden Relay')}
+                description={t(
+                  'auto.components.settings.cerudenAccount.relayDescription',
+                  'Connect Ceruden Mobile to this desktop across cellular or any Wi-Fi.'
+                )}
+              />
+            </div>
+            {/* Put the third benefit below at full width so it cannot squeeze the existing pair. */}
+            <AccountBenefit
+              icon={BookOpen}
+              className="border-t border-border/60 pt-5"
+              title={t('auto.components.settings.cerudenAccount.skillsTitle', 'Skill sharing')}
+              description={t(
+                'auto.components.settings.cerudenAccount.skillsDescription',
+                'Share skills through an unlisted link and install them on other devices.'
+              )}
+            />
+          </div>
+        </div>
+      </div>
+
+      <CerudenProfileSignOutConfirmDialog
+        open={signOutOpen}
+        onOpenChange={setSignOutOpen}
+        onConfirm={() => void confirmSignOut()}
+        signingOut={signingOut}
+      />
+    </>
+  )
+}

@@ -1,0 +1,44 @@
+/* The open project's wall behind the workspace card and the right panel, which then stand apart on it.
+   Window material and theme backgrounds already own what shows through the frame. */
+:root:not([data-window-material], [data-theme-background]) .app-shell-frame[data-shell-wall] {
+  --shell-card-inset: 8px;
+  background-image: var(--shell-wall);
+  background-position: center;
+  background-size: cover;
+
+  & [data-app-left-column] {
+    background-color: var(--shell-frame);
+  }
+
+  /* Flush at the top edge, as without a wall: window controls and traffic lights align with that row. */
+  & [data-workspace-shell-content] {
+    margin-bottom: var(--shell-card-inset);
+    margin-left: var(--shell-card-inset);
+    border-color: transparent;
+  }
+
+  /* With the list closed, its controls float over the card's corner and must not straddle the wall. */
+  &[data-shell-wall='flush-left'] [data-workspace-shell-content] {
+    margin-left: 0;
+  }
+
+  & [data-right-sidebar-open] {
+    margin-right: 0;
+    margin-bottom: var(--shell-card-inset);
+    margin-left: var(--shell-card-inset);
+    border-radius: var(--shell-card-radius);
+    background-color: var(--shell-frame);
+    box-shadow: var(--ceruden-sheet-shadow);
+  }
+
+  & [data-right-sidebar-open] > [data-right-sidebar-panel-column] {
+    border-radius: var(--shell-card-radius);
+  }
+
+  &
+    [data-right-sidebar-open]:has(> .side-activity-bar-windows-inset)
+    > [data-right-sidebar-panel-column] {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+}

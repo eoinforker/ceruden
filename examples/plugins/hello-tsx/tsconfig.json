@@ -1,0 +1,4 @@
+{
+  "extends": "./.ceruden/types/tsconfig.json",
+  "include": ["src"]
+}

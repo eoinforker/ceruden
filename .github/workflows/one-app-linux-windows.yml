@@ -1,0 +1,156 @@
+name: One app on Linux and Windows
+
+# Builds Ceruden so it opens in its fast window with the full app behind it, uses it as people would, and keeps the builds to try. Never a release.
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - .github/actions/build-fast-window/action.yml
+      - .github/workflows/one-app-linux-windows.yml
+      - config/electron-builder.one-app.config.cjs
+      - config/nsis/ceruden-one-app.nsh
+      - config/scripts/chat-window/build-for-linux.sh
+      - config/scripts/chat-window/put-window-in-app.mjs
+      - config/scripts/chat-window/window-libraries.mjs
+      - config/scripts/performance/chat-window/one-app-desktop.mjs
+      - config/scripts/performance/chat-window/prove-one-app.mjs
+      - config/scripts/performance/release-figures/ask-engine.mjs
+      - native/chat-window/src/start.rs
+      - src/main/startup/serve-launch/behind-fast-window.ts
+      - src/main/startup/serve-launch/fast-window-engine.ts
+      - src/main/startup/serve-launch/fast-window-engine-runtime.ts
+      - src/main/startup/serve-launch/fast-window-handover.ts
+  workflow_dispatch:
+
+concurrency:
+  group: one-app-linux-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # PowerShell would carry on after a step's first command failed.
+    shell: bash
+
+env:
+  CARGO_INCREMENTAL: '0'
+  CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+  NODE_OPTIONS: --max-old-space-size=4096
+  PERIENT_ALLOW_UNSIGNED: '1'
+
+jobs:
+  build:
+    name: One app (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux
+            runner: ubuntu-22.04
+            targets: --linux AppImage deb
+          - name: windows
+            runner: windows-latest
+            targets: --win nsis
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/build-fast-window
+
+      # The accessibility check of the full build uses the first five.
+      - name: Install Linux system packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-gi gir1.2-atspi-2.0 at-spi2-core xclip xdotool \
+            dbus-x11 imagemagick libgtk-3-bin libxcb-xkb1 libxkbcommon-x11-0 openbox wmctrl xvfb
+          command -v fusermount3 || command -v fusermount || sudo apt-get install -y fuse3
+
+      - uses: ./.github/actions/setup-pnpm
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/install-mobile-dependencies
+
+      - name: Build the full app
+        env:
+          CERUDEN_BACKGROUND_LAUNCH: '1'
+        run: |
+          pnpm run build:release
+          node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=electron
+
+      - name: Pack them as one app
+        env:
+          CERUDEN_BACKGROUND_LAUNCH: '1'
+        run: |
+          pnpm exec electron-builder --config config/electron-builder.one-app.config.cjs \
+            ${{ matrix.targets }} --x64 --publish never
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ceruden-fast-test-${{ matrix.name }}
+          path: |
+            dist/*.AppImage
+            dist/*.deb
+            dist/ceruden-windows-setup.exe
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Use the deb and the AppImage as people would
+        if: runner.os == 'Linux'
+        timeout-minutes: 20
+        run: |
+          sudo apt-get install -y ./dist/ceruden_*.deb
+          # Many systems lack these, so only the ones Ceruden brings may be used.
+          sudo dpkg --remove --force-depends libxkbcommon-x11-0 libxcb-xkb1
+          prove() {
+            mkdir -p "$RUNNER_TEMP/$1/home"
+            HOME="$RUNNER_TEMP/$1/home" XDG_CONFIG_HOME="$RUNNER_TEMP/$1/home/.config" ONE_APP_IMAGE="$2" \
+              xvfb-run -a -s '-screen 0 1600x1000x24' dbus-run-session -- bash -c '
+                openbox & manager=$!
+                sleep 1
+                node config/scripts/performance/chat-window/prove-one-app.mjs "$0" || failed=1
+                kill $manager
+                exit ${failed:-0}' "$RUNNER_TEMP/figures/$1"
+          }
+          prove deb ''
+          prove appimage "$(ls "$PWD"/dist/*.AppImage)"
+
+      - name: Install it and use it as people would
+        if: runner.os == 'Windows'
+        timeout-minutes: 20
+        run: |
+          powershell -NoProfile -Command 'Set-DisplayResolution -Width 1920 -Height 1080 -Force' || echo 'the screen stays as it is'
+          install() {
+            powershell -NoProfile -Command "\$done = Start-Process dist/ceruden-windows-setup.exe -ArgumentList '$1' -Wait -PassThru; exit \$done.ExitCode"
+          }
+          install /S
+          # An update keeps the shortcuts, which still have to open the window.
+          install '/S --updated'
+          node config/scripts/performance/chat-window/prove-one-app.mjs "$RUNNER_TEMP/figures/windows"
+
+      - name: Gather the logs
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/figures"
+          for one in "$RUNNER_TEMP"/deb/home/.config "$RUNNER_TEMP"/appimage/home/.config "${APPDATA:-}"; do
+            log="$one/ceruden/logs/chat-window-engine.log"
+            if [ -f "$log" ]; then
+              cp "$log" "$RUNNER_TEMP/figures/engine-$(echo "$one" | cksum | cut -d' ' -f1).log"
+            fi
+          done
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: one-app-figures-${{ matrix.name }}
+          path: ${{ runner.temp }}/figures
+          if-no-files-found: ignore

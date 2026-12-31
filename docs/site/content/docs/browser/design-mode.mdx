@@ -1,0 +1,64 @@
+---
+title: Design Mode
+description: Click or annotate any element in Ceruden's built-in browser to send its DOM, computed CSS, screenshot, and notes directly to your coding agent.
+---
+
+import { ImagePlaceholder } from '@/components/docs/prose'
+
+Design Mode turns the Ceruden browser into a pointer-to-code tool. Toggle it on, click any UI element on the rendered page, and the element drops into the agent chat as rich context, with its DOM, computed styles, and a screenshot.
+
+<ImagePlaceholder
+  src="/docs/app/annotate.webp"
+  width={1800}
+  height={1125}
+  alt="A checkout page in the Ceruden browser with a button selected and a note asking for it to be green."
+  caption="Select an element and say what should change."
+/>
+
+## Turn it on
+
+Click **Annotate** in the browser toolbar. Its arrow menu also offers **Grab page element** and **Draw on screenshot**. The floating palette also works on remote browser pages, whether rendered on this device or streamed from the server. Switch tools with `A`, `G`, or `D`, and choose **Done** or press `Esc` to exit. Your cursor becomes a picker; hovering highlights the element under it. The **Annotate page element** action is also available as a rebindable shortcut under [Settings → Shortcuts](/docs/settings).
+
+## Drop into chat
+
+Click an element. Ceruden captures:
+
+- The element's HTML (outer and a small neighborhood).
+- Its computed CSS, colors, fonts, spacing.
+- A cropped screenshot of the element.
+- The source file, and the line where the framework gives it. See [Exact file and line](#exact-file-and-line).
+
+All of that ships into the active agent terminal as one attachment, and you type what you want changed.
+
+## Exact file and line
+
+When you pick an element on a page served by your development server, Ceruden names the code that wrote it, such as `src/Card.tsx:14:3`, so the agent opens the right file first.
+
+| Your app                             | What the agent gets |
+| ------------------------------------ | ------------------- |
+| React, including React 19            | File and line       |
+| Next.js, including server components | File and line       |
+| Svelte                               | File and line       |
+| Vue                                  | The component file  |
+
+If the element comes from a library, the agent gets the line in your code that used it. If one line writes several elements on the page, the agent is told how many, so it knows that a change there changes them all.
+
+This needs a development build. A production page has nothing to read, so Ceruden sends the element without a file and never guesses.
+
+## Add highlighted text to a chat
+
+Highlight any text on a page, right-click it and choose **Add to chat**, then pick the agent. The text lands in that chat's box under the page's address, and nothing sends until you press Enter. This works on websites, your local app and HTML files your agents make, like reports.
+
+## Review page annotations
+
+Use the annotation tray to keep several notes on the page before sending them to the agent. Hover a note and choose **Edit** to change its comment or intent inline; choose **Save** or **Cancel** when you're done.
+
+Send and Copy provide a short summary for each note by default, and notes can include pasted images. To include the full page details, select **Include page details** in the Send menu; Ceruden remembers the choice for that browser pane.
+
+Unsent text notes return after a reload or restart. Closing a tab with unsent notes asks before discarding them. A desktop agent can read them before you send using `ceru tab annotations`.
+
+After a prompt is delivered, Ceruden removes the annotations it sent. Notes you add or edit while delivery is in progress stay on the page.
+
+## Use the result
+
+The agent edits the source, Ceruden hot-reloads, you click again to verify. The tightest version of this loop is the hero recipe [Fix a UI bug with Design Mode](/docs/recipes/design-mode-fix).

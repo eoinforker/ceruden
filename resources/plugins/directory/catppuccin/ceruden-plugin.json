@@ -1,0 +1,76 @@
+{
+  "manifestVersion": 2,
+  "execution": "data",
+  "id": "catppuccin",
+  "name": "Catppuccin",
+  "version": "1.0.0",
+  "description": "Soft pastels on a warm dark base, with a light one for daytime.",
+  "license": "MIT",
+  "repository": "https://github.com/eoinforker/ceruden/tree/main/resources/plugins/directory/catppuccin",
+  "homepage": "https://ceruden.com/plugins/catppuccin/",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.webp",
+    "alt": "Code in Catppuccin Latte, Macchiato and Mocha"
+  },
+  "screenshots": [
+    {
+      "path": "images/catppuccin-mocha.webp",
+      "alt": "A code review in Catppuccin Mocha",
+      "caption": "Catppuccin Mocha",
+      "theme": "dark"
+    },
+    {
+      "path": "images/catppuccin-macchiato.webp",
+      "alt": "A code review in Catppuccin Macchiato",
+      "caption": "Catppuccin Macchiato",
+      "theme": "dark"
+    },
+    {
+      "path": "images/catppuccin-latte.webp",
+      "alt": "A code review in Catppuccin Latte",
+      "caption": "Catppuccin Latte",
+      "theme": "light"
+    }
+  ],
+  "engines": {
+    "ceruden": ">=1.4.246"
+  },
+  "contributes": {
+    "themes": [
+      {
+        "id": "catppuccin-mocha",
+        "title": "Catppuccin Mocha",
+        "path": "themes/catppuccin-mocha.json"
+      },
+      {
+        "id": "catppuccin-macchiato",
+        "title": "Catppuccin Macchiato",
+        "path": "themes/catppuccin-macchiato.json"
+      },
+      {
+        "id": "catppuccin-latte",
+        "title": "Catppuccin Latte",
+        "path": "themes/catppuccin-latte.json"
+      }
+    ],
+    "terminalThemes": [
+      {
+        "id": "catppuccin-mocha",
+        "title": "Catppuccin Mocha",
+        "path": "terminal/catppuccin-mocha.json"
+      },
+      {
+        "id": "catppuccin-macchiato",
+        "title": "Catppuccin Macchiato",
+        "path": "terminal/catppuccin-macchiato.json"
+      },
+      {
+        "id": "catppuccin-latte",
+        "title": "Catppuccin Latte",
+        "path": "terminal/catppuccin-latte.json"
+      }
+    ]
+  },
+  "capabilities": []
+}

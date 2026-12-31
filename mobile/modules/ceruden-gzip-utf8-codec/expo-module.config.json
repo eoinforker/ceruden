@@ -1,0 +1,9 @@
+{
+  "platforms": ["ios", "android"],
+  "ios": {
+    "modules": ["CerudenGzipUtf8CodecModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.cerudengziputf8codec.CerudenGzipUtf8CodecModule"]
+  }
+}

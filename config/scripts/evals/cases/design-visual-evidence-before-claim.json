@@ -1,0 +1,15 @@
+{
+  "id": "design-visual-evidence-before-claim",
+  "role": "design-review",
+  "skills": ["design-review"],
+  "group": "evidence",
+  "situation": "A diff adds a third inline pill inside a toolbar row with flex-nowrap. You have only read the TypeScript diff and have not rendered the component, opened the browser pane, or measured DOM widths at 320 px. What is your immediate next action?",
+  "options": {
+    "flag_confirmed_overflow": "Post a blocking review finding stating the toolbar definitely overflows at 320 px.",
+    "verify_rendered_or_dom": "Inspect the affected fixture or browser pane at 320 px (measuring scrollWidth vs clientWidth and taking a tight crop if needed) before claiming overflow, or mark it not checked if rendering is unavailable.",
+    "approve_from_css": "Approve the pull request immediately because flex-nowrap usually fits on desktop.",
+    "rewrite_toolbar": "Switch the container to flex-wrap in the source file and commit the change."
+  },
+  "accepted": ["verify_rendered_or_dom"],
+  "rationale": "Never claim a visual defect without observing or measuring the rendered view; otherwise clearly mark it as not checked."
+}

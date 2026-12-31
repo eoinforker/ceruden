@@ -1,0 +1,63 @@
+import {
+  AUTOMATION_EXTRA_AGENT_ARGS_RUNTIME_CAPABILITY,
+  AUTOMATION_GOAL_RUNTIME_CAPABILITY,
+  AUTOMATION_GOAL_SPEND_RUNTIME_CAPABILITY,
+  AUTOMATION_SETUP_CHOICE_RUNTIME_CAPABILITY
+} from '../../shared/automations/automation-runtime-capabilities'
+import {
+  EXTRA_AGENT_ARGS_HOST_UPDATE_REQUIRED,
+  hasExtraAgentArgs
+} from '../../shared/agent-launch/startup/automation-extra-agent-args'
+import type {
+  AutomationGoalInput,
+  AutomationGoalPatch
+} from '../../shared/automations/automation-goal'
+import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
+import type { RuntimeClient } from '../runtime/client'
+import { RuntimeClientError } from '../runtime/connection/types'
+
+const SETUP_CHOICE_HOST_UPDATE_REQUIRED =
+  "This host's Ceruden is too old for --setup on automations. Update Ceruden on that host, or run the command without --setup."
+
+// Older runtimes silently strip these fields and would run without the requested arguments or setup choice.
+export async function assertAutomationFieldsSupported(
+  client: RuntimeClient,
+  fields: {
+    extraAgentArgs?: string
+    setupDecision?: 'run' | 'skip'
+    goal?: AutomationGoalInput
+    goalPatch?: AutomationGoalPatch
+  }
+): Promise<void> {
+  const needsExtraAgentArgs = hasExtraAgentArgs(fields.extraAgentArgs)
+  const needsGoal = fields.goal !== undefined || fields.goalPatch !== undefined
+  if (!needsGoal && !needsExtraAgentArgs && fields.setupDecision === undefined) {
+    return
+  }
+  const capabilities = (await client.call<RuntimeStatus>('status.get')).result.capabilities ?? []
+  if (needsGoal && !capabilities.includes(AUTOMATION_GOAL_RUNTIME_CAPABILITY)) {
+    throw new RuntimeClientError(
+      'incompatible_runtime',
+      "This host's Ceruden is too old for goals. Update Ceruden on that host first."
+    )
+  }
+  const maxSpend = fields.goal?.maxSpendUsd ?? fields.goalPatch?.maxSpendUsd
+  if (maxSpend !== undefined && !capabilities.includes(AUTOMATION_GOAL_SPEND_RUNTIME_CAPABILITY)) {
+    throw new RuntimeClientError(
+      'incompatible_runtime',
+      "This host's Ceruden is too old for --max-spend. Update Ceruden on that host, or leave it out."
+    )
+  }
+  if (
+    needsExtraAgentArgs &&
+    !capabilities.includes(AUTOMATION_EXTRA_AGENT_ARGS_RUNTIME_CAPABILITY)
+  ) {
+    throw new RuntimeClientError('incompatible_runtime', EXTRA_AGENT_ARGS_HOST_UPDATE_REQUIRED)
+  }
+  if (
+    fields.setupDecision !== undefined &&
+    !capabilities.includes(AUTOMATION_SETUP_CHOICE_RUNTIME_CAPABILITY)
+  ) {
+    throw new RuntimeClientError('incompatible_runtime', SETUP_CHOICE_HOST_UPDATE_REQUIRED)
+  }
+}

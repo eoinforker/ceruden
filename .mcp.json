@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "ceruden-component-fixtures": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["config/scripts/component-fixtures/fixtures-mcp-server.mjs"]
+    },
+    "context": {
+      "url": "https://mcp.context.dev/mcp"
+    }
+  }
+}

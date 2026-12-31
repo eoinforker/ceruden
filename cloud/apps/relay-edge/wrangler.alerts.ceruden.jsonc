@@ -1,0 +1,40 @@
+// Ceruden production relay alerts: a separate cron Worker from ceruden-relay so it keeps
+// running when the relay itself is broken or mid-deploy.
+//
+// Runs every 5 minutes in graceful probe-only mode out of the box (no secrets required):
+//   - GET https://relay-director.ceruden.com/health  -> 200 { ok: true } within 2 s
+//   - GET https://relay.ceruden.com/health           -> 200 { ok: true } within 2 s
+//   - WS  https://relay.ceruden.com/v1/host/control  -> 401 (unauthenticated) within 5 s
+//   - GET https://relay.ceruden.com/__health/object  -> 200 { ok: true } within 2 s
+//   - Logs structured JSON alerts and run summaries to Workers Observability.
+//
+// Optional secrets (set from stdin only, never in config):
+//   ALERT_WEBHOOK_URL   Slack/Discord-compatible incoming webhook (POST { text }); activates
+//                       webhook delivery automatically for both probes and Analytics Engine rules.
+//   AE_READ_TOKEN       Cloudflare Account Analytics: Read token (paired with ACCOUNT_ID and
+//                       DATASET vars when Analytics Engine is bound on ceruden-relay).
+//   CF_GRAPHQL_TOKEN    Optional Account Analytics: Read token for Worker/DO GraphQL errors.
+// Set with: wrangler secret put <NAME> -c wrangler.alerts.ceruden.jsonc
+// Deploy:   wrangler deploy -c wrangler.alerts.ceruden.jsonc
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ceruden-relay-alerts",
+  "main": "src/alerts.ts",
+  "compatibility_date": "2026-12-24",
+  "workers_dev": false,
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": true },
+    "traces": { "enabled": true, "head_sampling_rate": 0.1 }
+  },
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "vars": {
+    "ENVIRONMENT": "production",
+    "DIRECTOR_PROBE_URL": "https://relay-director.ceruden.com",
+    "EDGE_PROBE_URL": "https://relay.ceruden.com",
+    "SERVICE_DAILY_BYTES": "1099511627776",
+    "SERVICE_CAPACITY_WARN_PCT": "75",
+    "MIN_VOLUME": "200",
+    "CF_SCRIPT_NAME": "ceruden-relay"
+  }
+}

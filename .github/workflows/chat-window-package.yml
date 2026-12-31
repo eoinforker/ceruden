@@ -1,0 +1,108 @@
+name: Fast window downloads
+
+# Packs the fast window with its engine for each system; releases call it, and a push that changes it tries it.
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths:
+      - .github/workflows/chat-window-package.yml
+      - config/scripts/chat-window/**
+
+concurrency:
+  group: chat-window-package-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Fast window (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macos-arm64
+            runner: macos-15
+          - name: macos-x64
+            runner: macos-15-intel
+          # The oldest one offered, so the program also starts on older systems.
+          - name: linux-x64
+            runner: ubuntu-22.04
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Build the window
+        working-directory: native/chat-window
+        run: cargo build --release --locked
+
+      - uses: ./.github/actions/install-node-dependencies
+      - uses: ./.github/actions/install-mobile-dependencies
+      - uses: ./.github/actions/prepare-cerudend-prebuilds
+
+      - name: Build the engine
+        run: |
+          pnpm build:mobile-web
+          pnpm build:cerudend
+
+      - name: Get the keyboard libraries the Linux download brings
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libxkbcommon-x11-0 libxcb-xkb1
+
+      - name: Pack them together
+        run: |
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/chat-window/package-chat-window.mjs \
+            --binary native/chat-window/target/release/ceruden-chat-window --engine out/cerudend --out "$RUNNER_TEMP/packed"
+
+      - name: Check the seal
+        if: runner.os == 'macOS'
+        run: codesign --verify --deep --strict "$RUNNER_TEMP/packed/Ceruden Chats.app"
+
+      - name: Open the download on a computer that never had Ceruden
+        run: |
+          mkdir -p "$RUNNER_TEMP/opened" "$RUNNER_TEMP/home"
+          cd "$RUNNER_TEMP/opened"
+          export HOME="$RUNNER_TEMP/home"
+          # GitHub's Linux machines point this at their own home.
+          unset XDG_CONFIG_HOME
+          if [ "$RUNNER_OS" = macOS ]; then
+            ditto -x -k "$RUNNER_TEMP"/packed/*.zip .
+            "Ceruden Chats.app/Contents/MacOS/ceruden-chat-window" >window.log 2>&1 &
+            started="$HOME/Library/Application Support/ceruden/ceruden-runtime.json"
+          else
+            command -v xvfb-run || { sudo apt-get update && sudo apt-get install -y xvfb; }
+            tar -xzf "$RUNNER_TEMP"/packed/*.tar.gz
+            # Many systems lack these, so only the ones in the download may be used.
+            sudo apt-get remove -y libxkbcommon-x11-0 libxcb-xkb1
+            xvfb-run -a ceruden-chats/ceruden-chats >window.log 2>&1 &
+            started="$HOME/.config/ceruden/ceruden-runtime.json"
+          fi
+          window=$!
+          for _ in $(seq 60); do
+            if [ -s "$started" ] && kill -0 "$window"; then
+              kill "$window"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat window.log
+          find "$HOME" -name 'ceruden*' -maxdepth 5
+          echo '::error::The window did not start its engine'
+          exit 1
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-fast-window-${{ matrix.name }}
+          path: |
+            ${{ runner.temp }}/packed/ceruden-chats-*.zip
+            ${{ runner.temp }}/packed/ceruden-chats-*.tar.gz
+          if-no-files-found: error
+          retention-days: 7

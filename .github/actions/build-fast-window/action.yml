@@ -1,0 +1,40 @@
+name: Build the fast window
+description: Builds the window that Ceruden opens in, and names it for electron-builder.one-app.config.cjs.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v5
+      if: runner.os != 'Linux'
+      with:
+        path: |
+          ~/.cargo/registry/index
+          ~/.cargo/registry/cache
+          ~/.cargo/git/db
+          native/chat-window/target
+        key: fast-window-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('native/chat-window/Cargo.lock', 'native/chat-window/Cargo.toml') }}
+
+    - name: Build it on the oldest Linux supported
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        bash config/scripts/chat-window/build-for-linux.sh "$RUNNER_TEMP/fast-window"
+        echo "CERUDEN_CHAT_WINDOW=$RUNNER_TEMP/fast-window/target/release/ceruden-chat-window" >>"$GITHUB_ENV"
+        echo "CERUDEN_WINDOW_LIBRARIES=$RUNNER_TEMP/fast-window/keyboard" >>"$GITHUB_ENV"
+
+    - name: Build it here
+      if: runner.os != 'Linux'
+      shell: bash
+      working-directory: native/chat-window
+      env:
+        CARGO_INCREMENTAL: '0'
+        CERUDEN_WINDOW_NAME: Ceruden
+      run: |
+        cargo build --release --locked
+        name=ceruden-chat-window
+        folder=$PWD
+        if [ "$RUNNER_OS" = Windows ]; then
+          name=$name.exe
+          folder=$(cygpath -m "$PWD")
+        fi
+        echo "CERUDEN_CHAT_WINDOW=$folder/target/release/$name" >>"$GITHUB_ENV"

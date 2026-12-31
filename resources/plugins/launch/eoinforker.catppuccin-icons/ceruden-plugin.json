@@ -1,0 +1,47 @@
+{
+  "manifestVersion": 2,
+  "execution": "data",
+  "id": "catppuccin-icons",
+  "publisher": "eoinforker",
+  "name": "Catppuccin Icons",
+  "version": "1.0.0",
+  "description": "Soft pastel outlines, in one set for dark rooms and one for light.",
+  "license": "MIT",
+  "repository": "https://github.com/eoinforker/ceruden/tree/main/resources/plugins/launch/eoinforker.catppuccin-icons",
+  "homepage": "https://ceruden.com/plugins/catppuccin-icons/",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.webp",
+    "alt": "Files and folders in Catppuccin Icons"
+  },
+  "screenshots": [
+    {
+      "path": "images/files.webp",
+      "alt": "The file tree with Catppuccin Icons",
+      "caption": "Up close"
+    },
+    {
+      "path": "images/full.webp",
+      "alt": "Catppuccin Icons in the file tree",
+      "caption": "In the app"
+    }
+  ],
+  "engines": {
+    "ceruden": ">=1.4.246"
+  },
+  "contributes": {
+    "iconThemes": [
+      {
+        "id": "mocha",
+        "title": "Catppuccin Icons",
+        "path": "mocha/theme.json"
+      },
+      {
+        "id": "latte",
+        "title": "Catppuccin Icons Light",
+        "path": "latte/theme.json"
+      }
+    ]
+  },
+  "capabilities": []
+}

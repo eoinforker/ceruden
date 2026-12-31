@@ -1,0 +1,93 @@
+{
+  "manifestVersion": 2,
+  "execution": "data",
+  "id": "moth",
+  "publisher": "eoinforker",
+  "name": "Moth",
+  "version": "1.0.0",
+  "description": "Wing colors: amber dusk, pale luna green, atlas rust, and silk for daytime.",
+  "license": "MIT",
+  "repository": "https://github.com/eoinforker/ceruden/tree/main/resources/plugins/launch/eoinforker.moth",
+  "homepage": "https://ceruden.com/plugins/moth/",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.webp",
+    "alt": "Code in Moth Silk, Atlas and Dusk"
+  },
+  "screenshots": [
+    {
+      "path": "images/dusk.webp",
+      "alt": "A code review in Moth Dusk",
+      "caption": "Moth Dusk",
+      "theme": "dark"
+    },
+    {
+      "path": "images/luna.webp",
+      "alt": "A code review in Moth Luna",
+      "caption": "Moth Luna",
+      "theme": "dark"
+    },
+    {
+      "path": "images/atlas.webp",
+      "alt": "A code review in Moth Atlas",
+      "caption": "Moth Atlas",
+      "theme": "dark"
+    },
+    {
+      "path": "images/silk.webp",
+      "alt": "A code review in Moth Silk",
+      "caption": "Moth Silk",
+      "theme": "light"
+    }
+  ],
+  "engines": {
+    "ceruden": ">=1.4.246"
+  },
+  "contributes": {
+    "themes": [
+      {
+        "id": "dusk",
+        "title": "Moth Dusk",
+        "path": "themes/dusk.json"
+      },
+      {
+        "id": "luna",
+        "title": "Moth Luna",
+        "path": "themes/luna.json"
+      },
+      {
+        "id": "atlas",
+        "title": "Moth Atlas",
+        "path": "themes/atlas.json"
+      },
+      {
+        "id": "silk",
+        "title": "Moth Silk",
+        "path": "themes/silk.json"
+      }
+    ],
+    "terminalThemes": [
+      {
+        "id": "dusk",
+        "title": "Moth Dusk",
+        "path": "terminal/dusk.json"
+      },
+      {
+        "id": "luna",
+        "title": "Moth Luna",
+        "path": "terminal/luna.json"
+      },
+      {
+        "id": "atlas",
+        "title": "Moth Atlas",
+        "path": "terminal/atlas.json"
+      },
+      {
+        "id": "silk",
+        "title": "Moth Silk",
+        "path": "terminal/silk.json"
+      }
+    ]
+  },
+  "capabilities": []
+}

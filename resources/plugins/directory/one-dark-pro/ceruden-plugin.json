@@ -1,0 +1,44 @@
+{
+  "manifestVersion": 2,
+  "execution": "data",
+  "id": "one-dark-pro",
+  "name": "One Dark Pro",
+  "version": "1.0.0",
+  "description": "The familiar blue grey, tuned for long sessions.",
+  "license": "MIT",
+  "repository": "https://github.com/eoinforker/ceruden/tree/main/resources/plugins/directory/one-dark-pro",
+  "homepage": "https://ceruden.com/plugins/one-dark-pro/",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.webp",
+    "alt": "Code in One Dark Pro"
+  },
+  "screenshots": [
+    {
+      "path": "images/one-dark-pro.webp",
+      "alt": "A code review in One Dark Pro",
+      "caption": "One Dark Pro",
+      "theme": "dark"
+    }
+  ],
+  "engines": {
+    "ceruden": ">=1.4.246"
+  },
+  "contributes": {
+    "themes": [
+      {
+        "id": "one-dark-pro",
+        "title": "One Dark Pro",
+        "path": "themes/one-dark-pro.json"
+      }
+    ],
+    "terminalThemes": [
+      {
+        "id": "one-dark-pro",
+        "title": "One Dark Pro",
+        "path": "terminal/one-dark-pro.json"
+      }
+    ]
+  },
+  "capabilities": []
+}

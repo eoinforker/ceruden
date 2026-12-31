@@ -1,0 +1,92 @@
+name: One app on a Mac
+
+# Builds Ceruden so it opens in its fast window with the full app behind it, times it, and keeps the build to try. Never a release.
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - .github/actions/build-fast-window/action.yml
+      - .github/workflows/one-app-mac.yml
+      - config/electron-builder.one-app.config.cjs
+      - config/scripts/chat-window/put-window-in-mac-app.mjs
+      - config/scripts/performance/chat-window/measure-typing-at-once.mjs
+      - config/scripts/performance/chat-window/measure-one-app.mjs
+      - config/build-plugins/main-cjs-entry-shim.ts
+      - native/chat-window/src/main.rs
+      - native/chat-window/src/start.rs
+      - native/chat-window/src/state.rs
+      - src/main/startup/serve-launch/behind-fast-window.ts
+      - src/main/startup/serve-launch/fast-window-engine.ts
+      - src/main/startup/serve-launch/fast-window-engine-runtime.ts
+      - src/main/startup/serve-launch/fast-window-handover.ts
+      - src/main/startup/serve-launch/trim-memory-after-start.ts
+      - src/main/startup/serve-launch/trim-heap-when-quiet.ts
+  workflow_dispatch:
+
+concurrency:
+  group: one-app-mac-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 80
+    env:
+      CERUDEN_MAC_RELEASE: '1'
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      NODE_OPTIONS: --max-old-space-size=4096
+      PERIENT_ALLOW_UNSIGNED: '1'
+      PERIENT_MAC_RELEASE: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/build-fast-window
+
+      - uses: ./.github/actions/install-node-dependencies
+      - uses: ./.github/actions/install-mobile-dependencies
+
+      - name: Build the full app
+        run: |
+          pnpm run build:release
+          node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=electron
+
+      - name: Pack them as one app
+        run: |
+          pnpm exec electron-builder --config config/electron-builder.one-app.config.cjs --mac zip --arm64 --publish never
+          codesign --verify --deep --strict --verbose=2 dist/mac-arm64/Ceruden.app
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ceruden-fast-test-mac
+          path: dist/ceruden-macos-arm64.zip
+          compression-level: 0
+          retention-days: 14
+
+      - name: Try it as people would
+        timeout-minutes: 15
+        run: |
+          bash config/scripts/performance/speed-practice/prepare-mac.sh "$RUNNER_TEMP/suite"
+          ditto -x -k dist/ceruden-macos-arm64.zip /Applications
+          node config/scripts/performance/chat-window/measure-one-app.mjs /Applications/Ceruden.app \
+            "$RUNNER_TEMP/suite/bench/native/bin/ademark-native" "$RUNNER_TEMP/figures"
+
+      - name: Open it and type at once, again and again
+        timeout-minutes: 8
+        run: |
+          swiftc -O config/scripts/performance/chat-window/watch-front.swift -o "$RUNNER_TEMP/watch-front"
+          node config/scripts/performance/chat-window/measure-typing-at-once.mjs /Applications/Ceruden.app \
+            "$RUNNER_TEMP/suite/bench/native/bin/ademark-native" "$RUNNER_TEMP/figures" 12 "$RUNNER_TEMP/watch-front"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: one-app-figures
+          path: |
+            ${{ runner.temp }}/figures
+            ~/Library/Application Support/ceruden/logs/chat-window-engine.log
+          if-no-files-found: ignore

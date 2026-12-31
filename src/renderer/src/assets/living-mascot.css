@@ -1,0 +1,57 @@
+/* Mascots that blink, tip toward --look-x and hop under the pointer. */
+.onboarding-crew-member {
+  transition: translate var(--ceruden-duration-bounce) var(--ceruden-ease-bounce);
+}
+.living-mascot {
+  transform-origin: 50% 100%;
+  rotate: calc(var(--look-x, 0) * 5deg);
+  translate: calc(var(--look-x, 0) * 3px) 0;
+  transition:
+    rotate 200ms ease-out,
+    translate 200ms ease-out;
+}
+.living-mascot:hover {
+  animation: living-mascot-hop 420ms var(--ceruden-ease-pond);
+}
+.living-mascot-lid {
+  position: absolute;
+  border-radius: 50%;
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  animation: living-mascot-blink 5.2s infinite;
+}
+
+@keyframes living-mascot-blink {
+  0%,
+  96%,
+  100% {
+    transform: scaleY(0);
+  }
+  97.5%,
+  98.5% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes living-mascot-hop {
+  40% {
+    transform: translateY(-9%) scale(0.98, 1.03);
+  }
+  75% {
+    transform: scale(1.03, 0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onboarding-crew-member {
+    transition: none;
+  }
+  .living-mascot {
+    rotate: none;
+    translate: none;
+  }
+  .living-mascot:hover,
+  .living-mascot-lid {
+    animation: none;
+  }
+}

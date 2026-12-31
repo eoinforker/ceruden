@@ -1,0 +1,102 @@
+{
+  "manifestVersion": 2,
+  "id": "ceruden-github-vscode-theme",
+  "publisher": "eoinforker",
+  "name": "GitHub Themes for Ceruden",
+  "version": "1.0.0",
+  "execution": "data",
+  "description": "GitHub's own VS Code themes: Light Default, Dark Default, Dark Dimmed and the high-contrast variants.",
+  "license": "MIT",
+  "repository": "https://github.com/eoinforker/ceruden/tree/main/resources/plugins/launch/eoinforker.ceruden-github-vscode-theme",
+  "engines": {
+    "ceruden": ">=1.4.246"
+  },
+  "cover": {
+    "path": "images/cover.webp",
+    "alt": "Code in GitHub Light, Dark Dimmed and Dark"
+  },
+  "screenshots": [
+    {
+      "path": "images/github-light-default.webp",
+      "alt": "A code review in GitHub Light Default",
+      "caption": "GitHub Light Default"
+    },
+    {
+      "path": "images/github-dark-default.webp",
+      "alt": "A code review in GitHub Dark Default",
+      "caption": "GitHub Dark Default"
+    },
+    {
+      "path": "images/github-dark-dimmed.webp",
+      "alt": "A code review in GitHub Dark Dimmed",
+      "caption": "GitHub Dark Dimmed"
+    },
+    {
+      "path": "images/github-light-high-contrast.webp",
+      "alt": "A code review in GitHub Light High Contrast",
+      "caption": "GitHub Light High Contrast"
+    },
+    {
+      "path": "images/github-dark-high-contrast.webp",
+      "alt": "A code review in GitHub Dark High Contrast",
+      "caption": "GitHub Dark High Contrast"
+    }
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "id": "github-light-default",
+        "title": "GitHub Light Default",
+        "path": "themes/github-light-default.json"
+      },
+      {
+        "id": "github-light-high-contrast",
+        "title": "GitHub Light High Contrast",
+        "path": "themes/github-light-high-contrast.json"
+      },
+      {
+        "id": "github-dark-default",
+        "title": "GitHub Dark Default",
+        "path": "themes/github-dark-default.json"
+      },
+      {
+        "id": "github-dark-high-contrast",
+        "title": "GitHub Dark High Contrast",
+        "path": "themes/github-dark-high-contrast.json"
+      },
+      {
+        "id": "github-dark-dimmed",
+        "title": "GitHub Dark Dimmed",
+        "path": "themes/github-dark-dimmed.json"
+      }
+    ],
+    "terminalThemes": [
+      {
+        "id": "github-light-default",
+        "title": "GitHub Light Default",
+        "path": "terminal/github-light-default.json"
+      },
+      {
+        "id": "github-light-high-contrast",
+        "title": "GitHub Light High Contrast",
+        "path": "terminal/github-light-high-contrast.json"
+      },
+      {
+        "id": "github-dark-default",
+        "title": "GitHub Dark Default",
+        "path": "terminal/github-dark-default.json"
+      },
+      {
+        "id": "github-dark-high-contrast",
+        "title": "GitHub Dark High Contrast",
+        "path": "terminal/github-dark-high-contrast.json"
+      },
+      {
+        "id": "github-dark-dimmed",
+        "title": "GitHub Dark Dimmed",
+        "path": "terminal/github-dark-dimmed.json"
+      }
+    ]
+  },
+  "capabilities": []
+}

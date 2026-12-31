@@ -1,0 +1,15 @@
+{
+  "id": "tuning-instructions-before-code",
+  "role": "agent-tuning",
+  "skills": ["agent-tuning"],
+  "group": "tuning-ladder",
+  "situation": "Six of the last ten UI review runs omitted the measured contrast ratio in their final summary. Inspection shows the template skill never actually asks for numeric ratios, while the underlying contrast tool already returns them cleanly. No runtime crash occurred. What is your immediate next action?",
+  "options": {
+    "tighten_instructions_and_eval": "Propose adding a concise instruction line requiring measured ratios to the template skill plus a checkpoint eval case, and measure before vs. after.",
+    "rewrite_runtime_parser": "Add a complex post-processing regex rewriter in Electron main process code first.",
+    "upgrade_to_largest_model": "Immediately switch the bot to the most expensive model at maximum reasoning without touching the skill.",
+    "grant_extra_connectors": "Enable additional external connectors so the bot has more context."
+  },
+  "accepted": ["tighten_instructions_and_eval"],
+  "rationale": "Follow the cheapest/most reversible ladder: instructions -> tool docs -> context -> model -> platform code, validated by checkpoint evals."
+}

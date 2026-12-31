@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy | Ceruden</title>
+    <meta name="description" content="What Ceruden keeps on your computer, what it sends elsewhere, and how to turn it off." />
+    <link rel="canonical" href="https://ceruden.com/privacy" />
+    <meta name="theme-color" content="#0b0f13" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ceruden" />
+    <meta property="og:title" content="Privacy | Ceruden" />
+    <meta property="og:description" content="What Ceruden keeps on your computer, what it sends elsewhere, and how to turn it off." />
+    <meta property="og:url" content="https://ceruden.com/privacy" />
+    <meta property="og:image" content="https://ceruden.com/assets/og-agents.jpg?v=2" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+    <link rel="preload" href="/assets/fonts/Newsreader-Headline.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/Geist-Latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/den.css?v=7" />
+    <link rel="stylesheet" href="/foot.css" />
+    <link rel="stylesheet" href="/docs/docs.css" />
+    <script src="/base.js?v=2" defer></script>
+    <script src="/dots.js" defer></script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav" data-nav>
+      <div class="nav-in">
+        <a class="brand" href="/" aria-label="Ceruden home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M24 22 L16 10 L8 26.8 V30 L32 54 L56 30 V26.8 L48 10 L40 22" stroke-width="8"/><path d="M18.8 29.6 q3.2 3 6.4 0 M38.8 29.6 q3.2 3 6.4 0" stroke-width="4"/><path class="nose" d="M28.8 40.8 H35.2 L32 45 Z" stroke-width="2.8"/></g></svg><span>ceruden</span></a>
+        <nav class="nav-links" aria-label="Primary"><a href="/#run">Agents</a><a href="/#den">Bots</a><a href="/plugins/">Plugins</a><a href="/pricing">Pricing</a><a href="/blog/">Blog</a><a href="/docs/">Docs</a></nav>
+        <div class="nav-end">
+          <a class="nav-gh" href="https://github.com/eoinforker/ceruden" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn btn-cream btn-sm" href="/download">Download</a>
+          <button type="button" class="menu" aria-expanded="false" aria-controls="sheet" aria-label="Open menu" data-menu><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+        </div>
+      </div>
+      <nav class="sheet" id="sheet" aria-label="Mobile" hidden><a href="/#run">Agents</a><a href="/#den">Bots</a><a href="/plugins/">Plugins</a><a href="/pricing">Pricing</a><a href="/blog/">Blog</a><a href="/docs/">Docs</a><a href="https://github.com/eoinforker/ceruden" target="_blank" rel="noopener">GitHub</a></nav>
+    </header>
+
+    <main id="main" class="legal-page"><article><h1>Privacy</h1><p>Last changed on 30 December 2026.</p>
+<p>Ceruden is an app that runs on your computer with zero telemetry by default. You don&#39;t need an account for local use, self-hosted servers, bring-your-own-cloud providers or the mobile relay, and we don&#39;t receive your local code, prompts or what your agents write.</p>
+<h2 id="what-stays-on-your-computer">What stays on your computer</h2>
+<p>Projects, chats, terminal output, bot memory, settings and saved keys. If you run Ceruden on a server, they stay on that server. Delete them by removing Ceruden&#39;s data folder.</p>
+<h2 id="what-your-agents-send">What your agents send</h2>
+<p>Agents such as Claude Code and Codex send your prompts, and the files they read, to the companies that make them. That happens under your own account and their privacy policy, the same as when you use them without Ceruden.</p>
+<h2 id="services-you-connect">Services you connect</h2>
+<p>When you connect GitHub, GitLab, Linear, Jira, Google, Telegram or another service, Ceruden talks to it straight from your computer. We don&#39;t sit in between.</p>
+<p>The app also asks GitHub whether a newer version is out.</p>
+<p>Ceruden also asks your agents&#39; providers how much of your plan is left, using the sign-in you already have.</p>
+<h2 id="mobile-relay">Mobile relay</h2>
+<p>When your phone and computer aren&#39;t on the same Wi-Fi or Tailscale network, Ceruden forwards messages through <code>relay.ceruden.com</code>. Messages are encrypted end to end between your paired devices. The relay requires no account and cannot read your code, prompts or terminal output.</p>
+<h2 id="ceruden-cloud-founding-list">Ceruden Cloud founding list</h2>
+<p>Ceruden Cloud isn&#39;t open yet. If you join its founding list, we keep your email address, the plan you picked and the date you joined, stored with Cloudflare. We use them only to email you about Ceruden Cloud, and we don&#39;t share them. You can <a href="/founding-leave">delete your address</a> at any time.</p>
+<p>We&#39;ll update this page before Ceruden Cloud opens.</p>
+<h2 id="telemetry-and-crash-diagnostics">Telemetry and crash diagnostics</h2>
+<p>Ceruden sends zero usage statistics by default, whether you download it or build it from source.</p>
+<p>Crash diagnostics are strictly opt-in under <strong>Settings → Privacy</strong>. When you turn them on or copy a diagnostic bundle for a bug report, Ceruden scrubs local file paths, tokens, keys and personal details on your device before anything is copied or sent.</p>
+<p>You can also disable any future optional telemetry in <strong>Settings → Privacy</strong>, or by setting <code>DO_NOT_TRACK=1</code> or <code>CERUDEN_TELEMETRY_DISABLED=1</code>.</p>
+<h2 id="this-website">This website</h2>
+<p>ceruden.com sets no cookies and has no analytics or ads. It&#39;s hosted by Cloudflare, which handles your IP address to deliver pages and stop abuse.</p>
+<h2 id="questions">Questions</h2>
+<p>Ask in a <a href="https://github.com/eoinforker/ceruden/issues" target="_blank" rel="noopener">GitHub issue</a>. To report a security problem privately, use a <a href="https://github.com/eoinforker/ceruden/security/advisories/new" target="_blank" rel="noopener">security advisory</a>.</p>
+<p>If this page changes, the date at the top changes too, and every version stays in the project&#39;s history.</p>
+</article></main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <div class="foot-in">
+          <div class="foot-id"><a class="brand" href="/" aria-label="Ceruden home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M24 22 L16 10 L8 26.8 V30 L32 54 L56 30 V26.8 L48 10 L40 22" stroke-width="8"/><path d="M18.8 29.6 q3.2 3 6.4 0 M38.8 29.6 q3.2 3 6.4 0" stroke-width="4"/><path class="nose" d="M28.8 40.8 H35.2 L32 45 Z" stroke-width="2.8"/></g></svg><span>ceruden</span></a><p>One fast workspace for every AI agent — solo or with your team.</p></div>
+          <nav class="foot-nav" aria-label="Footer">
+            <div><b>Product</b><a href="/#run">Agents</a><a href="/#den">Bots</a><a href="/#work">Features</a><a href="/plugins/">Plugins</a><a href="/pricing">Pricing</a><a href="/download">Download</a></div>
+            <div><b>Learn</b><a href="/docs/">Docs</a><a href="/docs/why-ceruden">Why Ceruden</a><a href="/docs/faq">FAQ</a><a href="/docs/first-session">First session</a><a href="/docs/commands">Command line</a><a href="/blog/">Blog</a></div>
+            <div><b>Project</b><a href="https://github.com/eoinforker/ceruden" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/eoinforker/ceruden/issues" target="_blank" rel="noopener">Report a bug</a><a href="/brand/">Brand</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://github.com/eoinforker/ceruden/blob/main/LICENSE" target="_blank" rel="noopener">License</a></div>
+          </nav>
+        </div>
+        <p class="legal">© 2026 Ceruden. MIT licensed.</p>
+        <canvas class="foot-word" data-dots="word" aria-hidden="true"></canvas>
+      </div>
+    </footer>
+  </body>
+</html>

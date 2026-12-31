@@ -1,0 +1,47 @@
+---
+title: Show and tell
+description: Record yourself using a page in Ceruden's built-in browser. Your agent gets your words, your clicks and a picture of the page at each one.
+---
+
+Some bugs are easier to show than to write down. Show and tell records you using a page and turns it into a message your agent can act on.
+
+## Record a page
+
+1. Open the page in the Ceruden browser and click the camera button in the toolbar.
+2. Use the page as you normally would. Talk through what is wrong and click on it. The page keeps working while you record.
+3. Click **Stop**, or let it stop by itself after 10 minutes. Switching to another tab stops it too.
+
+## Read it back
+
+You get a list of what you said and clicked, in order. Fix any misheard words, remove anything you don't want to share, click a picture to see it larger, and add anything you missed.
+
+Then choose **Send to agent** and pick a running agent or start a new one. Unless you chose **Send live**, nothing is sent before that, and the pictures are only saved where the agent runs once you press Send.
+
+## Send it live
+
+To have an agent start while you are still talking, click **Send live** while you record and pick an agent that is running in the workspace. What you have said and clicked so far goes to it right away. After that, a new message goes each time you pause.
+
+- A tick marks everything the agent already has. Sent words and clicks can't be taken back, so use this when you don't need to check them first.
+- If the agent is asking you something, the rest waits until you answer it.
+- **Stop sending** goes back to a normal recording. You read back whatever hasn't been sent.
+- **Stop** ends the recording and sends what is left.
+
+Keep the agent beside the page in a split, because switching to another tab in the same pane stops the recording. Agents that ask before opening files may ask about each picture.
+
+## What the agent gets
+
+- Your words, with the time you said them.
+- Each click: the element's name and selector, plus its source file and line when the page exposes them.
+- A picture of the page just after each of the first 24 clicks, and one of the page as you left it.
+
+Pictures show whatever is on the page, so check them before you send.
+
+## Voice
+
+Show and tell uses the same speech model as dictation. Turn voice on under **Settings, Voice**. Without it, your clicks are still recorded and you can type what you want changed.
+
+Speech models on your computer split what you say at pauses, so each phrase sits beside the clicks around it. Cloud models may return everything you said as one block at the start of the list. With those, live sending only picks up your words once you stop.
+
+## Where it works
+
+Show and tell records pages that run in the Ceruden desktop app. Pages streamed from a remote server and the web client are not supported yet.

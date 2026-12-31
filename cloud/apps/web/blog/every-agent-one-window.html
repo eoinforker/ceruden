@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Every agent, one window | Ceruden blog</title>
+    <meta name="description" content="Why we stopped picking one coding agent and started running all of them." />
+    <link rel="canonical" href="https://ceruden.com/blog/every-agent-one-window.html" />
+    <meta name="theme-color" content="#8a2550" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Ceruden" />
+    <meta property="og:title" content="Every agent, one window | Ceruden blog" />
+    <meta property="og:description" content="Why we stopped picking one coding agent and started running all of them." />
+    <meta property="og:image" content="https://ceruden.com/assets/og-agents.jpg?v=2" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=3" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+    <link rel="preload" href="../assets/fonts/Newsreader-Headline.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../assets/fonts/Geist-Latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../den.css?v=6" />
+    <link rel="stylesheet" href="../foot.css" />
+    <link rel="stylesheet" href="./blog.css" />
+    <script src="../base.js" defer></script>
+    <script src="../dots.js" defer></script>
+    <script src="./blog.js" defer></script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav" data-nav>
+      <div class="nav-in">
+        <a class="brand" href="../" aria-label="Ceruden home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M24 22 L16 10 L8 26.8 V30 L32 54 L56 30 V26.8 L48 10 L40 22" stroke-width="8"/><path d="M18.8 29.6 q3.2 3 6.4 0 M38.8 29.6 q3.2 3 6.4 0" stroke-width="4"/><path class="nose" d="M28.8 40.8 H35.2 L32 45 Z" stroke-width="2.8"/></g></svg><span>ceruden</span></a>
+        <nav class="nav-links" aria-label="Primary"><a href="../#run">Agents</a><a href="../#den">Bots</a><a href="/plugins/">Plugins</a><a href="/pricing">Pricing</a><a href="./" aria-current="page">Blog</a><a href="/docs/">Docs</a></nav>
+        <div class="nav-end">
+          <a class="nav-gh" href="https://github.com/eoinforker/ceruden" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn btn-cream btn-sm" href="/download">Download</a>
+          <button type="button" class="menu" aria-expanded="false" aria-controls="sheet" aria-label="Open menu" data-menu><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+        </div>
+      </div>
+      <nav class="sheet" id="sheet" aria-label="Mobile" hidden><a href="../#run">Agents</a><a href="../#den">Bots</a><a href="/plugins/">Plugins</a><a href="/pricing">Pricing</a><a href="./" aria-current="page">Blog</a><a href="/docs/">Docs</a><a href="https://github.com/eoinforker/ceruden" target="_blank" rel="noopener">GitHub</a></nav>
+    </header>
+
+
+    <main id="main">
+      <article>
+        <header class="a-head t-rose">
+          <div class="relief" data-relief data-tone="rose" aria-hidden="true"></div>
+          <div class="a-in">
+            <p class="a-meta"><a href="./">Blog</a><span>Product</span><span>Dec 21, 2026</span><span>4 min read</span></p>
+            <h1><span class="line"><span>Every agent, one window</span></span></h1>
+            <p class="a-sub">Why we stopped picking one coding agent and started running all of them.</p>
+          </div>
+          <img class="a-pet" src="../assets/mascots/Q1.webp" width="512" height="512" alt="" draggable="false" />
+        </header>
+        <div class="paper">
+          <div class="prose">
+            <p class="lead">For a while we argued about which coding agent was best. Then we noticed we all had four terminals open anyway.</p><p>One was good at tricky refactors. One was fast. One was already paid for. So the real question was never which one to use. It was how to keep track of them all without losing your place.</p><h2>One copy of the repo each</h2><p>Ceruden gives every task its own git worktree. That is a separate folder on its own branch, sharing the same history. Three agents can edit the same file at the same time and nobody overwrites anybody.</p><figure><img src="../assets/screens/app-agents-1440.webp" srcset="../assets/screens/app-agents-1440.webp 1440w, ../assets/screens/app-agents.webp?v=4 2880w" sizes="(max-width: 860px) 100vw, 800px" width="1440" height="900" alt="The Ceruden window with three workspaces and three bots in the sidebar and a finished Claude Code chat in the middle" loading="lazy" /><figcaption>Three tasks, three agents. The bell means one is ready for you.</figcaption></figure><p>The sidebar tells you what matters: who is working, who is done, and who needs an answer. You go where the bell is.</p><h2>Race them, or split the job</h2><p>Sometimes you want three attempts at the same bug, so you can keep the best one. Sometimes you want one big job cut into pieces. Both work, because a workspace is cheap to make and easy to throw away.</p><h2>Bring what you have</h2><p>Claude Code, Codex, Cursor CLI, Gemini CLI, OpenCode, Grok and more than thirty others are set up out of the box. If yours is not on the list but runs in a terminal, it will run in Ceruden. You keep your own plans and logins. We do not sell you tokens.</p><p>Then you read the diff, leave notes on the lines you do not like, and open the pull request. That part is still yours. We think it should be.</p>
+            <p class="by">Written by the Ceruden team</p>
+          </div>
+        </div>
+      </article>
+      <section class="b-all b-more" aria-labelledby="more-title">
+        <div class="wrap">
+          <h2 id="more-title">Keep reading</h2>
+          <div class="posts">
+            <a class="post t-sky" href="./design-on-your-real-app.html" data-cat="Product">
+              <img class="post-wall" src="../assets/walls/sky.webp" width="1600" height="1000" alt="" loading="lazy" />
+              <span class="post-meta"><span>Product</span><span>Dec 18, 2026</span></span>
+              <strong>Point at your real app</strong>
+              <em>Click the thing that looks wrong and say what should change.</em>
+              <img class="post-pet" src="../assets/mascots/O1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" />
+            </a>
+            <a class="post t-ember" href="./critic-never-blinks.html" data-cat="Agents">
+              <img class="post-wall" src="../assets/walls/ember.webp" width="1600" height="1000" alt="" loading="lazy" />
+              <span class="post-meta"><span>Agents</span><span>Dec 11, 2026</span></span>
+              <strong>Reviewing code you did not write</strong>
+              <em>How to review agent work like a colleague’s work, line by line.</em>
+              <img class="post-pet" src="../assets/mascots/I1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" />
+            </a>
+            <a class="post t-dusk" href="./the-den-is-the-product.html" data-cat="Agents">
+              <img class="post-wall" src="../assets/walls/dusk.webp" width="1600" height="1000" alt="" loading="lazy" />
+              <span class="post-meta"><span>Agents</span><span>Dec 4, 2026</span></span>
+              <strong>Meet the den</strong>
+              <em>Why our bots have a name, a memory and a job.</em>
+              <img class="post-pet" src="../assets/mascots/T1.webp" width="512" height="512" alt="" loading="lazy" draggable="false" />
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <div class="foot-in">
+          <div class="foot-id"><a class="brand" href="../" aria-label="Ceruden home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M24 22 L16 10 L8 26.8 V30 L32 54 L56 30 V26.8 L48 10 L40 22" stroke-width="8"/><path d="M18.8 29.6 q3.2 3 6.4 0 M38.8 29.6 q3.2 3 6.4 0" stroke-width="4"/><path class="nose" d="M28.8 40.8 H35.2 L32 45 Z" stroke-width="2.8"/></g></svg><span>ceruden</span></a><p>All your coding agents, working at once.</p></div>
+          <nav class="foot-nav" aria-label="Footer">
+            <div><b>Product</b><a href="../#run">Agents</a><a href="../#den">Bots</a><a href="../#work">Features</a><a href="/plugins/">Plugins</a><a href="/pricing">Pricing</a><a href="/download">Download</a></div>
+            <div><b>Learn</b><a href="/docs/">Docs</a><a href="/docs/first-session">First session</a><a href="/docs/commands">Command line</a><a href="/blog/">Blog</a></div>
+            <div><b>Project</b><a href="https://github.com/eoinforker/ceruden" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/eoinforker/ceruden/issues" target="_blank" rel="noopener">Report a bug</a><a href="../brand/">Brand</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://github.com/eoinforker/ceruden/blob/main/LICENSE" target="_blank" rel="noopener">License</a></div>
+          </nav>
+        </div>
+        <p class="legal">© 2026 Ceruden. MIT licensed.</p>
+        <canvas class="foot-word" data-dots="word" aria-hidden="true"></canvas>
+      </div>
+    </footer>
+  </body>
+</html>

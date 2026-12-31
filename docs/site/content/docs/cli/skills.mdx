@@ -1,0 +1,189 @@
+---
+title: Ceruden skills registry & MCP
+description: Install Ceruden agent skills with npx skills add. Thin hybrid stubs load version-matched guides via ceru skills get, and Ceruden updates them without npx.
+keywords:
+  - Ceruden skills
+  - npx skills add
+  - ceruden-cli skill
+  - orchestration skill
+  - Ceruden Computer Use skill
+  - ceruden-linear skill
+  - ceruden-emulator skill
+  - ceruden-emulator-android skill
+  - ceruden-plugin-authoring skill
+---
+
+import { Callout } from '@/components/docs/prose'
+
+Ceruden ships **skills** that agents install into their skill directories. Public install packages are **hybrid discovery stubs**: short `SKILL.md` files that tell the agent _when_ to engage Ceruden and how to load the full guide from the running CLI. Command flags live in the binary so they cannot drift from the app version.
+
+## Installable Ceruden skills
+
+Use `npx skills add` with the public Ceruden repo and the skill name. Default agent setup usually installs `ceruden-cli`, `ceruden-computer-use`, and `orchestration`.
+
+| Skill                                                     | Install                                                                                           | Use it for                                                    |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| [`ceruden-cli`](#ceruden-cli)                             | `npx skills add https://github.com/eoinforker/ceruden --skill ceruden-cli --global`               | Worktrees, terminals, files, automations, embedded browser.   |
+| [`orchestration`](#orchestration)                         | `npx skills add https://github.com/eoinforker/ceruden --skill orchestration --global`             | Multi-agent Runs, tasks, supervised workers, messages, gates. |
+| [`ceruden-computer-use`](#ceruden-computer-use)           | `npx skills add https://github.com/eoinforker/ceruden --skill ceruden-computer-use --global`      | Desktop apps via accessibility trees and safe UI actions.     |
+| [`ceruden-linear`](#ceruden-linear)                       | `npx skills add https://github.com/eoinforker/ceruden --skill ceruden-linear --global`            | Linear ticket read/write through `ceru linear`.               |
+| [`ceruden-emulator`](#ceruden-emulator)                   | `npx skills add https://github.com/eoinforker/ceruden --skill ceruden-emulator --global`          | iOS Simulator control.                                        |
+| [`ceruden-emulator-android`](#ceruden-emulator-android)   | `npx skills add https://github.com/eoinforker/ceruden --skill ceruden-emulator-android --global`  | Android emulator/device via adb.                              |
+| [`ceruden-per-workspace-env`](#ceruden-per-workspace-env) | `npx skills add https://github.com/eoinforker/ceruden --skill ceruden-per-workspace-env --global` | Per-workspace environment recipes (`ceruden.yaml`).           |
+| [`ceruden-plugin-authoring`](#ceruden-plugin-authoring)   | `npx skills add https://github.com/eoinforker/ceruden --skill ceruden-plugin-authoring --global`  | Build, debug and publish Ceruden plugins.                     |
+
+## Hybrid stubs vs the live guide
+
+After `npx skills add`, agents see a short stub that says:
+
+1. Resolve the CLI executable for this session (`CERUDEN_CLI_COMMAND` if set, `ceruden-dev` in a dev checkout, else `ceru`).
+2. Load the full guide: `ceru skills get <topic>` (or `--full` for the long guide).
+3. Run `skills get` without `--json` (it packs the guide into one escaped line); prefer `--json` for other commands, and do not invent flags from memory.
+
+```bash
+ceru skills list
+ceru skills get ceruden-cli
+ceru skills get orchestration --references
+ceru skills get orchestration --reference recovery-and-cleanup
+ceru skills get orchestration --full
+```
+
+A guide's action gates name conditional references. `--reference <name>` prints one of them alone, so an agent pays for the kernel plus that document instead of the whole package; `--references` lists the names. The name may be bare (`recovery-and-cleanup`) or spelled as the guide writes it (`references/recovery-and-cleanup.md`). `--full` still prints the kernel plus every reference.
+
+Add `--json` when a script needs the guide as structured data; agents read the plain Markdown. `skills show` is an alias for `skills get`.
+
+## Keep skills up to date
+
+Ceruden updates its own skills itself, with no `npx`, Git, Node or network. A copy counts as Ceruden's untouched copy when its folder holds only `SKILL.md` and that file matches a version Ceruden has shipped. Only those copies are rewritten, in place (the shared `~/.agents/skills/<name>` or a real folder in an agent's skills folder such as `~/.claude/skills/<name>`). Anything else is left alone and reported: **You've changed this copy**, or **A different skill already uses this name**. Ceruden never deletes a folder it did not create.
+
+When this Ceruden build ships a newer version of a skill you installed, the app:
+
+- Shows an **update available** nudge and badge. Update only touches locations that already hold the skill; it never adds the skill for another agent.
+- Opens **Update skills**, which lists every location and what Update does there: **No change**, **Will update**, **Will link**, or **Left alone** with the reason. A copy left alone has a **Replace** choice (off by default); Replace first moves that copy to `~/.agents/.ceruden-skill-backups/`, then puts Ceruden's copy in its place.
+- Runs exactly the plan you reviewed: if a folder changed after you opened the dialog, that skill reports **Changed since you reviewed it** and nothing is written there.
+- Shows the result per skill, for example `Updated · 1 left alone: You've changed this copy`, and a status-bar segment while it runs.
+
+This covers skills installed on this computer. The app does not check WSL projects, SSH hosts or paired Ceruden servers yet; run `ceru skills update` there.
+
+On headless hosts (SSH, containers, CI, `ceru serve`) use the CLI. It runs the same planner on the machine that runs it and does **not** need a running Ceruden app:
+
+```bash
+ceru skills install                                      # list installable names
+ceru skills install --skill ceruden-cli --skill orchestration
+ceru skills install --skill ceruden-cli --agent claude,codex
+ceru skills update --all --dry-run                       # what would change, and the plan digest
+ceru skills update --all
+ceru skills update --all --force                         # also replace copies left alone (backup kept)
+```
+
+- Default scope is **global**; pass `--local` for the current project only (Ceruden links only into agent folders the project already has).
+- Targets the agents Ceruden detects on the host plus the shared `.agents/skills` folder. Use `--agent <name>[,<name>…]` to choose (the skills CLI's keys such as `claude-code` still work), or `--agent universal` for the shared folder alone.
+- `update` only touches locations that already hold the skill; `install` adds it, including for newly detected agents.
+- `--dry-run` prints the plan and its digest without writing. A real run plans again and writes only while the plan still matches.
+- `--json` works for dry runs and real runs. The exit code is 1 when a location failed or changed during the run; folders left alone are warnings.
+
+## Install and delete from the Skills page
+
+When an in-app install asks for a workspace target, search the picker by workspace name or by kind (**worktree** / **folder**). The agent picker separates directories Ceruden always includes from additional agent directories you can select, so you can review the exact installation targets before continuing.
+
+To remove a scanned skill, open its actions menu and choose **Delete…**. For several skills, open the page's **More actions** menu, choose **Delete skills…**, and select the eligible results. Ceruden explains why a copy cannot be deleted, for example because it is bundled, plugin-managed, read-only, or outside a removable skill folder, before you confirm. This is separate from **Manage installs**, which manages copies installed from shared links.
+
+## Share private skills between hosts
+
+<Callout title="Not available yet">
+  Skill links need a Ceruden account, and Ceruden's sign-in service isn't running yet. This section
+  describes how it will work.
+</Callout>
+
+Open **Skills → Share skills** to publish one skill or a bundle behind one unlisted, revocable link. Publishing requires your Ceruden account. Review the included files, scripts, executables, digest, and optional release notes before you publish; each published version is immutable, so later local edits do not silently change what recipients install.
+
+Anyone with an active link can inspect and install the shared skills without signing in, so treat the link like a credential. A recipient reviews the exact version, chooses all or a subset of its skills, then selects global or workspace scope on this computer, a paired Ceruden runtime, WSL, or an SSH host. Existing modified skills default to **Keep local**. Use **Skills → Manage installs** to update, roll back, or remove copies Ceruden installed, and **Settings → Share Skills** to copy or revoke your active links. Revoking a link blocks future access but does not remove copies already installed.
+
+Agents can publish an explicitly named set from the CLI after you enable the separate, default-off **Settings → Share Skills → Allow agents and the Ceruden CLI to publish skill links** permission:
+
+```bash
+ceru skills installed --json
+ceru skills share --skill frontend --skill testing --bundle-name "Team Toolkit" --json
+```
+
+`skills installed` returns safe selectors without exposing local paths. `skills share` accepts exact discovery IDs or unambiguous names; it does not accept arbitrary paths or `--all`.
+
+## ceruden-cli
+
+```bash
+npx skills add https://github.com/eoinforker/ceruden --skill ceruden-cli --global
+```
+
+After install, load the version-matched command guide with `ceru skills get ceruden-cli`. See [Ceruden CLI](/docs/cli/overview).
+
+## orchestration
+
+```bash
+npx skills add https://github.com/eoinforker/ceruden --skill orchestration --global
+```
+
+Use this when an agent should coordinate other agents through Runs, tasks, supervised workers, and decision gates. See [Orchestration](/docs/cli/orchestration). Always load `ceru skills get orchestration --full` before mutating orchestration state. The legacy `orchestration run` command is retired.
+
+<span id="computer-use" />
+
+## ceruden-computer-use
+
+```bash
+npx skills add https://github.com/eoinforker/ceruden --skill ceruden-computer-use --global
+```
+
+Use this when an agent needs to inspect and operate local desktop app windows. See [Computer use](/docs/cli/computer-use).
+
+## ceruden-linear
+
+```bash
+npx skills add https://github.com/eoinforker/ceruden --skill ceruden-linear --global
+```
+
+Agents should load `ceru skills get ceruden-linear` before mutating tickets. Covers `issue --full`, `save-issue`, `list-issues`, relations, completion attach+comment flow, and untrusted-ticket rules. Existing `linear-tickets` installs still resolve. See [CLI reference → Linear](/docs/cli/reference#linear).
+
+## ceruden-emulator
+
+```bash
+npx skills add https://github.com/eoinforker/ceruden --skill ceruden-emulator --global
+```
+
+Use this when an agent should control an iOS Simulator from inside Ceruden through `ceru emulator` commands.
+
+## ceruden-emulator-android
+
+```bash
+npx skills add https://github.com/eoinforker/ceruden --skill ceruden-emulator-android --global
+```
+
+Use for adb-connected Android AVDs/devices: list/boot, tap/swipe/type, hardware buttons, install/launch, permissions, accessibility tree, logcat. Load details with `ceru skills get ceruden-emulator-android`.
+
+## ceruden-per-workspace-env
+
+```bash
+npx skills add https://github.com/eoinforker/ceruden --skill ceruden-per-workspace-env --global
+```
+
+Use when setting up or debugging per-workspace environment recipes in `ceruden.yaml`. See [Ways to run Ceruden](/docs/ways-to-run#5-cloud-vms-per-workspace-environments).
+
+## ceruden-plugin-authoring
+
+For a hands-on example, [build a theme and publish it in a custom catalog](/docs/plugins/publish).
+
+```bash
+npx skills add https://github.com/eoinforker/ceruden --skill ceruden-plugin-authoring --global
+```
+
+Use when an agent should make, debug, test or publish a Ceruden plugin: themes, syntaxes, custom editors, TSX components panels and worker commands. Load it with `ceru skills get ceruden-plugin-authoring`; its references (components, host API, events, manifest fields, CLI) are generated from the running Ceruden.
+
+## Discovery sources
+
+Ceruden's skill UI scans installed skill homes for Claude, Codex, Agent Skills, and **OMP** (`~/.omp/agent/skills`), so skills placed there show up without a manual symlink.
+
+## Add your own skills
+
+Any repo with a `skills/<name>/SKILL.md` file can be installed via `npx skills add`. Point your agent at internal repos to give it company-specific powers.
+
+## MCP servers
+
+Model Context Protocol (MCP) servers expose external tools to compatible agents. Add them in **Settings → MCP servers**; new sessions of the agents you choose get them. See [MCP servers](/docs/agents/mcp-servers).
