@@ -3,7 +3,6 @@ import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import type { AntigravityAccountState } from '../../../../../../shared/agent-accounts/antigravity/antigravity-account-types'
 import { agyAccountSearchText, agyAccountView } from './antigravity-account-view'
 import { getOptionalEmailAccountPrimaryLabel } from '../../../../../../shared/agent-accounts/managed-account-display-names'
-import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
 import { Button } from '../../../ui/button'
 import { AntigravityChatSignInFlowPanel } from '../../../provider-accounts/AntigravityChatSignInFlowPanel'
 import { AntigravityVerificationCallout } from '../../../provider-accounts/AntigravityVerificationCallout'
@@ -12,6 +11,7 @@ import { AccountCard, AccountCardPlaceholder, AccountCardTag } from '../account-
 import type { AccountsPanePaused } from '../accounts-pane-types'
 import { SavedAccountList } from '../provider-account-list'
 import { AntigravityAgySignedInCard } from './AntigravityAgySignedInCard'
+import { AntigravitySignedOutActions, AntigravitySignedOutDetail } from './AntigravityAgyCliRow'
 import {
   AntigravitySavedAccountCard,
   type AntigravityAccountRename
@@ -38,6 +38,7 @@ export function AntigravityAgyAccountRows({
   rename,
   pause,
   signIn,
+  agyNotInstalled = false,
   terminalOnly = false
 }: {
   state: AntigravityAccountState | null
@@ -54,6 +55,8 @@ export function AntigravityAgyAccountRows({
   pause?: AccountsPanePaused
   /** This host's in-app agy sign-in; absent where Ceruden can't run it (a WSL distro). */
   signIn?: AntigravityChatSignInControls
+  /** True when the agy CLI is missing on this host (install CTA lives in the agy CLI row below). */
+  agyNotInstalled?: boolean
   /** Chats sign in another way, so agy's active account serves only the terminal. */
   terminalOnly?: boolean
 }): React.JSX.Element {
@@ -188,21 +191,7 @@ export function AntigravityAgyAccountRows({
           <DetailLines>
             {currentError ??
               signInAlert ??
-              (signIn ? null : (
-                <span>
-                  {t('accounts.antigravity.runAgy', 'Run agy on this host to sign in')}
-                  {' · '}
-                  <a
-                    className="text-foreground underline underline-offset-2"
-                    href="https://antigravity.google/docs/cli/install/"
-                    target="_blank"
-                    onClick={openAppHttpLinkFromAnchor}
-                    rel="noopener noreferrer"
-                  >
-                    {t('accounts.antigravity.signInHelp', 'Sign-in help')}
-                  </a>
-                </span>
-              ))}
+              (signIn ? null : <AntigravitySignedOutDetail agyNotInstalled={agyNotInstalled} />)}
             {changed ? changedNote : null}
           </DetailLines>
         }
@@ -211,6 +200,8 @@ export function AntigravityAgyAccountRows({
             <Button size="xs" disabled={signIn.signInDisabled} onClick={signIn.start}>
               {t('accounts.antigravity.signInGoogle', 'Sign in with Google')}
             </Button>
+          ) : agyNotInstalled ? (
+            <AntigravitySignedOutActions />
           ) : undefined
         }
       />

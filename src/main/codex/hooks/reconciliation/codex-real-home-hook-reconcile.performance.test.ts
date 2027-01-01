@@ -65,6 +65,7 @@ vi.mock('../../trust/toml/config-toml-hook-trust-blocks', async (importOriginal)
 
 import {
   _internals as reconcileInternals,
+  reconcileCodexHooks,
   scheduleCodexHookReconcile,
   startCodexHooks
 } from './codex-hook-reconcile'
@@ -104,7 +105,7 @@ afterEach(() => {
 })
 
 describe('codex real-home hook reconciliation per new terminal', () => {
-  it('parses config.toml at startup and after external edits, not on every new terminal', async () => {
+  it('leaves config.toml untouched on startup and parses only on first reconcile and external edits', async () => {
     const tomlPath = join(rootDir, '.codex', 'config.toml')
     writeFileSync(tomlPath, buildLargeConfigToml(1900), 'utf-8')
 
@@ -116,9 +117,15 @@ describe('codex real-home hook reconciliation per new terminal', () => {
     })
     await reconcileInternals.settledForTesting()
 
+    expect(scanHookTrustBlocksSpy).toHaveBeenCalledTimes(0)
+    expect(readFileSync(tomlPath, 'utf-8')).not.toContain(testState.hashes.stop)
+
+    await reconcileCodexHooks({ convertOlderForms: true })
+    await reconcileInternals.settledForTesting()
+
     // Initial install scans during check, approval upsert, post-write stale check, and verification pass.
-    const scansAfterStartupInstall = scanHookTrustBlocksSpy.mock.calls.length
-    expect(scansAfterStartupInstall).toBe(4)
+    const scansAfterFirstInstall = scanHookTrustBlocksSpy.mock.calls.length
+    expect(scansAfterFirstInstall).toBe(4)
     expect(readFileSync(tomlPath, 'utf-8')).toContain(testState.hashes.stop)
 
     // Opening 20 new terminals with unchanged files must perform 0 additional TOML scans.
@@ -154,6 +161,7 @@ describe('codex real-home hook reconciliation per new terminal', () => {
       isEnabled: () => true,
       resolveLaunchHome: () => null
     })
+    await reconcileCodexHooks({ convertOlderForms: true })
     await reconcileInternals.settledForTesting()
 
     // Simulate a returning app launch against the already-installed files by advancing mtime.

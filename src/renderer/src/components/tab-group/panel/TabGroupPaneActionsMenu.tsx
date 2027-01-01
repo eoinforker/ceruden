@@ -10,11 +10,18 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { restoreFocusOnClose } from '@/lib/overlay-interaction/overlay-focus-ownership'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { getIndexedReposById } from '@/store/repos/repository-catalog-index'
+import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
+import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
 import { useNativeChatQuickCommandsMenu } from '../../native-chat/pane/actions/use-native-chat-quick-commands-menu'
 import { focusStripActionsReturnTarget } from './strip-actions-return-focus'
 import { isGroupFocusedInStore } from './is-group-focused-in-store'
 import { TabWindowMenuItems } from '../../tab-bar/pane-actions/TabWindowMenuItems'
-import { useTabWindowMenuModel } from '../../tab-bar/pane-actions/tab-window-menu-model'
+import {
+  useTabWindowMenuModel,
+  type TabWindowMenuModel
+} from '../../tab-bar/pane-actions/tab-window-menu-model'
 
 type TabGroupPaneActionsMenuProps = {
   isFocused: boolean
@@ -28,26 +35,23 @@ type TabGroupPaneActionsMenuProps = {
   quickCommandsSlotRef: RefObject<HTMLElement | null>
 }
 
-/** Mounted only while the menu is open, so the window-move model is read once per open. */
 function PaneActionsMenuBody({
   quickCommandsMenu,
-  worktreeId,
-  groupId,
+  hasQuickCommands,
+  windowModel,
+  hasWindowItems,
   onCloseGroup
 }: {
   quickCommandsMenu: React.ReactNode
-  worktreeId: string
-  groupId: string
+  hasQuickCommands: boolean
+  windowModel: TabWindowMenuModel | null
+  hasWindowItems: boolean
   onCloseGroup?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const windowModel = useTabWindowMenuModel({ worktreeId, tabId: null, groupId, scope: 'group' })
-  const hasWindowItems =
-    windowModel !== null && (windowModel.canMoveToNewWindow || windowModel.destinations.length > 0)
-  const hasQuickCommands = Boolean(quickCommandsMenu)
   return (
     <>
-      {quickCommandsMenu}
+      {hasQuickCommands ? quickCommandsMenu : null}
       {windowModel && hasWindowItems ? (
         <>
           {hasQuickCommands ? <DropdownMenuSeparator /> : null}
@@ -91,6 +95,14 @@ export function TabGroupPaneActionsMenu({
   const setOpen = onControlledOpenChange ?? setUncontrolledOpen
   const [offerQuickCommandsSubmenu, setOfferQuickCommandsSubmenu] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const quickCommandsRepoId = useAppStoreKey('repos', (repos) => {
+    if (!hasQuickCommandsTarget || worktreeId === FLOATING_TERMINAL_WORKTREE_ID) {
+      return null
+    }
+    const candidate = getRepoIdFromWorktreeId(worktreeId)
+    return candidate ? (getIndexedReposById(repos, candidate)[0]?.id ?? null) : null
+  })
+  const windowModel = useTabWindowMenuModel({ worktreeId, tabId: null, groupId, scope: 'group' })
   const quickCommands = useNativeChatQuickCommandsMenu(
     hasQuickCommandsTarget ? { worktreeId, groupId } : undefined,
     () => setOpen(false),
@@ -107,16 +119,20 @@ export function TabGroupPaneActionsMenu({
     },
     offerQuickCommandsSubmenu ? 'submenu' : 'add-only'
   )
+  const hasQuickCommands = Boolean(quickCommands.menu && quickCommandsRepoId)
+  const hasWindowItems =
+    windowModel !== null && (windowModel.canMoveToNewWindow || windowModel.destinations.length > 0)
+  const hasAnyMenuItems = hasQuickCommands || hasWindowItems || Boolean(onCloseGroup)
   const handleOpenChange = (next: boolean): void => {
     // Why: the menu renders in a portal, so check the strip's container-query result when it opens.
     setOfferQuickCommandsSubmenu(next ? isSlotHidden(quickCommandsSlotRef.current) : false)
     setOpen(next)
   }
   useEffect(() => {
-    if (!isFocused && requestedOpen) {
+    if ((!isFocused || !hasAnyMenuItems) && requestedOpen) {
       setOpen(false)
     }
-  }, [isFocused, requestedOpen, setOpen])
+  }, [hasAnyMenuItems, isFocused, requestedOpen, setOpen])
 
   // Close the portaled menu if CSS hides its trigger while open (e.g. widening a narrow single pane),
   // and offer quick commands once they arrive in the slot a narrow strip hides.
@@ -144,6 +160,10 @@ export function TabGroupPaneActionsMenu({
     }
     return () => observer.disconnect()
   }, [open, setOpen, quickCommandsSlotRef])
+
+  if (!hasAnyMenuItems) {
+    return <>{quickCommands.dialog}</>
+  }
 
   return (
     <>
@@ -177,8 +197,9 @@ export function TabGroupPaneActionsMenu({
           >
             <PaneActionsMenuBody
               quickCommandsMenu={open ? quickCommands.menu : null}
-              worktreeId={worktreeId}
-              groupId={groupId}
+              hasQuickCommands={hasQuickCommands}
+              windowModel={windowModel}
+              hasWindowItems={hasWindowItems}
               onCloseGroup={onCloseGroup}
             />
           </DropdownMenuContent>

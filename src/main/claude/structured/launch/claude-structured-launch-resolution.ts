@@ -282,7 +282,8 @@ export function claudeStructuredLaunchPart(
           ...permission,
           ...discovery,
           ...(await claudeBotSessionOptions(basis, linked.projects, delivered, flags)),
-          ...(promptSuggestions ? { promptSuggestions } : {}),
+          // Fresh turns skip prompt suggestions so Turn 1 stays a single model request.
+          ...(promptSuggestions && resumesTranscript ? { promptSuggestions } : {}),
           extraArgs: {
             ...discovery.extraArgs,
             ...CLAUDE_STRUCTURED_BASE_OPTIONS.extraArgs,

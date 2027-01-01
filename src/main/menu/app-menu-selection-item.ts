@@ -24,7 +24,9 @@ export function createAppMenuSelectionItem({
 }): Electron.MenuItemConstructorOptions {
   return {
     label,
-    ...(isMac ? { accelerator: action === 'copy' ? 'Command+C' : 'Command+A' } : {}),
+    ...(isMac
+      ? { accelerator: action === 'copy' ? 'Command+C' : 'Command+A' }
+      : { accelerator: action === 'copy' ? 'Ctrl+C' : 'Ctrl+A', registerAccelerator: false }),
     click: () => {
       const focusedWindow = BrowserWindow.getFocusedWindow()
       if (focusedWindow) {

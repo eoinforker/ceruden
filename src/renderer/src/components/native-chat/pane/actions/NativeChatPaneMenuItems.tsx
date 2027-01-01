@@ -11,7 +11,10 @@ import {
 import {
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuShortcut
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger
 } from '@/components/ui/dropdown-menu'
 import { ClearPaneTitleMenuItem } from '@/components/terminal-pane/titles/ClearPaneTitleMenuItem'
 import { useTranslate } from '@/i18n/use-translate'
@@ -30,14 +33,14 @@ export function NativeChatPaneMenuItems({
       <DropdownMenuSeparator />
       <DropdownMenuItem onSelect={actions.onSplitRight}>
         <PanelRightClose />
-        {t('auto.components.terminal.pane.TerminalContextMenu.20e565d865', 'Split terminal right')}
+        {t('components.native-chat.splitRight', 'Split right')}
         {splitShortcutLabels ? (
           <DropdownMenuShortcut>{splitShortcutLabels.right}</DropdownMenuShortcut>
         ) : null}
       </DropdownMenuItem>
       <DropdownMenuItem onSelect={actions.onSplitDown}>
         <PanelBottomClose />
-        {t('auto.components.terminal.pane.TerminalContextMenu.98bccf4fa2', 'Split terminal down')}
+        {t('components.native-chat.splitDown', 'Split down')}
         {splitShortcutLabels ? (
           <DropdownMenuShortcut>{splitShortcutLabels.down}</DropdownMenuShortcut>
         ) : null}
@@ -64,20 +67,31 @@ export function NativeChatPaneMenuItems({
       {actions.canClearPaneTitle ? (
         <ClearPaneTitleMenuItem onSelect={actions.onClearPaneTitle} />
       ) : null}
-      {actions.canCopyAgentSessionId ? (
-        <DropdownMenuItem onSelect={actions.onCopyAgentSessionId}>
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger>
           <Copy />
-          {t('components.terminalPane.TerminalContextMenu.copySessionId', 'Copy session ID')}
-        </DropdownMenuItem>
-      ) : null}
-      <DropdownMenuItem onSelect={actions.onCopyTerminalId}>
-        <Copy />
-        {t('auto.components.terminal.pane.TerminalContextMenu.copyTerminalId', 'Copy terminal ID')}
-      </DropdownMenuItem>
-      <DropdownMenuItem onSelect={actions.onCopyPaneId}>
-        <Copy />
-        {t('auto.components.terminal.pane.TerminalContextMenu.2cf85a6a55', 'Copy pane ID')}
-      </DropdownMenuItem>
+          {t('components.contextMenu.copyId', 'Copy ID')}
+        </DropdownMenuSubTrigger>
+        <DropdownMenuSubContent>
+          {actions.canCopyAgentSessionId ? (
+            <DropdownMenuItem onSelect={actions.onCopyAgentSessionId}>
+              <Copy />
+              {t('components.terminalPane.TerminalContextMenu.copySessionId', 'Copy session ID')}
+            </DropdownMenuItem>
+          ) : null}
+          <DropdownMenuItem onSelect={actions.onCopyTerminalId}>
+            <Copy />
+            {t(
+              'auto.components.terminal.pane.TerminalContextMenu.copyTerminalId',
+              'Copy terminal ID'
+            )}
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={actions.onCopyPaneId}>
+            <Copy />
+            {t('auto.components.terminal.pane.TerminalContextMenu.2cf85a6a55', 'Copy pane ID')}
+          </DropdownMenuItem>
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
       {actions.canClosePane ? (
         <>
           <DropdownMenuSeparator />

@@ -5,7 +5,24 @@ import type { AgentPickerEntry } from './agent-launch-picker'
 import { agentMenuRowReady, type NewTabAgentMenuRow } from './agent-launch-picker-rows'
 import { filterAgentPickerEntries } from './agent-launch-picker-search'
 
-export const AGENT_INSTALL_OFFER_AGENTS: readonly TuiAgent[] = ['claude', 'codex']
+export const AGENT_INSTALL_OFFER_AGENTS = [
+  'claude',
+  'codex',
+  'opencode',
+  'gemini',
+  'antigravity',
+  'grok'
+] as const satisfies readonly TuiAgent[]
+export type AgentInstallOfferAgent = (typeof AGENT_INSTALL_OFFER_AGENTS)[number]
+
+export function isAgentPickerEntryReady(entry: {
+  surfaces: readonly unknown[]
+  rows: readonly NewTabAgentMenuRow[]
+}): boolean {
+  return (
+    entry.surfaces.length > 0 && (entry.rows.length === 0 || entry.rows.some(agentMenuRowReady))
+  )
+}
 
 export function isAgentMenuZeroReady(
   model:

@@ -1,8 +1,10 @@
 import type { JSX, ReactNode } from 'react'
+import { getRendererAppPlatform } from '@/app-shell/platform/renderer-app-platform'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { AgentSettingsMenuItem } from '@/components/agent/AgentSettingsMenuItem'
 import { OpenAgentSettingsMenuItem } from '@/components/agent/launch-menu/OpenAgentSettingsMenuItem'
 import { ManagedRuntimeInstallRow } from '@/components/managed-runtime/ManagedRuntimeInstallRow'
+import { Button } from '@/components/ui/button'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
@@ -12,21 +14,41 @@ import {
   type ManagedRuntimeInstallObservation
 } from '@/runtime/hosts/installation/use-managed-runtime-install'
 import { structuredAgentSessionTargetForHost } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
+import { appStoreActions } from '@/store/actions'
 import { useAppStateValue } from '@/store/retained-views/app-state-view'
+import { useRuntimeHostStatusViewSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { AgentPickerEntry } from '../../../../shared/agent-launch/picker/agent-launch-picker'
-import { agentInstallOfferCandidates } from '../../../../shared/agent-launch/picker/agent-launch-picker-listing'
+import {
+  agentInstallOfferCandidates,
+  type AgentInstallOfferAgent
+} from '../../../../shared/agent-launch/picker/agent-launch-picker-listing'
 import type { NewTabAgentMenuRow } from '../../../../shared/agent-launch/picker/agent-launch-picker-rows'
+import { agentSessionInstallCommand } from '../../../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
 import { toRuntimeExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { lastVerifiedRuntimeStatus } from '../../../../shared/remote-runtime/host-status/runtime-host-status'
+import { relayedWslHostPlatform } from '../../../../shared/remote-runtime/relay/relayed-wsl-host-id'
 import type { AgentPickerMenuLaunch } from './AgentLaunchPickerMenuRow'
 import type { AgentPickerChoice } from './agent-picker-search-rows'
 import type { NewTabAgentMenuModel } from './launch-menu/new-tab-agent-menu-model'
+import { launchAgentInstallTerminal } from './launch-agent-install-terminal'
 
 const LOCAL_TARGET: RuntimeClientTarget = { kind: 'local' }
 
-/** Zero-installed fallback shared by + menus, bot + menus, and launch pickers: offers Claude and
- *  Codex with host-aware one-click Install, omitting any disabled or non-installable agent. */
+function isOfferAgent(agent: TuiAgent): agent is AgentInstallOfferAgent {
+  return (
+    agent === 'claude' ||
+    agent === 'codex' ||
+    agent === 'opencode' ||
+    agent === 'gemini' ||
+    agent === 'antigravity' ||
+    agent === 'grok'
+  )
+}
+
+/** Zero-installed fallback shared by + menus, bot + menus, and launch pickers: offers primary
+ *  agents with host-aware one-click Install, omitting any disabled or non-installable agent. */
 export function AgentInstallOffers({
   model,
   entries,
@@ -65,6 +87,15 @@ export function AgentInstallOffers({
       : executionHostId
         ? structuredAgentSessionTargetForHost(executionHostId)
         : LOCAL_TARGET
+  const targetEnvironmentId = hostTarget?.kind === 'environment' ? hostTarget.environmentId : null
+  const hostPlatform = useRuntimeHostStatusViewSelector(targetEnvironmentId, (entry) =>
+    targetEnvironmentId
+      ? (lastVerifiedRuntimeStatus(entry)?.hostPlatform ??
+        relayedWslHostPlatform(targetEnvironmentId))
+      : hostTarget?.kind === 'local'
+        ? getRendererAppPlatform()
+        : null
+  )
   const runtimeOwner =
     hostTarget?.kind === 'environment'
       ? {
@@ -91,7 +122,7 @@ export function AgentInstallOffers({
           : undefined
   const candidates = agentInstallOfferCandidates(effectiveDisabled)
   const target = hostTarget ?? LOCAL_TARGET
-  const observations: Record<'claude' | 'codex', ManagedRuntimeInstallObservation> = {
+  const observations: Record<AgentInstallOfferAgent, ManagedRuntimeInstallObservation> = {
     claude: useManagedRuntimeInstall(
       target,
       'claude',
@@ -101,6 +132,26 @@ export function AgentInstallOffers({
       target,
       'codex',
       hostTarget !== null && candidates.includes('codex')
+    ),
+    opencode: useManagedRuntimeInstall(
+      target,
+      'opencode',
+      hostTarget !== null && candidates.includes('opencode')
+    ),
+    gemini: useManagedRuntimeInstall(
+      target,
+      'gemini',
+      hostTarget !== null && candidates.includes('gemini')
+    ),
+    antigravity: useManagedRuntimeInstall(
+      target,
+      'antigravity',
+      hostTarget !== null && candidates.includes('antigravity')
+    ),
+    grok: useManagedRuntimeInstall(
+      target,
+      'grok',
+      hostTarget !== null && candidates.includes('grok')
     )
   }
   const setupRowFor = (agent: TuiAgent): NewTabAgentMenuRow | undefined =>
@@ -114,10 +165,7 @@ export function AgentInstallOffers({
   const offers = candidates
     .map((agent) => {
       const label = getAgentLabel(agent)
-      const obs =
-        hostTarget !== null && (agent === 'claude' || agent === 'codex')
-          ? observations[agent]
-          : null
+      const obs = hostTarget !== null && isOfferAgent(agent) ? observations[agent] : null
       if (obs?.kind === 'active') {
         return (
           <ManagedRuntimeInstallRow key={agent} observation={obs} agentLabel={label} menu={false}>
@@ -170,22 +218,53 @@ export function AgentInstallOffers({
       }
       const setupRow = runLaunch ? setupRowFor(agent) : undefined
       if (setupRow && runLaunch) {
+        const installCommand =
+          hostTarget !== null ? agentSessionInstallCommand(agent, hostPlatform) : null
+        const startCliInstall = (): void => {
+          if (disabled) {
+            return
+          }
+          if (hostTarget !== null && installCommand) {
+            void launchAgentInstallTerminal({
+              hostTarget,
+              installCommand,
+              t,
+              autoRecheckOnFinish: true
+            })
+            return
+          }
+          if (onOpenAgentSettings) {
+            onOpenAgentSettings()
+            return
+          }
+          appStoreActions.openSettingsTarget({ pane: 'accounts', repoId: null })
+          appStoreActions.openSettingsPage()
+        }
         return (
           <DropdownMenuItem
             key={agent}
             variant={variant}
             disabled={disabled}
-            onSelect={(event) => {
-              if (runLaunch(setupRow) === false) {
-                event.preventDefault()
-              }
-            }}
+            onSelect={startCliInstall}
           >
-            <AgentIcon agent={agent} size={14} />
-            <span className="min-w-0 flex-1 truncate">{label}</span>
-            <span className="text-xs text-muted-foreground">
-              {t('components.managed-runtime.installShort', 'Install')}
-            </span>
+            <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
+              <div className="flex min-w-0 flex-1 items-start gap-2">
+                <span className="mt-0.5 shrink-0">
+                  <AgentIcon agent={agent} size={14} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-sm leading-tight">{label}</div>
+                  <div className="mt-0.5 min-h-4 text-xs text-muted-foreground">
+                    {t('components.managed-runtime.notInstalled', 'Not installed.')}
+                  </div>
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center">
+                <Button type="button" size="xs" tabIndex={-1} disabled={disabled}>
+                  {t('components.managed-runtime.installShort', 'Install')}
+                </Button>
+              </div>
+            </div>
           </DropdownMenuItem>
         )
       }

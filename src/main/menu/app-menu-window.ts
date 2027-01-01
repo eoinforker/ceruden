@@ -47,7 +47,7 @@ export function createAppWindowMenu(
       // Why: Electron's minimize role otherwise steals Ctrl+M from terminal apps.
       ...(isMac ? {} : { accelerator: '', registerAccelerator: false })
     },
-    labeledAppMenuRole('zoom', 'menu.zoom', 'Zoom')
+    ...(isMac ? [labeledAppMenuRole('zoom', 'menu.zoom', 'Zoom')] : [])
   ]
 
   if (state) {

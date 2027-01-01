@@ -11,12 +11,22 @@ export function FastWindowSetting({ query }: { query: string }): React.JSX.Eleme
   const t = useTranslate()
   const [opens, setOpens] = useState<boolean | null>(null)
   useEffect(() => {
+    const getOpens = window.api?.app?.getOpensInFastWindow
+    if (!getOpens) {
+      return
+    }
     let left = false
-    void window.api.app.getOpensInFastWindow().then((kept) => {
-      if (!left) {
-        setOpens(kept)
-      }
-    })
+    void getOpens()
+      .then((kept) => {
+        if (!left) {
+          setOpens(kept)
+        }
+      })
+      .catch(() => {
+        if (!left) {
+          setOpens(null)
+        }
+      })
     return () => {
       left = true
     }

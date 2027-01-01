@@ -178,8 +178,8 @@ export function configureCerudenUserDataPathEnv(): void {
 
 export function shouldInstallManagedHooks(isDev: boolean): boolean {
   void isDev
-  // Codex hooks now target Ceruden-owned homes; retain installation until every agent has its own seam.
-  return true
+  // Never mutate user-global CLI configs (~/.claude, etc.) on launch without explicit consent.
+  return process.env.CERUDEN_AUTO_INSTALL_MANAGED_HOOKS === '1'
 }
 
 export function installDevParentDisconnectQuit(isDev: boolean): void {

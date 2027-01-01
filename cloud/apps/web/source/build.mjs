@@ -12,7 +12,7 @@ const pluginFolder = (id) => BUILT_IN.includes(id) ? `launch/eoinforker.${id}` :
 const SITE = 'https://ceruden.com'
 const REPO = 'https://github.com/eoinforker/ceruden'
 // Set to the published tag, such as 'v1.4.214', to turn the download page and install guide over to installers.
-const RELEASE = 'v1.4.226'
+const RELEASE = 'v1.4.227'
 const SIGNED = false
 const esc = (s) =>
   String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
@@ -36,7 +36,7 @@ const FOOT = absolute(between('    <footer', '  </body>'))
 const version = (file) => home.match(new RegExp(`${file.replace('.', '\\.')}\\?v=(\\d+)`))?.[1]
 const asset = (file, v = version(file)) => `/${file}${v ? `?v=${v}` : ''}`
 
-function page({ title, description, path, body, css = [], js = [], og = 'og-workspace.jpg?v=2', current, foot = true, index = true }) {
+function page({ title, description, path, body, css = [], js = [], og = 'og-workspace.jpg?v=3', current, foot = true, index = true }) {
   const nav = current ? NAV.replaceAll(`<a href="${current}">`, `<a href="${current}" aria-current="page">`) : NAV
   return `<!doctype html>
 <html lang="en">
@@ -360,10 +360,10 @@ if (RELEASE) { write('download.html', page({
       ${QUICK_INSTALL}
       <ul class="get-files" id="direct-downloads">${INSTALLERS.map(([os, name, detail, f]) => `<li data-for="${os}"><div><b>${name}</b><span>${detail}</span></div><a class="btn btn-glass" href="${file(f)}" aria-label="Download for ${name}">Download</a></li>`).join('')}</ul>
       <p class="get-more">Not sure which Mac you have? Open <b>Apple menu → About This Mac</b>. On Linux you can also get a <a href="${file(`ceruden_${RELEASE.slice(1)}_amd64.deb`)}">.deb</a> or <a href="${file(`ceruden-${RELEASE.slice(1)}.x86_64.rpm`)}">.rpm</a>. There are no builds for Windows or Linux on ARM yet.</p>
-      ${RELEASE === 'v1.4.224' ? `<p class="get-more"><b>Want something lighter?</b> The fast window is a small second app with your chats, bots, changes, files and terminals. It is a preview. Get it for ${FAST.map(([name, f]) => `<a href="${file(f)}">${name}</a>`).join(', ')}, or <a href="/docs/fast-window">see what it does</a>.</p>` : '<p class="get-more">Ceruden opens in its <a href="/docs/fast-window">fast window</a> with the full workspace one click away.</p>'}
+      <p class="get-more">Everything ships in one fast desktop app: chats, diffs, terminals, built-in browser, Visual Artifacts, parallel git worktrees and plugins, with zero ghost processes left running after quit.</p>
       <div class="get-in">
         <div class="get-open"><h2>Open it the first time</h2>${SIGNED ? '' : '<p>These first builds aren’t signed with Apple or Microsoft yet, so your computer warns you once.</p>'}${render(OPEN_IT)}</div>
-        <aside class="get-need"><h2>Then</h2><ul><li>Start free right away, with no account or API key needed to try</li><li>Bring Claude Code, Codex, Grok, Gemini or 30+ more agents whenever you’re ready</li><li><a href="/docs/first-session">Run your first agents</a></li></ul><p><a href="${file('SHA256SUMS.txt')}">Checksums for ${RELEASE}</a></p><p><a href="/docs/install#build-it-yourself">Build it yourself</a></p></aside>
+        <aside class="get-need"><h2>Then</h2><ul><li>Start free right away, with no account or API key needed to try</li><li>Connect Claude Code, Codex, Antigravity, Gemini, OpenCode, Grok or 41 more agents in 1 click whenever you’re ready</li><li><a href="/docs/first-session">Run your first agents</a></li></ul><p><a href="${file('SHA256SUMS.txt')}">Checksums for ${RELEASE}</a></p><p><a href="/docs/install#build-it-yourself">Build it yourself</a></p></aside>
       </div>
       <img class="get-shot" ${shot('studio-cloud-dark', '(max-width: 1248px) 100vw, 1200px')} alt="Ceruden dark studio workbench with workspaces, agent chats and diffs side by side" loading="lazy" />
     </main>
@@ -461,7 +461,7 @@ write('pricing.html', page({
         <div><h3>What do I still pay for?</h3><p>Your agents. Claude Code, Codex and the rest use the plan or key you already have. We don’t resell them or add a fee.</p></div>
         <div><h3>Will Ceruden use up my plan faster?</h3><p>Not in short chats. We sent the same messages to Claude Code and Codex with and without Ceruden, and it sent less each time. <a href="/docs/usage#uses-no-more-of-your-plan">See the figures</a></p></div>
         <div><h3>Can non-technical teammates join without a heavy setup?</h3><p>Yes. Share a bot or workspace with a scoped invite link (Viewer, Chats or Collaborator). PMs and designers get a clean chat, preview and approval view while engineers keep full worktrees and terminals. <a href="/docs/why-ceruden#role-based-team-sharing">How team roles work</a></p></div>
-        <div><h3>How does Ceruden stay fast as workspaces grow?</h3><p>Ceruden pairs a native Rust fast window (~160 MB idle RAM) with a pure-Node headless engine, opening the full Studio workbench only when you ask for it. <a href="/docs/faq">Read the FAQ</a></p></div>
+        <div><h3>How does Ceruden stay fast as workspaces grow?</h3><p>Everything runs in one fast desktop window with lazy panels, clean agent process lifecycle, zero turn-1 token tax, and zero ghost processes left running after quit. <a href="/docs/faq">Read the FAQ</a></p></div>
         <div><h3>How many agents can I run at once?</h3><p>As many as the computer can handle. Several agents can share one cloud computer, each in its own copy of the project.</p></div>
         <div><h3>What counts as a working hour?</h3><p>An hour with a 4-core, 8 GB computer switched on. A 2-core, 4 GB one counts half and an 8-core, 16 GB one counts double, so pick the size each job needs.</p></div>
         <div><h3>Do I lose my work when it sleeps?</h3><p>No. Your files stay on the computer, and it wakes when you open the workspace. If you cancel, we keep them for 30 days so you can take them with you.</p></div>

@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { openCreatedBot } from '@/components/bots/bot-create-open'
 import { track } from '@/diagnostics/telemetry/telemetry'
+import { isStarterProject } from '@/lib/agent-session/launch/thread-place'
 import { useBotsEnabled } from '@/lib/bot-catalog'
+import { useAppStore } from '@/store'
 import { appStoreActions } from '@/store/actions'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { OnboardingState } from '../../../../shared/onboarding/onboarding-state-types'
+import { splitWorktreeId } from '../../../../shared/worktree/id'
 import { agentSurfaceSettingsUpdate } from './agent-surface-settings'
 import {
   onboardingBotTemplate,
@@ -15,12 +18,60 @@ import { createOnboardingBot, onboardingBotsCanUse, startOnboardingAgent } from 
 import { useFoundProjects } from './use-found-projects'
 import { useOnboardingAgentChoice } from './use-onboarding-agent-choice'
 import { notifyProgressSaveFailure, useCloseWith } from './use-onboarding-flow-persistence'
-import { STEPS } from './use-onboarding-flow-types'
+import { STEPS, type StepId } from './use-onboarding-flow-types'
 import { useOnboardingTools } from './use-onboarding-tools'
 import { useOnboardingProject } from './use-onboarding-project'
 import { useOnboardingSettingsGate } from './use-onboarding-settings-gate'
 
 type AdvancedVia = 'button' | 'keyboard'
+
+const STEPS_WITHOUT_TOOLS = STEPS.filter((entry) => entry.id !== 'tools')
+
+/** Skipping first-run onboarding should land on Landing, not an untouched starter bash shell. */
+function clearUntouchedStarterWorkspaceOnDismiss(): void {
+  const state = useAppStore.getState()
+  const activeWorktreeId = state.activeWorktreeId
+  if (!activeWorktreeId) {
+    return
+  }
+  const repoId = splitWorktreeId(activeWorktreeId)?.repoId
+  const activeRepo = repoId ? state.repos.find((entry) => entry.id === repoId) : undefined
+  if (!activeRepo || !isStarterProject(activeRepo)) {
+    return
+  }
+  const unifiedTabs = state.unifiedTabsByWorktree[activeWorktreeId] ?? []
+  const terminalTabs = state.tabsByWorktree[activeWorktreeId] ?? []
+  const hasUserNonTerminalTab = unifiedTabs.some((tab) => tab.contentType !== 'terminal')
+  const hasAgentTerminalTab = terminalTabs.some((tab) => Boolean(tab.launchAgent))
+  if (hasUserNonTerminalTab || hasAgentTerminalTab || terminalTabs.length > 1) {
+    return
+  }
+  for (const tab of terminalTabs) {
+    appStoreActions.closeTab(tab.id, { recordInteraction: false, reason: 'cleanup' })
+  }
+  appStoreActions.setActiveWorktree(null)
+}
+
+async function runOnboardingOnce(
+  canNavigate: () => boolean,
+  busyRef: { current: boolean },
+  setStarting: (value: boolean) => void,
+  run: () => Promise<unknown>
+): Promise<void> {
+  if (!canNavigate() || busyRef.current) {
+    return
+  }
+  busyRef.current = true
+  setStarting(true)
+  try {
+    await run()
+  } catch {
+    notifyProgressSaveFailure()
+  } finally {
+    busyRef.current = false
+    setStarting(false)
+  }
+}
 
 export function useOnboardingFlow(
   onboarding: OnboardingState,
@@ -28,12 +79,29 @@ export function useOnboardingFlow(
 ) {
   const settings = useAppStoreKey('settings')
   const { waitingForSettings, canNavigate } = useOnboardingSettingsGate(settings)
-  const [stepIndex, setStepIndex] = useState(0)
+  const [stepId, setStepId] = useState<StepId>('project')
   const [starting, setStarting] = useState(false)
   // Latched at once: `starting` commits too late to stop a held shortcut starting twice.
   const busyRef = useRef(false)
-  const step = STEPS[stepIndex]
   const closeWith = useCloseWith({ onOnboardingChange })
+  const finishStepRef = useRef<(advancedVia: AdvancedVia) => void>(() => {})
+
+  const project = useOnboardingProject(
+    useCallback((pickedRepo) => {
+      finishStepRef.current('button')
+      setStepId(pickedRepo === null ? 'helper' : 'tools')
+    }, [])
+  )
+
+  const visibleSteps = useMemo(
+    () => (project.startedFresh ? STEPS_WITHOUT_TOOLS : STEPS),
+    [project.startedFresh]
+  )
+  const stepIndex = Math.max(
+    0,
+    visibleSteps.findIndex((entry) => entry.id === stepId)
+  )
+  const step = visibleSteps[stepIndex]
   const takeStepDuration = useOnboardingStepTelemetry(step, waitingForSettings)
 
   const finishStep = useCallback(
@@ -46,21 +114,14 @@ export function useOnboardingFlow(
       }),
     [step, takeStepDuration]
   )
+  useEffect(() => {
+    finishStepRef.current = finishStep
+  }, [finishStep])
 
-  const project = useOnboardingProject(
-    useCallback(() => {
-      finishStep('button')
-      setStepIndex(1)
-    }, [finishStep])
-  )
   const botsEnabled = useBotsEnabled() && onboardingBotsCanUse(project.project)
   const [pickedHelper, setHelper] = useState<OnboardingHelper | null>(null)
   const helper: OnboardingHelper =
-    pickedHelper && (botsEnabled || !onboardingBotTemplate(pickedHelper))
-      ? pickedHelper
-      : botsEnabled
-        ? 'bug-investigation'
-        : 'chat'
+    pickedHelper && (botsEnabled || !onboardingBotTemplate(pickedHelper)) ? pickedHelper : 'chat'
   const choice = useOnboardingAgentChoice(helper)
   const { agent } = choice
   const [ownTask, setTask] = useState<string | null>(null)
@@ -105,27 +166,17 @@ export function useOnboardingFlow(
     await (bot ? openCreatedBot(bot) : startOnboardingAgent(agent, project.project, task.trim()))
   }
 
-  const once = async (run: () => Promise<unknown>): Promise<void> => {
-    if (!canNavigate() || busyRef.current) {
-      return
-    }
-    busyRef.current = true
-    setStarting(true)
-    try {
-      await run()
-    } catch {
-      notifyProgressSaveFailure()
-    } finally {
-      busyRef.current = false
-      setStarting(false)
-    }
-  }
+  const once = (run: () => Promise<unknown>): Promise<void> =>
+    runOnboardingOnce(canNavigate, busyRef, setStarting, run)
 
   const canContinue =
-    step.id === 'tools' ||
-    (step.id === 'helper'
-      ? agent !== null
-      : step.id === 'task' && agent !== null && task.trim() !== '')
+    step.id === 'project'
+      ? project.hasSelection
+      : step.id === 'tools'
+        ? true
+        : step.id === 'helper'
+          ? agent !== null
+          : step.id === 'task' && agent !== null && task.trim() !== ''
 
   const next = async (advancedVia: AdvancedVia = 'button'): Promise<void> => {
     if (!canContinue || !canNavigate()) {
@@ -136,18 +187,36 @@ export function useOnboardingFlow(
       return
     }
     finishStep(advancedVia)
-    setStepIndex(stepIndex + 1)
+    const nextStep = visibleSteps[stepIndex + 1]
+    if (nextStep) {
+      setStepId(nextStep.id)
+    }
   }
+
+  const dismiss = (advancedVia: AdvancedVia) =>
+    once(async () => {
+      if (
+        !(await closeWith('dismissed', step.stepNumber, undefined, {
+          durationMs: takeStepDuration(),
+          advancedVia
+        }))
+      ) {
+        return
+      }
+      clearUntouchedStarterWorkspaceOnDismiss()
+    })
 
   return {
     waitingForSettings,
     canNavigate,
     asksFirst: (settings?.nativeChatPermissionMode ?? 'ask') === 'ask',
+    steps: visibleSteps,
     step,
     stepIndex,
     goTo: (index: number) => {
-      if (canNavigate() && index <= stepIndex) {
-        setStepIndex(index)
+      const target = visibleSteps[index]
+      if (canNavigate() && target && index <= stepIndex) {
+        setStepId(target.id)
       }
     },
     project,
@@ -166,30 +235,22 @@ export function useOnboardingFlow(
     starting,
     canContinue,
     next,
-    /** Straight into the app, with the default agent open beside whatever was picked so far. */
-    setUpLater: () =>
+    /** Closes setup without launching an agent in the background. */
+    setUpLater: () => dismiss('button'),
+    dismiss,
+    openAccountsSettings: () =>
       once(async () => {
-        const durationMs = takeStepDuration()
-        if (!(await closeWith('completed', step.stepNumber, 'workspace'))) {
+        if (
+          !(await closeWith('dismissed', step.stepNumber, undefined, {
+            durationMs: takeStepDuration(),
+            advancedVia: 'button'
+          }))
+        ) {
           return
         }
-        track('onboarding_step_skipped', {
-          step: step.stepNumber,
-          value_kind: step.valueKind,
-          duration_ms: durationMs,
-          advanced_via: 'button'
-        })
-        if (agent) {
-          await startOnboardingAgent(agent, project.project)
-        }
-      }),
-    dismiss: (advancedVia: AdvancedVia) =>
-      once(() =>
-        closeWith('dismissed', step.stepNumber, undefined, {
-          durationMs: takeStepDuration(),
-          advancedVia
-        })
-      )
+        appStoreActions.openSettingsTarget({ pane: 'accounts', repoId: null })
+        appStoreActions.openSettingsPage()
+      })
   }
 }
 

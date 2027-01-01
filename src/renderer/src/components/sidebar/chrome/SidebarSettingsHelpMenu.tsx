@@ -7,6 +7,7 @@ import { useSetupGuideProgress } from '../../setup-guide/use-setup-guide-progres
 import { useTranslate } from '@/i18n/use-translate'
 import { useHelpMenuController, type SetupMilestones } from './help-menu-controller'
 import { AppRailAccountMenu } from '@/components/app-rail/AppRailAccountMenu'
+import { AppRailHelpMenu } from '@/components/app-rail/AppRailHelpMenu'
 import { appStoreActions } from '@/store/actions'
 
 /** Milestones to show in Help, or null once core setup is done. Runs setup-guide refresh work while mounted. */
@@ -26,7 +27,7 @@ export function SidebarSettingsHelpMenu({
   const t = useTranslate()
   const openSettingsPage = appStoreActions.openSettingsPage
   const milestones = useSetupMilestones()
-  const help = useHelpMenuController(null, 'grouped')
+  const help = useHelpMenuController(milestones, 'default')
   return (
     <div className="flex items-center gap-1">
       <Tooltip>
@@ -54,14 +55,8 @@ export function SidebarSettingsHelpMenu({
           )}
         </TooltipContent>
       </Tooltip>
-      <AppRailAccountMenu
-        placement="foot"
-        help={help}
-        milestones={milestones}
-        settingsActive={false}
-        onOpenSettings={openSettingsPage}
-        tabStop
-      />
+      <AppRailHelpMenu placement="foot" help={help} milestones={milestones} tabStop />
+      <AppRailAccountMenu placement="foot" tabStop />
       {/* Outside the menu so Send Feedback's dialog survives it closing. */}
       {help.dialog}
     </div>

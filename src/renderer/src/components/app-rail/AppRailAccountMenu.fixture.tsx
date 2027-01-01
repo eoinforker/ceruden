@@ -1,7 +1,6 @@
 // The rail's account button and its one flat menu: signed in/out, setup unfinished, and a long account name.
 import React from 'react'
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import { useHelpMenuController, type SetupMilestones } from '../sidebar/chrome/help-menu-controller'
 import type { CerudenProfileAuthStatus } from '../../../../shared/ceruden-profiles/ceruden-profiles'
 import { AppRailAccountMenu } from './AppRailAccountMenu'
 import { AppRail } from './AppRail'
@@ -25,31 +24,14 @@ const LONG = cloudAccount(
   'Alexandra Montgomery-Whitfield',
   'alexandra.montgomery-whitfield@example.com'
 )
-const SETUP: SetupMilestones = { done: 3, total: 5 }
 
-function RailShell({
-  milestones = null,
-  height = 600,
-  settingsActive = false
-}: {
-  milestones?: SetupMilestones | null
-  height?: number
-  settingsActive?: boolean
-}): React.JSX.Element {
-  const help = useHelpMenuController(null, 'grouped')
+function RailShell({ height = 600 }: { height?: number }): React.JSX.Element {
   return (
     <div className="flex" style={{ height }}>
       <div className="flex w-10 shrink-0 flex-col items-center justify-end border-r border-worktree-sidebar-border bg-worktree-sidebar pb-1">
-        <AppRailAccountMenu
-          help={help}
-          milestones={milestones}
-          settingsActive={settingsActive}
-          onOpenSettings={() => {}}
-          tabStop
-        />
+        <AppRailAccountMenu tabStop />
       </div>
       <div className="flex-1 bg-background" />
-      {help.dialog}
     </div>
   )
 }
@@ -72,28 +54,6 @@ export const signedOut = defineFixture({
   store: { cerudenProfileAuthStatus: SIGNED_OUT },
   render: () => <RailShell height={120} />
 })
-/** Settings is the open page: the avatar's own fill strengthens, with no tile behind it. */
-export const signedInActive = defineFixture({
-  width: 300,
-  store: { cerudenProfileAuthStatus: ALEX },
-  render: () => <RailShell height={120} settingsActive />
-})
-export const signedOutActive = defineFixture({
-  width: 300,
-  store: { cerudenProfileAuthStatus: SIGNED_OUT },
-  render: () => <RailShell height={120} settingsActive />
-})
-export const setupSignedIn = defineFixture({
-  width: 300,
-  store: { cerudenProfileAuthStatus: ALEX },
-  render: () => <RailShell height={120} milestones={SETUP} />
-})
-export const setupSignedOut = defineFixture({
-  width: 300,
-  store: { cerudenProfileAuthStatus: SIGNED_OUT },
-  render: () => <RailShell height={120} milestones={SETUP} />
-})
-
 export const signedInOpen = defineFixture({
   width: 300,
   store: { cerudenProfileAuthStatus: ALEX },
@@ -104,18 +64,6 @@ export const signedOutOpen = defineFixture({
   width: 300,
   store: { cerudenProfileAuthStatus: SIGNED_OUT },
   render: () => <RailShell />,
-  interact: openMenu
-})
-export const setupOpen = defineFixture({
-  width: 300,
-  store: { cerudenProfileAuthStatus: ALEX },
-  render: () => <RailShell milestones={SETUP} />,
-  interact: openMenu
-})
-export const setupSignedOutOpen = defineFixture({
-  width: 300,
-  store: { cerudenProfileAuthStatus: SIGNED_OUT },
-  render: () => <RailShell milestones={SETUP} />,
   interact: openMenu
 })
 export const longNameOpen = defineFixture({

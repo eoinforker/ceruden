@@ -33,7 +33,7 @@ import { formatOptionalPrimaryShortcutLabel } from '@/lib/keyboard/useShortcutLa
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { isEditableTarget } from '@/lib/text-input/focus/editable-target'
 import { findEditablePrimarySelectionPasteTarget } from '@/lib/clipboard/primary-selection/primary-selection-paste'
-import { NativeChatCopyCerudenSessionIdMenuItem } from './NativeChatCopyCerudenSessionIdMenuItem'
+import { NativeChatCopyIdSubmenu } from './NativeChatCopyCerudenSessionIdMenuItem'
 import { NativeChatSelectionQuote } from '../../selection-quotes/NativeChatSelectionQuote'
 import { NativeChatPaneMenuItems } from './NativeChatPaneMenuItems'
 import { NativeChatStructuredPaneMenuItems } from './NativeChatStructuredPaneMenuItems'
@@ -363,9 +363,7 @@ export function useNativeChatContextMenu({
           ) : !chatPane && resolveCerudenSessionId ? (
             <>
               {hasEditItems || hasSessionItems ? <DropdownMenuSeparator /> : null}
-              <NativeChatCopyCerudenSessionIdMenuItem
-                resolveCerudenSessionId={resolveCerudenSessionId}
-              />
+              <NativeChatCopyIdSubmenu resolveCerudenSessionId={resolveCerudenSessionId} />
             </>
           ) : null}
         </DropdownMenuContent>

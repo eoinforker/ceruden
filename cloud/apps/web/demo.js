@@ -450,13 +450,13 @@
 
     if (mode === "fast") {
       const needTotal = Object.values(status).filter((s) => s === "need").length;
-      return put("[data-right]", `<div class="r-tabs"><b>${ic("home")}Fast Window</b></div>
-        <div class="r-fast-card"><b>Zero-subscription launch</b><p>Start free: no account or API key needed to try. Bring Claude Code, Codex, Grok or 35+ harnesses anytime.</p></div>
-        <div class="r-fast-card"><b>Needs You first (${needTotal})</b><p>Agents pause at real approval gates and bubble straight to the top of Threads. Idle footprint: ~160 MB RAM.</p></div>
-        <button type="button" class="r-switch-studio" data-mode="studio">Open Full Studio →</button>`);
+      return put("[data-right]", `<div class="r-tabs"><b>${ic("home")}Workspace</b></div>
+        <div class="r-fast-card"><b>Zero-subscription launch</b><p>Start free: no account or API key needed to try. Link Claude Code, Codex, Antigravity, Gemini, OpenCode, Grok or 41 more in 1 click.</p></div>
+        <div class="r-fast-card"><b>Needs You first (${needTotal})</b><p>Agents pause at real approval gates and bubble straight to the top of Threads. One unified window, zero mode switching.</p></div>
+        <button type="button" class="r-switch-studio" data-mode="studio">Inspect diffs &amp; terminals →</button>`);
     }
 
-    // Full Studio mode
+    // Workbench mode
     if (isBot(at.id)) {
       const b = BOTS[at.id];
       return put("[data-right]", `<div class="r-tabs"><b>${ic("home")}Home</b>${ic("plug")}${ic("chats")}${ic("files")}</div><div class="r-bot">${face(b.face)}<span><b>${b.name}</b><small>Runs your Claude Code</small></span></div><p class="r-label">Automations</p><p class="r-row">${ic("cal")}<span>${b.job}</span><small>${b.next}</small></p><p class="r-row">${ic("moon")}<span>Tidy memory</span><small>Nightly</small></p><p class="r-row">${ic("eye")}<span>Look around</span><small>Tue 8 AM</small></p>`);
@@ -621,7 +621,7 @@
 
   // 4 product scenes matching the 4 demo tabs
   const SCENES = [
-    // 0: Fast Window
+    // 0: Workspace
     async (wait) => {
       gateApproved = { bugs: false, login: false };
       status.bugs = "need"; status.login = "need";
@@ -680,7 +680,7 @@
       inviteApproved = true; drawView();
       await wait(1700);
     },
-    // 3: Full Studio
+    // 3: Workbench
     async (wait) => {
       notes.login = []; delete staged.login; cloudMode = true;
       setMode("studio");

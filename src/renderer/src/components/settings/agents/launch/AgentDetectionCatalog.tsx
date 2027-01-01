@@ -10,7 +10,7 @@ import { AgentCatalogRowHost } from './AgentCatalogRowHost'
 import type { AgentCatalogRowHost as RowHost } from './agent-catalog-row-placement'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
 import { SettingsBadge } from '../../form-controls/SettingsFormControls'
-import { SettingsGroup, SettingsGroupScrollRows } from '../../section-layout/SettingsGroup'
+import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { AGENTS_INSTALLED_SECTION_ID } from '../agents-search'
 
 export function AgentDetectionCatalog({
@@ -151,17 +151,8 @@ export function AgentDetectionCatalog({
                 </Button>
               ) : undefined
             }
-          >
-            <SettingsGroupScrollRows
-              rowCount={agents.length}
-              label={
-                installed
-                  ? t('auto.components.settings.AgentsPane.02e0143be5', 'Installed')
-                  : t('auto.components.settings.AgentsPane.e8da2af684', 'Available to install')
-              }
-              rowsRef={installed ? installedBody : availableBody}
-            />
-          </SettingsGroup>
+            bodyRef={installed ? installedBody : availableBody}
+          />
         ))}
         {/* A stable portal target preserves drafts and pending writes when a row changes cards. */}
         {rows.map(({ agent, row }) => (

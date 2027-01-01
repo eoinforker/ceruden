@@ -91,11 +91,15 @@ it('offers one-click managed install for Claude and Codex without closing the me
 
   expect(screen.getByText('Blank Terminal')).toBeTruthy()
   expect(screen.getByText('Claude')).toBeTruthy()
+  expect(screen.getByText('OpenCode')).toBeTruthy()
+  expect(screen.getByText('Gemini')).toBeTruthy()
+  expect(screen.getByText('Antigravity')).toBeTruthy()
+  expect(screen.getByText('Grok')).toBeTruthy()
   expect(screen.queryByText('Codex')).toBeNull()
   expect(screen.getByText('Agent settings…')).toBeTruthy()
   expect(screen.getByText('Claude').closest('[role="menuitem"]')).toBeTruthy()
 
-  const installBtn = screen.getByRole('button', { name: 'Install' })
+  const installBtn = screen.getAllByRole('button', { name: 'Install' })[0]!
   await act(async () => {
     fireEvent.click(installBtn)
   })

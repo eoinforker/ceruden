@@ -57,11 +57,11 @@ function getWorktreeVisibilityMenuLabel(
   return visibility === 'show'
     ? t(
         'auto.components.sidebar.repoHeaderProjectActions.hideNonCerudenWorktrees',
-        'Hide non-Ceruden worktrees'
+        'Hide external branches'
       )
     : t(
         'auto.components.sidebar.repoHeaderProjectActions.showHiddenWorktrees',
-        'Show hidden worktrees'
+        'Show hidden branches'
       )
 }
 

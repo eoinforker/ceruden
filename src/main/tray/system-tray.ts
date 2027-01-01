@@ -66,6 +66,15 @@ function baseTooltip(): string {
   return devIndicator.label ? `Ceruden DEV (${devIndicator.label})` : 'Ceruden DEV'
 }
 
+function currentTooltip(): string {
+  if (!attentionActive) {
+    return baseTooltip()
+  }
+  return devIndicator
+    ? `${baseTooltip()} - ${translateMain('tray.activityWaitingSuffix', 'activity waiting')}`
+    : translateMain('tray.activityWaiting', 'Ceruden - activity waiting')
+}
+
 // Downscale the app image for Windows' 16px notification-area slot.
 const TRAY_ICON_SIZE = 16
 
@@ -94,11 +103,7 @@ function applyTrayImage(): void {
         }
         attentionImage.setTemplateImage(false)
         tray.setImage(attentionImage)
-        tray.setToolTip(
-          devIndicator
-            ? `${baseTooltip()} - ${translateMain('tray.activityWaitingSuffix', 'activity waiting')}`
-            : translateMain('tray.activityWaiting', 'Ceruden - activity waiting')
-        )
+        tray.setToolTip(currentTooltip())
         return
       } catch (error) {
         // Native theme/bell callbacks are not guarded; image failures must fall back rather than escape into main.
@@ -113,6 +118,7 @@ function applyTrayImage(): void {
   }
 
   tray.setImage(attentionActive ? composeTrayAttentionIcon(baseTrayImage) : baseTrayImage)
+  tray.setToolTip(currentTooltip())
 }
 
 // Coalesce repaint bursts and read current state in the deferred turn so dropped schedules cannot apply stale icons.
@@ -215,11 +221,11 @@ function createSystemTrayForPlatform(opts: SystemTrayOptions): SystemTray | null
   trayOptions = opts
   setTrayMenu(opts)
   if (process.platform !== 'darwin') {
-    tray.setToolTip(baseTooltip())
+    tray.setToolTip(currentTooltip())
   } else {
     watchMacAppearance()
-    void pendingUpdaterSetupRegistration()?.then(rebuildSystemTrayMenu)
   }
+  void pendingUpdaterSetupRegistration()?.then(rebuildSystemTrayMenu)
   return tray
 }
 

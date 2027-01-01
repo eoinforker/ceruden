@@ -31,7 +31,7 @@ export function onboardingStepCopy(
         subtitle: hasBots
           ? t(
               'components.onboarding.helper.subtitle',
-              'A bot has one job and remembers your project. You can add more later.'
+              'Start chatting right away, or pick a specialist bot later.'
             )
           : t(
               'components.onboarding.helper.subtitleAgent',

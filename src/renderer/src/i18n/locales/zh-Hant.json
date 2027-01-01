@@ -384,6 +384,10 @@
       "botRemoved": "機器人已刪除",
       "botUnavailable": "無法載入機器人",
       "workspaceRemoved": "來源工作區已移除"
+    },
+    "emptyState": {
+      "prompt": "開始對話或加入專案即可開始。",
+      "newChat": "新增對話"
     }
   },
   "app": {
@@ -1747,7 +1751,12 @@
       "reasoningEffort": "推理強度",
       "search": {
         "duration": "持續時間"
-      }
+      },
+      "hideInstaller": "隱藏安裝程式",
+      "installCommandCopied": "已複製 {{agent}} 安裝指令。請在此主機上執行，然後點擊重新整理。",
+      "installTerminalInstructions": "按 Enter 鍵安裝 {{agent}}。安裝完成後，Ceruden 將自動偵測。",
+      "installTerminalLabel": "安裝 {{agent}} 終端機",
+      "loadingInstaller": "正在啟動安裝終端機..."
     },
     "followSymlinkedDirectoriesKeywords": {
       "symlink": "符號連結",
@@ -3398,7 +3407,7 @@
     "checkForUpdates": "檢查更新...",
     "settings": "設定",
     "exploreCeruden": "探索 Ceruden",
-    "gettingStarted": "Ceruden 入門",
+    "gettingStarted": "快速入門",
     "reportCrash": "傳送當機報告...",
     "file": "檔案",
     "exit": "結束",
@@ -3419,7 +3428,7 @@
     "resetSize": "重設尺寸",
     "zoomIn": "放大",
     "zoomOut": "縮小",
-    "openWorktreePalette": "開啟工作樹面板",
+    "openWorktreePalette": "搜尋工作區",
     "window": "視窗",
     "help": "說明",
     "paste": "貼上",
@@ -3443,7 +3452,17 @@
     "moveWorkspaceToNewWindow": "將工作區移至新視窗",
     "moveTabToNewWindow": "將分頁移至新視窗",
     "moveBackToMainWindow": "移回主視窗",
-    "windowTitleFormat": "{{title}} - Ceruden"
+    "windowTitleFormat": "{{title}} - Ceruden",
+    "closeTab": "關閉分頁",
+    "docs": "文件",
+    "keyboardShortcuts": "鍵盤快速鍵",
+    "newWorkspace": "新增工作區",
+    "openFolder": "開啟資料夾...",
+    "sendFeedback": "傳送回饋",
+    "setupWizard": "設定精靈",
+    "showArtifactsButton": "顯示成品按鈕",
+    "showPluginsButton": "顯示外掛程式按鈕",
+    "showSkillsButton": "顯示技能按鈕"
   },
   "tray": {
     "openCeruden": "開啟 Ceruden",
@@ -5168,7 +5187,7 @@
         "5beaef5f9e": "GitHub CLI 未安裝",
         "b673e7cf1b": "Git 專案、原始碼控制和工作區管理需要 Git。",
         "e5b7296d9d": "未安裝 Git",
-        "cd21242762": "新增一個專案即可開始。",
+        "cd21242762": "開始新對話，或加入專案資料夾即可開始。",
         "9c00bd4adf": "從側邊欄中選擇一個工作區開始。",
         "0d0ace8861": "在 GitHub 上加星標",
         "ec43b38ba7": "已在 GitHub 上加星標",
@@ -9184,7 +9203,7 @@
         },
         "SidebarNav": {
           "80611a8b10": "搜尋",
-          "0c3395fd32": "搜尋工作樹和瀏覽器分頁",
+          "0c3395fd32": "搜尋工作區和分頁",
           "1b5c41caee": "Ceruden Mobile",
           "f323383e9a": "自動化",
           "fee535205b": "任務",
@@ -9216,8 +9235,7 @@
           "a428c25998": "設定",
           "4e8f5710d3": "無法重新啟動 Ceruden。",
           "5161eef55d": "正在重新啟動 Ceruden…",
-          "f8a2c91d4e": "里程碑",
-          "b7e4d2a19c": "入門引導"
+          "b7e4d2a19c": "設定精靈"
         },
         "SidebarToolbar": {
           "87d0064026": "工作區看板已移到底部列",
@@ -10157,8 +10175,8 @@
           "showError": "無法顯示偵測到的工作樹。請再試一次。"
         },
         "repoHeaderProjectActions": {
-          "hideNonCerudenWorktrees": "隱藏非 Ceruden 工作樹",
-          "showHiddenWorktrees": "顯示隱藏的工作樹"
+          "hideNonCerudenWorktrees": "隱藏外部分支",
+          "showHiddenWorktrees": "顯示隱藏的分支"
         },
         "useWorktreeCardLinkedDetails": {
           "issueUnavailable": "無法取得議題詳細資訊",
@@ -10356,14 +10374,10 @@
           "37b4b4a3f7": "auth=…; __Host-console_session=…",
           "67e3c33670": "OpenCode Go 工作階段 Cookie",
           "0335bd31d5": "貼上完整的 opencode.ai Cookie 標頭，包括 __Host-console_session，以進行速率限制擷取。",
-          "ea631977b5": "設定 OpenCode Go 供應商設定。",
-          "4ac10b4d08": "OpenCode Go",
           "c2aee76420": "Ceruden 會讀取本機核發給 Gemini CLI 的 OAuth 憑證，為 {{value0}} 登入 Google。CLI 更新可能導致登入失效。請自行承擔風險。",
           "96f3649526": "使用 Gemini CLI 憑證（實驗）",
           "d676c41fc6": "Ceruden 會讀取本機核發給 Gemini CLI 的 OAuth 憑證以登入 Google。CLI 更新可能導致登入失效。請自行承擔風險。",
           "0c7f915b01": "使用 Gemini CLI 憑證",
-          "973741a871": "讓現有的 Gemini CLI 工作階段保持可用。Gemini 憑證不會讓你登入 Antigravity。",
-          "0c64dc2a64": "Gemini CLI（舊版）",
           "3d245ef7d9": "Codex 報告此登入已過時",
           "589eba1eee": "需要重新驗證",
           "b4c9450319": "在你於此新增帳戶前，{{value0}} 會使用預設的 Codex 登入資訊。",
@@ -14700,7 +14714,6 @@
         },
         "GrokAccountsSection": {
           "a1b2c3d4e5": "Grok (xAI)",
-          "f6e5d4c3b2": "顯示來自 Grok CLI 登入的每週額度用量（工作階段檔案 ~/.grok/auth.json）。",
           "0d8e77bc40": "Grok CLI 文件",
           "ad47a33f72": "正在載入…",
           "b2c3d4e5f6": "已登入",
@@ -18431,7 +18444,7 @@
           "4123609efd": "啟動終端機..."
         },
         "OnboardingSkipConfirmationDialog": {
-          "9f47f345a4": "你可以隨時從「說明」選單開啟設定。",
+          "9f47f345a4": "你可以隨時從「說明」選單重新開啟設定精靈。",
           "e4726b2d50": "跳過入門引導？"
         },
         "use": {
@@ -22619,7 +22632,8 @@
       "flow": {
         "actions": {
           "continue": "繼續",
-          "start": "開始"
+          "start": "開始",
+          "skipForNow": "暫時略過"
         }
       },
       "skipConfirmation": {
@@ -22674,17 +22688,39 @@
       },
       "helper": {
         "label": "你的第一個幫手",
-        "chat": "只要一個代理,在聊天中",
         "terminal": "只要一個代理,在終端機中",
         "checking": "正在尋找你已有的代理…",
-        "noAgent": "還沒有可用的代理。請安裝 Claude Code 或你使用的其他代理,然後重新檢查。",
-        "installGuide": "如何安裝",
+        "noAgent": "使用一鍵免費代理，或在下方安裝你已經在使用的代理。",
         "checkAgain": "重新檢查",
         "runsOn": "執行於",
         "asksFirst": "執行命令或變更檔案前會先詢問。",
         "title": "先讓誰來幫忙?",
-        "subtitle": "每個機器人只做一件事,並會記住你的專案。之後可以再新增。",
-        "subtitleAgent": "它完成工作,並向你展示變更。"
+        "subtitle": "立即開始對話，也可以稍後再選擇專用機器人。",
+        "subtitleAgent": "它完成工作,並向你展示變更。",
+        "freeStarterSettingUp": "正在設定免費 AI 代理（無需帳號）…",
+        "freeStarterProgressHint": "僅需下載一次（約 15 至 30 秒）。無需帳號或 API 金鑰。",
+        "freeStarterLead": "立即免費開始，無需帳號或 API 金鑰。",
+        "startChatting": "開始對話",
+        "startChattingDetail": "用自然語言提問、建立專案或處理檔案。",
+        "moreOptions": "或使用專用機器人或終端機開始",
+        "moreTerminal": "或在終端機中開始",
+        "addAnother": "加入其他代理",
+        "addAnotherDetail": "在這台電腦上安裝其他代理，然後點擊「重新檢查」。",
+        "installAgent": "安裝 {{agent}}",
+        "installingAgent": "正在安裝 {{agent}}…",
+        "installingPercent": "正在安裝 {{agent}}（{{percent}}%）",
+        "cancelInstall": "取消安裝 {{agent}}",
+        "runningInstaller": "正在終端機中安裝 {{agent}}",
+        "closeInstaller": "關閉",
+        "openAccounts": "設定中的帳號",
+        "agentName": {
+          "claude": "Claude Code",
+          "codex": "Codex",
+          "antigravity": "Antigravity",
+          "gemini": "Gemini",
+          "grok": "Grok",
+          "opencode": "OpenCode"
+        }
       },
       "project": {
         "openFolder": "開啟資料夾",
@@ -22754,6 +22790,9 @@
         "finish": "完成登入",
         "used": "專案中已使用",
         "connect": "連接"
+      },
+      "start": {
+        "noWorkspace": "無法開啟初始工作區。請加入一個資料夾，或嘗試開始新對話。"
       }
     },
     "jiraIssueAssigneeField": {
@@ -26636,6 +26675,13 @@
       "web": {
         "pairFromTerminal": "若要將手機與此伺服器配對，請開啟終端機並執行 `ceru pair --mobile`。"
       }
+    },
+    "landing": {
+      "startNewChat": "開始新對話",
+      "addProjectFolder": "加入專案資料夾"
+    },
+    "contextMenu": {
+      "copyId": "複製 ID"
     }
   },
   "dashboardPopout": {
@@ -27893,7 +27939,6 @@
       "agyCli": "agy CLI",
       "agyUpdateAvailable": "v{{installed}} · 可更新至 v{{latest}}",
       "agyNotInstalled": "此主機上尚未安裝。",
-      "agyInstallLink": "使用 Google 的安裝程式安裝",
       "switchSessions": {
         "bodyFresh": "1 個 Antigravity 工作階段仍使用 {{previous}} 執行。Ceruden 不知道它的對話，因此重新啟動後會使用 {{next}} 開始新的對話。忙碌的工作階段會中斷目前的工作並立即重新啟動。",
         "body_other": "{{count}} 個 Antigravity 工作階段仍使用 {{previous}} 執行。重新啟動後，各對話將使用 {{next}} 繼續。忙碌的工作階段會中斷目前的工作並立即重新啟動。",
@@ -27932,7 +27977,7 @@
       "addAdc": "此主機使用 gcloud。取消設定 AGY_ADC_AUTH 即可新增 Google 帳戶。",
       "addCheck": "正在檢查 Antigravity 登入可用性…",
       "addExpired": "請先重新登入已過期的帳戶。",
-      "addInstall": "請在此主機上安裝 agy CLI 以新增帳戶。",
+      "addInstall": "請在下方安裝 agy CLI 以使用 Google 登入。",
       "addPlatform": "請在終端機中使用 agy 在此主機上登入。",
       "addWsl": "請在 WSL 終端機中使用 agy 登入以新增帳戶。",
       "replaceKeyMenu": "更換金鑰…",
@@ -27941,7 +27986,14 @@
       "chatsUseKey": "新聊天會使用此金鑰",
       "chatsUseLogin": "新聊天會使用此登入身分",
       "terminalUses": "終端機中的 agy 會使用此帳戶",
-      "chatsUseActive": "新聊天會使用目前的帳戶"
+      "chatsUseActive": "新聊天會使用目前的帳戶",
+      "agyInstallCommandCopied": "已複製 agy 安裝指令。請在此主機上執行，然後點擊重新檢查。",
+      "closeInstallTerminal": "隱藏安裝程式",
+      "installAgyCli": "安裝 agy CLI",
+      "installAgyInstructions": "按 Enter 鍵安裝 agy CLI。安裝完成後，Ceruden 將自動偵測。",
+      "installAgyTerminalLabel": "安裝 agy CLI 終端機",
+      "installFirstHint": "安裝 agy CLI 以使用 Google 登入。",
+      "loadingInstaller": "正在啟動安裝終端機..."
     },
     "claude": {
       "added": "已新增帳戶。選擇它即可將其用於你下次啟動的 Claude。",
@@ -28025,13 +28077,15 @@
         "about": "關於 Claude 用量檢查"
       },
       "organizationSuffix": "組織 ···{{suffix}}",
-      "personalOrganization": "個人"
+      "personalOrganization": "個人",
+      "installTitle": "安裝 Claude"
     },
     "codex": {
       "usageSignInLabel": "已登出",
       "usageSignInMessage": "登入即可查看用量。",
       "usageSignInSettingsMessage": "開啟「設定 → 帳戶」進行登入。",
-      "signInAgain": "重新登入"
+      "signInAgain": "重新登入",
+      "installTitle": "安裝 Codex"
     },
     "managedData": {
       "description": "在 Ceruden 主機上執行此命令。你的選擇適用於該主機上明確發起的新啟動。直接 SSH 轉送與 Windows 主機上的 WSL 啟動使用各自的憑證。",
@@ -28163,6 +28217,65 @@
       "signInCodex": "使用 Codex 登入",
       "switch": "切換",
       "usageOnly": "僅用量"
+    },
+    "gemini": {
+      "apiKeyHelp": "將作為 GEMINI_API_KEY 傳遞給 Gemini CLI 對話與終端機。",
+      "apiKeyLabel": "Gemini API 金鑰 (GEMINI_API_KEY)",
+      "apiKeyRemoveFailed": "無法移除 Gemini API 金鑰。請重試。",
+      "apiKeySaveFailed": "無法儲存 Gemini API 金鑰。請重試。",
+      "apiKeySavedToast": "已儲存 Gemini API 金鑰。",
+      "cliNotInstalled": "尚未安裝 Gemini CLI",
+      "cliNotInstalledHint": "安裝 Gemini CLI 以使用 Google 登入或執行 Gemini 工作階段。",
+      "cliSignInHint": "在下方終端機中使用 /auth 透過 Google 登入 Gemini CLI。",
+      "cliSignInTitle": "Gemini CLI 登入",
+      "closeSignIn": "關閉終端機",
+      "currentApiKey": "Gemini API 金鑰",
+      "currentOAuth": "Google OAuth",
+      "description": "安裝 Gemini CLI 並使用 Google 登入，或使用 Gemini API 金鑰連線。",
+      "hideInstaller": "隱藏安裝程式",
+      "installCli": "安裝 Gemini CLI",
+      "installInstructions": "按 Enter 鍵安裝 @google/gemini-cli。安裝完成後，Ceruden 將自動偵測。",
+      "installTerminalLabel": "安裝 Gemini CLI 終端機",
+      "loadingTerminal": "正在啟動終端機...",
+      "signInCommand": "登入 (gemini)",
+      "signInInstructions": "按 Enter 鍵啟動 Gemini CLI，然後執行 /auth 以使用 Google 登入。",
+      "signInTerminalLabel": "Gemini CLI 登入終端機",
+      "signInTitle": "Gemini CLI 登入",
+      "title": "Gemini CLI"
+    },
+    "grok": {
+      "apiKeyHelp": "將作為 XAI_API_KEY 傳遞給 Grok 對話與終端機。",
+      "apiKeyLabel": "xAI API 金鑰 (XAI_API_KEY)",
+      "apiKeyRemoveFailed": "無法移除 xAI API 金鑰。請重試。",
+      "apiKeySaveFailed": "無法儲存 xAI API 金鑰。請重試。",
+      "apiKeySavedToast": "已儲存 xAI API 金鑰。",
+      "closeLogin": "關閉終端機",
+      "currentApiKey": "xAI API 金鑰",
+      "description": "安裝 Grok，使用 grok login 登入，或使用 xAI API 金鑰連線。",
+      "installGrok": "安裝 Grok",
+      "loadingTerminal": "正在啟動終端機...",
+      "signInCommand": "登入 (grok login)",
+      "signInInstructions": "按 Enter 鍵執行 grok login，並在瀏覽器中完成登入。",
+      "signInTerminalLabel": "Grok 登入終端機",
+      "signInTitle": "Grok 登入"
+    },
+    "opencode": {
+      "authTerminalInstructions": "按 Enter 鍵執行 opencode auth login，並選擇要登入的供應商。",
+      "authTerminalLabel": "連接 OpenCode 供應商終端機",
+      "authTerminalTitle": "連接 OpenCode 供應商",
+      "closeAuthTerminal": "關閉終端機",
+      "connectProvider": "連接供應商 (opencode auth login)",
+      "description": "使用 OpenCode Free Starter 立即開始（無需帳戶），或連接 AI 供應商。",
+      "enableFreeStarter": "啟用 Free Starter（無需帳戶）",
+      "enablingFreeStarter": "正在設定 Free Starter...",
+      "freeStarterFailed": "目前無法設定 OpenCode Free Starter。請重試。",
+      "freeStarterReady": "OpenCode Free Starter 已就緒。你無需帳戶即可開始對話。",
+      "installTitle": "安裝 OpenCode",
+      "loadingTerminal": "正在啟動終端機..."
+    },
+    "opencodeGo": {
+      "usageDescription": "OpenCode Go 訂閱的選用用量追蹤。若要安裝或連接 OpenCode，請使用上方的 OpenCode 區段。",
+      "usageTitle": "OpenCode Go（用量追蹤）"
     }
   },
   "fileSearch": {
@@ -28957,7 +29070,7 @@
     "homeFolder": "家目錄",
     "moreActions": "更多動作",
     "stale": "已過時",
-    "restartLocalMenu": "重新啟動本機常駐程式…",
+    "restartLocalMenu": "重新啟動背景引擎…",
     "noWorkspacesRunning": "沒有執行中的工作區或代理程式",
     "endTerminalsWithNoTab_other": "結束 {{count}} 個沒有分頁的終端機",
     "killAllSessionsMenu": "強制結束所有工作階段…",
@@ -34562,7 +34675,9 @@
     "fewerModels": "收合更多模型",
     "openIn": "開啟方式",
     "surfaceChat": "聊天",
-    "surfaceTerminal": "終端機"
+    "surfaceTerminal": "終端機",
+    "installCommandCopied": "已複製安裝指令。請在此主機上執行，然後點擊重新檢查。",
+    "installInTerminal": "在終端機中安裝"
   },
   "remoteHostBrowserControl": {
     "title": "{{host}} 正在控制一個瀏覽器分頁",
@@ -35496,5 +35611,8 @@
   "forms": {
     "required": "此欄位為必填。",
     "port": "請輸入 1 到 65535 之間的連接埠號碼。"
+  },
+  "newThread": {
+    "openAccounts": "開啟帳號"
   }
 }

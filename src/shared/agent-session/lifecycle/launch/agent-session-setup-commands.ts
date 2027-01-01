@@ -29,14 +29,22 @@ export const AGENT_SESSION_SETUP_COMMANDS = [
   {
     agent: 'grok',
     loginCommand: ['grok', 'login'],
-    remoteLoginCommand: ['grok', 'login', '--device-auth']
+    remoteLoginCommand: ['grok', 'login', '--device-auth'],
+    installCommand: 'npm install -g @xai-official/grok',
+    windowsInstallCommand: 'npm install -g @xai-official/grok'
   },
   {
     agent: 'opencode',
     loginCommand: ['opencode', 'auth', 'login'],
-    installCommand: 'curl -fsSL https://opencode.ai/install | bash'
+    installCommand: 'curl -fsSL https://opencode.ai/install | bash',
+    windowsInstallCommand: 'npm install -g opencode-ai'
   },
-  { agent: 'opencode2', loginCommand: ['opencode2', 'auth', 'login'] },
+  {
+    agent: 'opencode2',
+    loginCommand: ['opencode2', 'auth', 'login'],
+    installCommand: 'npm install -g @opencode/cli',
+    windowsInstallCommand: 'npm install -g @opencode/cli'
+  },
   { agent: 'pi', loginCommand: ['pi'], slashCommand: '/login' },
   { agent: 'omp', loginCommand: ['omp'], slashCommand: '/login' },
   {
@@ -94,7 +102,13 @@ export const AGENT_SESSION_SETUP_COMMANDS = [
     installCommand: 'curl -fsSL https://mimo.xiaomi.com/install | bash',
     windowsInstallScript: 'https://mimo.xiaomi.com/install.ps1'
   },
-  { agent: 'gemini', loginCommand: ['gemini'], slashCommand: '/auth' },
+  {
+    agent: 'gemini',
+    loginCommand: ['gemini'],
+    slashCommand: '/auth',
+    installCommand: 'npm install -g @google/gemini-cli',
+    windowsInstallCommand: 'npm install -g @google/gemini-cli'
+  },
   {
     agent: 'droid',
     loginCommand: ['droid'],
@@ -283,9 +297,10 @@ export function agentSessionInstallCommand(
   }
   if (hostPlatform === 'win32') {
     // Why powershell.exe: one line that runs the same from PowerShell, cmd and Git Bash terminals.
-    return 'windowsInstallScript' in entry
-      ? `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "irm ${entry.windowsInstallScript} | iex"`
-      : null
+    if ('windowsInstallScript' in entry) {
+      return `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "irm ${entry.windowsInstallScript} | iex"`
+    }
+    return 'windowsInstallCommand' in entry ? entry.windowsInstallCommand : null
   }
   return 'installCommand' in entry ? entry.installCommand : null
 }

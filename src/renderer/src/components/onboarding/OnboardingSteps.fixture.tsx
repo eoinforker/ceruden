@@ -40,9 +40,9 @@ function Step({ index, children }: { index: number; children: React.ReactNode })
 }
 
 function Helper({ agents }: { agents: readonly ('claude' | 'codex')[] }) {
-  const [helper, setHelper] = useState<OnboardingHelper>('design-review')
+  const [helper, setHelper] = useState<OnboardingHelper>('chat')
   return (
-    <Step index={1}>
+    <Step index={2}>
       <OnboardingHelperStep
         helper={helper}
         botsEnabled

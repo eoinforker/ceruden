@@ -74,7 +74,7 @@ function openManageHost(row: HostHeaderRow): void {
   } else if (row.kind === 'ssh') {
     state.openSettingsTarget({ pane: 'ssh', repoId: null, sectionId: 'ssh' })
   } else {
-    state.openSettingsTarget({ pane: 'general', repoId: null })
+    state.openSettingsTarget({ pane: 'servers', repoId: null })
   }
   state.openSettingsPage()
 }

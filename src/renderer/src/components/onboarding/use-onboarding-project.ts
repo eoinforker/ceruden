@@ -18,20 +18,25 @@ export function isStarterHome(repo: Pick<Repo, 'kind' | 'displayName'>): boolean
   return repo.kind === 'folder' && HOME_FOLDER_NAMES.has(repo.displayName)
 }
 
+type ProjectSelection =
+  | { kind: 'unset' }
+  | { kind: 'fresh' }
+  | { kind: 'repo'; key: HostScopedRepoKey }
+
 /** The project picked in setup; one added through a dialog counts once that dialog has closed. */
-export function useOnboardingProject(onPicked: () => void) {
+export function useOnboardingProject(onPicked: (repo: Repo | null) => void) {
   const mountedRef = useMountedRef()
   const repos = useAppStoreKey('repos')
   const activeModal = useAppStoreKey('activeModal')
-  const [picked, setPicked] = useState<HostScopedRepoKey | null>(null)
+  const [selection, setSelection] = useState<ProjectSelection>({ kind: 'unset' })
   const [adding, setAdding] = useState(false)
   const beforeAdd = useRef<ReadonlySet<HostScopedRepoKey> | null>(null)
 
   const pick = useCallback(
     (repo: Repo | null) => {
       beforeAdd.current = null
-      setPicked(repo ? getRepoHostIdentity(repo) : null)
-      onPicked()
+      setSelection(repo ? { kind: 'repo', key: getRepoHostIdentity(repo) } : { kind: 'fresh' })
+      onPicked(repo)
     },
     [onPicked]
   )
@@ -93,9 +98,17 @@ export function useOnboardingProject(onPicked: () => void) {
     }
   }
 
+  const project =
+    selection.kind === 'repo'
+      ? (repos.find((repo) => getRepoHostIdentity(repo) === selection.key) ?? null)
+      : null
+  const startedFresh = selection.kind === 'fresh'
+
   return {
     pickFound,
-    project: repos.find((repo) => getRepoHostIdentity(repo) === picked) ?? null,
+    project,
+    startedFresh,
+    hasSelection: startedFresh || project !== null,
     projects: repos.filter((repo) => !isStarterHome(repo)),
     adding,
     pick,

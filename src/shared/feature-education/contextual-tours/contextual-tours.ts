@@ -49,6 +49,8 @@ export type ContextualTourStep = {
   preferredPlacement?: ContextualTourStepPlacement
   /** Line the card up with the target's start edge, so it never reaches over what is before it. */
   alignStart?: true
+  /** Line the card up with the target's end edge, so top-right controls stay clear of center content. */
+  alignEnd?: true
   targetPulse?: boolean
   control?: ContextualTourStepControl
   primaryAction?: ContextualTourStepAction
@@ -109,6 +111,7 @@ export const CONTEXTUAL_TOURS = [
           '[data-contextual-tour-target="chat-pane-split-target"], [data-contextual-tour-target="workspace-agent-terminal-tip"][data-active-content-type="agent-session"]',
         requiredForStart: true,
         preferredPlacement: 'bottom',
+        alignEnd: true,
         primaryAction: { kind: 'split-chat-pane', label: 'Split pane' },
         advanceOnFeatureInteraction: 'tab-splits'
       },

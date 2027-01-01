@@ -715,7 +715,12 @@
       "reasoningEffort": "推論レベル",
       "search": {
         "duration": "持続時間"
-      }
+      },
+      "hideInstaller": "インストーラーを隠す",
+      "installCommandCopied": "{{agent}} のインストールコマンドをコピーしました。このホストで実行してから、[更新] をクリックしてください。",
+      "installTerminalInstructions": "Enter キーを押して {{agent}} をインストールします。インストール完了後、Ceruden が自動で検出します。",
+      "installTerminalLabel": "{{agent}} インストールターミナル",
+      "loadingInstaller": "インストーラーターミナルを起動しています..."
     },
     "followSymlinkedDirectoriesKeywords": {
       "symlink": "シンボリックリンク",
@@ -2429,7 +2434,7 @@
     "checkForUpdates": "アップデートを確認…",
     "settings": "設定",
     "exploreCeruden": "Ceruden を探索",
-    "gettingStarted": "Ceruden を使い始める",
+    "gettingStarted": "はじめに",
     "reportCrash": "クラッシュを報告…",
     "file": "ファイル",
     "exit": "終了",
@@ -2450,7 +2455,7 @@
     "resetSize": "サイズをリセット",
     "zoomIn": "ズームイン",
     "zoomOut": "ズームアウト",
-    "openWorktreePalette": "ワークツリーパレットを開く",
+    "openWorktreePalette": "ワークスペースを検索",
     "window": "ウィンドウ",
     "help": "ヘルプ",
     "paste": "貼り付け",
@@ -2474,7 +2479,17 @@
     "moveWorkspaceToNewWindow": "ワークスペースを新規ウィンドウへ移動",
     "moveTabToNewWindow": "タブを新規ウィンドウへ移動",
     "moveBackToMainWindow": "メインウィンドウに戻す",
-    "windowTitleFormat": "{{title}} - Ceruden"
+    "windowTitleFormat": "{{title}} - Ceruden",
+    "closeTab": "タブを閉じる",
+    "docs": "ドキュメント",
+    "keyboardShortcuts": "キーボードショートカット",
+    "newWorkspace": "新規ワークスペース",
+    "openFolder": "フォルダーを開く...",
+    "sendFeedback": "フィードバックを送信",
+    "setupWizard": "セットアップウィザード",
+    "showArtifactsButton": "アーティファクトボタンを表示",
+    "showPluginsButton": "プラグインボタンを表示",
+    "showSkillsButton": "スキルボタンを表示"
   },
   "tray": {
     "openCeruden": "Ceruden を開く",
@@ -4199,7 +4214,7 @@
         "5beaef5f9e": "GitHub CLIがインストールされていません",
         "b673e7cf1b": "Git は、Git プロジェクト、ソース管理、およびワークスペース管理に必要です。",
         "e5b7296d9d": "Git がインストールされていません",
-        "cd21242762": "プロジェクトを追加して開始します。",
+        "cd21242762": "新しいチャットを始めるか、プロジェクトフォルダを追加して開始しましょう。",
         "9c00bd4adf": "開始するには、サイドバーからワークスペースを選択します。",
         "0d0ace8861": "GitHub でスターを付ける",
         "ec43b38ba7": "GitHub でスター済み",
@@ -8177,7 +8192,7 @@
         },
         "SidebarNav": {
           "80611a8b10": "検索",
-          "0c3395fd32": "ワークツリーとブラウザタブを検索する",
+          "0c3395fd32": "ワークスペースとタブを検索",
           "1b5c41caee": "Ceruden モバイル",
           "f323383e9a": "自動化",
           "fee535205b": "タスク",
@@ -8200,17 +8215,16 @@
         },
         "SidebarSettingsHelpMenu": {
           "ad3d3ed7f1": "Ceruden を再起動",
-          "29c56f30ee": "アップデートをチェックする",
+          "29c56f30ee": "アップデートを確認",
           "5687ab246a": "GitHub",
           "5f83d86d92": "変更履歴",
           "cdc87f897e": "ドキュメント",
           "e565171a7c": "キーボードショートカット",
-          "4cf5b868d7": "フィードバックを送信する",
+          "4cf5b868d7": "フィードバックを送信",
           "a428c25998": "設定",
           "4e8f5710d3": "Ceruden を再起動できませんでした。",
           "5161eef55d": "Ceruden を再起動しています…",
-          "f8a2c91d4e": "マイルストーン",
-          "b7e4d2a19c": "オンボーディング"
+          "b7e4d2a19c": "セットアップウィザード"
         },
         "SidebarToolbar": {
           "87d0064026": "ワークスペースボードは下部バーに移動しました",
@@ -9185,8 +9199,8 @@
           "showError": "検出されたワークツリーを表示できませんでした。もう一度お試しください。"
         },
         "repoHeaderProjectActions": {
-          "hideNonCerudenWorktrees": "Ceruden 以外のワークツリーを非表示にする",
-          "showHiddenWorktrees": "非表示のワークツリーを表示する"
+          "hideNonCerudenWorktrees": "外部ブランチを非表示",
+          "showHiddenWorktrees": "非表示のブランチを表示"
         },
         "useWorktreeCardLinkedDetails": {
           "issueUnavailable": "Issue の詳細を表示できません",
@@ -9365,14 +9379,10 @@
           "dbdb0b0bd8": "ワークスペースIDのオーバーライド",
           "d70a5287a4": "自動検索が失敗した場合は、オプションのワークスペース ID をオーバーライドします。",
           "67e3c33670": "OpenCode Go セッション Cookie",
-          "ea631977b5": "OpenCode Go プロバイダー設定を構成します。",
-          "4ac10b4d08": "OpenCode Go",
           "c2aee76420": "Ceruden は Gemini CLI に発行されたローカルの OAuth 認証情報を使い、{{value0}} の Google にログインします。CLI の更新でログインできなくなる可能性があります。ご自身の責任でご利用ください。",
           "96f3649526": "Gemini CLI 認証情報を使用する (実験的機能)",
           "d676c41fc6": "Ceruden は Gemini CLI に発行されたローカルの OAuth 認証情報を使い、Google にログインします。CLI の更新でログインできなくなる可能性があります。ご自身の責任でご利用ください。",
           "0c7f915b01": "Gemini CLI 認証情報を使用する",
-          "973741a871": "既存の Gemini CLI セッションを利用可能な状態に保ちます。Gemini の認証情報では Antigravity にサインインできません。",
-          "0c64dc2a64": "Gemini CLI (レガシー)",
           "3d245ef7d9": "Codex はこのサインインが古いと報告しました",
           "589eba1eee": "再認証が必要です",
           "b4c9450319": "ここでアカウントを追加するまで、{{value0}} はデフォルトの Codex ログインを使います。",
@@ -13749,7 +13759,6 @@
         },
         "GrokAccountsSection": {
           "a1b2c3d4e5": "Grok (xAI)",
-          "f6e5d4c3b2": "Grok CLI サインインから週次クレジット使用量を表示します (セッションファイル ~/.grok/auth.json)。",
           "0d8e77bc40": "Grok CLI ドキュメント",
           "ad47a33f72": "読み込み中…",
           "b2c3d4e5f6": "サインイン済み",
@@ -17463,7 +17472,7 @@
           "4123609efd": "ターミナルを起動しています…"
         },
         "OnboardingSkipConfirmationDialog": {
-          "9f47f345a4": "セットアップはヘルプメニューからいつでも開けます。",
+          "9f47f345a4": "セットアップウィザードは、[ヘルプ] メニューからいつでも再度開けます。",
           "e4726b2d50": "オンボーディングをスキップしますか?"
         },
         "use": {
@@ -21668,7 +21677,8 @@
       "flow": {
         "actions": {
           "continue": "続行",
-          "start": "開始"
+          "start": "開始",
+          "skipForNow": "今はスキップ"
         }
       },
       "skipConfirmation": {
@@ -21723,17 +21733,39 @@
       },
       "helper": {
         "label": "最初のアシスタント",
-        "chat": "Agent だけ(チャット)",
         "terminal": "Agent だけ(ターミナル)",
         "checking": "お使いの Agent を探しています…",
-        "noAgent": "まだ使える Agent がありません。Claude Code またはお使いの別の Agent をインストールして、もう一度確認してください。",
-        "installGuide": "インストール方法",
+        "noAgent": "ワンクリックの無料 Agent を使うか、下の普段お使いの Agent をインストールしてください。",
         "checkAgain": "もう一度確認",
         "runsOn": "使用 Agent",
         "asksFirst": "コマンドの実行やファイルの変更の前に確認します。",
         "title": "最初に誰に手伝ってもらいますか?",
-        "subtitle": "ボットは 1 つの仕事を担当し、プロジェクトを覚えています。あとから追加できます。",
-        "subtitleAgent": "作業を行い、変更した内容を見せてくれます。"
+        "subtitle": "すぐにチャットを始められます。専門ボットは後からでも選べます。",
+        "subtitleAgent": "作業を行い、変更した内容を見せてくれます。",
+        "freeStarterSettingUp": "無料の AI Agent をセットアップしています（アカウント不要）…",
+        "freeStarterProgressHint": "初回のみダウンロードします（約 15〜30 秒）。アカウントや API キーは不要です。",
+        "freeStarterLead": "アカウントや API キーなしで、今すぐ無料で始められます。",
+        "startChatting": "チャットを始める",
+        "startChattingDetail": "自然な言葉で質問したり、アプリを作ったり、ファイルを編集したりできます。",
+        "moreOptions": "または専門ボットやターミナルで始める",
+        "moreTerminal": "またはターミナルで始める",
+        "addAnother": "別の Agent を追加",
+        "addAnotherDetail": "このコンピュータに別の Agent をインストールしてから、[もう一度確認] をクリックしてください。",
+        "installAgent": "{{agent}} をインストール",
+        "installingAgent": "{{agent}} をインストール中…",
+        "installingPercent": "{{agent}} をインストール中（{{percent}}%）",
+        "cancelInstall": "{{agent}} のインストールをキャンセル",
+        "runningInstaller": "ターミナルで {{agent}} をインストール中",
+        "closeInstaller": "閉じる",
+        "openAccounts": "設定のアカウント",
+        "agentName": {
+          "claude": "Claude Code",
+          "codex": "Codex",
+          "antigravity": "Antigravity",
+          "gemini": "Gemini",
+          "grok": "Grok",
+          "opencode": "OpenCode"
+        }
       },
       "project": {
         "openFolder": "フォルダーを開く",
@@ -21805,6 +21837,9 @@
         "finish": "サインインを完了",
         "used": "プロジェクトで使用中",
         "connect": "接続"
+      },
+      "start": {
+        "noWorkspace": "スターターワークスペースを開けませんでした。フォルダを追加するか、新しいチャットを試してください。"
       }
     },
     "native-chat": {
@@ -25719,6 +25754,13 @@
       "web": {
         "pairFromTerminal": "スマートフォンをこのサーバーとペアリングするには、ターミナルを開いて `ceru pair --mobile` を実行してください。"
       }
+    },
+    "landing": {
+      "startNewChat": "新しいチャットを始める",
+      "addProjectFolder": "プロジェクトフォルダを追加"
+    },
+    "contextMenu": {
+      "copyId": "ID をコピー"
     }
   },
   "dashboardPopout": {
@@ -26966,6 +27008,10 @@
       "changeFace": "アバターを変更",
       "face": "アバター {{number}}",
       "pages": "ページを選択"
+    },
+    "emptyState": {
+      "prompt": "チャットを始めるか、プロジェクトを追加してください。",
+      "newChat": "新しいチャット"
     }
   },
   "editor": {
@@ -28013,7 +28059,6 @@
       "agyCli": "agy CLI",
       "agyUpdateAvailable": "v{{installed}} · v{{latest}} が利用可能",
       "agyNotInstalled": "このホストにインストールされていません。",
-      "agyInstallLink": "Google のインストーラーでインストール",
       "switchSessions": {
         "bodyFresh": "1 件の Antigravity セッションがまだ {{previous}} で実行中です。Ceruden はその会話を特定できないため、再起動すると {{next}} で新規会話が始まります。処理中のセッションは現在の作業を中断してすぐに再起動します。",
         "body_other": "{{count}} 件の Antigravity セッションがまだ {{previous}} で実行中です。再起動すると、各会話が {{next}} で続行されます。処理中のセッションは現在の作業を中断してすぐに再起動します。",
@@ -28069,9 +28114,16 @@
       "verificationLinkMeta": "{{host}} · 確認リンクは数分で期限切れになります。",
       "dismissVerification": "閉じる",
       "addExpired": "先に期限切れのアカウントに再度サインインしてください。",
-      "addInstall": "アカウントを追加するには、このホストに agy CLI をインストールしてください。",
+      "addInstall": "Google でサインインするには、下から agy CLI をインストールしてください。",
       "addPlatform": "このホストでサインインするには、ターミナルで agy を使用してください。",
-      "addWsl": "アカウントを追加するには、WSL ターミナルで agy を使ってサインインしてください。"
+      "addWsl": "アカウントを追加するには、WSL ターミナルで agy を使ってサインインしてください。",
+      "agyInstallCommandCopied": "agy のインストールコマンドをコピーしました。このホストで実行してから、[もう一度確認] をクリックしてください。",
+      "closeInstallTerminal": "インストーラーを隠す",
+      "installAgyCli": "agy CLI をインストール",
+      "installAgyInstructions": "Enter キーを押して agy CLI をインストールします。インストール完了後、Ceruden が自動で検出します。",
+      "installAgyTerminalLabel": "agy CLI インストールターミナル",
+      "installFirstHint": "Google でサインインするには agy CLI をインストールしてください。",
+      "loadingInstaller": "インストーラーターミナルを起動しています..."
     },
     "claude": {
       "added": "アカウントを追加しました。次に起動する Claude で使用するには、これを選択してください。",
@@ -28158,13 +28210,15 @@
       "personalOrganization": "個人",
       "signedInAsOther": "代わりに {{value0}} としてサインインしています。このアカウントを使うには、もう一度サインインしてください",
       "signedInAsOtherInfo": "対応が必要 · 代わりに {{value0}} としてサインインしています",
-      "signedInAsOtherShort": "代わりに {{value0}} としてサインインしています"
+      "signedInAsOtherShort": "代わりに {{value0}} としてサインインしています",
+      "installTitle": "Claude をインストール"
     },
     "codex": {
       "usageSignInLabel": "サインアウト済み",
       "usageSignInMessage": "使用量を表示するにはサインインしてください。",
       "usageSignInSettingsMessage": "サインインするには、設定 → アカウントを開いてください。",
-      "signInAgain": "再サインイン"
+      "signInAgain": "再サインイン",
+      "installTitle": "Codex をインストール"
     },
     "hostSignIn": {
       "copied": "コピーしました",
@@ -28284,6 +28338,65 @@
       "signInCodex": "Codex でサインイン",
       "switch": "切り替え",
       "usageOnly": "使用量のみ"
+    },
+    "gemini": {
+      "apiKeyHelp": "Gemini CLI のチャットとターミナルに GEMINI_API_KEY として渡されます。",
+      "apiKeyLabel": "Gemini API キー (GEMINI_API_KEY)",
+      "apiKeyRemoveFailed": "Gemini API キーを削除できませんでした。もう一度お試しください。",
+      "apiKeySaveFailed": "Gemini API キーを保存できませんでした。もう一度お試しください。",
+      "apiKeySavedToast": "Gemini API キーを保存しました。",
+      "cliNotInstalled": "Gemini CLI は未インストールです",
+      "cliNotInstalledHint": "Google でサインインしたり Gemini セッションを実行したりするには、Gemini CLI をインストールしてください。",
+      "cliSignInHint": "下のターミナルで /auth を実行し、Google で Gemini CLI にサインインしてください。",
+      "cliSignInTitle": "Gemini CLI サインイン",
+      "closeSignIn": "ターミナルを閉じる",
+      "currentApiKey": "Gemini API キー",
+      "currentOAuth": "Google OAuth",
+      "description": "Gemini CLI をインストールして Google でサインインするか、Gemini API キーで接続してください。",
+      "hideInstaller": "インストーラーを隠す",
+      "installCli": "Gemini CLI をインストール",
+      "installInstructions": "Enter キーを押して @google/gemini-cli をインストールします。インストール完了後、Ceruden が自動で検出します。",
+      "installTerminalLabel": "Gemini CLI インストールターミナル",
+      "loadingTerminal": "ターミナルを起動しています...",
+      "signInCommand": "サインイン (gemini)",
+      "signInInstructions": "Enter キーを押して Gemini CLI を起動し、/auth を実行して Google でサインインしてください。",
+      "signInTerminalLabel": "Gemini CLI サインインターミナル",
+      "signInTitle": "Gemini CLI サインイン",
+      "title": "Gemini CLI"
+    },
+    "grok": {
+      "apiKeyHelp": "Grok のチャットとターミナルに XAI_API_KEY として渡されます。",
+      "apiKeyLabel": "xAI API キー (XAI_API_KEY)",
+      "apiKeyRemoveFailed": "xAI API キーを削除できませんでした。もう一度お試しください。",
+      "apiKeySaveFailed": "xAI API キーを保存できませんでした。もう一度お試しください。",
+      "apiKeySavedToast": "xAI API キーを保存しました。",
+      "closeLogin": "ターミナルを閉じる",
+      "currentApiKey": "xAI API キー",
+      "description": "Grok をインストールして grok login でサインインするか、xAI API キーで接続してください。",
+      "installGrok": "Grok をインストール",
+      "loadingTerminal": "ターミナルを起動しています...",
+      "signInCommand": "サインイン (grok login)",
+      "signInInstructions": "Enter キーを押して grok login を実行し、ブラウザでサインインを完了してください。",
+      "signInTerminalLabel": "Grok サインインターミナル",
+      "signInTitle": "Grok サインイン"
+    },
+    "opencode": {
+      "authTerminalInstructions": "Enter キーを押して opencode auth login を実行し、サインインするプロバイダーを選択してください。",
+      "authTerminalLabel": "OpenCode プロバイダー接続ターミナル",
+      "authTerminalTitle": "OpenCode プロバイダーを接続",
+      "closeAuthTerminal": "ターミナルを閉じる",
+      "connectProvider": "プロバイダーを接続 (opencode auth login)",
+      "description": "OpenCode Free Starter（アカウント不要）ですぐに始めるか、AI プロバイダーを接続してください。",
+      "enableFreeStarter": "Free Starter を有効にする（アカウント不要）",
+      "enablingFreeStarter": "Free Starter をセットアップしています...",
+      "freeStarterFailed": "現在 OpenCode Free Starter をセットアップできませんでした。もう一度お試しください。",
+      "freeStarterReady": "OpenCode Free Starter の準備が整いました。アカウントなしでチャットを始められます。",
+      "installTitle": "OpenCode をインストール",
+      "loadingTerminal": "ターミナルを起動しています..."
+    },
+    "opencodeGo": {
+      "usageDescription": "OpenCode Go サブスクリプション向けの任意の使用量トラッキングです。OpenCode のインストールや接続は上の OpenCode セクションをご利用ください。",
+      "usageTitle": "OpenCode Go（使用量トラッキング）"
     }
   },
   "osDocumentOpen": {
@@ -29237,7 +29350,7 @@
     "homeFolder": "ホームフォルダー",
     "moreActions": "その他の操作",
     "stale": "古い情報",
-    "restartLocalMenu": "ローカルデーモンを再起動…",
+    "restartLocalMenu": "バックグラウンドエンジンを再起動…",
     "endTerminalsWithNoTab_other": "タブのないターミナル {{count}} 件を終了",
     "killAllSessionsMenu": "すべてのセッションを強制終了…",
     "noWorkspacesRunning": "実行中のワークスペースや Agent はありません",
@@ -30031,7 +30144,9 @@
     "fewerModels": "追加のモデルを折りたたむ",
     "openIn": "開く場所",
     "surfaceChat": "チャット",
-    "surfaceTerminal": "ターミナル"
+    "surfaceTerminal": "ターミナル",
+    "installCommandCopied": "インストールコマンドをコピーしました。このホストで実行してから、[もう一度確認] をクリックしてください。",
+    "installInTerminal": "ターミナルでインストール"
   },
   "wslMove": {
     "entry": {
@@ -36711,5 +36826,8 @@
       "signIn": "そのリポジトリは非公開か、存在しません。アドレスと、開く権限のあるアカウントで Git にサインインしているかを確認してください。",
       "notFound": "そのアドレスにリポジトリはありません。入力ミスがないか、アクセス権があるかを確認してください。"
     }
+  },
+  "newThread": {
+    "openAccounts": "アカウントを開く"
   }
 }

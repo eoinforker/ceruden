@@ -18,6 +18,7 @@ const SHOWN_AGENTS = 3
 
 type AddActions = {
   adding: boolean
+  startedFresh?: boolean
   onOpenFolder: () => void
   onAddOther: () => void
   onStartFresh: () => void
@@ -76,17 +77,22 @@ export function OnboardingProjectStep({
   return (
     <div className="space-y-4">
       <OnboardingOptionList>
-        {added.map((entry) => (
-          <OnboardingOptionRow
-            key={getRepoHostIdentity(entry)}
-            disabled={adding}
-            picture={folder}
-            title={entry.displayName}
-            detail={<span className="block truncate">{entry.path}</span>}
-            trailing={entry === project ? <Check className="size-4 shrink-0" /> : next}
-            onClick={() => onPick(entry)}
-          />
-        ))}
+        {added.map((entry) => {
+          const selected = entry === project
+          return (
+            <OnboardingOptionRow
+              key={getRepoHostIdentity(entry)}
+              disabled={adding}
+              data-state={selected ? 'checked' : undefined}
+              aria-pressed={selected}
+              picture={folder}
+              title={entry.displayName}
+              detail={<span className="block truncate">{entry.path}</span>}
+              trailing={selected ? <Check className="size-4 shrink-0" /> : next}
+              onClick={() => onPick(entry)}
+            />
+          )
+        })}
         {others.map((entry) => (
           <OnboardingOptionRow
             key={entry.path}
@@ -126,7 +132,13 @@ export function OnboardingProjectStep({
 }
 
 /** The same three ways in, kept quiet under the projects already found. */
-function OnboardingAddButtons({ adding, onOpenFolder, onAddOther, onStartFresh }: AddActions) {
+function OnboardingAddButtons({
+  adding,
+  startedFresh = false,
+  onOpenFolder,
+  onAddOther,
+  onStartFresh
+}: AddActions) {
   const t = useTranslate()
   return (
     <div className="flex flex-wrap gap-2">
@@ -138,14 +150,27 @@ function OnboardingAddButtons({ adding, onOpenFolder, onAddOther, onStartFresh }
         <GitBranch />
         {t('components.onboarding.project.clone', 'Clone or connect')}
       </Button>
-      <Button size="sm" variant="ghost" disabled={adding} onClick={onStartFresh}>
+      <Button
+        size="sm"
+        variant={startedFresh ? 'secondary' : 'ghost'}
+        aria-pressed={startedFresh}
+        disabled={adding}
+        onClick={onStartFresh}
+      >
+        {startedFresh ? <Check className="size-3.5" /> : null}
         {t('components.onboarding.project.fresh', 'Start from nothing')}
       </Button>
     </div>
   )
 }
 
-function OnboardingAddRows({ adding, onOpenFolder, onAddOther, onStartFresh }: AddActions) {
+function OnboardingAddRows({
+  adding,
+  startedFresh = false,
+  onOpenFolder,
+  onAddOther,
+  onStartFresh
+}: AddActions) {
   const t = useTranslate()
   const next = <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
   return (
@@ -182,6 +207,8 @@ function OnboardingAddRows({ adding, onOpenFolder, onAddOther, onStartFresh }: A
       />
       <OnboardingOptionRow
         disabled={adding}
+        data-state={startedFresh ? 'checked' : undefined}
+        aria-pressed={startedFresh}
         picture={
           <OnboardingOptionIcon>
             <Compass />
@@ -192,7 +219,7 @@ function OnboardingAddRows({ adding, onOpenFolder, onAddOther, onStartFresh }: A
           'components.onboarding.project.freshDetail',
           'Try it in an empty folder and add your project later'
         )}
-        trailing={next}
+        trailing={startedFresh ? <Check className="size-4 shrink-0" /> : next}
         onClick={onStartFresh}
       />
     </OnboardingOptionList>

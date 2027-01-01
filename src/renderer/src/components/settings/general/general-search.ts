@@ -15,7 +15,6 @@ import {
   getRemoteServerUpdatesSearchEntry,
   getUpdateDelaySearchEntry
 } from '../updates/updates-search'
-import { getFastWindowSearchEntry } from './fast-window-search'
 import { getDefaultWorktreeHostSearchEntry } from './default-worktree-host-search'
 
 export const getGeneralWorkspaceSearchDescriptors = createLocalizedCatalog(() => [
@@ -234,7 +233,6 @@ export function getGeneralPaneSearchEntries(
     ...(isWebClientLocation() || options.includeDefaultWorktreeHost === false
       ? []
       : [getDefaultWorktreeHostSearchEntry()]),
-    ...(isWebClientLocation() ? [] : [getFastWindowSearchEntry()]),
     ...getGeneralNavigationSearchEntries(),
     ...Object.values(getGeneralConfirmationSearchEntries()),
     ...getGeneralDestinationSearchEntries(),

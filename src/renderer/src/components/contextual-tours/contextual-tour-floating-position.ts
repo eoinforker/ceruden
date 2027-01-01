@@ -52,11 +52,13 @@ export async function getContextualTourFloatingPosition(args: {
   preferredPlacement?: ContextualTourStepPlacement
   /** Align the panel with the target's start edge instead of centering it. */
   alignStart?: boolean
+  /** Align the panel with the target's end edge instead of centering it. */
+  alignEnd?: boolean
   targetElement: Element
 }): Promise<ContextualTourFloatingPosition> {
   const initialPlacement = args.preferredPlacement ?? 'right'
   const aligned = (side: ContextualTourPanelPlacement): Placement =>
-    args.alignStart ? `${side}-start` : side
+    args.alignStart ? `${side}-start` : args.alignEnd ? `${side}-end` : side
   const boundary = getContextualTourCollisionBoundary(args.panelHost)
   const result = await computePosition(args.targetElement, args.floatingElement, {
     // Match hosted absolute/floating fixed CSS; apply offsetParent-relative coordinates without subtracting the host again.
@@ -92,6 +94,7 @@ export function watchContextualTourFloatingPosition(args: {
   panelHost: HTMLElement | null
   preferredPlacement?: ContextualTourStepPlacement
   alignStart?: boolean
+  alignEnd?: boolean
   targetElement: Element
   onPosition: (position: ContextualTourFloatingPosition) => void
 }): () => void {

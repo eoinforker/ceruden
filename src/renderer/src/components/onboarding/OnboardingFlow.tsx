@@ -64,9 +64,10 @@ export default function OnboardingFlow({
   const dialogOpen = useAppStoreKey('activeModal', (modal) => modal !== 'none')
   const languageOffer = useOnboardingLanguageOffer(onboarding.lastCompletedStep)
   const [languagePickerOpen, setLanguagePickerOpen] = useState(false)
-  const [skipConfirmOpen, setSkipConfirmOpen] = useState(false)
+  const [skipTrigger, setSkipTrigger] = useState<'button' | 'keyboard' | null>(null)
+  const skipConfirmOpen = skipTrigger !== null
   if (waitingForSettings && (skipConfirmOpen || languagePickerOpen)) {
-    setSkipConfirmOpen(false)
+    setSkipTrigger(null)
     setLanguagePickerOpen(false)
   }
   const [toolOpen, setToolOpen] = useState(false)
@@ -80,7 +81,7 @@ export default function OnboardingFlow({
     if (event.key === 'Escape') {
       event.preventDefault()
       if (flow.canNavigate() && !flow.starting) {
-        setSkipConfirmOpen(true)
+        setSkipTrigger('keyboard')
       }
     } else if (isScreenSubmitShortcut(event)) {
       event.preventDefault()
@@ -97,6 +98,20 @@ export default function OnboardingFlow({
     return <OnboardingLanguageLoading />
   }
 
+  const primaryAction =
+    step.id === 'project' && !flow.project.hasSelection
+      ? null
+      : {
+          label:
+            step.id === 'task'
+              ? t('components.onboarding.flow.actions.start', 'Start')
+              : step.id === 'tools' && !flow.tools.hasConnectedTool
+                ? t('components.onboarding.flow.actions.skipForNow', 'Skip for now')
+                : t('components.onboarding.flow.actions.continue', 'Continue'),
+          disabled: !flow.canContinue,
+          onClick: () => void flow.next()
+        }
+
   return (
     <div
       className={cn(
@@ -110,13 +125,13 @@ export default function OnboardingFlow({
         aria-modal="true"
         aria-label={t('auto.components.onboarding.OnboardingFlow.277ba45540', 'Ceruden onboarding')}
         data-onboarding-modal
-        className="scrollbar-sleek flex min-w-0 flex-1 flex-col overflow-y-auto"
+        className="relative flex min-w-0 flex-1 flex-col overflow-hidden"
       >
         <div
           className="absolute inset-x-0 top-0 h-8"
           style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
         />
-        <header className="flex shrink-0 items-center justify-between gap-3 px-10 pt-11">
+        <header className="flex shrink-0 items-center justify-between gap-3 px-10 pt-11 pb-2">
           <CerudenMark className="size-6" />
           <OnboardingLanguageSwitcher
             offer={languageOffer}
@@ -124,80 +139,78 @@ export default function OnboardingFlow({
             onOpenChange={setLanguagePickerOpen}
           />
         </header>
-        <div className="m-auto flex w-full max-w-lg shrink-0 flex-col gap-8 px-6 py-8">
-          <div className="space-y-5">
-            <OnboardingStepper
-              stepIndex={flow.stepIndex}
-              disabled={flow.starting}
-              onJump={flow.goTo}
-            />
-            <div className="space-y-1.5">
-              <h1
-                key={step.id}
-                ref={focusOnMount}
-                tabIndex={-1}
-                className="text-3xl font-semibold tracking-tight text-balance outline-none"
-              >
-                {copy.title}
-              </h1>
-              <p className="text-sm text-muted-foreground">{copy.subtitle}</p>
+        <div className="scrollbar-sleek flex min-h-0 flex-1 flex-col overflow-y-auto">
+          <div className="mx-auto my-auto flex w-full max-w-lg shrink-0 flex-col gap-8 px-6 py-8">
+            <div className="space-y-5">
+              <OnboardingStepper
+                steps={flow.steps}
+                stepIndex={flow.stepIndex}
+                disabled={flow.starting}
+                onJump={flow.goTo}
+              />
+              <div className="space-y-1.5">
+                <h1
+                  key={step.id}
+                  ref={focusOnMount}
+                  tabIndex={-1}
+                  className="text-3xl font-semibold tracking-tight text-balance outline-none"
+                >
+                  {copy.title}
+                </h1>
+                <p className="text-sm text-muted-foreground">{copy.subtitle}</p>
+              </div>
             </div>
+            <div
+              key={step.id}
+              className="animate-in duration-300 fade-in slide-in-from-bottom-2 motion-reduce:animate-none"
+            >
+              {step.id === 'project' ? (
+                <OnboardingProjectStep
+                  project={flow.project.project}
+                  startedFresh={flow.project.startedFresh}
+                  projects={flow.project.projects}
+                  adding={flow.project.adding}
+                  found={flow.found}
+                  onPick={flow.project.pick}
+                  onPickFound={(entry) => void flow.project.pickFound(entry)}
+                  onStartFresh={() => flow.project.pick(null)}
+                  onOpenFolder={() => void flow.project.openFolder()}
+                  onAddOther={flow.project.addOther}
+                />
+              ) : step.id === 'tools' ? (
+                <OnboardingToolsStep
+                  tools={flow.tools.tools}
+                  servers={flow.tools.servers}
+                  onDialogChange={setToolOpen}
+                />
+              ) : step.id === 'helper' ? (
+                <OnboardingHelperStep
+                  helper={flow.helper}
+                  botsEnabled={flow.botsEnabled}
+                  choice={flow.choice}
+                  asksFirst={flow.asksFirst}
+                  onHelperChange={flow.setHelper}
+                  onOpenAccountsSettings={() => void flow.openAccountsSettings()}
+                />
+              ) : (
+                <OnboardingTaskStep
+                  suggestions={flow.suggestions}
+                  task={flow.task}
+                  onTaskChange={flow.setTask}
+                />
+              )}
+            </div>
+            <OnboardingFooter
+              busy={flow.starting || flow.project.adding}
+              primary={primaryAction}
+              onBack={flow.stepIndex > 0 ? () => flow.goTo(flow.stepIndex - 1) : null}
+              onSetUpLater={() => {
+                if (flow.canNavigate() && !flow.starting) {
+                  setSkipTrigger('button')
+                }
+              }}
+            />
           </div>
-          <div
-            key={step.id}
-            className="animate-in duration-300 fade-in slide-in-from-bottom-2 motion-reduce:animate-none"
-          >
-            {step.id === 'project' ? (
-              <OnboardingProjectStep
-                project={flow.project.project}
-                projects={flow.project.projects}
-                adding={flow.project.adding}
-                found={flow.found}
-                onPick={flow.project.pick}
-                onPickFound={(entry) => void flow.project.pickFound(entry)}
-                onStartFresh={() => flow.project.pick(null)}
-                onOpenFolder={() => void flow.project.openFolder()}
-                onAddOther={flow.project.addOther}
-              />
-            ) : step.id === 'tools' ? (
-              <OnboardingToolsStep
-                tools={flow.tools.tools}
-                servers={flow.tools.servers}
-                onDialogChange={setToolOpen}
-              />
-            ) : step.id === 'helper' ? (
-              <OnboardingHelperStep
-                helper={flow.helper}
-                botsEnabled={flow.botsEnabled}
-                choice={flow.choice}
-                asksFirst={flow.asksFirst}
-                onHelperChange={flow.setHelper}
-              />
-            ) : (
-              <OnboardingTaskStep
-                suggestions={flow.suggestions}
-                task={flow.task}
-                onTaskChange={flow.setTask}
-              />
-            )}
-          </div>
-          <OnboardingFooter
-            busy={flow.starting || flow.project.adding}
-            primary={
-              step.id === 'project'
-                ? null
-                : {
-                    label:
-                      step.id === 'task'
-                        ? t('components.onboarding.flow.actions.start', 'Start')
-                        : t('components.onboarding.flow.actions.continue', 'Continue'),
-                    disabled: !flow.canContinue,
-                    onClick: () => void flow.next()
-                  }
-            }
-            onBack={flow.stepIndex > 0 ? () => flow.goTo(flow.stepIndex - 1) : null}
-            onSetUpLater={() => void flow.setUpLater()}
-          />
         </div>
       </section>
       <OnboardingPreview
@@ -211,10 +224,15 @@ export default function OnboardingFlow({
       />
       <OnboardingSkipConfirmationDialog
         open={skipConfirmOpen}
-        onOpenChange={setSkipConfirmOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSkipTrigger(null)
+          }
+        }}
         onSkip={() => {
-          setSkipConfirmOpen(false)
-          void flow.dismiss('keyboard')
+          const trigger = skipTrigger ?? 'button'
+          setSkipTrigger(null)
+          void flow.dismiss(trigger)
         }}
       />
     </div>

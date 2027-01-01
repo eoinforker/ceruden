@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Copy, RefreshCw } from 'lucide-react'
+import { Copy, LogIn, RefreshCw } from 'lucide-react'
 import { DropdownMenuItem, DropdownMenuSeparator } from '../../../ui/dropdown-menu'
 import { AddAccountDropdown } from '../add-account-dropdown'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
@@ -26,6 +26,7 @@ import { joinAccountDetails } from '../scope/accounts-pane-runtime'
 import { AccountCard } from '../account-card'
 import type { AccountsPanePaused } from '../accounts-pane-types'
 import { SavedAccountList } from '../provider-account-list'
+import { OpenCodeQuickConnectSection } from './OpenCodeQuickConnectSection'
 
 type Snapshot = { opencode?: ManagedDataAccountsState; devin?: ManagedDataAccountsState }
 
@@ -44,10 +45,11 @@ export function ManagedDataAccountsSection({
   pausedAccounts?: AccountsPanePaused
 }): React.JSX.Element {
   const t = useTranslate()
-  const name =
-    provider === 'opencode'
-      ? t('auto.lib.agent.catalog.e7a4ca5103', 'OpenCode')
-      : t('auto.lib.agent.catalog.fc80296033', 'Devin')
+  const isOpenCode = provider === 'opencode'
+  const isLocal = target.kind === 'local'
+  const name = isOpenCode
+    ? t('auto.lib.agent.catalog.e7a4ca5103', 'OpenCode')
+    : t('auto.lib.agent.catalog.fc80296033', 'Devin')
   const { query, match } = useAccountFilter(name)
   const [state, setState] = useState<ManagedDataAccountsState | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -58,6 +60,7 @@ export function ManagedDataAccountsSection({
   const selecting = pending && typeof pending === 'object' ? pending.select : undefined
   const [removeId, setRemoveId] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const [authTerminalOpen, setAuthTerminalOpen] = useState(false)
   const environmentId = target.kind === 'environment' ? target.environmentId : null
 
   useEffect(() => {
@@ -133,6 +136,7 @@ export function ManagedDataAccountsSection({
   return (
     <AccountProvider
       id={`accounts-${provider}`}
+      primary={isOpenCode}
       title={
         <span className="flex items-center gap-2">
           <AgentIcon agent={provider} size={16} />
@@ -141,8 +145,25 @@ export function ManagedDataAccountsSection({
       }
       name={name}
       count={state ? accounts.length : undefined}
+      description={
+        isOpenCode && showSetup
+          ? t(
+              'accounts.opencode.description',
+              'Start with the OpenCode Free Starter (no account needed) or connect an AI provider.'
+            )
+          : undefined
+      }
       headerAction={
         <AddAccountDropdown provider={name} onOpenChange={() => setCopied(false)}>
+          {isOpenCode && isLocal ? (
+            <>
+              <DropdownMenuItem onSelect={() => setAuthTerminalOpen(true)}>
+                <LogIn />
+                {t('accounts.opencode.connectProvider', 'Connect provider (opencode auth login)')}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+            </>
+          ) : null}
           <div className="w-72 max-w-full space-y-2 px-2 py-2 text-xs text-muted-foreground">
             <code className="text-foreground [overflow-wrap:anywhere]">{command}</code>
             <p>
@@ -201,6 +222,16 @@ export function ManagedDataAccountsSection({
         query ? accounts.filter((account) => match(accountSearchText(account))).length : undefined
       }
     >
+      {isOpenCode && showSetup ? (
+        <OpenCodeQuickConnectSection
+          target={target}
+          agentLabel={name}
+          authTerminalOpen={authTerminalOpen}
+          onAuthTerminalOpenChange={setAuthTerminalOpen}
+          onRefreshAccounts={refresh}
+        />
+      ) : null}
+
       {!state && !error && (
         <p className="py-2 text-settings-detail text-muted-foreground">
           {t(

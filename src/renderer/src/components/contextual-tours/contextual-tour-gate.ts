@@ -2,6 +2,7 @@ import type {
   ContextualTour,
   ContextualTourStep
 } from '../../../../shared/feature-education/contextual-tours/contextual-tours'
+import { queryContextualTourTargetCandidates } from './contextual-tour-target-selector'
 
 export type ContextualTourTarget = {
   element: Element
@@ -242,17 +243,7 @@ function getContextualTourTargetCandidates(
   selector: string,
   queryRoot: ParentNode | null
 ): Element[] | null {
-  if (!queryRoot) {
-    return []
-  }
-  try {
-    if (typeof queryRoot.querySelectorAll === 'function') {
-      return Array.from(queryRoot.querySelectorAll(selector))
-    }
-    return queryRoot.querySelector(selector) ? [queryRoot.querySelector(selector)!] : []
-  } catch {
-    return null
-  }
+  return queryContextualTourTargetCandidates(selector, queryRoot)
 }
 
 function isContextualTourTargetVisible(element: Element): boolean {

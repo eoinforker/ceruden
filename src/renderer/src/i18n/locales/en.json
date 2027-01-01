@@ -445,6 +445,10 @@
       "newIn": "New thread in {{value0}}",
       "reconnectFirst": "Reconnect this host to start a thread",
       "reconnectFirstFor": "Reconnect this host to start a thread in {{value0}}"
+    },
+    "emptyState": {
+      "prompt": "Start a chat or add a project to get going.",
+      "newChat": "New chat"
     }
   },
   "app": {
@@ -1960,7 +1964,12 @@
         "searchIdle": "idle",
         "searchMemory": "memory",
         "searchHibernate": "hibernate"
-      }
+      },
+      "installCommandCopied": "Copied {{agent}} install command. Run it on this host, then click Refresh.",
+      "hideInstaller": "Hide installer",
+      "loadingInstaller": "Starting installer terminal...",
+      "installTerminalLabel": "Install {{agent}} terminal",
+      "installTerminalInstructions": "Press Enter to install {{agent}}. Ceruden will detect it automatically when installation finishes."
     },
     "followSymlinkedDirectoriesKeywords": {
       "symlink": "symlink",
@@ -3734,7 +3743,7 @@
     "checkForUpdates": "Check for Updates...",
     "settings": "Settings",
     "exploreCeruden": "Explore Ceruden",
-    "gettingStarted": "Getting Started with Ceruden",
+    "gettingStarted": "Getting Started",
     "reportCrash": "Report Crash...",
     "file": "File",
     "exit": "Exit",
@@ -3755,7 +3764,7 @@
     "resetSize": "Reset Size",
     "zoomIn": "Zoom In",
     "zoomOut": "Zoom Out",
-    "openWorktreePalette": "Open Worktree Palette",
+    "openWorktreePalette": "Search workspaces",
     "window": "Window",
     "help": "Help",
     "paste": "Paste",
@@ -3779,7 +3788,17 @@
     "moveWorkspaceToNewWindow": "Move Workspace to New Window",
     "moveTabToNewWindow": "Move Tab to New Window",
     "moveBackToMainWindow": "Move Back to Main Window",
-    "windowTitleFormat": "{{title}} - Ceruden"
+    "windowTitleFormat": "{{title}} - Ceruden",
+    "newWorkspace": "New Workspace",
+    "openFolder": "Open Folder...",
+    "closeTab": "Close Tab",
+    "showArtifactsButton": "Show Artifacts Button",
+    "showSkillsButton": "Show Skills Button",
+    "showPluginsButton": "Show Plugins Button",
+    "setupWizard": "Setup Wizard",
+    "docs": "Docs",
+    "keyboardShortcuts": "Keyboard Shortcuts",
+    "sendFeedback": "Send Feedback"
   },
   "tray": {
     "openCeruden": "Open Ceruden",
@@ -5505,7 +5524,7 @@
         "5beaef5f9e": "GitHub CLI is not installed",
         "b673e7cf1b": "Git is required for Git projects, source control, and workspace management.",
         "e5b7296d9d": "Git is not installed",
-        "cd21242762": "Add a project to get started.",
+        "cd21242762": "Start a new chat, or add a project folder to begin.",
         "9c00bd4adf": "Select a workspace from the sidebar to begin.",
         "0d0ace8861": "Star on GitHub",
         "ec43b38ba7": "Starred on GitHub",
@@ -9532,7 +9551,7 @@
         },
         "SidebarNav": {
           "80611a8b10": "Search",
-          "0c3395fd32": "Search worktrees and browser tabs",
+          "0c3395fd32": "Search workspaces and tabs",
           "1b5c41caee": "Ceruden Mobile",
           "f323383e9a": "Automations",
           "fee535205b": "Tasks",
@@ -9555,17 +9574,16 @@
         },
         "SidebarSettingsHelpMenu": {
           "ad3d3ed7f1": "Restart Ceruden",
-          "29c56f30ee": "Check for updates",
+          "29c56f30ee": "Check for Updates",
           "5687ab246a": "GitHub",
           "5f83d86d92": "Changelog",
           "cdc87f897e": "Docs",
-          "e565171a7c": "Keyboard shortcuts",
-          "4cf5b868d7": "Send feedback",
+          "e565171a7c": "Keyboard Shortcuts",
+          "4cf5b868d7": "Send Feedback",
           "a428c25998": "Settings",
           "4e8f5710d3": "Couldn't restart Ceruden.",
           "5161eef55d": "Restarting Ceruden…",
-          "f8a2c91d4e": "Milestones",
-          "b7e4d2a19c": "Onboarding"
+          "b7e4d2a19c": "Setup Wizard"
         },
         "SidebarToolbar": {
           "87d0064026": "Workspace board moved to the bottom bar",
@@ -10505,8 +10523,8 @@
           "showError": "Could not show discovered worktrees. Try again."
         },
         "repoHeaderProjectActions": {
-          "hideNonCerudenWorktrees": "Hide non-Ceruden worktrees",
-          "showHiddenWorktrees": "Show hidden worktrees"
+          "hideNonCerudenWorktrees": "Hide external branches",
+          "showHiddenWorktrees": "Show hidden branches"
         },
         "useWorktreeCardLinkedDetails": {
           "issueUnavailable": "Issue details unavailable",
@@ -10704,14 +10722,10 @@
           "37b4b4a3f7": "auth=…; __Host-console_session=…",
           "67e3c33670": "OpenCode Go session cookie",
           "0335bd31d5": "Paste the full opencode.ai Cookie header, including __Host-console_session, for rate limit fetching.",
-          "ea631977b5": "Configure OpenCode Go provider settings.",
-          "4ac10b4d08": "OpenCode Go",
           "c2aee76420": "Ceruden reads local OAuth credentials issued to Gemini CLI to sign in to Google for {{value0}}. CLI updates may break sign-in. Use at your own risk.",
           "96f3649526": "Use Gemini CLI credentials (experimental)",
           "d676c41fc6": "Ceruden reads local OAuth credentials issued to Gemini CLI to sign in to Google. CLI updates may break sign-in. Use at your own risk.",
           "0c7f915b01": "Use Gemini CLI credentials",
-          "973741a871": "Keep existing Gemini CLI sessions available. Gemini credentials do not sign you into Antigravity.",
-          "0c64dc2a64": "Gemini CLI (legacy)",
           "3d245ef7d9": "Codex reported this sign-in is out of date",
           "589eba1eee": "Needs re-auth",
           "b4c9450319": "New Codex sessions use the login already on {{value0}} until you add an account here.",
@@ -15052,7 +15066,6 @@
         },
         "GrokAccountsSection": {
           "a1b2c3d4e5": "Grok (xAI)",
-          "f6e5d4c3b2": "Shows weekly credit usage from your Grok CLI sign-in (session file ~/.grok/auth.json).",
           "0d8e77bc40": "Grok CLI docs",
           "ad47a33f72": "Loading…",
           "b2c3d4e5f6": "Signed in",
@@ -18785,7 +18798,7 @@
           "4123609efd": "Starting terminal..."
         },
         "OnboardingSkipConfirmationDialog": {
-          "9f47f345a4": "You can open setup anytime from the Help menu.",
+          "9f47f345a4": "You can reopen the Setup Wizard anytime from the Help menu.",
           "e4726b2d50": "Skip onboarding?"
         },
         "use": {
@@ -22978,7 +22991,8 @@
       "flow": {
         "actions": {
           "continue": "Continue",
-          "start": "Start"
+          "start": "Start",
+          "skipForNow": "Skip for now"
         }
       },
       "skipConfirmation": {
@@ -23033,24 +23047,41 @@
       },
       "helper": {
         "label": "Your first helper",
-        "chat": "Just an agent, in a chat",
         "terminal": "Just an agent, in a terminal",
         "checking": "Looking for the agents you have…",
-        "noAgent": "No agent for this one yet. Install Claude Code, or another agent you use, then check again.",
-        "installGuide": "How to install",
+        "noAgent": "Use our 1-click free agent, or install one you already use below.",
         "checkAgain": "Check again",
         "runsOn": "Runs on",
         "asksFirst": "It asks before it runs commands or changes files.",
         "title": "Who should help first?",
-        "subtitle": "A bot has one job and remembers your project. You can add more later.",
+        "subtitle": "Start chatting right away, or pick a specialist bot later.",
         "subtitleAgent": "It does the work and shows you what it changed.",
-        "freeStarterSettingUp": "Setting up OpenCode free starter (no account needed)…",
-        "freeStarterProgressHint": "Downloading OpenCode once (~15–30s). No account or API key required.",
-        "freeStarterLead": "Start free right now with OpenCode Zen — no account or API key needed.",
+        "freeStarterSettingUp": "Setting up your free AI agent (no account needed)…",
+        "freeStarterProgressHint": "Downloading once (about 15 to 30 seconds). No account or API key required.",
+        "freeStarterLead": "Start free right now, no account or API key needed.",
         "freeStarterRetry": "Try again",
         "startFreeNoAccount": "Start free (no account)",
-        "connectCodex": "Connect Codex",
-        "connectGemini": "Connect Gemini"
+        "startChatting": "Start chatting",
+        "startChattingDetail": "Ask questions, build things, or work on files in plain English.",
+        "moreOptions": "Or start with a specialist bot or terminal",
+        "moreTerminal": "Or start in a terminal",
+        "addAnother": "Add another agent",
+        "addAnotherDetail": "Install another agent on this computer, then click Check again.",
+        "installAgent": "Install {{agent}}",
+        "installingAgent": "Installing {{agent}}…",
+        "installingPercent": "Installing {{agent}} ({{percent}}%)",
+        "cancelInstall": "Cancel {{agent}} install",
+        "runningInstaller": "Installing {{agent}} in terminal",
+        "closeInstaller": "Close",
+        "openAccounts": "Accounts in Settings",
+        "agentName": {
+          "claude": "Claude Code",
+          "codex": "Codex",
+          "antigravity": "Antigravity",
+          "gemini": "Gemini",
+          "grok": "Grok",
+          "opencode": "OpenCode"
+        }
       },
       "project": {
         "openFolder": "Open a folder",
@@ -23122,6 +23153,9 @@
         "title": "What do you already use?",
         "subtitle": "Sign in once and every agent on this computer can work with it.",
         "addTitle": "Connect a tool"
+      },
+      "start": {
+        "noWorkspace": "Could not open a starter workspace. Add a folder or try starting a new chat."
       }
     },
     "jiraIssueAssigneeField": {
@@ -27096,6 +27130,13 @@
       "linesAdded_other": "{{count}} lines added",
       "linesDeleted_one": "{{count}} line deleted",
       "linesDeleted_other": "{{count}} lines deleted"
+    },
+    "landing": {
+      "startNewChat": "Start a new chat",
+      "addProjectFolder": "Add a project folder"
+    },
+    "contextMenu": {
+      "copyId": "Copy ID"
     }
   },
   "dashboardPopout": {
@@ -28416,7 +28457,6 @@
       "agyCli": "agy CLI",
       "agyUpdateAvailable": "v{{installed}} · v{{latest}} available",
       "agyNotInstalled": "Not installed on this host.",
-      "agyInstallLink": "Install it with Google's installer",
       "switchSessions": {
         "bodyFresh": "1 Antigravity session is still running on {{previous}}. Ceruden doesn't know its conversation, so restarting starts a new one on {{next}}. A busy session stops its current work and restarts now.",
         "body_one": "{{count}} Antigravity session is still running on {{previous}}. Restarting continues the conversation on {{next}}. Busy sessions stop their current work and restart now.",
@@ -28455,7 +28495,7 @@
       "addWsl": "Sign in with agy in your WSL terminal to add an account.",
       "addPlatform": "Use agy in a terminal to sign in on this host.",
       "addAdc": "This host uses gcloud. Unset AGY_ADC_AUTH to add a Google account.",
-      "addInstall": "Install the agy CLI on this host to add an account.",
+      "addInstall": "Install the agy CLI below to sign in with Google.",
       "addExpired": "Sign in again to the expired account first.",
       "addCheck": "Checking Antigravity sign-in availability…",
       "replaceKeyMenu": "Replace key…",
@@ -28474,7 +28514,14 @@
       "googleVerificationHelp": "Google verification help",
       "copyVerificationLink": "Copy link",
       "verificationLinkMeta": "{{host}} · Verification links expire after a few minutes.",
-      "dismissVerification": "Dismiss"
+      "dismissVerification": "Dismiss",
+      "agyInstallCommandCopied": "Copied agy install command. Run it on this host, then click Check again.",
+      "closeInstallTerminal": "Hide installer",
+      "installAgyCli": "Install agy CLI",
+      "loadingInstaller": "Starting installer terminal...",
+      "installAgyTerminalLabel": "Install agy CLI terminal",
+      "installAgyInstructions": "Press Enter to install the agy CLI. Ceruden will detect it automatically when installation finishes.",
+      "installFirstHint": "Install the agy CLI to sign in with Google."
     },
     "claude": {
       "added": "Account added. Select it to use it for the next Claude you start.",
@@ -28561,13 +28608,15 @@
       "personalOrganization": "Personal",
       "signedInAsOther": "Signed in as {{value0}} instead. Sign in again to use this account",
       "signedInAsOtherInfo": "Needs attention · Signed in as {{value0}} instead",
-      "signedInAsOtherShort": "Signed in as {{value0}} instead"
+      "signedInAsOtherShort": "Signed in as {{value0}} instead",
+      "installTitle": "Install Claude"
     },
     "codex": {
       "signInAgain": "Sign in again",
       "usageSignInLabel": "Signed out",
       "usageSignInMessage": "Sign in to see usage.",
-      "usageSignInSettingsMessage": "Open Settings → Accounts to sign in."
+      "usageSignInSettingsMessage": "Open Settings → Accounts to sign in.",
+      "installTitle": "Install Codex"
     },
     "managedData": {
       "description": "Run this command on the Ceruden host. Your choice applies to new explicit launches there. Direct SSH relay and Windows-hosted WSL launches use their own credentials.",
@@ -28653,7 +28702,66 @@
       "oldAgy": "Update agy to read this account's usage",
       "notReadInactive": "Updates when this account is active"
     },
-    "remoteScopeAccountsAddHere": "Accounts are saved on {{value0}}. Finish signing in with this device’s browser."
+    "remoteScopeAccountsAddHere": "Accounts are saved on {{value0}}. Finish signing in with this device’s browser.",
+    "grok": {
+      "currentApiKey": "xAI API key",
+      "description": "Install Grok, sign in with grok login, or connect with an xAI API key.",
+      "installGrok": "Install Grok",
+      "closeLogin": "Close terminal",
+      "signInCommand": "Sign in (grok login)",
+      "loadingTerminal": "Starting terminal...",
+      "signInTitle": "Grok sign-in",
+      "signInTerminalLabel": "Grok sign-in terminal",
+      "signInInstructions": "Press Enter to run grok login and complete sign-in in your browser.",
+      "apiKeyLabel": "xAI API key (XAI_API_KEY)",
+      "apiKeyHelp": "Passed as XAI_API_KEY to Grok chats and terminals.",
+      "apiKeySavedToast": "xAI API key saved.",
+      "apiKeySaveFailed": "Could not save the xAI API key. Try again.",
+      "apiKeyRemoveFailed": "Could not remove the xAI API key. Try again."
+    },
+    "opencode": {
+      "description": "Start with the OpenCode Free Starter (no account needed) or connect an AI provider.",
+      "connectProvider": "Connect provider (opencode auth login)",
+      "freeStarterFailed": "Could not set up OpenCode Free Starter right now. Try again.",
+      "freeStarterReady": "OpenCode Free Starter is ready. You can start chatting without an account.",
+      "installTitle": "Install OpenCode",
+      "enablingFreeStarter": "Setting up Free Starter...",
+      "enableFreeStarter": "Enable Free Starter (no account)",
+      "closeAuthTerminal": "Close terminal",
+      "loadingTerminal": "Starting terminal...",
+      "authTerminalTitle": "Connect OpenCode provider",
+      "authTerminalLabel": "Connect OpenCode provider terminal",
+      "authTerminalInstructions": "Press Enter to run opencode auth login and pick a provider to sign in."
+    },
+    "gemini": {
+      "currentApiKey": "Gemini API key",
+      "currentOAuth": "Google OAuth",
+      "title": "Gemini CLI",
+      "description": "Install Gemini CLI and sign in with Google, or connect with a Gemini API key.",
+      "cliNotInstalled": "Gemini CLI not installed",
+      "cliSignInTitle": "Gemini CLI sign-in",
+      "cliNotInstalledHint": "Install Gemini CLI to sign in with Google or run Gemini sessions.",
+      "cliSignInHint": "Sign in to Gemini CLI with Google using /auth in the terminal below.",
+      "hideInstaller": "Hide installer",
+      "installCli": "Install Gemini CLI",
+      "closeSignIn": "Close terminal",
+      "signInCommand": "Sign in (gemini)",
+      "loadingTerminal": "Starting terminal...",
+      "signInTitle": "Gemini CLI sign-in",
+      "installTerminalLabel": "Install Gemini CLI terminal",
+      "signInTerminalLabel": "Gemini CLI sign-in terminal",
+      "installInstructions": "Press Enter to install @google/gemini-cli. Ceruden will detect it automatically when installation finishes.",
+      "signInInstructions": "Press Enter to start Gemini CLI, then run /auth to sign in with Google.",
+      "apiKeyLabel": "Gemini API key (GEMINI_API_KEY)",
+      "apiKeyHelp": "Passed as GEMINI_API_KEY to Gemini CLI chats and terminals.",
+      "apiKeySavedToast": "Gemini API key saved.",
+      "apiKeySaveFailed": "Could not save the Gemini API key. Try again.",
+      "apiKeyRemoveFailed": "Could not remove the Gemini API key. Try again."
+    },
+    "opencodeGo": {
+      "usageTitle": "OpenCode Go (usage tracking)",
+      "usageDescription": "Optional usage tracking for OpenCode Go subscriptions. To install or connect OpenCode, use the OpenCode section above."
+    }
   },
   "fileSearch": {
     "failed": "Search failed. Try again.",
@@ -29711,7 +29819,7 @@
     "homeFolder": "Home folder",
     "moreActions": "More actions",
     "stale": "Stale",
-    "restartLocalMenu": "Restart local daemon…",
+    "restartLocalMenu": "Restart background engine…",
     "noWorkspacesRunning": "No workspaces or agents running",
     "endTerminalsWithNoTab_one": "End {{count}} terminal with no tab",
     "endTerminalsWithNoTab_other": "End {{count}} terminals with no tab",
@@ -30450,7 +30558,9 @@
     "openAsTerminal": "Open as terminal",
     "openIn": "Open in",
     "surfaceChat": "Chat",
-    "surfaceTerminal": "Terminal"
+    "surfaceTerminal": "Terminal",
+    "installCommandCopied": "Copied install command. Run it on this host, then click Check again.",
+    "installInTerminal": "Install in terminal"
   },
   "automations": {
     "externalManagers": {
@@ -37296,7 +37406,8 @@
     "searchProjects": "Search projects",
     "noMatch": "No projects match.",
     "addProject": "Add a project",
-    "firstAsk": "What’s first?"
+    "firstAsk": "What’s first?",
+    "openAccounts": "Open Accounts"
   },
   "crashOps": {
     "diagnosticsCopied": "Copied diagnostics",

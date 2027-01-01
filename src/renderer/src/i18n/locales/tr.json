@@ -384,6 +384,10 @@
       "botRemoved": "Bot silindi",
       "botUnavailable": "Bot yüklenemedi",
       "workspaceRemoved": "Kaynak çalışma alanı kaldırıldı"
+    },
+    "emptyState": {
+      "prompt": "Başlamak için bir sohbet başlatın veya bir proje ekleyin.",
+      "newChat": "Yeni sohbet"
     }
   },
   "app": {
@@ -1747,7 +1751,12 @@
       "reasoningEffort": "Akıl yürütme düzeyi",
       "search": {
         "duration": "süre"
-      }
+      },
+      "hideInstaller": "Yükleyiciyi gizle",
+      "installCommandCopied": "{{agent}} kurulum komutu kopyalandı. Bu ana bilgisayarda çalıştırıp Yenile seçeneğine tıklayın.",
+      "installTerminalInstructions": "{{agent}} kurulumu için Enter tuşuna basın. Kurulum bittiğinde Ceruden bunu otomatik olarak algılar.",
+      "installTerminalLabel": "{{agent}} kurulum terminali",
+      "loadingInstaller": "Yükleyici terminali başlatılıyor..."
     },
     "followSymlinkedDirectoriesKeywords": {
       "symlink": "sembolik bağlantı",
@@ -3398,7 +3407,7 @@
     "checkForUpdates": "Güncellemeleri Kontrol Et...",
     "settings": "Ayarlar",
     "exploreCeruden": "Ceruden'yı Keşfet",
-    "gettingStarted": "Ceruden ile Başlarken",
+    "gettingStarted": "Başlarken",
     "reportCrash": "Çökme Bildir...",
     "file": "Dosya",
     "exit": "Çıkış",
@@ -3419,7 +3428,7 @@
     "resetSize": "Boyutu Sıfırla",
     "zoomIn": "Yakınlaştır",
     "zoomOut": "Uzaklaştır",
-    "openWorktreePalette": "Worktree Paletini Aç",
+    "openWorktreePalette": "Çalışma alanlarını ara",
     "window": "Pencere",
     "help": "Yardım",
     "paste": "Yapıştır",
@@ -3443,7 +3452,17 @@
     "moveWorkspaceToNewWindow": "Çalışma Alanını Yeni Pencereye Taşı",
     "moveTabToNewWindow": "Sekmeyi Yeni Pencereye Taşı",
     "moveBackToMainWindow": "Ana Pencereye Geri Taşı",
-    "windowTitleFormat": "{{title}} - Ceruden"
+    "windowTitleFormat": "{{title}} - Ceruden",
+    "closeTab": "Sekmeyi Kapat",
+    "docs": "Belgeler",
+    "keyboardShortcuts": "Klavye Kısayolları",
+    "newWorkspace": "Yeni Çalışma Alanı",
+    "openFolder": "Klasör Aç...",
+    "sendFeedback": "Geri Bildirim Gönder",
+    "setupWizard": "Kurulum Sihirbazı",
+    "showArtifactsButton": "Yapıtlar Düğmesini Göster",
+    "showPluginsButton": "Eklentiler Düğmesini Göster",
+    "showSkillsButton": "Yetenekler Düğmesini Göster"
   },
   "tray": {
     "openCeruden": "Ceruden'yı Aç",
@@ -5168,7 +5187,7 @@
         "5beaef5f9e": "GitHub CLI kurulu değil",
         "b673e7cf1b": "Git, Git projeleri, kaynak kontrolü ve çalışma alanı yönetimi için gereklidir.",
         "e5b7296d9d": "Git kurulu değil",
-        "cd21242762": "Başlamak için bir proje ekleyin.",
+        "cd21242762": "Başlamak için yeni bir sohbet başlatın veya bir proje klasörü ekleyin.",
         "9c00bd4adf": "Başlamak için kenar çubuğundan bir çalışma alanı seçin.",
         "0d0ace8861": "GitHub'da yıldızla",
         "ec43b38ba7": "GitHub'da yıldızlandı",
@@ -9179,7 +9198,7 @@
         },
         "SidebarNav": {
           "80611a8b10": "Ara",
-          "0c3395fd32": "Worktree'lerde ve tarayıcı sekmelerinde ara",
+          "0c3395fd32": "Çalışma alanlarında ve sekmelerde ara",
           "1b5c41caee": "Ceruden Mobile",
           "f323383e9a": "Otomasyonlar",
           "fee535205b": "Görevler",
@@ -9211,8 +9230,7 @@
           "a428c25998": "Ayarlar",
           "4e8f5710d3": "Ceruden yeniden başlatılamadı.",
           "5161eef55d": "Ceruden yeniden başlatılıyor…",
-          "f8a2c91d4e": "Dönüm noktaları",
-          "b7e4d2a19c": "Başlangıç"
+          "b7e4d2a19c": "Kurulum Sihirbazı"
         },
         "SidebarToolbar": {
           "87d0064026": "Çalışma alanı panosu alt çubuğa taşındı",
@@ -10152,8 +10170,8 @@
           "showError": "Bulunan worktree'ler gösterilemedi. Tekrar deneyin."
         },
         "repoHeaderProjectActions": {
-          "hideNonCerudenWorktrees": "Ceruden dışında oluşturulan worktree'leri gizle",
-          "showHiddenWorktrees": "Gizli worktree'leri göster"
+          "hideNonCerudenWorktrees": "Harici dalları gizle",
+          "showHiddenWorktrees": "Gizli dalları göster"
         },
         "useWorktreeCardLinkedDetails": {
           "issueUnavailable": "Sorun ayrıntıları kullanılamıyor",
@@ -10359,14 +10377,10 @@
           "37b4b4a3f7": "auth=…; __Host-console_session=…",
           "67e3c33670": "OpenCode Go oturum çerezi",
           "0335bd31d5": "Oran sınırı verilerini almak için __Host-console_session dahil tam opencode.ai Cookie başlığını yapıştırın.",
-          "ea631977b5": "OpenCode Go sağlayıcı ayarlarını yapılandırın.",
-          "4ac10b4d08": "OpenCode Go",
           "c2aee76420": "Ceruden, {{value0}} için Google'da oturum açmak üzere Gemini CLI'a verilmiş yerel OAuth kimlik bilgilerini okur. CLI güncellemeleri oturum açmayı bozabilir. Kendi sorumluluğunuzda kullanın.",
           "96f3649526": "Gemini CLI kimlik bilgilerini kullan (deneysel)",
           "d676c41fc6": "Ceruden, Google'da oturum açmak üzere Gemini CLI'a verilmiş yerel OAuth kimlik bilgilerini okur. CLI güncellemeleri oturum açmayı bozabilir. Kendi sorumluluğunuzda kullanın.",
           "0c7f915b01": "Gemini CLI kimlik bilgilerini kullan",
-          "973741a871": "Mevcut Gemini CLI oturumlarını kullanılabilir tutun. Gemini kimlik bilgileri Antigravity'de oturum açmanızı sağlamaz.",
-          "0c64dc2a64": "Gemini CLI (eski)",
           "3d245ef7d9": "Codex, bu girişin güncel olmadığını bildirdi",
           "589eba1eee": "Yeniden kimlik doğrulama gerekli",
           "b4c9450319": "Buraya bir hesap ekleyene kadar {{value0}}, varsayılan Codex oturumunu kullanır.",
@@ -14703,7 +14717,6 @@
         },
         "GrokAccountsSection": {
           "a1b2c3d4e5": "Grok (xAI)",
-          "f6e5d4c3b2": "Grok CLI oturumunuzdan (oturum dosyası ~/.grok/auth.json) haftalık kredi kullanımını gösterir.",
           "0d8e77bc40": "Grok CLI belgeleri",
           "ad47a33f72": "Yükleniyor…",
           "b2c3d4e5f6": "Oturum açıldı",
@@ -18429,7 +18442,7 @@
           "4123609efd": "Terminal başlatılıyor..."
         },
         "OnboardingSkipConfirmationDialog": {
-          "9f47f345a4": "Kurulumu Yardım menüsünden istediğiniz zaman açabilirsiniz.",
+          "9f47f345a4": "Kurulum Sihirbazını istediğiniz zaman Yardım menüsünden yeniden açabilirsiniz.",
           "e4726b2d50": "Onboarding atlansın mı?"
         },
         "use": {
@@ -22609,7 +22622,8 @@
       "flow": {
         "actions": {
           "continue": "Devam Et",
-          "start": "Başlat"
+          "start": "Başlat",
+          "skipForNow": "Şimdilik atla"
         }
       },
       "skipConfirmation": {
@@ -22664,17 +22678,39 @@
       },
       "helper": {
         "label": "İlk yardımcınız",
-        "chat": "Sadece bir ajan, sohbette",
         "terminal": "Sadece bir ajan, terminalde",
         "checking": "Ajanlarınız aranıyor…",
-        "noAgent": "Bunun için henüz bir ajan yok. Claude Code’u veya kullandığınız başka bir ajanı kurun, sonra yeniden kontrol edin.",
-        "installGuide": "Nasıl kurulur",
+        "noAgent": "Tek tıkla ücretsiz ajanımızı kullanın veya aşağıdan zaten kullandığınız bir ajanı kurun.",
         "checkAgain": "Yeniden kontrol et",
         "runsOn": "Çalıştıran",
         "asksFirst": "Komut çalıştırmadan veya dosya değiştirmeden önce sorar.",
         "title": "Önce kim yardım etsin?",
-        "subtitle": "Bir botun tek bir işi vardır ve projenizi hatırlar. Daha sonra başkalarını ekleyebilirsiniz.",
-        "subtitleAgent": "İşi yapar ve neyi değiştirdiğini gösterir."
+        "subtitle": "Hemen sohbet etmeye başlayın veya daha sonra uzman bir bot seçin.",
+        "subtitleAgent": "İşi yapar ve neyi değiştirdiğini gösterir.",
+        "freeStarterSettingUp": "Ücretsiz yapay zeka ajanınız kuruluyor (hesap gerekmez)…",
+        "freeStarterProgressHint": "Tek seferlik indiriliyor (yaklaşık 15 ila 30 saniye). Hesap veya API anahtarı gerekmez.",
+        "freeStarterLead": "Hesap veya API anahtarı olmadan hemen ücretsiz başlayın.",
+        "startChatting": "Sohbete başla",
+        "startChattingDetail": "Sorular sorun, bir şeyler oluşturun veya dosyalar üzerinde sade bir dille çalışın.",
+        "moreOptions": "Veya uzman bir bot ya da terminal ile başlayın",
+        "moreTerminal": "Veya terminalde başlayın",
+        "addAnother": "Başka bir ajan ekle",
+        "addAnotherDetail": "Bu bilgisayara başka bir ajan kurun, ardından Tekrar kontrol et seçeneğine tıklayın.",
+        "installAgent": "{{agent}} kur",
+        "installingAgent": "{{agent}} kuruluyor…",
+        "installingPercent": "{{agent}} kuruluyor (%{{percent}})",
+        "cancelInstall": "{{agent}} kurulumunu iptal et",
+        "runningInstaller": "{{agent}} terminalde kuruluyor",
+        "closeInstaller": "Kapat",
+        "openAccounts": "Ayarlar’da Hesaplar",
+        "agentName": {
+          "claude": "Claude Code",
+          "codex": "Codex",
+          "antigravity": "Antigravity",
+          "gemini": "Gemini",
+          "grok": "Grok",
+          "opencode": "OpenCode"
+        }
       },
       "project": {
         "openFolder": "Klasör aç",
@@ -22744,6 +22780,9 @@
         "finish": "Girişi tamamla",
         "used": "Projende var",
         "connect": "Bağla"
+      },
+      "start": {
+        "noWorkspace": "Başlangıç çalışma alanı açılamadı. Bir klasör ekleyin veya yeni bir sohbet başlatmayı deneyin."
       }
     },
     "jiraIssueAssigneeField": {
@@ -26619,6 +26658,13 @@
       "web": {
         "pairFromTerminal": "Bu sunucuyla bir telefon eşleştirmek için bir terminal açın ve `ceru pair --mobile` komutunu çalıştırın."
       }
+    },
+    "landing": {
+      "startNewChat": "Yeni sohbet başlat",
+      "addProjectFolder": "Proje klasörü ekle"
+    },
+    "contextMenu": {
+      "copyId": "Kimliği kopyala"
     }
   },
   "dashboardPopout": {
@@ -27876,7 +27922,6 @@
       "agyCli": "agy CLI",
       "agyUpdateAvailable": "v{{installed}} · v{{latest}} mevcut",
       "agyNotInstalled": "Bu ana makinede yüklü değil.",
-      "agyInstallLink": "Google'ın yükleyicisiyle yükleyin",
       "switchSessions": {
         "bodyFresh": "1 Antigravity oturumu hâlâ {{previous}} ile çalışıyor. Ceruden bu oturumun konuşmasını bilmediği için yeniden başlatma, {{next}} ile yeni bir konuşma başlatır. Meşgul bir oturum yaptığı işi keser ve hemen yeniden başlar.",
         "body_one": "{{count}} Antigravity oturumu hâlâ {{previous}} ile çalışıyor. Yeniden başlatma, konuşmayı {{next}} ile sürdürür. Meşgul oturumlar yaptıkları işi keser ve hemen yeniden başlar.",
@@ -27922,9 +27967,16 @@
       "terminalUses": "Terminaldeki agy bu hesabı kullanır",
       "chatsUseActive": "Yeni sohbetler etkin hesabı kullanır",
       "addExpired": "Önce süresi dolan hesaba yeniden oturum açın.",
-      "addInstall": "Hesap eklemek için bu ana bilgisayara agy CLI kurun.",
+      "addInstall": "Google ile oturum açmak için aşağıdan agy CLI kurun.",
       "addPlatform": "Bu ana bilgisayarda oturum açmak için bir terminalde agy kullanın.",
-      "addWsl": "Hesap eklemek için WSL terminalinizde agy ile oturum açın."
+      "addWsl": "Hesap eklemek için WSL terminalinizde agy ile oturum açın.",
+      "agyInstallCommandCopied": "agy kurulum komutu kopyalandı. Bu ana bilgisayarda çalıştırıp Yeniden kontrol et seçeneğine tıklayın.",
+      "closeInstallTerminal": "Yükleyiciyi gizle",
+      "installAgyCli": "agy CLI kur",
+      "installAgyInstructions": "agy CLI kurulumu için Enter tuşuna basın. Kurulum bittiğinde Ceruden bunu otomatik olarak algılar.",
+      "installAgyTerminalLabel": "agy CLI kurulum terminali",
+      "installFirstHint": "Google ile oturum açmak için agy CLI kurun.",
+      "loadingInstaller": "Yükleyici terminali başlatılıyor..."
     },
     "claude": {
       "added": "Hesap eklendi. Başlatacağınız bir sonraki Claude'da kullanmak için bu hesabı seçin.",
@@ -28008,13 +28060,15 @@
         "about": "Claude kullanım kontrolleri hakkında"
       },
       "organizationSuffix": "Kuruluş ···{{suffix}}",
-      "personalOrganization": "Kişisel"
+      "personalOrganization": "Kişisel",
+      "installTitle": "Claude kur"
     },
     "codex": {
       "usageSignInLabel": "Oturum kapalı",
       "usageSignInMessage": "Kullanımı görmek için oturum açın.",
       "usageSignInSettingsMessage": "Oturum açmak için Ayarlar → Hesaplar bölümünü açın.",
-      "signInAgain": "Yeniden oturum aç"
+      "signInAgain": "Yeniden oturum aç",
+      "installTitle": "Codex kur"
     },
     "managedData": {
       "description": "Bu komutu Ceruden ana makinesinde çalıştırın. Seçiminiz orada doğrudan başlattığınız yeni ajanlar için geçerlidir. Doğrudan SSH aktarması ve Windows'ta barındırılan WSL başlatmaları kendi kimlik bilgilerini kullanır.",
@@ -28144,6 +28198,65 @@
       "signInCodex": "Codex ile oturum aç",
       "switch": "Değiştir",
       "usageOnly": "Yalnızca kullanım"
+    },
+    "gemini": {
+      "apiKeyHelp": "Gemini CLI sohbetlerine ve terminallerine GEMINI_API_KEY olarak iletilir.",
+      "apiKeyLabel": "Gemini API anahtarı (GEMINI_API_KEY)",
+      "apiKeyRemoveFailed": "Gemini API anahtarı kaldırılamadı. Tekrar deneyin.",
+      "apiKeySaveFailed": "Gemini API anahtarı kaydedilemedi. Tekrar deneyin.",
+      "apiKeySavedToast": "Gemini API anahtarı kaydedildi.",
+      "cliNotInstalled": "Gemini CLI kurulu değil",
+      "cliNotInstalledHint": "Google ile oturum açmak veya Gemini oturumları çalıştırmak için Gemini CLI kurun.",
+      "cliSignInHint": "Aşağıdaki terminalde /auth komutunu kullanarak Google ile Gemini CLI oturumu açın.",
+      "cliSignInTitle": "Gemini CLI oturum açma",
+      "closeSignIn": "Terminali kapat",
+      "currentApiKey": "Gemini API anahtarı",
+      "currentOAuth": "Google OAuth",
+      "description": "Gemini CLI kurup Google ile oturum açın veya bir Gemini API anahtarıyla bağlanın.",
+      "hideInstaller": "Yükleyiciyi gizle",
+      "installCli": "Gemini CLI kur",
+      "installInstructions": "@google/gemini-cli kurulumu için Enter tuşuna basın. Kurulum bittiğinde Ceruden bunu otomatik olarak algılar.",
+      "installTerminalLabel": "Gemini CLI kurulum terminali",
+      "loadingTerminal": "Terminal başlatılıyor...",
+      "signInCommand": "Oturum aç (gemini)",
+      "signInInstructions": "Gemini CLI başlatmak için Enter tuşuna basın, ardından Google ile oturum açmak için /auth çalıştırın.",
+      "signInTerminalLabel": "Gemini CLI oturum açma terminali",
+      "signInTitle": "Gemini CLI oturum açma",
+      "title": "Gemini CLI"
+    },
+    "grok": {
+      "apiKeyHelp": "Grok sohbetlerine ve terminallerine XAI_API_KEY olarak iletilir.",
+      "apiKeyLabel": "xAI API anahtarı (XAI_API_KEY)",
+      "apiKeyRemoveFailed": "xAI API anahtarı kaldırılamadı. Tekrar deneyin.",
+      "apiKeySaveFailed": "xAI API anahtarı kaydedilemedi. Tekrar deneyin.",
+      "apiKeySavedToast": "xAI API anahtarı kaydedildi.",
+      "closeLogin": "Terminali kapat",
+      "currentApiKey": "xAI API anahtarı",
+      "description": "Grok kurun, grok login ile oturum açın veya bir xAI API anahtarıyla bağlanın.",
+      "installGrok": "Grok kur",
+      "loadingTerminal": "Terminal başlatılıyor...",
+      "signInCommand": "Oturum aç (grok login)",
+      "signInInstructions": "grok login komutunu çalıştırmak için Enter tuşuna basın ve tarayıcınızda oturum açmayı tamamlayın.",
+      "signInTerminalLabel": "Grok oturum açma terminali",
+      "signInTitle": "Grok oturum açma"
+    },
+    "opencode": {
+      "authTerminalInstructions": "opencode auth login komutunu çalıştırmak için Enter tuşuna basın ve oturum açmak için bir sağlayıcı seçin.",
+      "authTerminalLabel": "OpenCode sağlayıcı bağlantı terminali",
+      "authTerminalTitle": "OpenCode sağlayıcısı bağla",
+      "closeAuthTerminal": "Terminali kapat",
+      "connectProvider": "Sağlayıcı bağla (opencode auth login)",
+      "description": "OpenCode Free Starter ile (hesap gerekmeden) başlayın veya bir yapay zeka sağlayıcısı bağlayın.",
+      "enableFreeStarter": "Free Starter etkinleştir (hesap gerekmez)",
+      "enablingFreeStarter": "Free Starter hazırlanıyor...",
+      "freeStarterFailed": "OpenCode Free Starter şu anda kurulamadı. Tekrar deneyin.",
+      "freeStarterReady": "OpenCode Free Starter hazır. Hesap olmadan sohbet etmeye başlayabilirsiniz.",
+      "installTitle": "OpenCode kur",
+      "loadingTerminal": "Terminal başlatılıyor..."
+    },
+    "opencodeGo": {
+      "usageDescription": "OpenCode Go abonelikleri için isteğe bağlı kullanım takibi. OpenCode kurmak veya bağlamak için yukarıdaki OpenCode bölümünü kullanın.",
+      "usageTitle": "OpenCode Go (kullanım takibi)"
     }
   },
   "fileSearch": {
@@ -28939,7 +29052,7 @@
     "homeFolder": "Ana klasör",
     "moreActions": "Diğer işlemler",
     "stale": "Güncel değil",
-    "restartLocalMenu": "Yerel arka plan hizmetini yeniden başlat…",
+    "restartLocalMenu": "Arka plan motorunu yeniden başlat…",
     "noWorkspacesRunning": "Hiçbir çalışma alanı veya ajan çalışmıyor",
     "endTerminalsWithNoTab_one": "Sekmesi olmayan {{count}} terminali sonlandır",
     "endTerminalsWithNoTab_other": "Sekmesi olmayan {{count}} terminali sonlandır",
@@ -34474,7 +34587,9 @@
     "fewerModels": "Daha az model",
     "openIn": "Şurada aç",
     "surfaceChat": "Sohbet",
-    "surfaceTerminal": "Terminal"
+    "surfaceTerminal": "Terminal",
+    "installCommandCopied": "Kurulum komutu kopyalandı. Bu ana bilgisayarda çalıştırıp Yeniden kontrol et seçeneğine tıklayın.",
+    "installInTerminal": "Terminalde kur"
   },
   "remoteHostBrowserControl": {
     "title": "{{host}} bir tarayıcı sekmesini kontrol ediyor",
@@ -35477,5 +35592,8 @@
   "forms": {
     "required": "Bu alan zorunludur.",
     "port": "1 ile 65535 arasında bir bağlantı noktası girin."
+  },
+  "newThread": {
+    "openAccounts": "Hesapları aç"
   }
 }

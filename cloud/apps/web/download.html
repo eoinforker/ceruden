@@ -12,7 +12,7 @@
     <meta property="og:title" content="Download Ceruden" />
     <meta property="og:description" content="Start free, with no account or API key needed to try. 1-line installers and direct downloads for macOS, Windows and Linux." />
     <meta property="og:url" content="https://ceruden.com/download" />
-    <meta property="og:image" content="https://ceruden.com/assets/og-workspace.jpg?v=2" />
+    <meta property="og:image" content="https://ceruden.com/assets/og-workspace.jpg?v=3" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
@@ -29,17 +29,41 @@
   </head>
   <body id="top">
     <a class="skip" href="#main">Skip to content</a>
+
     <header class="nav" data-nav>
       <div class="nav-in">
-        <a class="brand" href="/" aria-label="Ceruden home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M24 22 L16 10 L8 26.8 V30 L32 54 L56 30 V26.8 L48 10 L40 22" stroke-width="8"/><path d="M18.8 29.6 q3.2 3 6.4 0 M38.8 29.6 q3.2 3 6.4 0" stroke-width="4"/><path class="nose" d="M28.8 40.8 H35.2 L32 45 Z" stroke-width="2.8"/></g></svg><span>ceruden</span></a>
-        <nav class="nav-links" aria-label="Primary"><a href="/#run">Agents</a><a href="/#den">Bots</a><a href="/plugins/">Plugins</a><a href="/pricing">Pricing</a><a href="/blog/">Blog</a><a href="/docs/">Docs</a></nav>
+        <a class="brand" href="/" aria-label="Ceruden home">
+          <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M24 22 L16 10 L8 26.8 V30 L32 54 L56 30 V26.8 L48 10 L40 22" stroke-width="8" />
+              <path d="M18.8 29.6 q3.2 3 6.4 0 M38.8 29.6 q3.2 3 6.4 0" stroke-width="4" />
+              <path class="nose" d="M28.8 40.8 H35.2 L32 45 Z" stroke-width="2.8" />
+            </g>
+          </svg>
+          <span>ceruden</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="/plugins/">Plugins</a>
+          <a href="/pricing">Pricing</a>
+          <a href="/blog/">Blog</a>
+          <a href="/docs/">Docs</a>
+        </nav>
         <div class="nav-end">
           <a class="nav-gh" href="https://github.com/eoinforker/ceruden" target="_blank" rel="noopener">GitHub</a>
           <a class="btn btn-cream btn-sm" href="/download">Download</a>
-          <button type="button" class="menu" aria-expanded="false" aria-controls="sheet" aria-label="Open menu" data-menu><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+          <button type="button" class="menu" aria-expanded="false" aria-controls="sheet" aria-label="Open menu" data-menu>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg>
+          </button>
         </div>
       </div>
-      <nav class="sheet" id="sheet" aria-label="Mobile" hidden><a href="/#run">Agents</a><a href="/#den">Bots</a><a href="/plugins/">Plugins</a><a href="/pricing">Pricing</a><a href="/blog/">Blog</a><a href="/docs/">Docs</a><a href="https://github.com/eoinforker/ceruden" target="_blank" rel="noopener">GitHub</a></nav>
+      <nav class="sheet" id="sheet" aria-label="Mobile" hidden>
+        <a href="/plugins/">Plugins</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/blog/">Blog</a>
+        <a href="/docs/">Docs</a>
+        <a href="https://github.com/eoinforker/ceruden" target="_blank" rel="noopener">GitHub</a>
+        <a href="/download">Download free</a>
+      </nav>
     </header>
 
     <main id="main" class="wrap get">
@@ -54,7 +78,7 @@
           </div>
           <div class="tab" role="tabpanel" id="qi-p0" aria-labelledby="qi-0">
             <div class="code"><pre tabindex="0"><code><i class="c5">curl</i> <i class="c3">-fsSL</i> <i class="c3">https://ceruden.com/install.sh</i> <i class="c2">|</i> <i class="c5">bash</i></code></pre><button type="button" class="copy" data-copy aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15"/></svg></button></div>
-            <p class="qi-note">Detects Apple Silicon, Intel Mac or Linux x64 (.AppImage / .deb) over HTTPS and verifies SHA-256 checksums. Pin a tag with <code>CERUDEN_VERSION=v1.4.226</code> or inspect <a href="/install.sh">install.sh</a>.</p>
+            <p class="qi-note">Detects Apple Silicon, Intel Mac or Linux x64 (.AppImage / .deb) over HTTPS and verifies SHA-256 checksums. Pin a tag with <code>CERUDEN_VERSION=v1.4.227</code> or inspect <a href="/install.sh">install.sh</a>.</p>
           </div>
           <div class="tab" role="tabpanel" id="qi-p1" aria-labelledby="qi-1" hidden>
             <div class="code"><pre tabindex="0"><code>irm https://ceruden.com/install.ps1 | iex</code></pre><button type="button" class="copy" data-copy aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15"/></svg></button></div>
@@ -65,14 +89,14 @@
             <p class="qi-note">macOS Apple Silicon &amp; Intel cask. View <a href="https://github.com/eoinforker/ceruden/blob/main/Casks/ceruden.rb" target="_blank" rel="noopener">Casks/ceruden.rb</a> or <a href="https://github.com/eoinforker/ceruden/blob/main/Casks/README.md" target="_blank" rel="noopener">tap instructions</a>.</p>
           </div>
           <div class="tab" role="tabpanel" id="qi-p3" aria-labelledby="qi-3" hidden>
-            <div class="qi-direct"><a class="btn btn-glass btn-sm" href="https://github.com/eoinforker/ceruden/releases/download/v1.4.226/ceruden-macos-arm64.dmg">Mac with Apple silicon</a><a class="btn btn-glass btn-sm" href="https://github.com/eoinforker/ceruden/releases/download/v1.4.226/ceruden-macos-x64.dmg">Mac with Intel</a><a class="btn btn-glass btn-sm" href="https://github.com/eoinforker/ceruden/releases/download/v1.4.226/ceruden-windows-setup.exe">Windows</a><a class="btn btn-glass btn-sm" href="https://github.com/eoinforker/ceruden/releases/download/v1.4.226/ceruden-linux.AppImage">Linux</a><a class="qi-all" href="#direct-downloads">All packages &amp; checksums ↓</a></div>
-            <p class="qi-note">Published release <code>v1.4.226</code>, plus Linux <code>.deb</code>, <code>.rpm</code>, and <code>SHA256SUMS.txt</code> below.</p>
+            <div class="qi-direct"><a class="btn btn-glass btn-sm" href="https://github.com/eoinforker/ceruden/releases/download/v1.4.227/ceruden-macos-arm64.dmg">Mac with Apple silicon</a><a class="btn btn-glass btn-sm" href="https://github.com/eoinforker/ceruden/releases/download/v1.4.227/ceruden-macos-x64.dmg">Mac with Intel</a><a class="btn btn-glass btn-sm" href="https://github.com/eoinforker/ceruden/releases/download/v1.4.227/ceruden-windows-setup.exe">Windows</a><a class="btn btn-glass btn-sm" href="https://github.com/eoinforker/ceruden/releases/download/v1.4.227/ceruden-linux.AppImage">Linux</a><a class="qi-all" href="#direct-downloads">All packages &amp; checksums ↓</a></div>
+            <p class="qi-note">Published release <code>v1.4.227</code>, plus Linux <code>.deb</code>, <code>.rpm</code>, and <code>SHA256SUMS.txt</code> below.</p>
           </div>
         </div>
       </section>
-      <ul class="get-files" id="direct-downloads"><li data-for="macos"><div><b>Mac with Apple silicon</b><span>M1 or later, macOS 13.4 or later</span></div><a class="btn btn-glass" href="https://github.com/eoinforker/ceruden/releases/download/v1.4.226/ceruden-macos-arm64.dmg" aria-label="Download for Mac with Apple silicon">Download</a></li><li data-for="macos"><div><b>Mac with Intel</b><span>macOS 13.4 or later</span></div><a class="btn btn-glass" href="https://github.com/eoinforker/ceruden/releases/download/v1.4.226/ceruden-macos-x64.dmg" aria-label="Download for Mac with Intel">Download</a></li><li data-for="windows"><div><b>Windows</b><span>64-bit Intel or AMD</span></div><a class="btn btn-glass" href="https://github.com/eoinforker/ceruden/releases/download/v1.4.226/ceruden-windows-setup.exe" aria-label="Download for Windows">Download</a></li><li data-for="linux"><div><b>Linux</b><span>AppImage, 64-bit Intel or AMD</span></div><a class="btn btn-glass" href="https://github.com/eoinforker/ceruden/releases/download/v1.4.226/ceruden-linux.AppImage" aria-label="Download for Linux">Download</a></li></ul>
-      <p class="get-more">Not sure which Mac you have? Open <b>Apple menu → About This Mac</b>. On Linux you can also get a <a href="https://github.com/eoinforker/ceruden/releases/download/v1.4.226/ceruden_1.4.226_amd64.deb">.deb</a> or <a href="https://github.com/eoinforker/ceruden/releases/download/v1.4.226/ceruden-1.4.226.x86_64.rpm">.rpm</a>. There are no builds for Windows or Linux on ARM yet.</p>
-      <p class="get-more">Ceruden opens in its <a href="/docs/fast-window">fast window</a> with the full workspace one click away.</p>
+      <ul class="get-files" id="direct-downloads"><li data-for="macos"><div><b>Mac with Apple silicon</b><span>M1 or later, macOS 13.4 or later</span></div><a class="btn btn-glass" href="https://github.com/eoinforker/ceruden/releases/download/v1.4.227/ceruden-macos-arm64.dmg" aria-label="Download for Mac with Apple silicon">Download</a></li><li data-for="macos"><div><b>Mac with Intel</b><span>macOS 13.4 or later</span></div><a class="btn btn-glass" href="https://github.com/eoinforker/ceruden/releases/download/v1.4.227/ceruden-macos-x64.dmg" aria-label="Download for Mac with Intel">Download</a></li><li data-for="windows"><div><b>Windows</b><span>64-bit Intel or AMD</span></div><a class="btn btn-glass" href="https://github.com/eoinforker/ceruden/releases/download/v1.4.227/ceruden-windows-setup.exe" aria-label="Download for Windows">Download</a></li><li data-for="linux"><div><b>Linux</b><span>AppImage, 64-bit Intel or AMD</span></div><a class="btn btn-glass" href="https://github.com/eoinforker/ceruden/releases/download/v1.4.227/ceruden-linux.AppImage" aria-label="Download for Linux">Download</a></li></ul>
+      <p class="get-more">Not sure which Mac you have? Open <b>Apple menu → About This Mac</b>. On Linux you can also get a <a href="https://github.com/eoinforker/ceruden/releases/download/v1.4.227/ceruden_1.4.227_amd64.deb">.deb</a> or <a href="https://github.com/eoinforker/ceruden/releases/download/v1.4.227/ceruden-1.4.227.x86_64.rpm">.rpm</a>. There are no builds for Windows or Linux on ARM yet.</p>
+      <p class="get-more">Everything ships in one fast desktop app: chats, diffs, terminals, built-in browser, Visual Artifacts, parallel git worktrees and plugins, with zero ghost processes left running after quit.</p>
       <div class="get-in">
         <div class="get-open"><h2>Open it the first time</h2><p>These first builds aren’t signed with Apple or Microsoft yet, so your computer warns you once.</p>
 <div class="tabs" data-tabs><div class="tab-list" role="tablist"><button type="button" role="tab" id="t1-macos-0" aria-controls="t1-macos-p0" aria-selected="true" data-os="macos">macOS</button><button type="button" role="tab" id="t1-macos-1" aria-controls="t1-macos-p1" aria-selected="false" tabindex="-1" data-os="windows">Windows</button><button type="button" role="tab" id="t1-macos-2" aria-controls="t1-macos-p2" aria-selected="false" tabindex="-1" data-os="linux">Linux</button></div><div class="tab" role="tabpanel" id="t1-macos-p0" aria-labelledby="t1-macos-0"><ol>
@@ -87,7 +111,7 @@
 </div><div class="tab" role="tabpanel" id="t1-macos-p2" aria-labelledby="t1-macos-2" hidden><div class="code"><pre tabindex="0"><code><i class="c5">chmod</i> <i class="c3">+x</i> <i class="c3">ceruden-linux.AppImage</i> &amp;&amp; <i class="c5">./ceruden-linux.AppImage</i></code></pre><button type="button" class="copy" data-copy aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15"/></svg></button></div>
 </div></div>
 </div>
-        <aside class="get-need"><h2>Then</h2><ul><li>Start free right away, with no account or API key needed to try</li><li>Bring Claude Code, Codex, Grok, Gemini or 30+ more agents whenever you’re ready</li><li><a href="/docs/first-session">Run your first agents</a></li></ul><p><a href="https://github.com/eoinforker/ceruden/releases/download/v1.4.226/SHA256SUMS.txt">Checksums for v1.4.226</a></p><p><a href="/docs/install#build-it-yourself">Build it yourself</a></p></aside>
+        <aside class="get-need"><h2>Then</h2><ul><li>Start free right away, with no account or API key needed to try</li><li>Connect Claude Code, Codex, Antigravity, Gemini, OpenCode, Grok or 41 more agents in 1 click whenever you’re ready</li><li><a href="/docs/first-session">Run your first agents</a></li></ul><p><a href="https://github.com/eoinforker/ceruden/releases/download/v1.4.227/SHA256SUMS.txt">Checksums for v1.4.227</a></p><p><a href="/docs/install#build-it-yourself">Build it yourself</a></p></aside>
       </div>
       <img class="get-shot" src="/assets/screens/studio-cloud-dark-1440.webp" srcset="/assets/screens/studio-cloud-dark-1440.webp 1440w, /assets/screens/studio-cloud-dark.webp?v=4 2784w" sizes="(max-width: 1248px) 100vw, 1200px" width="1440" height="787" alt="Ceruden dark studio workbench with workspaces, agent chats and diffs side by side" loading="lazy" />
     </main>
@@ -95,15 +119,28 @@
     <footer class="foot">
       <div class="wrap">
         <div class="foot-in">
-          <div class="foot-id"><a class="brand" href="/" aria-label="Ceruden home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M24 22 L16 10 L8 26.8 V30 L32 54 L56 30 V26.8 L48 10 L40 22" stroke-width="8"/><path d="M18.8 29.6 q3.2 3 6.4 0 M38.8 29.6 q3.2 3 6.4 0" stroke-width="4"/><path class="nose" d="M28.8 40.8 H35.2 L32 45 Z" stroke-width="2.8"/></g></svg><span>ceruden</span></a><p>One fast workspace for every AI agent, solo or with your team.</p></div>
-          <nav class="foot-nav" aria-label="Footer">
-            <div><b>Product</b><a href="/#run">Agents</a><a href="/#den">Bots</a><a href="/#work">Features</a><a href="/plugins/">Plugins</a><a href="/pricing">Pricing</a><a href="/download">Download</a></div>
-            <div><b>Learn</b><a href="/docs/">Docs</a><a href="/docs/why-ceruden">Why Ceruden</a><a href="/docs/faq">FAQ</a><a href="/docs/first-session">First session</a><a href="/docs/commands">Command line</a><a href="/blog/">Blog</a></div>
-            <div><b>Project</b><a href="https://github.com/eoinforker/ceruden" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/eoinforker/ceruden/issues" target="_blank" rel="noopener">Report a bug</a><a href="/brand/">Brand</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://github.com/eoinforker/ceruden/blob/main/LICENSE" target="_blank" rel="noopener">License</a></div>
+          <a class="foot-brand" href="/" aria-label="Ceruden home">
+            <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+              <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M24 22 L16 10 L8 26.8 V30 L32 54 L56 30 V26.8 L48 10 L40 22" stroke-width="8" />
+                <path d="M18.8 29.6 q3.2 3 6.4 0 M38.8 29.6 q3.2 3 6.4 0" stroke-width="4" />
+                <path class="nose" d="M28.8 40.8 H35.2 L32 45 Z" stroke-width="2.8" />
+              </g>
+            </svg>
+            <span>ceruden</span>
+          </a>
+          <nav class="foot-links" aria-label="Footer">
+            <a href="/docs/">Docs</a>
+            <a href="/plugins/">Plugins</a>
+            <a href="/pricing">Pricing</a>
+            <a href="/blog/">Blog</a>
+            <a href="/brand/">Brand</a>
+            <a href="https://github.com/eoinforker/ceruden" target="_blank" rel="noopener">GitHub</a>
+            <a href="/privacy">Privacy</a>
+            <a href="/terms">Terms</a>
+            <a href="https://github.com/eoinforker/ceruden/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
           </nav>
         </div>
-        <p class="legal">© 2026 Ceruden. MIT licensed.</p>
-        <canvas class="foot-word" data-dots="word" aria-hidden="true"></canvas>
       </div>
     </footer>
   </body>

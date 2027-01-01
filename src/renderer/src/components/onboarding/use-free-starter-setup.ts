@@ -7,7 +7,7 @@ import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 
 const SETUP_TIMEOUT_MS = 180_000
 const FALLBACK_ERROR =
-  "Couldn't set up the free starter right now. Check your connection and try again, or connect Claude Code, Codex, or Gemini instead."
+  "Couldn't set up the free agent right now. Check your connection and try again, or install Claude Code, Codex, or another agent below."
 
 export type FreeStarterStatus = 'idle' | 'setting_up' | 'error'
 

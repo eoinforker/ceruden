@@ -1,13 +1,22 @@
 // @vitest-environment happy-dom
 import type * as AppHttpLinkOpen from '@/lib/browser/navigation/app-http-link-open'
+import type { ManagedRuntimeInstallObservation } from '@/runtime/hosts/installation/use-managed-runtime-install'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { OnboardingHelperStep } from './OnboardingHelperStep'
 
-afterEach(cleanup)
+const mockUseManagedRuntimeInstall =
+  vi.fn<(target: unknown, agent: string, shown: boolean) => ManagedRuntimeInstallObservation>()
+const mockInstallManagedRuntime = vi.fn<(...args: unknown[]) => Promise<void>>()
 
 vi.mock('@/i18n/use-translate', () => ({
-  useTranslate: () => (_key: string, fallback: string) => fallback
+  useTranslate: () => (_key: string, fallback: string, params?: Record<string, unknown>) =>
+    params
+      ? Object.entries(params).reduce(
+          (text, [k, v]) => text.replaceAll(`{{${k}}}`, String(v)),
+          fallback
+        )
+      : fallback
 }))
 
 vi.mock('@/lib/browser/navigation/app-http-link-open', async (importOriginal) => {
@@ -18,8 +27,27 @@ vi.mock('@/lib/browser/navigation/app-http-link-open', async (importOriginal) =>
   }
 })
 
-describe('OnboardingHelperStep zero-subscription free starter', () => {
-  it('shows Start free (no account) when zero agents are ready and only triggers on click', () => {
+vi.mock('@/runtime/hosts/installation/use-managed-runtime-install', () => ({
+  useManagedRuntimeInstall: (target: unknown, agent: string, shown: boolean) =>
+    mockUseManagedRuntimeInstall(target, agent, shown)
+}))
+
+vi.mock('@/runtime/hosts/installation/managed-runtime-install-status', () => ({
+  installManagedRuntime: (...args: unknown[]) => mockInstallManagedRuntime(...args),
+  cancelManagedRuntimeInstall: vi.fn(async () => {})
+}))
+
+beforeEach(() => {
+  mockUseManagedRuntimeInstall.mockReset()
+  mockInstallManagedRuntime.mockReset()
+  mockUseManagedRuntimeInstall.mockReturnValue({ kind: 'inactive' })
+  mockInstallManagedRuntime.mockResolvedValue(undefined)
+})
+
+afterEach(cleanup)
+
+describe('OnboardingHelperStep', () => {
+  it('shows Start free (no account) in plain English and honest Install buttons for all 6 agents when none are ready', () => {
     const start = vi.fn()
     const checkAgain = vi.fn()
     render(
@@ -40,12 +68,67 @@ describe('OnboardingHelperStep zero-subscription free starter', () => {
     )
 
     expect(start).not.toHaveBeenCalled()
+    expect(document.body.textContent).not.toContain('OpenCode Zen')
+    expect(document.body.textContent).not.toContain('—')
+
     const freeButton = screen.getByRole('button', { name: 'Start free (no account)' })
     fireEvent.click(freeButton)
     expect(start).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole('button', { name: 'How to install' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Connect Codex' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Connect Gemini' })).toBeTruthy()
+
+    expect(screen.getByRole('button', { name: 'Install Claude Code' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Install Codex' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Install Antigravity' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Install Gemini' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Install Grok' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Install OpenCode' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Connect Codex' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Connect Gemini' })).toBeNull()
+  })
+
+  it('triggers Ceruden managed runtime install when available for an agent', () => {
+    const subject = { target: { kind: 'local' as const }, runtimeId: null, agent: 'claude' }
+    mockUseManagedRuntimeInstall.mockImplementation((_target, agent) =>
+      agent === 'claude'
+        ? {
+            kind: 'active',
+            subject,
+            removable: true,
+            snapshot: {
+              kind: 'known',
+              state: {
+                agent: 'claude',
+                revision: 1,
+                available: true,
+                version: '1.0.0',
+                installedVersion: null,
+                installedCurrent: false,
+                source: null,
+                operation: null
+              }
+            }
+          }
+        : { kind: 'inactive' }
+    )
+
+    render(
+      <OnboardingHelperStep
+        helper="chat"
+        botsEnabled={false}
+        asksFirst
+        onHelperChange={vi.fn()}
+        choice={{
+          agent: null,
+          agents: [],
+          checking: false,
+          setAgent: vi.fn(),
+          checkAgain: vi.fn(),
+          freeStarter: { status: 'idle', error: null, start: vi.fn() }
+        }}
+      />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Install Claude Code' }))
+    expect(mockInstallManagedRuntime).toHaveBeenCalledWith(subject)
   })
 
   it('shows non-blocking progress while free starter setup is running', () => {
@@ -67,11 +150,11 @@ describe('OnboardingHelperStep zero-subscription free starter', () => {
     )
 
     expect(screen.getByRole('status').textContent).toContain(
-      'Setting up OpenCode free starter (no account needed)'
+      'Setting up your free AI agent (no account needed)'
     )
   })
 
-  it('shows graceful offline error with retry and fallback buttons when setup fails', () => {
+  it('shows graceful offline error with retry when setup fails', () => {
     const start = vi.fn()
     render(
       <OnboardingHelperStep
@@ -99,11 +182,11 @@ describe('OnboardingHelperStep zero-subscription free starter', () => {
     expect(start).toHaveBeenCalledTimes(1)
   })
 
-  it('leaves existing Claude/Codex users untouched when an agent is already detected', () => {
+  it('leads with Start chatting, keeps specialist bots and terminal tucked in a disclosure, and always shows Add another agent', () => {
     render(
       <OnboardingHelperStep
         helper="chat"
-        botsEnabled={false}
+        botsEnabled
         asksFirst
         onHelperChange={vi.fn()}
         choice={{
@@ -117,6 +200,17 @@ describe('OnboardingHelperStep zero-subscription free starter', () => {
       />
     )
 
-    expect(screen.queryByRole('button', { name: 'Start free (no account)' })).toBeNull()
+    expect(screen.getByRole('radio', { name: /Start chatting/ })).toBeTruthy()
+    expect(screen.queryByRole('radio', { name: /terminal/i })).toBeNull()
+
+    const addAnother = screen.getByRole('button', { name: 'Add another agent' })
+    expect(addAnother).toBeTruthy()
+    fireEvent.click(addAnother)
+    expect(screen.getByRole('button', { name: 'Install Codex' })).toBeTruthy()
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Or start with a specialist bot or terminal' })
+    )
+    expect(screen.getByRole('radio', { name: /terminal/i })).toBeTruthy()
   })
 })

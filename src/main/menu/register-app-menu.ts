@@ -11,18 +11,17 @@ import { appMenuShortcutHint } from './app-menu-shortcut-hint'
 import { labeledAppMenuRole } from './labeled-app-menu-role'
 import { sendAppMenuPasteRequest } from '../window/editing/app-menu-paste-request'
 import { createAppWindowMenu, type AppWindowMenuState } from './app-menu-window'
+import {
+  buildAppearanceSubmenu,
+  buildFileMenu,
+  buildHelpMenu,
+  type AppearanceMenuKey,
+  type AppearanceMenuState
+} from './app-menu-sections'
+
+export type { AppearanceMenuKey, AppearanceMenuState } from './app-menu-sections'
 
 const CHECK_FOR_UPDATES_ID = 'check-for-updates'
-
-export type AppearanceMenuState = {
-  showTasksButton: boolean
-  showAutomationsButton: boolean
-  showMobileButton: boolean
-  showTitlebarAppName: boolean
-  statusBarVisible: boolean
-}
-
-export type AppearanceMenuKey = keyof AppearanceMenuState
 
 export function getNextDefaultOnAppearanceSettingValue(current: boolean | undefined): boolean {
   return !(current !== false)
@@ -32,8 +31,13 @@ type RegisterAppMenuOptions = AppMenuQuitHandlers & {
   onOpenSettings: () => void
   onOpenWorktreePalette: (window?: Electron.BaseWindow | null) => void
   onOpenSetupGuide: (window?: Electron.BaseWindow | null) => void
+  onOpenSetupWizard?: (window?: Electron.BaseWindow | null) => void
   onOpenFeatureTour: (window?: Electron.BaseWindow | null) => void
+  onOpenFeedback?: (window?: Electron.BaseWindow | null) => void
   onOpenCrashReport: (window?: Electron.BaseWindow | null) => void
+  onOpenNewWorkspace?: () => void
+  onOpenFolder?: (window?: Electron.BaseWindow | null) => void
+  onCloseTab?: () => void
   onCheckForUpdates: (options: UpdateCheckOptions) => void
   onBeforeReload?: (options: { ignoreCache: boolean; webContentsId: number }) => void
   onZoomIn: () => void
@@ -58,8 +62,13 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
     onOpenSettings,
     onOpenWorktreePalette,
     onOpenSetupGuide,
+    onOpenSetupWizard,
     onOpenFeatureTour,
+    onOpenFeedback,
     onOpenCrashReport,
+    onOpenNewWorkspace,
+    onOpenFolder,
+    onCloseTab,
     onBeforeReload,
     onZoomIn,
     onZoomOut,
@@ -102,21 +111,6 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
     click: () => onOpenSettings()
   }
 
-  const featureTourItem: Electron.MenuItemConstructorOptions = {
-    label: translateMain('menu.exploreCeruden', 'Explore Ceruden'),
-    click: (_menuItem, window) => onOpenFeatureTour(window)
-  }
-
-  const setupGuideItem: Electron.MenuItemConstructorOptions = {
-    label: translateMain('menu.gettingStarted', 'Getting Started with Ceruden'),
-    click: (_menuItem, window) => onOpenSetupGuide(window)
-  }
-
-  const crashReportItem: Electron.MenuItemConstructorOptions = {
-    label: translateMain('menu.reportCrash', 'Report Crash...'),
-    click: (_menuItem, window) => onOpenCrashReport(window)
-  }
-
   const macAppMenu: Electron.MenuItemConstructorOptions = {
     label: options.appMenuLabel ?? app.name,
     submenu: [
@@ -134,10 +128,15 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
     ]
   }
 
-  const fileMenu: Electron.MenuItemConstructorOptions = {
-    label: translateMain('menu.file', 'File'),
-    submenu: [settingsItem, { type: 'separator' }, ...createAppMenuQuitItems(options)]
-  }
+  const fileMenu = buildFileMenu({
+    isMac,
+    shortcutHint,
+    settingsItem,
+    quitHandlers: options,
+    onOpenNewWorkspace,
+    onOpenFolder,
+    onCloseTab
+  })
 
   // Keep menu hints while non-macOS Ctrl+Z/Ctrl+Y reach focused terminal or DOM controls.
   const undoRedoOptions: Electron.MenuItemConstructorOptions = isMac
@@ -186,57 +185,15 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
   }
 
   // Electron menus are not reactive; rebuild after appearance settings change.
-  const appearanceSubmenu: Electron.MenuItemConstructorOptions = {
-    label: translateMain('menu.appearance', 'Appearance'),
-    submenu: [
-      {
-        // Display hints only: native accelerators bypass markdown bold handling and renderer-owned sidebar state.
-        ...shortcutHint(
-          translateMain('menu.toggleLeftSidebar', 'Toggle Left Sidebar'),
-          'sidebar.left.toggle'
-        ),
-        click: () => onToggleLeftSidebar()
-      },
-      {
-        ...shortcutHint(
-          translateMain('menu.toggleRightSidebar', 'Toggle Right Sidebar'),
-          'sidebar.right.toggle'
-        ),
-        click: () => onToggleRightSidebar()
-      },
-      {
-        label: translateMain('menu.showStatusBar', 'Show Status Bar'),
-        type: 'checkbox',
-        checked: appearance.statusBarVisible,
-        click: () => onToggleAppearance('statusBarVisible')
-      },
-      { type: 'separator' },
-      {
-        label: translateMain('menu.showTasksButton', 'Show Tasks Button'),
-        type: 'checkbox',
-        checked: appearance.showTasksButton,
-        click: () => onToggleAppearance('showTasksButton')
-      },
-      {
-        label: translateMain('menu.showAutomationsButton', 'Show Automations Button'),
-        type: 'checkbox',
-        checked: appearance.showAutomationsButton,
-        click: () => onToggleAppearance('showAutomationsButton')
-      },
-      {
-        label: translateMain('menu.showMobileButton', 'Show Ceruden Mobile Button'),
-        type: 'checkbox',
-        checked: appearance.showMobileButton,
-        click: () => onToggleAppearance('showMobileButton')
-      },
-      {
-        label: translateMain('menu.showTitlebarAppName', 'Show Titlebar App Name'),
-        type: 'checkbox',
-        checked: appearance.showTitlebarAppName,
-        click: () => onToggleAppearance('showTitlebarAppName')
-      }
-    ]
-  }
+  const appearanceSubmenu = buildAppearanceSubmenu({
+    isMac,
+    appearance,
+    shortcutHint,
+    onToggleLeftSidebar,
+    onToggleRightSidebar,
+    onToggleAppearance,
+    onRebuildMenu: rebuildAppMenu
+  })
 
   const viewMenu: Electron.MenuItemConstructorOptions = {
     label: translateMain('menu.view', 'View'),
@@ -263,7 +220,7 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
       {
         // Native accelerators would bypass the renderer's overlay mutual-exclusion handling.
         ...shortcutHint(
-          translateMain('menu.openWorktreePalette', 'Open Worktree Palette'),
+          translateMain('menu.openWorktreePalette', 'Search workspaces'),
           'worktree.palette'
         ),
         click: (_menuItem, window) => onOpenWorktreePalette(window)
@@ -281,26 +238,19 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
     options.getWindowMenuState?.()
   )
 
-  const helpMenu: Electron.MenuItemConstructorOptions = {
-    label: translateMain('menu.help', 'Help'),
-    submenu: [
-      crashReportItem,
-      { type: 'separator' },
-      featureTourItem,
-      setupGuideItem,
-      ...(isMac
-        ? []
-        : ([
-            { type: 'separator' },
-            labeledAppMenuRole('about', 'menu.about', 'About Ceruden'),
-            checkForUpdatesItem
-          ] satisfies Electron.MenuItemConstructorOptions[]))
-    ]
-  }
+  const helpMenu = buildHelpMenu({
+    isMac,
+    checkForUpdatesItem,
+    onOpenSetupGuide,
+    onOpenSetupWizard,
+    onOpenFeatureTour,
+    onOpenFeedback,
+    onOpenCrashReport
+  })
 
   const template: Electron.MenuItemConstructorOptions[] = [
     ...(isMac ? [macAppMenu] : []),
-    ...(isMac ? [] : [fileMenu]),
+    fileMenu,
     editMenu,
     viewMenu,
     windowMenu,

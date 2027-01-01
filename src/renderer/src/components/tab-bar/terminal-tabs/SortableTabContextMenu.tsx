@@ -1,8 +1,11 @@
-import { CopyX, Pencil, Pin, PinOff, SquareTerminal, Timer, X } from 'lucide-react'
+import { Copy, CopyX, Pencil, Pin, PinOff, SquareTerminal, Timer, X } from 'lucide-react'
 import {
   ContextMenuItem,
   ContextMenuSeparator,
   ContextMenuShortcut,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
   ContextMenuContent
 } from '@/components/ui/context-menu'
 import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
@@ -150,15 +153,23 @@ export function SortableTabContextMenu({
           {t('components.tab.bar.SortableTabContextMenu.allowAutoClose', 'Allow auto-close')}
         </ContextMenuItem>
       ) : null}
-      <CopyTabIdMenuItem
-        menuKind="context"
-        reference={{
-          unifiedTabId,
-          kind: nativeChat ? 'chat' : 'terminal',
-          terminalTabId: nativeChat ? null : tab.id,
-          cerudenSessionId: nativeChat?.sessionId ?? null
-        }}
-      />
+      <ContextMenuSub>
+        <ContextMenuSubTrigger>
+          <Copy className="size-3.5 shrink-0" />
+          {t('components.contextMenu.copyId', 'Copy ID')}
+        </ContextMenuSubTrigger>
+        <ContextMenuSubContent>
+          <CopyTabIdMenuItem
+            menuKind="context"
+            reference={{
+              unifiedTabId,
+              kind: nativeChat ? 'chat' : 'terminal',
+              terminalTabId: nativeChat ? null : tab.id,
+              cerudenSessionId: nativeChat?.sessionId ?? null
+            }}
+          />
+        </ContextMenuSubContent>
+      </ContextMenuSub>
       <ContextMenuSeparator />
       <ContextMenuItem onSelect={() => closable && onClose(tab.id)} disabled={!closable}>
         <X className="size-3.5" />

@@ -1,6 +1,7 @@
 // Main starts window-drawn tabs under their IDs after recording them; panes attach (D1b-1). A saved resume keeps the window's spawn (L251).
 
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import { toRuntimeTerminalWorktreeSelector } from '@/runtime/rpc/targets/runtime-worktree-selector'
 import type {
   CommandOf,
   LayoutApplyReply
@@ -9,6 +10,7 @@ import type { WindowTabCreateReply } from '../../../../../../shared/rpc-contract
 import { makePaneKey } from '../../../../../../shared/workspace-layout/stable-pane-id'
 import type { TerminalTab } from '../../../../../../shared/workspace-layout/terminal-tab-types'
 import { isSupportedWindowsShellOverride } from '../../../../../../shared/shell/launch/windows-terminal-shell'
+import { isEphemeralSetupTerminalWorktreeId } from '../../../../../../shared/workspace-setup/ephemeral-setup-terminal-worktree-id'
 import type { AppState } from '../../../types'
 import { getRemoteConnectionIdForWorktree, worktreeUsesWslPath } from './terminal-workspace-routing'
 import { askMainToStartPane, settlePaneStartOwner } from './pane-start-owner'
@@ -52,6 +54,8 @@ export function tabStartRunsInMain(
 ): boolean {
   return (
     !tab.forceHostRuntime &&
+    // Ephemeral setup terminals have no runtime worktree selector; the pane spawns them locally with its resolved cwd.
+    !isEphemeralSetupTerminalWorktreeId(tab.worktreeId) &&
     // SSH and WSL starts keep the window's spawn and its prompts until L252.
     !getRemoteConnectionIdForWorktree(state, tab.worktreeId) &&
     !worktreeUsesWslPath(state, tab.worktreeId) &&
@@ -112,7 +116,7 @@ export function createWindowTabInMain(
     { kind: 'local' },
     'terminal.create',
     {
-      worktree: `id:${tab.worktreeId}`,
+      worktree: toRuntimeTerminalWorktreeSelector(tab.worktreeId),
       windowTab: true,
       tabId: tab.id,
       leafId,

@@ -1,7 +1,8 @@
 import React, { useLayoutEffect, useMemo } from 'react'
-import { CircleX, Plus } from 'lucide-react'
+import { CircleX, FolderPlus, MessageSquarePlus, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
+import { startNewThread } from '@/lib/agent-session/launch/new-thread'
 import {
   findProjectWindowRepo,
   openProjectWindowCreateComposer
@@ -53,6 +54,7 @@ export function SidebarWorktreeListEmptyState({
       />
     )
   }
+  const showMainWindowActions = !hasFilters && !projectScope && !everyProjectHidden
   return (
     <div
       data-worktree-sidebar-container
@@ -61,14 +63,18 @@ export function SidebarWorktreeListEmptyState({
       className="relative min-h-0 flex-1"
     >
       <div className="worktree-sidebar-scrollbar flex h-full flex-col overflow-y-auto overflow-x-hidden pl-1 pt-px">
-        <div className="flex flex-col items-center gap-2 px-4 py-6 text-center text-[11px] text-muted-foreground">
+        <div className="flex flex-col items-center gap-3 px-4 py-6 text-center text-xs text-muted-foreground">
           {discoveryCompleted && (
             <span>
               {projectScope && !hasFilters && scopedRepo
                 ? t('sidebar.projectWindow.emptyWorkspaces', 'No workspaces in {{project}}', {
                     project: scopedRepo.displayName
                   })
-                : t('auto.components.sidebar.WorktreeList.b7acbf038b', 'No workspaces found')}
+                : hasFilters
+                  ? t('auto.components.sidebar.WorktreeList.b7acbf038b', 'No workspaces found')
+                  : everyProjectHidden
+                    ? null
+                    : t('sidebar.emptyState.prompt', 'Start a chat or add a project to get going.')}
             </span>
           )}
           {everyProjectHidden && (
@@ -80,27 +86,42 @@ export function SidebarWorktreeListEmptyState({
             </span>
           )}
           {hasFilters ? (
-            <Button
-              variant="secondary"
-              size="xs"
-              onClick={onClearFilters}
-              className="gap-1.5 border border-border/80 text-[11px]"
-            >
+            <Button variant="outline" size="xs" onClick={onClearFilters}>
               <CircleX className="size-3.5" />
               {t('auto.components.sidebar.WorktreeList.370c6a55dd', 'Clear Filters')}
             </Button>
           ) : projectScope ? (
             <Button
-              variant="secondary"
+              variant="outline"
               size="xs"
               onClick={() => {
                 openProjectWindowCreateComposer('sidebar')
               }}
-              className="gap-1.5 border border-border/80 text-[11px]"
             >
               <Plus className="size-3.5" />
               {t('auto.components.sidebar.SidebarHeader.92154beb7e', 'New workspace')}
             </Button>
+          ) : showMainWindowActions ? (
+            <div className="flex w-full flex-col gap-1.5">
+              <Button
+                variant="default"
+                size="sm"
+                className="w-full justify-center"
+                onClick={() => void startNewThread({ launchSource: 'sidebar' })}
+              >
+                <MessageSquarePlus className="size-3.5" />
+                {t('sidebar.emptyState.newChat', 'New chat')}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full justify-center"
+                onClick={() => appStoreActions.openModal('add-repo')}
+              >
+                <FolderPlus className="size-3.5" />
+                {t('auto.components.Landing.f9eaa9e12d', 'Add project')}
+              </Button>
+            </div>
           ) : null}
         </div>
       </div>

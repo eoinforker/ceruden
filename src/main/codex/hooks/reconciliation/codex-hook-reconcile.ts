@@ -57,10 +57,8 @@ export function startCodexHooks({
     Promise.race([startAfter.catch(() => {}), released.promise])
   ])
   startCodexHookHashLookup(pathReady, ready)
-  // Warm the hash cache before the first managed launch.
+  // Warm the hash cache without mutating ~/.codex on launch; terminal launches and explicit Settings toggles reconcile on demand.
   void ready.then(() => (appConfig.isEnabled() ? resolveCodexHookAnswer() : undefined))
-  // Early launches must join this run and wait for PATH hydration.
-  void reconcileAfter(ready, { convertOlderForms: true })
 }
 
 /** Concurrent calls request another pass; reconciliation failures are logged. */

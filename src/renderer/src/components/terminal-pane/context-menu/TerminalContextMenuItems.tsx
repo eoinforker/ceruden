@@ -2,7 +2,10 @@ import { useMemo } from 'react'
 import {
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuShortcut
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger
 } from '@/components/ui/dropdown-menu'
 import type { TerminalContextMenuProps } from './TerminalContextMenu'
 import {
@@ -101,6 +104,12 @@ export function TerminalContextMenuItems({
   const showEqualizeShortcut = shortcuts.equalize !== 'Unassigned'
   const showSetTitleShortcut = shortcuts.setTitle !== 'Unassigned'
   const showClearPaneTitleShortcut = shortcuts.clearPaneTitle !== 'Unassigned'
+  const hasActiveAgentSession =
+    canContinueAgentSessionInNewSession ||
+    canCopyAgentSessionId ||
+    Boolean(agentIdCopy) ||
+    canToggleNativeChat ||
+    canResumeInNewNativeChat
   return (
     <>
       <DropdownMenuItem onSelect={onCopy}>
@@ -138,10 +147,12 @@ export function TerminalContextMenuItems({
       {canContinueAgentSessionInNewSession ? (
         <AgentSessionContinuationMenuItem onSelect={onContinueAgentSessionInNewSession} />
       ) : null}
-      <DropdownMenuItem onSelect={onForkAgentSession}>
-        <GitFork />
-        {t('auto.components.terminal.pane.TerminalContextMenu.8a7ddb8b8a', 'Fork agent session…')}
-      </DropdownMenuItem>
+      {hasActiveAgentSession ? (
+        <DropdownMenuItem onSelect={onForkAgentSession}>
+          <GitFork />
+          {t('auto.components.terminal.pane.TerminalContextMenu.8a7ddb8b8a', 'Fork agent session…')}
+        </DropdownMenuItem>
+      ) : null}
       <AgentSessionContextCopyMenuItem onSelect={onCopyAgentSessionContext} />
       {canToggleNativeChat ? (
         <DropdownMenuItem onSelect={onToggleNativeChat}>
@@ -211,47 +222,58 @@ export function TerminalContextMenuItems({
           shortcut={showClearPaneTitleShortcut ? shortcuts.clearPaneTitle : undefined}
         />
       ) : null}
-      {canCopyAgentSessionId ? (
-        <DropdownMenuItem onSelect={onCopyAgentSessionId}>
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger>
           <Copy />
-          {t('components.terminalPane.TerminalContextMenu.copySessionId', 'Copy session ID')}
-          {shortcuts.copySessionId ? (
-            <DropdownMenuShortcut>{shortcuts.copySessionId}</DropdownMenuShortcut>
+          {t('components.contextMenu.copyId', 'Copy ID')}
+        </DropdownMenuSubTrigger>
+        <DropdownMenuSubContent>
+          {canCopyAgentSessionId ? (
+            <DropdownMenuItem onSelect={onCopyAgentSessionId}>
+              <Copy />
+              {t('components.terminalPane.TerminalContextMenu.copySessionId', 'Copy session ID')}
+              {shortcuts.copySessionId ? (
+                <DropdownMenuShortcut>{shortcuts.copySessionId}</DropdownMenuShortcut>
+              ) : null}
+            </DropdownMenuItem>
           ) : null}
-        </DropdownMenuItem>
-      ) : null}
-      {agentIdCopy ? (
-        <CopyCerudenIdMenuItem
-          resolveCerudenSessionId={agentIdCopy.resolve}
-          onSettled={agentIdCopy.focusPane}
-          copy={{
-            label: t(
-              'components.terminalPane.TerminalContextMenu.copyCerudenSessionId',
-              'Copy Ceruden session ID'
-            ),
-            tooltip: t(
-              'components.terminalPane.TerminalContextMenu.cerudenSessionIdTooltip',
-              "Ceruden's ID for this agent, separate from the agent CLI's own session ID. Agents use it to refer to each other through Ceruden."
-            ),
-            copied: t(
-              'components.terminalPane.TerminalContextMenu.cerudenSessionIdCopied',
-              'Ceruden session ID copied'
-            ),
-            failed: t(
-              'components.terminalPane.TerminalContextMenu.cerudenSessionIdCopyFailed',
-              'Unable to copy Ceruden session ID'
-            )
-          }}
-        />
-      ) : null}
-      <DropdownMenuItem onSelect={onCopyTerminalId}>
-        <Copy />
-        {t('auto.components.terminal.pane.TerminalContextMenu.copyTerminalId', 'Copy terminal ID')}
-      </DropdownMenuItem>
-      <DropdownMenuItem onSelect={onCopyPaneId}>
-        <Copy />
-        {t('auto.components.terminal.pane.TerminalContextMenu.2cf85a6a55', 'Copy pane ID')}
-      </DropdownMenuItem>
+          {agentIdCopy ? (
+            <CopyCerudenIdMenuItem
+              resolveCerudenSessionId={agentIdCopy.resolve}
+              onSettled={agentIdCopy.focusPane}
+              copy={{
+                label: t(
+                  'components.terminalPane.TerminalContextMenu.copyCerudenSessionId',
+                  'Copy Ceruden session ID'
+                ),
+                tooltip: t(
+                  'components.terminalPane.TerminalContextMenu.cerudenSessionIdTooltip',
+                  "Ceruden's ID for this agent, separate from the agent CLI's own session ID. Agents use it to refer to each other through Ceruden."
+                ),
+                copied: t(
+                  'components.terminalPane.TerminalContextMenu.cerudenSessionIdCopied',
+                  'Ceruden session ID copied'
+                ),
+                failed: t(
+                  'components.terminalPane.TerminalContextMenu.cerudenSessionIdCopyFailed',
+                  'Unable to copy Ceruden session ID'
+                )
+              }}
+            />
+          ) : null}
+          <DropdownMenuItem onSelect={onCopyTerminalId}>
+            <Copy />
+            {t(
+              'auto.components.terminal.pane.TerminalContextMenu.copyTerminalId',
+              'Copy terminal ID'
+            )}
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={onCopyPaneId}>
+            <Copy />
+            {t('auto.components.terminal.pane.TerminalContextMenu.2cf85a6a55', 'Copy pane ID')}
+          </DropdownMenuItem>
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
       {canClosePane && (
         <>
           <DropdownMenuSeparator />

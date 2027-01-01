@@ -5,10 +5,12 @@ import { STEPS } from './use-onboarding-flow-types'
 
 /** The setup progress bars; a finished one goes back to its step. */
 export function OnboardingStepper({
+  steps = STEPS,
   stepIndex,
   disabled,
   onJump
 }: {
+  steps?: typeof STEPS
   stepIndex: number
   disabled: boolean
   onJump: (stepIndex: number) => void
@@ -16,7 +18,7 @@ export function OnboardingStepper({
   const t = useTranslate()
   return (
     <div className="flex items-center gap-2">
-      {STEPS.map((step, index) => (
+      {steps.map((step, index) => (
         <button
           key={step.id}
           type="button"

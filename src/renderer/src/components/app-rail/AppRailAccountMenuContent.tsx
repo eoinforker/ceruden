@@ -1,21 +1,14 @@
 import React from 'react'
-import { Loader2, LogIn, LogOut, Settings, UsersRound } from 'lucide-react'
+import { Loader2, LogIn, LogOut, UsersRound } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
-import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import {
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuShortcut
+  DropdownMenuSeparator
 } from '@/components/ui/dropdown-menu'
-import {
-  MilestonesMenuItem,
-  type HelpMenuController,
-  type SetupMilestones
-} from '@/components/sidebar/chrome/help-menu-controller'
 import { ProfileFace, ProfileFaceMenu } from '@/components/sidebar/chrome/ProfileFace'
 import { SidebarPagesSubmenu } from '@/components/sidebar/chrome/SidebarPagesMenu'
 import { appStoreActions } from '@/store/actions'
@@ -25,11 +18,6 @@ import type { AppRailAccount } from './AppRailAccountMenu'
 export type AppRailAccountMenuContentProps = {
   account: AppRailAccount | null
   placement: 'rail' | 'foot'
-  help: HelpMenuController
-  milestones: SetupMilestones | null
-  settingsActive: boolean
-  settingsLabel: string
-  onOpenSettings: () => void
   onRequestSignOut: () => void
   triggerRef: React.RefObject<HTMLButtonElement | null>
   viewAtOpenRef: React.RefObject<string | null>
@@ -38,11 +26,6 @@ export type AppRailAccountMenuContentProps = {
 export function AppRailAccountMenuContent({
   account,
   placement,
-  help,
-  milestones,
-  settingsActive,
-  settingsLabel,
-  onOpenSettings,
   onRequestSignOut,
   triggerRef,
   viewAtOpenRef
@@ -60,7 +43,6 @@ export function AppRailAccountMenuContent({
   const signingIn = useAppStoreKey('cerudenProfileSignInProgress', (cerudenProfileSignInProgress) =>
     Boolean(cerudenProfileSignInProgress)
   )
-  const settingsShortcut = useOptionalShortcutLabel('app.settings')
   const refocusTrigger = useAppRailTriggerFocus(triggerRef)
 
   return (
@@ -123,36 +105,17 @@ export function AppRailAccountMenuContent({
         </DropdownMenuItem>
       ) : null}
       {account || canSignIn ? <DropdownMenuSeparator /> : null}
-      {atFoot ? (
-        <>
-          <ProfileFaceMenu />
-          <SidebarPagesSubmenu />
-          <DropdownMenuItem
-            onSelect={() => {
-              appStoreActions.openSettingsTarget({ pane: 'accounts', repoId: null })
-              appStoreActions.openSettingsPage()
-            }}
-          >
-            <UsersRound className="size-3.5" />
-            {t('sidebar.profile.accounts', 'Accounts and usage')}
-          </DropdownMenuItem>
-        </>
-      ) : null}
-      {milestones ? <MilestonesMenuItem milestones={milestones} progress="badge" /> : null}
-      {atFoot ? null : (
-        <DropdownMenuItem
-          onSelect={onOpenSettings}
-          aria-current={settingsActive ? 'page' : undefined}
-        >
-          <Settings className="size-3.5" />
-          {settingsLabel}
-          {settingsShortcut ? (
-            <DropdownMenuShortcut>{settingsShortcut}</DropdownMenuShortcut>
-          ) : null}
-        </DropdownMenuItem>
-      )}
-      <DropdownMenuSeparator />
-      {help.items}
+      <ProfileFaceMenu />
+      {atFoot ? <SidebarPagesSubmenu /> : null}
+      <DropdownMenuItem
+        onSelect={() => {
+          appStoreActions.openSettingsTarget({ pane: 'accounts', repoId: null })
+          appStoreActions.openSettingsPage()
+        }}
+      >
+        <UsersRound className="size-3.5" />
+        {t('sidebar.profile.accounts', 'Accounts and usage')}
+      </DropdownMenuItem>
       {account ? (
         <>
           <DropdownMenuSeparator />

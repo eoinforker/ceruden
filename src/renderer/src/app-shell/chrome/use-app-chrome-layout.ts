@@ -11,7 +11,10 @@ import {
   isSingleWorkspaceWindow
 } from '@/lib/workspace/ownership/window-ownership-client'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
+import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/workspace/identity/floating-workspace-id'
+import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
+import { splitWorktreeId } from '../../../../shared/worktree/id'
 import { selectActiveTerminalChromeState } from './active-terminal-chrome-selector'
 import {
   selectAppRailVisible,
@@ -26,6 +29,27 @@ import {
 } from '../../components/terminal/workspace-mounting/background-terminal-worktree-mount'
 
 export type AppChromeLayout = ReturnType<typeof useAppChromeLayout>
+
+function isDanglingActiveWorkspace(state: {
+  workspaceSessionReady: boolean
+  activeWorktreeId: string | null
+  repos: readonly { id: string }[]
+  folderWorkspaces: readonly { id: string }[]
+}): boolean {
+  const { activeWorktreeId, workspaceSessionReady } = state
+  if (!activeWorktreeId || !workspaceSessionReady) {
+    return false
+  }
+  const folderScope = parseWorkspaceKey(activeWorktreeId)
+  if (folderScope?.type === 'folder') {
+    return !selectFolderWorkspaces(state).some((w) => w.id === folderScope.folderWorkspaceId)
+  }
+  const repoWorktree = splitWorktreeId(activeWorktreeId)
+  if (repoWorktree) {
+    return !state.repos.some((r) => r.id === repoWorktree.repoId)
+  }
+  return false
+}
 
 /** Derive titlebar, tab-strip ownership and surface mount decisions from store state. */
 export function useAppChromeLayout() {
@@ -81,12 +105,15 @@ export function useAppChromeLayout() {
         'activeTabId',
         'tabsByWorktree',
         'canExpandPaneByTabId',
-        'expandedPaneByTabId'
+        'expandedPaneByTabId',
+        'workspaceSessionReady',
+        'repos',
+        'folderWorkspaces'
       ],
       useShallow((s) => {
         const chrome = selectActiveTerminalChromeState(s)
         return {
-          hasActiveWorktree: chrome.activeWorktreeId !== null,
+          hasActiveWorktree: chrome.activeWorktreeId !== null && !isDanglingActiveWorkspace(s),
           hasTabBar: chrome.tabCount >= 2,
           activeTabCanExpand: chrome.activeTabCanExpand,
           effectiveActiveTabExpanded: chrome.effectiveActiveTabExpanded

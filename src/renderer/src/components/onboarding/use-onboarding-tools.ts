@@ -53,6 +53,8 @@ export function useOnboardingTools(project: Repo | null): {
   servers: readonly McpServerView[]
   /** Something added here is ready for agents to use. */
   connected: boolean
+  /** True when at least one tool (GitHub or MCP server) is connected. */
+  hasConnectedTool: boolean
 } {
   const t = useTranslate()
   const { list } = useMcpServers(THIS_COMPUTER)
@@ -109,5 +111,7 @@ export function useOnboardingTools(project: Repo | null): {
         }
       ]
     })
-  return { tools, servers, connected: servers.some((server) => !mcpServerNeedsSignIn(server)) }
+  const connected = servers.some((server) => !mcpServerNeedsSignIn(server))
+  const hasConnectedTool = connected || tools.some((tool) => tool.state === 'connected')
+  return { tools, servers, connected, hasConnectedTool }
 }

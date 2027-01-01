@@ -214,6 +214,7 @@ export function measureContextualTourOverlayRenderState(args: {
       secondaryAction,
       preferredPlacement: activeStep.preferredPlacement,
       alignStart: activeStep.alignStart,
+      alignEnd: activeStep.alignEnd,
       targetPulse: activeStep.targetPulse,
       isLastStep: isContextualTourLastDisplayStep({
         tour: args.tour,
@@ -266,6 +267,7 @@ export function areContextualTourRenderStatesEqual(
     a.control === b.control &&
     a.preferredPlacement === b.preferredPlacement &&
     a.alignStart === b.alignStart &&
+    a.alignEnd === b.alignEnd &&
     a.targetPulse === b.targetPulse &&
     a.isLastStep === b.isLastStep &&
     a.isFirstStep === b.isFirstStep &&
@@ -278,10 +280,7 @@ function areStepActionsEqual(
   a: ActiveTourRenderState['primaryAction'],
   b: ActiveTourRenderState['primaryAction']
 ): boolean {
-  if (a === undefined || b === undefined) {
-    return a === b
-  }
-  return a.kind === b.kind && a.label === b.label
+  return a === undefined || b === undefined ? a === b : a.kind === b.kind && a.label === b.label
 }
 
 export function getContextualTourCleanupOutcome(

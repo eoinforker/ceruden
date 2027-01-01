@@ -2,7 +2,7 @@
 
 **One fast workspace for every AI agent.**
 
-Native Rust speed (~160 MB RAM), 39 agents, and free link sharing for your whole team. Free and open source for macOS, Windows and Linux.
+One fast desktop app for 47 agents, zero turn-1 token tax, and free link sharing for your whole team. Free and MIT open source for macOS, Windows and Linux.
 
 Install via terminal:
 
@@ -19,11 +19,11 @@ curl -fsSL https://ceruden.com/install.sh | bash
 
 ## Supported Agents
 
-Bring the 39 agents you already pay for, or start free with no account: Claude Code, Codex, Cursor CLI, Antigravity, OpenCode, GitHub Copilot CLI, Grok, Gemini CLI, Amp, Devin, Pi, Droid, Kimi Code, Goose, Qwen Code, Mistral Vibe, Cline, Kiro, DeepSeek Harness, Aider, Crush, Auggie, OpenClaw, Hermes, Muse Code, Rovo Dev, Kilo Code, ZCode, Qoder, Trae, MiniMax Code, MiMo Code, CodeBuddy, Command Code, OMP, Ante, Freebuff, Autohand Code, and Prime Agent.
+Connect 47 agents in 1 click directly inside the app (subscription, API key, or start free with no account): Claude Code, Codex, Antigravity, Gemini CLI, OpenCode, Grok, GitHub Copilot CLI, Amp, Pi, Droid, Kimi Code, Goose, Qwen Code, Mistral Vibe, Cline, Kiro, DeepSeek Harness, Aider, Crush, Auggie, OpenClaw, Hermes, Muse Code, Rovo Dev, Kilo Code, ZCode, Qoder, Trae, MiniMax Code, MiMo Code, CodeBuddy, Command Code, OMP, Ante, Freebuff, Autohand Code, Prime Agent and more.
 
 ## Highlights
 
-- **Fast Rust window:** Built in Rust so it opens fast. Daily chats and approvals at ~160 MB of RAM with zero Chromium processes, and the full Studio workbench one click away.
+- **One unified app:** One fast window. Zero switching. Chats, diffs, terminals, browser and artifacts live together from the first click, with zero ghost processes after quit.
 - **Artifacts and Cite:** Every test, diff and preview in one drawer. Press `⌘.` to point an agent at any file, trace or screenshot without copy-pasting.
 - **Account-free sharing:** Share a workspace with one link. Expiring Viewer, Chats and Collaborator links enforced on the host. Zero signup or seat fees for teammates.
 
@@ -41,6 +41,6 @@ Approve from your phone over LAN, Tailscale or E2EE relay. Run locally, over SSH
 
 ## Local-First Speed, Zero Lock-In
 
-- **~160 MB** native Rust idle RAM.
+- **47** agents in one window, with 1-click linking and zero mode switching.
 - **$0** per seat forever, MIT open source, zero token markup.
-- **0** telemetry by default, local-first repos and chats. Privacy: https://ceruden.com/privacy. Terms: https://ceruden.com/terms.
+- **0** turn-1 token tax and zero telemetry by default, with zero silent config edits and zero ghost processes after quit. Privacy: https://ceruden.com/privacy. Terms: https://ceruden.com/terms.

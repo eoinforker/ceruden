@@ -26,12 +26,12 @@ export function renderOpenCodeAccountsSection(
       title={
         <span className="flex items-center gap-2">
           <OpenCodeGoIcon size={16} />
-          {t('auto.components.settings.AccountsPane.4ac10b4d08', 'OpenCode Go')}
+          {t('accounts.opencodeGo.usageTitle', 'OpenCode Go (usage tracking)')}
         </span>
       }
       description={t(
-        'auto.components.settings.AccountsPane.ea631977b5',
-        'Configure OpenCode Go provider settings.'
+        'accounts.opencodeGo.usageDescription',
+        'Optional usage tracking for OpenCode Go subscriptions. To install or connect OpenCode, use the OpenCode section above.'
       )}
     >
       <OpenCodeGoCredentials onSaved={() => recordOpenCodeSettingEdit('apiKey')} />

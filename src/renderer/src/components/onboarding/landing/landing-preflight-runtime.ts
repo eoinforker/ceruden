@@ -7,6 +7,7 @@ import { runtimeHostConnectionStateForEntry } from '@/runtime/hosts/connections/
 import { isConnectedRuntimeHostState } from '../../../../../shared/remote-runtime/host-status/runtime-host-connection-state'
 import {
   getLandingPreflightIssues,
+  hasGitBackedProject,
   hasGitHubBackedProject,
   type PreflightIssue
 } from './landing-preflight-issues'
@@ -32,15 +33,17 @@ export function useLandingPreflightRuntime(): { preflightIssues: PreflightIssue[
     return `${environmentId}:${runtimeStatus?.connectionGeneration ?? 0}:${reachability}`
   })
 
+  const hasGitProject = useMemo(() => hasGitBackedProject(repos), [repos])
   const hasGitHubProject = useMemo(() => hasGitHubBackedProject(repos), [repos])
   const preflightIssues = useMemo(
     () =>
       preflightStatus
         ? getLandingPreflightIssues(preflightStatus, {
-            hasGitHubBackedProject: hasGitHubProject
+            hasGitHubBackedProject: hasGitHubProject,
+            hasGitProject
           })
         : [],
-    [preflightStatus, hasGitHubProject]
+    [preflightStatus, hasGitHubProject, hasGitProject]
   )
 
   useEffect(() => {

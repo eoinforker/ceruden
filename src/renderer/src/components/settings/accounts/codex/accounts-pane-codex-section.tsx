@@ -1,6 +1,8 @@
 import { AlertTriangle } from 'lucide-react'
+import { ManagedRuntimeInstallRow } from '@/components/managed-runtime/ManagedRuntimeInstallRow'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
+import { useManagedRuntimeInstall } from '@/runtime/hosts/installation/use-managed-runtime-install'
 import { OpenAIIcon } from '../../../status-bar/accounts/provider-icons'
 import { renderCodexSystemDefaultButton } from './accounts-pane-codex-system-default'
 import { AccountCardPlaceholder } from '../account-card'
@@ -67,6 +69,15 @@ function CodexAccounts({
     visibleCodexAccounts,
     wslCapabilitiesLoading
   } = model
+  const runtimeAvailable = typeof window !== 'undefined' && Boolean(window.api?.runtime)
+  const managedInstall = useManagedRuntimeInstall(
+    accountOwner,
+    'codex',
+    runtimeAvailable && accountRuntime.runtime === 'host'
+  )
+  const showManagedInstall =
+    managedInstall.kind === 'active' &&
+    (managedInstall.snapshot.kind !== 'known' || managedInstall.snapshot.state.source === null)
   const systemLabel = t('auto.components.settings.AccountsPane.f2a265f8c7', 'System default')
   const showSystem = match(
     systemLabel,
@@ -100,6 +111,25 @@ function CodexAccounts({
         )}
         className="@container"
       >
+        {showManagedInstall ? (
+          <div className="border-b border-border py-3">
+            <ManagedRuntimeInstallRow observation={managedInstall} agentLabel="Codex" menu={false}>
+              {(line, actions) => (
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium">
+                      {t('accounts.codex.installTitle', 'Install Codex')}
+                    </p>
+                    <div className="mt-0.5">{line}</div>
+                  </div>
+                  {actions ? (
+                    <div className="flex shrink-0 items-center gap-1.5">{actions}</div>
+                  ) : null}
+                </div>
+              )}
+            </ManagedRuntimeInstallRow>
+          </div>
+        ) : null}
         {/* The System default row already says when nobody has signed in. */}
         {activeCodexAuthWarning && !systemCodexMissingSignIn ? (
           <div className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive">

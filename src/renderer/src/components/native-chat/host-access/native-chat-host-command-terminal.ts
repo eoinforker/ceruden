@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react'
 import { useNativeChatViewGuard } from '../pane/ownership/native-chat-view-memory'
 import { toast } from 'sonner'
+import { revealFloatingWorkspacePanel } from '@/components/floating-terminal/workspace/floating-workspace-panel-reveal'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store'
 import { persistAgentLaunchTabOrder } from '@/lib/agent-session/launch/pane/launch-agent-tab-order'
@@ -8,6 +9,7 @@ import { createWebRuntimeSessionTerminalOnHost } from '@/runtime/hosted-terminal
 import { notifyWebRuntimeTerminalCreateFailure } from '@/runtime/hosted-terminals/creation/web-runtime-terminal-create-failure-notice'
 import { startStoppedWslHostForUserAct } from '@/runtime/hosts/wsl/wsl-host-user-start'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
 
 export type NativeChatHostCommandTerminal = {
   opening: boolean
@@ -18,7 +20,7 @@ export type NativeChatHostCommandTerminal = {
   ) => Promise<boolean>
 }
 
-/** Opens a visible terminal on the chat's own host running a setup command; null without a workspace. */
+/** Opens a visible terminal on the chat's own host running a setup command; falls back to the floating workspace on local no-project chats. */
 export function useNativeChatHostCommandTerminal(input: {
   target: RuntimeClientTarget
   worktreeId: string | null
@@ -26,12 +28,13 @@ export function useNativeChatHostCommandTerminal(input: {
 }): NativeChatHostCommandTerminal | null {
   const { worktreeId, groupId } = input
   const environmentId = input.target.kind === 'environment' ? input.target.environmentId : null
+  const canOpen = Boolean(worktreeId) || environmentId === null
   // Kept with the chat tab, read synchronously: a notice and a transcript row can both press, and a view that
   // replaced a released one must not open a second terminal.
   const [opening, setOpening, readOpening] = useNativeChatViewGuard('host-command-terminal', false)
   const open = useCallback(
     (command: string, readEnv?: () => Promise<Record<string, string> | undefined>) => {
-      if (!worktreeId || readOpening()) {
+      if (!canOpen || readOpening()) {
         return Promise.resolve(false)
       }
       setOpening(true)
@@ -41,6 +44,9 @@ export function useNativeChatHostCommandTerminal(input: {
         }
         const env = await readEnv?.()
         if (environmentId) {
+          if (!worktreeId) {
+            return false
+          }
           const outcome = await createWebRuntimeSessionTerminalOnHost(
             {
               worktreeId,
@@ -59,12 +65,23 @@ export function useNativeChatHostCommandTerminal(input: {
           }
         } else {
           const store = useAppStore.getState()
-          const tab = store.createTab(worktreeId, groupId, undefined, {
-            pendingStartup: { command, ...(env && { env }) },
-            viewMode: 'terminal'
-          })
-          store.setActiveTabType('terminal', worktreeId)
-          persistAgentLaunchTabOrder(worktreeId, tab.id)
+          const targetWorktreeId =
+            worktreeId ?? store.activeWorktreeId ?? FLOATING_TERMINAL_WORKTREE_ID
+          const tab = store.createTab(
+            targetWorktreeId,
+            worktreeId ? groupId : undefined,
+            undefined,
+            {
+              pendingStartup: { command, ...(env && { env }) },
+              viewMode: 'terminal'
+            }
+          )
+          store.setActiveTabType('terminal', targetWorktreeId)
+          if (targetWorktreeId === FLOATING_TERMINAL_WORKTREE_ID) {
+            revealFloatingWorkspacePanel(store)
+          } else {
+            persistAgentLaunchTabOrder(targetWorktreeId, tab.id)
+          }
         }
         return true
       })()
@@ -79,7 +96,7 @@ export function useNativeChatHostCommandTerminal(input: {
         })
         .finally(() => setOpening(false))
     },
-    [worktreeId, groupId, environmentId, readOpening, setOpening]
+    [canOpen, worktreeId, groupId, environmentId, readOpening, setOpening]
   )
-  return useMemo(() => (worktreeId ? { opening, open } : null), [worktreeId, opening, open])
+  return useMemo(() => (canOpen ? { opening, open } : null), [canOpen, opening, open])
 }

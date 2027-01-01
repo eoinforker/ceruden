@@ -476,6 +476,10 @@
       "changeFace": "Сменить аватар",
       "face": "Аватар {{number}}",
       "pages": "Выбрать страницы"
+    },
+    "emptyState": {
+      "prompt": "Начните чат или добавьте проект, чтобы приступить.",
+      "newChat": "Новый чат"
     }
   },
   "app": {
@@ -2061,7 +2065,12 @@
       "reasoningEffort": "Глубина рассуждений",
       "search": {
         "duration": "длительность"
-      }
+      },
+      "hideInstaller": "Скрыть установщик",
+      "installCommandCopied": "Команда установки {{agent}} скопирована. Выполните её на этом хосте, затем нажмите «Обновить».",
+      "installTerminalInstructions": "Нажмите Enter, чтобы установить {{agent}}. Ceruden обнаружит его автоматически после завершения установки.",
+      "installTerminalLabel": "Терминал установки {{agent}}",
+      "loadingInstaller": "Запуск терминала установщика..."
     },
     "followSymlinkedDirectoriesKeywords": {
       "symlink": "символическая ссылка",
@@ -3865,7 +3874,7 @@
     "checkForUpdates": "Проверить обновления…",
     "settings": "Настройки",
     "exploreCeruden": "Возможности Ceruden",
-    "gettingStarted": "Начало работы с Ceruden",
+    "gettingStarted": "Начало работы",
     "reportCrash": "Сообщить о сбое…",
     "file": "Файл",
     "exit": "Выход",
@@ -3886,7 +3895,7 @@
     "resetSize": "Сбросить масштаб",
     "zoomIn": "Увеличить масштаб",
     "zoomOut": "Уменьшить масштаб",
-    "openWorktreePalette": "Открыть палитру рабочих деревьев",
+    "openWorktreePalette": "Поиск рабочих пространств",
     "window": "Окно",
     "help": "Справка",
     "paste": "Вставить",
@@ -3910,7 +3919,17 @@
     "moveWorkspaceToNewWindow": "Переместить рабочее пространство в новое окно",
     "moveTabToNewWindow": "Переместить вкладку в новое окно",
     "moveBackToMainWindow": "Вернуть в главное окно",
-    "windowTitleFormat": "{{title}} - Ceruden"
+    "windowTitleFormat": "{{title}} - Ceruden",
+    "closeTab": "Закрыть вкладку",
+    "docs": "Документация",
+    "keyboardShortcuts": "Сочетания клавиш",
+    "newWorkspace": "Новое рабочее пространство",
+    "openFolder": "Открыть папку...",
+    "sendFeedback": "Отправить отзыв",
+    "setupWizard": "Мастер настройки",
+    "showArtifactsButton": "Показать кнопку артефактов",
+    "showPluginsButton": "Показать кнопку плагинов",
+    "showSkillsButton": "Показать кнопку навыков"
   },
   "tray": {
     "openCeruden": "Открыть Ceruden",
@@ -5671,7 +5690,7 @@
         "5beaef5f9e": "GitHub CLI не установлен",
         "b673e7cf1b": "Git нужен для Git-проектов, управления исходным кодом и рабочими пространствами.",
         "e5b7296d9d": "Git не установлен",
-        "cd21242762": "Добавьте проект, чтобы начать.",
+        "cd21242762": "Начните новый чат или добавьте папку проекта, чтобы приступить к работе.",
         "9c00bd4adf": "Выберите рабочее пространство в боковой панели.",
         "0d0ace8861": "Поставить звезду на GitHub",
         "ec43b38ba7": "Звезда на GitHub поставлена",
@@ -9912,7 +9931,7 @@
         },
         "SidebarNav": {
           "80611a8b10": "Поиск",
-          "0c3395fd32": "Поиск рабочих деревьев и вкладок браузера",
+          "0c3395fd32": "Поиск рабочих пространств и вкладок",
           "1b5c41caee": "Ceruden Mobile",
           "f323383e9a": "Автоматизации",
           "fee535205b": "Задачи",
@@ -9937,7 +9956,7 @@
         },
         "SidebarSettingsHelpMenu": {
           "ad3d3ed7f1": "Перезапустить Ceruden",
-          "29c56f30ee": "Проверить наличие обновлений",
+          "29c56f30ee": "Проверить обновления",
           "5687ab246a": "GitHub",
           "5f83d86d92": "История изменений",
           "cdc87f897e": "Документация",
@@ -9946,8 +9965,7 @@
           "a428c25998": "Настройки",
           "4e8f5710d3": "Не удалось перезапустить Ceruden.",
           "5161eef55d": "Перезапуск Ceruden…",
-          "f8a2c91d4e": "Вехи",
-          "b7e4d2a19c": "Начальная настройка"
+          "b7e4d2a19c": "Мастер настройки"
         },
         "SidebarToolbar": {
           "87d0064026": "Доска рабочих пространств перемещена на нижнюю панель",
@@ -10935,8 +10953,8 @@
           "showError": "Не удалось показать найденные рабочие деревья. Повторите попытку."
         },
         "repoHeaderProjectActions": {
-          "hideNonCerudenWorktrees": "Скрыть рабочие деревья, созданные вне Ceruden",
-          "showHiddenWorktrees": "Показать скрытые рабочие деревья"
+          "hideNonCerudenWorktrees": "Скрыть внешние ветки",
+          "showHiddenWorktrees": "Показать скрытые ветки"
         },
         "useWorktreeCardLinkedDetails": {
           "issueUnavailable": "Сведения о задаче недоступны",
@@ -11136,14 +11154,10 @@
           "37b4b4a3f7": "auth=…; __Host-console_session=…",
           "67e3c33670": "Cookie сессии OpenCode Go",
           "0335bd31d5": "Вставьте полный заголовок Cookie для opencode.ai, включая __Host-console_session, чтобы получать данные о лимитах.",
-          "ea631977b5": "Настройте провайдера OpenCode Go.",
-          "4ac10b4d08": "OpenCode Go",
           "c2aee76420": "Ceruden читает локальные учётные данные OAuth, выданные Gemini CLI, для входа в Google для {{value0}}. Обновления CLI могут нарушить вход. Используйте на свой риск.",
           "96f3649526": "Использовать учётные данные Gemini CLI (экспериментально)",
           "d676c41fc6": "Ceruden читает локальные учётные данные OAuth, выданные Gemini CLI, для входа в Google. Обновления CLI могут нарушить вход. Используйте на свой риск.",
           "0c7f915b01": "Использовать учётные данные Gemini CLI",
-          "973741a871": "Сохранять доступ к существующим сессиям Gemini CLI. Учётные данные Gemini не обеспечивают вход в Antigravity.",
-          "0c64dc2a64": "Gemini CLI (устаревший вариант)",
           "3d245ef7d9": "Codex сообщил, что данные входа устарели",
           "589eba1eee": "Нужен повторный вход",
           "b4c9450319": "{{value0}} использует вход Codex по умолчанию, пока вы не добавите здесь учётную запись.",
@@ -15498,7 +15512,6 @@
         },
         "GrokAccountsSection": {
           "a1b2c3d4e5": "Grok (xAI)",
-          "f6e5d4c3b2": "Показывает недельный расход кредитов на основе данных сессии Grok CLI (файл сессии ~/.grok/auth.json).",
           "0d8e77bc40": "Документация Grok CLI",
           "ad47a33f72": "Загрузка…",
           "b2c3d4e5f6": "Вход выполнен",
@@ -19353,7 +19366,7 @@
           "4123609efd": "Запуск терминала…"
         },
         "OnboardingSkipConfirmationDialog": {
-          "9f47f345a4": "Настройку можно открыть в любой момент из меню «Справка».",
+          "9f47f345a4": "Вы можете снова открыть мастер настройки в любое время в меню «Справка».",
           "e4726b2d50": "Пропустить начальную настройку?"
         },
         "use": {
@@ -23678,7 +23691,8 @@
       "flow": {
         "actions": {
           "continue": "Продолжить",
-          "start": "Начать"
+          "start": "Начать",
+          "skipForNow": "Пропустить пока"
         }
       },
       "skipConfirmation": {
@@ -23733,17 +23747,39 @@
       },
       "helper": {
         "label": "Ваш первый помощник",
-        "chat": "Просто агент, в чате",
         "terminal": "Просто агент, в терминале",
         "checking": "Ищем ваши агенты…",
-        "noAgent": "Подходящего агента пока нет. Установите Claude Code или другого агента, которым пользуетесь, и проверьте снова.",
-        "installGuide": "Как установить",
+        "noAgent": "Используйте бесплатный агент в 1 клик или установите ниже тот, которым уже пользуетесь.",
         "checkAgain": "Проверить снова",
         "runsOn": "Работает на",
         "asksFirst": "Он спрашивает, прежде чем выполнять команды или менять файлы.",
         "title": "Кто поможет первым?",
-        "subtitle": "У бота одна задача, и он помнит ваш проект. Других можно добавить позже.",
-        "subtitleAgent": "Он делает работу и показывает, что изменил."
+        "subtitle": "Начните общаться прямо сейчас или выберите специализированного бота позже.",
+        "subtitleAgent": "Он делает работу и показывает, что изменил.",
+        "freeStarterSettingUp": "Настройка бесплатного ИИ-агента (аккаунт не требуется)…",
+        "freeStarterProgressHint": "Однократная загрузка (около 15–30 секунд). Аккаунт и API-ключ не требуются.",
+        "freeStarterLead": "Начните бесплатно прямо сейчас, без аккаунта и API-ключа.",
+        "startChatting": "Начать чат",
+        "startChattingDetail": "Задавайте вопросы, создавайте проекты или работайте с файлами на обычном языке.",
+        "moreOptions": "Или начните со специализированного бота или терминала",
+        "moreTerminal": "Или начните в терминале",
+        "addAnother": "Добавить другого агента",
+        "addAnotherDetail": "Установите ещё одного агента на этот компьютер, затем нажмите «Проверить снова».",
+        "installAgent": "Установить {{agent}}",
+        "installingAgent": "Установка {{agent}}…",
+        "installingPercent": "Установка {{agent}} ({{percent}}%)",
+        "cancelInstall": "Отменить установку {{agent}}",
+        "runningInstaller": "Установка {{agent}} в терминале",
+        "closeInstaller": "Закрыть",
+        "openAccounts": "Аккаунты в настройках",
+        "agentName": {
+          "claude": "Claude Code",
+          "codex": "Codex",
+          "antigravity": "Antigravity",
+          "gemini": "Gemini",
+          "grok": "Grok",
+          "opencode": "OpenCode"
+        }
       },
       "project": {
         "openFolder": "Открыть папку",
@@ -23815,6 +23851,9 @@
         "finish": "Завершить вход",
         "used": "В вашем проекте",
         "connect": "Подключить"
+      },
+      "start": {
+        "noWorkspace": "Не удалось открыть стартовое рабочее пространство. Добавьте папку или начните новый чат."
       }
     },
     "jiraIssueAssigneeField": {
@@ -27955,6 +27994,13 @@
       "web": {
         "pairFromTerminal": "Чтобы связать телефон с этим сервером, откройте терминал и выполните `ceru pair --mobile`."
       }
+    },
+    "landing": {
+      "startNewChat": "Начать новый чат",
+      "addProjectFolder": "Добавить папку проекта"
+    },
+    "contextMenu": {
+      "copyId": "Копировать ID"
     }
   },
   "dashboardPopout": {
@@ -29274,7 +29320,6 @@
       "agyCli": "agy CLI",
       "agyUpdateAvailable": "v{{installed}} · доступна v{{latest}}",
       "agyNotInstalled": "Не установлено на этом хосте.",
-      "agyInstallLink": "Установите с помощью установщика Google",
       "switchSessions": {
         "bodyFresh": "1 сессия Antigravity всё ещё работает с прежней учётной записью ({{previous}}). Ceruden не знает, какой разговор шёл в этой сессии, поэтому после перезапуска начнётся новый разговор с выбранной учётной записью ({{next}}). Занятая сессия прерывает текущую работу и перезапускается сразу.",
         "body_one": "{{count}} сессия Antigravity всё ещё работает с прежней учётной записью ({{previous}}). После перезапуска каждый разговор продолжится с выбранной учётной записью ({{next}}). Занятые сессии прерывают текущую работу и перезапускаются сразу.",
@@ -29338,9 +29383,16 @@
       "verificationLinkMeta": "{{host}} · Ссылки для подтверждения действуют несколько минут.",
       "dismissVerification": "Скрыть",
       "addExpired": "Сначала повторно войдите в истёкший аккаунт.",
-      "addInstall": "Установите agy CLI на этом хосте, чтобы добавить аккаунт.",
+      "addInstall": "Установите agy CLI ниже, чтобы войти через Google.",
       "addPlatform": "Используйте agy в терминале, чтобы войти на этом хосте.",
-      "addWsl": "Войдите через agy в терминале WSL, чтобы добавить аккаунт."
+      "addWsl": "Войдите через agy в терминале WSL, чтобы добавить аккаунт.",
+      "agyInstallCommandCopied": "Команда установки agy скопирована. Выполните её на этом хосте, затем нажмите «Проверить снова».",
+      "closeInstallTerminal": "Скрыть установщик",
+      "installAgyCli": "Установить agy CLI",
+      "installAgyInstructions": "Нажмите Enter, чтобы установить agy CLI. Ceruden обнаружит её автоматически после завершения установки.",
+      "installAgyTerminalLabel": "Терминал установки agy CLI",
+      "installFirstHint": "Установите agy CLI, чтобы войти через Google.",
+      "loadingInstaller": "Запуск терминала установщика..."
     },
     "claude": {
       "added": "Учётная запись добавлена. Выберите её для следующего запуска Claude.",
@@ -29433,13 +29485,15 @@
       "personalOrganization": "Личная",
       "signedInAsOther": "Вместо этого выполнен вход как {{value0}}. Войдите снова, чтобы использовать этот аккаунт",
       "signedInAsOtherInfo": "Требует внимания · Вместо этого выполнен вход как {{value0}}",
-      "signedInAsOtherShort": "Вместо этого выполнен вход как {{value0}}"
+      "signedInAsOtherShort": "Вместо этого выполнен вход как {{value0}}",
+      "installTitle": "Установить Claude"
     },
     "codex": {
       "usageSignInLabel": "Вход не выполнен",
       "usageSignInMessage": "Войдите, чтобы видеть использование.",
       "usageSignInSettingsMessage": "Откройте «Настройки → Учётные записи», чтобы войти.",
-      "signInAgain": "Войти снова"
+      "signInAgain": "Войти снова",
+      "installTitle": "Установить Codex"
     },
     "managedData": {
       "description": "Выполните эту команду на сервере Ceruden. Выбор применяется к новым явным запускам там. Прямая ретрансляция SSH и запуски WSL с сервера Windows используют собственные учётные данные.",
@@ -29571,6 +29625,65 @@
       "signInCodex": "Войти через Codex",
       "switch": "Переключить",
       "usageOnly": "Только использование"
+    },
+    "gemini": {
+      "apiKeyHelp": "Передаётся как GEMINI_API_KEY в чаты и терминалы Gemini CLI.",
+      "apiKeyLabel": "Ключ API Gemini (GEMINI_API_KEY)",
+      "apiKeyRemoveFailed": "Не удалось удалить ключ API Gemini. Попробуйте ещё раз.",
+      "apiKeySaveFailed": "Не удалось сохранить ключ API Gemini. Попробуйте ещё раз.",
+      "apiKeySavedToast": "Ключ API Gemini сохранён.",
+      "cliNotInstalled": "Gemini CLI не установлена",
+      "cliNotInstalledHint": "Установите Gemini CLI, чтобы войти через Google или запускать сессии Gemini.",
+      "cliSignInHint": "Войдите в Gemini CLI через Google с помощью команды /auth в терминале ниже.",
+      "cliSignInTitle": "Вход в Gemini CLI",
+      "closeSignIn": "Закрыть терминал",
+      "currentApiKey": "Ключ API Gemini",
+      "currentOAuth": "Google OAuth",
+      "description": "Установите Gemini CLI и войдите через Google или подключитесь с помощью ключа API Gemini.",
+      "hideInstaller": "Скрыть установщик",
+      "installCli": "Установить Gemini CLI",
+      "installInstructions": "Нажмите Enter, чтобы установить @google/gemini-cli. Ceruden обнаружит его автоматически после завершения установки.",
+      "installTerminalLabel": "Терминал установки Gemini CLI",
+      "loadingTerminal": "Запуск терминала...",
+      "signInCommand": "Войти (gemini)",
+      "signInInstructions": "Нажмите Enter, чтобы запустить Gemini CLI, затем выполните /auth для входа через Google.",
+      "signInTerminalLabel": "Терминал входа в Gemini CLI",
+      "signInTitle": "Вход в Gemini CLI",
+      "title": "Gemini CLI"
+    },
+    "grok": {
+      "apiKeyHelp": "Передаётся как XAI_API_KEY в чаты и терминалы Grok.",
+      "apiKeyLabel": "Ключ API xAI (XAI_API_KEY)",
+      "apiKeyRemoveFailed": "Не удалось удалить ключ API xAI. Попробуйте ещё раз.",
+      "apiKeySaveFailed": "Не удалось сохранить ключ API xAI. Попробуйте ещё раз.",
+      "apiKeySavedToast": "Ключ API xAI сохранён.",
+      "closeLogin": "Закрыть терминал",
+      "currentApiKey": "Ключ API xAI",
+      "description": "Установите Grok, войдите через grok login или подключитесь с помощью ключа API xAI.",
+      "installGrok": "Установить Grok",
+      "loadingTerminal": "Запуск терминала...",
+      "signInCommand": "Войти (grok login)",
+      "signInInstructions": "Нажмите Enter, чтобы выполнить grok login и завершить вход в браузере.",
+      "signInTerminalLabel": "Терминал входа в Grok",
+      "signInTitle": "Вход в Grok"
+    },
+    "opencode": {
+      "authTerminalInstructions": "Нажмите Enter, чтобы выполнить opencode auth login и выбрать провайдера для входа.",
+      "authTerminalLabel": "Терминал подключения провайдера OpenCode",
+      "authTerminalTitle": "Подключить провайдера OpenCode",
+      "closeAuthTerminal": "Закрыть терминал",
+      "connectProvider": "Подключить провайдера (opencode auth login)",
+      "description": "Начните с OpenCode Free Starter (аккаунт не требуется) или подключите ИИ-провайдера.",
+      "enableFreeStarter": "Включить Free Starter (без аккаунта)",
+      "enablingFreeStarter": "Настройка Free Starter...",
+      "freeStarterFailed": "Сейчас не удалось настроить OpenCode Free Starter. Попробуйте ещё раз.",
+      "freeStarterReady": "OpenCode Free Starter готов. Можно начинать общение без аккаунта.",
+      "installTitle": "Установить OpenCode",
+      "loadingTerminal": "Запуск терминала..."
+    },
+    "opencodeGo": {
+      "usageDescription": "Необязательный учёт использования для подписок OpenCode Go. Чтобы установить или подключить OpenCode, используйте раздел OpenCode выше.",
+      "usageTitle": "OpenCode Go (учёт использования)"
     }
   },
   "fileSearch": {
@@ -30407,7 +30520,7 @@
     "killAllSessionsMenu": "Завершить все сессии…",
     "moreActions": "Другие действия",
     "noWorkspacesRunning": "Нет активных рабочих пространств и агентов",
-    "restartLocalMenu": "Перезапустить локальную службу…",
+    "restartLocalMenu": "Перезапустить фоновый движок…",
     "stale": "Устаревшие",
     "endTerminalsWithNoTab_few": "Завершить терминалы без вкладок ({{count}})",
     "endTerminalsWithNoTab_many": "Завершить терминалы без вкладок ({{count}})",
@@ -36223,7 +36336,9 @@
     "fewerModels": "Меньше моделей",
     "openIn": "Открыть в",
     "surfaceChat": "Чат",
-    "surfaceTerminal": "Терминал"
+    "surfaceTerminal": "Терминал",
+    "installCommandCopied": "Команда установки скопирована. Выполните её на этом хосте, затем нажмите «Проверить снова».",
+    "installInTerminal": "Установить в терминале"
   },
   "checks": {
     "gitlabAllowedFailure": "Допускается сбой",
@@ -38005,5 +38120,8 @@
       "signIn": "Этот репозиторий закрыт или не существует. Проверьте адрес и то, что Git выполнил вход в аккаунт с доступом к нему.",
       "notFound": "По этому адресу нет репозитория. Проверьте, нет ли опечаток и есть ли у вас доступ."
     }
+  },
+  "newThread": {
+    "openAccounts": "Открыть аккаунты"
   }
 }

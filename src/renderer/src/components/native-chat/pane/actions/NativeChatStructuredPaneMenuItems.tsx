@@ -8,7 +8,10 @@ import {
 import { useTranslate } from '@/i18n/use-translate'
 import { useShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { NativeChatProviderSessionIdMenuItem } from './NativeChatProviderSessionIdMenuItem'
-import { NativeChatCopyCerudenSessionIdMenuItem } from './NativeChatCopyCerudenSessionIdMenuItem'
+import {
+  NativeChatCopyCerudenSessionIdMenuItem,
+  NativeChatCopyIdSubmenu
+} from './NativeChatCopyCerudenSessionIdMenuItem'
 import { useStructuredChatPaneActions } from './use-structured-chat-pane-actions'
 import { chatPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
 
@@ -45,14 +48,16 @@ export function NativeChatStructuredPaneMenuItems({
       {providerSessionId || resolveCerudenSessionId ? (
         <>
           <DropdownMenuSeparator />
-          {providerSessionId ? (
-            <NativeChatProviderSessionIdMenuItem sessionId={providerSessionId} />
-          ) : null}
-          {resolveCerudenSessionId ? (
-            <NativeChatCopyCerudenSessionIdMenuItem
-              resolveCerudenSessionId={resolveCerudenSessionId}
-            />
-          ) : null}
+          <NativeChatCopyIdSubmenu>
+            {providerSessionId ? (
+              <NativeChatProviderSessionIdMenuItem sessionId={providerSessionId} />
+            ) : null}
+            {resolveCerudenSessionId ? (
+              <NativeChatCopyCerudenSessionIdMenuItem
+                resolveCerudenSessionId={resolveCerudenSessionId}
+              />
+            ) : null}
+          </NativeChatCopyIdSubmenu>
         </>
       ) : null}
       {actions.canClosePane ? (

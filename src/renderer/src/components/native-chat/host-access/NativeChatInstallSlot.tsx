@@ -1,3 +1,4 @@
+import { useCallback, useSyncExternalStore } from 'react'
 import { translate } from '@/i18n/i18n'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -9,7 +10,16 @@ import {
   useManagedRuntimeInstall,
   type ManagedRuntimeInstallObservation
 } from '@/runtime/hosts/installation/use-managed-runtime-install'
+import { useAppStore } from '@/store/index'
+import { useAppStateView, type AppStateView } from '@/store/retained-views/app-state-view'
+import type { AppState } from '@/store/types'
+import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
+import { getRuntimeAgentInventoryKey } from '@/store/slices/agent-inventory/runtime-agent-inventory-key'
+import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 import type { ManagedRuntimeInstallState } from '../../../../../shared/agent-launch/installation/managed-runtime-install'
+import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { cliMissingSentence } from '../../../../../shared/agent-session/failures/agent-session-availability-sentences'
+import { sayAgentSessionFailureTranslated } from '../messages/notices/agent-session-failure-words-text'
 import { NativeChatInstallStrip } from './NativeChatInstallStrip'
 import {
   NativeChatSignInStrip,
@@ -20,6 +30,70 @@ import { useStructuredAgentSessionOwnLogin } from '../session/status/structured-
 import type { NativeChatStructuredViewProps } from '../native-chat-view-types'
 import type { NativeChatAntigravityAuthTarget } from '../antigravity-auth/native-chat-antigravity-auth'
 import type { NativeChatHarnessSwitchControl } from '../session/options/structured/use-native-chat-harness-switch'
+
+const CLI_MISSING_INVENTORY_KEYS = [
+  'detectedAgentIds',
+  'isDetectingAgents',
+  'isRefreshingAgents',
+  'isDetectingLocalAgentsByContext',
+  'isRefreshingLocalAgentsByContext',
+  'localDetectedAgentIdsByContext',
+  'runtimeDetectedAgentIds',
+  'runtimeAgentDetectionNeedsServerUpdate'
+] as const
+
+const noopUnsubscribe = (): void => {}
+const subscribeToNothing = (): (() => void) => noopUnsubscribe
+const isLiveAppStateView = (view: AppStateView): boolean => view === useAppStore
+
+function readCliMissingFromState(
+  state: AppState,
+  target: RuntimeClientTarget,
+  worktreeId: string | null | undefined,
+  agent: string
+): boolean {
+  if (!isTuiAgent(agent)) {
+    return false
+  }
+  if (target.kind === 'environment') {
+    const key = getRuntimeAgentInventoryKey(target.environmentId, worktreeId)
+    if (state.runtimeAgentDetectionNeedsServerUpdate[key]) {
+      return false
+    }
+    const ids = state.runtimeDetectedAgentIds[key] ?? null
+    return (
+      state.runtimeAgentInventoryOutcome(key) === 'successful' &&
+      ids !== null &&
+      !ids.includes(agent)
+    )
+  }
+  const inventory = state.readLocalAgentInventory(worktreeId)
+  return (
+    inventory.state === 'successful' && inventory.ids !== null && !inventory.ids.includes(agent)
+  )
+}
+
+function useCliMissingFromInventory(
+  enabled: boolean,
+  target: RuntimeClientTarget,
+  worktreeId: string | null | undefined,
+  agent: string
+): boolean {
+  const view = useAppStateView()
+  const subscribe = useCallback(
+    (listener: () => void) => subscribeAppStoreKeys(CLI_MISSING_INVENTORY_KEYS, listener),
+    []
+  )
+  const read = useCallback(
+    () => (enabled ? readCliMissingFromState(view.getState(), target, worktreeId, agent) : false),
+    [enabled, view, target, worktreeId, agent]
+  )
+  return useSyncExternalStore(
+    enabled && isLiveAppStateView(view) ? subscribe : subscribeToNothing,
+    read,
+    read
+  )
+}
 
 export type NativeChatInstallSlotState =
   | { kind: 'none' }
@@ -39,7 +113,9 @@ const RESERVED: NativeChatInstallSlotState = { kind: 'reserved' }
 
 /** Reserve unknown readiness with an editable composer and held sends; missing runtimes show installation, while read failures leave it alone. */
 export function useNativeChatInstallSlot(
-  props: Pick<NativeChatStructuredViewProps, 'target' | 'agent' | 'isVisible' | 'sessionId'>,
+  props: Pick<NativeChatStructuredViewProps, 'target' | 'agent' | 'isVisible' | 'sessionId'> & {
+    worktreeId?: string | null
+  },
   layout: ManagedRuntimeInstallLayout,
   sessionActive: boolean,
   /** The gate follows a pick for the next message, so its send can carry the switch. */
@@ -49,6 +125,8 @@ export function useNativeChatInstallSlot(
   agent: string
   agentLabel: string
   slot: NativeChatInstallSlotState
+  /** Confirmed missing non-managed CLI on this host (e.g. Gemini or Antigravity). */
+  cliMissing: boolean
   signIn: NativeChatSignInStripState | null
   sendBlockedReason: string | null
   unavailableHint: string | undefined
@@ -61,12 +139,26 @@ export function useNativeChatInstallSlot(
   const agentLabel = structuredAgentLabel(installAgent)
   const observation = useManagedRuntimeInstall(props.target, installAgent, props.isVisible)
   const slot = nativeChatInstallSlotState(observation, layout)
+  const checkCliMissing =
+    props.isVisible &&
+    !sessionActive &&
+    slot.kind === 'none' &&
+    observation.kind === 'inactive' &&
+    isTuiAgent(installAgent)
+  const cliMissing = useCliMissingFromInventory(
+    checkCliMissing,
+    props.target,
+    props.worktreeId,
+    installAgent
+  )
   // The chat's own Antigravity keeps its auth chip and recovery rows while another agent is picked.
   const antigravity =
     (props.agent === 'antigravity' || installAgent === 'antigravity') && props.isVisible
   // Advisory, as the host's other verdicts: a login agy gets elsewhere isn't seen at once.
   const signIn = useAntigravityChatSignInStrip(
-    installAgent === 'antigravity' && props.isVisible && slot.kind === 'none' ? props.target : null,
+    installAgent === 'antigravity' && props.isVisible && slot.kind === 'none' && !cliMissing
+      ? props.target
+      : null,
     installAgent,
     // The running session is the chat's own agent; it doesn't vouch for a picked one.
     sessionActive && installAgent === props.agent
@@ -75,12 +167,17 @@ export function useNativeChatInstallSlot(
     slot.kind === 'install'
       ? managedRuntimeInstallCard(slot.state, agentLabel, slot.layout, undefined, t).title
       : undefined
+  const cliMissingReason = cliMissing
+    ? cliMissingSentence({ agentName: agentLabel }, sayAgentSessionFailureTranslated)
+    : null
   return {
     agent: installAgent,
     agentLabel,
     slot,
+    cliMissing,
     signIn,
-    sendBlockedReason: unavailableHint ?? installSlotSendBlockedReason(slot, agentLabel, t),
+    sendBlockedReason:
+      unavailableHint ?? cliMissingReason ?? installSlotSendBlockedReason(slot, agentLabel, t),
     unavailableHint,
     antigravityAuth: antigravity ? { host: props.target, ownLogin } : null
   }

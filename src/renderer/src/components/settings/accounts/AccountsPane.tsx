@@ -342,6 +342,9 @@ export function AccountsPane({
     !isWebClientLocation()
       ? localSection(getAccountsGeminiSearchEntries(), renderGeminiAccountsSection(model, t))
       : null,
+    managedDataShown ? (
+      <ManagedDataAccountsSection key="opencode" provider="opencode" {...managedData} />
+    ) : null,
     matches(getAccountsGrokSearchEntries()) ? (
       readsOwnerLocalAccounts ? (
         <SettingsSearchScope key="grok" entries={getAccountsGrokSearchEntries()}>
@@ -359,9 +362,6 @@ export function AccountsPane({
           onRefreshed={(next) => roster.applyRemoteUsageSnapshot(scopeEnvironmentId, 'grok', next)}
         />
       ) : null
-    ) : null,
-    managedDataShown ? (
-      <ManagedDataAccountsSection key="opencode" provider="opencode" {...managedData} />
     ) : null,
     matches(getAccountsOpencodeSearchEntries()) ? renderOpenCodeAccountsSection(model, t) : null,
     managedDataShown ? (

@@ -1,7 +1,6 @@
 import { hostRpcErrorText } from '@/lib/host-copy/host-copy-text'
 import { runWithFinally } from '@/lib/run-with-finally'
 import { useContext, useEffect, useRef, useState } from 'react'
-import { Loader2, RefreshCw } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import {
@@ -24,8 +23,6 @@ import type {
 } from '../../../../../../shared/agent-accounts/antigravity/antigravity-account-types'
 import { antigravityAddDisabledReason } from './antigravity-add-disabled-reason'
 import { AntigravityAddAccountMenu } from './AntigravityAddAccountMenu'
-import { Button } from '../../../ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../../ui/tooltip'
 import { clearAntigravityChatSignInError } from '@/runtime/provider-accounts/sign-in/antigravity-chat-sign-in-status'
 import { AntigravityChatAuthMethodRow } from '../../../provider-accounts/AntigravityChatAuthMethodRow'
 import { useAntigravityChatAuth } from '../../../provider-accounts/use-antigravity-chat-auth'
@@ -48,7 +45,7 @@ import {
   type AntigravityAccountAction,
   type AntigravityAccountError
 } from './AntigravityAgyAccountRows'
-import { AntigravityAgyCliRow } from './AntigravityAgyCliRow'
+import { AntigravityAgyCliRow, AntigravityRefreshButton } from './AntigravityAgyCliRow'
 
 export function AntigravityAccountsSection({
   owner,
@@ -102,7 +99,6 @@ export function AntigravityAccountsSection({
     quiet: false,
     onLoginChange: () => {
       setActionError(null)
-      // The sign-in store follows the host's agy, which a WSL distro's login doesn't change.
       if (chats) {
         clearAntigravityChatSignInError(owner)
       }
@@ -148,8 +144,7 @@ export function AntigravityAccountsSection({
       mounted.current = false
     }
   }, [])
-
-  const handleRename = (account: AntigravityAccountSummary, displayName: string): void => {
+  const handleRename = (account: AntigravityAccountSummary, displayName: string): void =>
     void runAntigravityAccountRename({
       owner,
       target,
@@ -159,7 +154,6 @@ export function AntigravityAccountsSection({
       mounted,
       setRenamingAccountIds
     })
-  }
 
   /** `keepShown`: a background re-read, which leaves an error on screen. */
   async function perform(
@@ -324,6 +318,7 @@ export function AntigravityAccountsSection({
         />
       }
       current={current}
+      primary
       configured={Boolean(count || login || listError || state?.agyAdcAuth || signIn.signingIn)}
       limits={launch && !expired && !state?.agyAdcAuth ? view.readings.get(launch.id) : undefined}
       matches={showCurrent}
@@ -336,29 +331,13 @@ export function AntigravityAccountsSection({
       description={showSetup && description}
       action={
         showSetup && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                aria-label={t('accounts.antigravity.refresh', 'Refresh accounts')}
-                disabled={busy}
-                onClick={() => {
-                  void run('List')
-                  chatAuth.retry()
-                }}
-              >
-                {busy ? (
-                  <Loader2 className="animate-spin text-muted-foreground" />
-                ) : (
-                  <RefreshCw className="text-muted-foreground" />
-                )}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="top" sideOffset={4}>
-              {t('accounts.antigravity.refresh', 'Refresh accounts')}
-            </TooltipContent>
-          </Tooltip>
+          <AntigravityRefreshButton
+            busy={busy}
+            onClick={() => {
+              void run('List')
+              chatAuth.retry()
+            }}
+          />
         )
       }
     >
@@ -394,23 +373,24 @@ export function AntigravityAccountsSection({
         }}
         pause={chats ? pausedAccounts : undefined}
         terminalOnly={chatAuth.skipsGoogleLogin}
-        {...(signInControls ? { signIn: signInControls } : {})}
+        signIn={signInControls}
+        agyNotInstalled={chats && agyInstalled === false}
       />
-      {chats && showSetup ? (
+      {chats && showSetup && (
         <AntigravityAgyCliRow
           owner={owner}
+          ownerPlatform={ownerPlatform}
           installed={agyInstalled}
           checking={busy || agents.isRefreshing}
           onCheckAgain={() => {
-            // An older host answers from its agent list, which a re-list alone doesn't refresh.
             if (!hostSays) {
               void agents.refresh()
             }
             void run('List')
           }}
         />
-      ) : null}
-      {chats && !chatsHere && showSetup ? <ChatUnavailableOnWindowsNote label={name} /> : null}
+      )}
+      {chats && !chatsHere && showSetup && <ChatUnavailableOnWindowsNote label={name} />}
     </AccountProvider>
   )
 }

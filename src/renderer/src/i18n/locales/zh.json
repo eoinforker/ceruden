@@ -692,7 +692,12 @@
       "reasoningEffort": "推理强度",
       "search": {
         "duration": "持续时间"
-      }
+      },
+      "hideInstaller": "隐藏安装程序",
+      "installCommandCopied": "已复制 {{agent}} 安装命令。请在此主机上运行，然后点击刷新。",
+      "installTerminalInstructions": "按 Enter 键安装 {{agent}}。安装完成后，Ceruden 将自动检测。",
+      "installTerminalLabel": "安装 {{agent}} 终端",
+      "loadingInstaller": "正在启动安装终端..."
     },
     "followSymlinkedDirectoriesKeywords": {
       "symlink": "符号链接",
@@ -2343,7 +2348,7 @@
     "checkForUpdates": "检查更新...",
     "settings": "设置",
     "exploreCeruden": "探索 Ceruden",
-    "gettingStarted": "Ceruden 入门",
+    "gettingStarted": "快速入门",
     "reportCrash": "报告崩溃...",
     "file": "文件",
     "exit": "退出",
@@ -2364,7 +2369,7 @@
     "resetSize": "重置尺寸",
     "zoomIn": "放大",
     "zoomOut": "缩小",
-    "openWorktreePalette": "打开工作树面板",
+    "openWorktreePalette": "搜索工作区",
     "window": "窗口",
     "help": "帮助",
     "paste": "粘贴",
@@ -2388,7 +2393,17 @@
     "moveWorkspaceToNewWindow": "将工作区移至新窗口",
     "moveTabToNewWindow": "将标签页移至新窗口",
     "moveBackToMainWindow": "移回主窗口",
-    "windowTitleFormat": "{{title}} - Ceruden"
+    "windowTitleFormat": "{{title}} - Ceruden",
+    "closeTab": "关闭标签页",
+    "docs": "文档",
+    "keyboardShortcuts": "键盘快捷键",
+    "newWorkspace": "新建工作区",
+    "openFolder": "打开文件夹...",
+    "sendFeedback": "发送反馈",
+    "setupWizard": "设置向导",
+    "showArtifactsButton": "显示产物按钮",
+    "showPluginsButton": "显示插件按钮",
+    "showSkillsButton": "显示技能按钮"
   },
   "tray": {
     "openCeruden": "打开 Ceruden",
@@ -4113,7 +4128,7 @@
         "5beaef5f9e": "GitHub CLI 未安装",
         "b673e7cf1b": "Git 项目、源代码控制和工作区管理需要 Git",
         "e5b7296d9d": "未安装 Git",
-        "cd21242762": "添加一个项目即可开始",
+        "cd21242762": "开始新对话，或添加项目文件夹以开始使用。",
         "9c00bd4adf": "从侧边栏中选择一个工作区开始",
         "0d0ace8861": "在 GitHub 上 Star",
         "ec43b38ba7": "感谢你的 Star",
@@ -8075,7 +8090,7 @@
         },
         "SidebarNav": {
           "80611a8b10": "搜索",
-          "0c3395fd32": "搜索工作树和浏览器标签页",
+          "0c3395fd32": "搜索工作区和标签页",
           "1b5c41caee": "Ceruden 手机端",
           "f323383e9a": "自动化",
           "fee535205b": "任务",
@@ -8107,8 +8122,7 @@
           "a428c25998": "设置",
           "4e8f5710d3": "无法重新启动 Ceruden",
           "5161eef55d": "正在重启 Ceruden…",
-          "f8a2c91d4e": "里程碑",
-          "b7e4d2a19c": "入门引导"
+          "b7e4d2a19c": "设置向导"
         },
         "SidebarToolbar": {
           "87d0064026": "工作区板已移到底部栏",
@@ -9083,8 +9097,8 @@
           "showError": "无法显示检测到的工作树。请重试"
         },
         "repoHeaderProjectActions": {
-          "hideNonCerudenWorktrees": "隐藏非 Ceruden 工作树",
-          "showHiddenWorktrees": "显示隐藏的工作树"
+          "hideNonCerudenWorktrees": "隐藏外部分支",
+          "showHiddenWorktrees": "显示隐藏的分支"
         },
         "useWorktreeCardLinkedDetails": {
           "issueUnavailable": "议题详情不可用",
@@ -9268,14 +9282,10 @@
           "dbdb0b0bd8": "工作区 ID 覆盖",
           "d70a5287a4": "如果自动查找失败，可选的工作区 ID 覆盖",
           "67e3c33670": "OpenCode Go 会话 cookie",
-          "ea631977b5": "配置 OpenCode Go 提供商设置",
-          "4ac10b4d08": "OpenCode Go",
           "c2aee76420": "Ceruden 读取本地签发给 Gemini CLI 的 OAuth 凭据，以在 {{value0}} 上登录 Google。CLI 更新可能导致登录失效。使用风险由你自行承担。",
           "96f3649526": "使用 Gemini CLI 凭据(实验)",
           "d676c41fc6": "Ceruden 读取本地签发给 Gemini CLI 的 OAuth 凭据，以登录 Google。CLI 更新可能导致登录失效。使用风险由你自行承担。",
           "0c7f915b01": "使用 Gemini CLI 凭据",
-          "973741a871": "保留现有的 Gemini CLI 会话，以便继续使用。无法使用 Gemini 凭据登录 Antigravity。",
-          "0c64dc2a64": "Gemini CLI（旧版）",
           "3d245ef7d9": "Codex 报告此登录已过时",
           "589eba1eee": "需要重新授权",
           "b4c9450319": "在此添加账户前，{{value0}} 使用其默认 Codex 登录。",
@@ -13648,7 +13658,6 @@
         },
         "GrokAccountsSection": {
           "a1b2c3d4e5": "Grok (xAI)",
-          "f6e5d4c3b2": "显示来自 Grok CLI 登录的每周额度使用量(会话文件 ~/.grok/auth.json)",
           "0d8e77bc40": "Grok CLI 文档",
           "ad47a33f72": "正在加载…",
           "b2c3d4e5f6": "已登录",
@@ -17360,7 +17369,7 @@
           "4123609efd": "启动终端..."
         },
         "OnboardingSkipConfirmationDialog": {
-          "9f47f345a4": "你可以随时从“帮助”菜单打开设置。",
+          "9f47f345a4": "你可以随时从“帮助”菜单重新打开设置向导。",
           "e4726b2d50": "跳过入门引导？"
         },
         "use": {
@@ -24198,7 +24207,8 @@
       "flow": {
         "actions": {
           "continue": "继续",
-          "start": "开始"
+          "start": "开始",
+          "skipForNow": "暂时跳过"
         }
       },
       "skipConfirmation": {
@@ -24253,17 +24263,39 @@
       },
       "helper": {
         "label": "你的第一个帮手",
-        "chat": "只要一个智能体,在聊天中",
         "terminal": "只要一个智能体,在终端中",
         "checking": "正在查找你已有的智能体…",
-        "noAgent": "还没有可用的智能体。请安装 Claude Code 或你使用的其他智能体,然后重新检查。",
-        "installGuide": "如何安装",
+        "noAgent": "使用一键免费智能体，或在下方安装你已使用的智能体。",
         "checkAgain": "重新检查",
         "runsOn": "运行于",
         "asksFirst": "运行命令或更改文件前会先询问。",
         "title": "先让谁来帮忙?",
-        "subtitle": "每个机器人只做一件事,并会记住你的项目。以后可以再添加。",
-        "subtitleAgent": "它完成工作,并向你展示改动。"
+        "subtitle": "立即开始对话，也可以稍后再选择专用机器人。",
+        "subtitleAgent": "它完成工作,并向你展示改动。",
+        "freeStarterSettingUp": "正在配置免费 AI 智能体（无需账号）…",
+        "freeStarterProgressHint": "只需下载一次（约 15 到 30 秒）。无需账号或 API 密钥。",
+        "freeStarterLead": "立即免费开始，无需账号或 API 密钥。",
+        "startChatting": "开始对话",
+        "startChattingDetail": "用自然语言提问、构建项目或处理文件。",
+        "moreOptions": "或使用专用机器人或终端开始",
+        "moreTerminal": "或在终端中开始",
+        "addAnother": "添加其他智能体",
+        "addAnotherDetail": "在此电脑上安装其他智能体，然后点击“重新检查”。",
+        "installAgent": "安装 {{agent}}",
+        "installingAgent": "正在安装 {{agent}}…",
+        "installingPercent": "正在安装 {{agent}}（{{percent}}%）",
+        "cancelInstall": "取消安装 {{agent}}",
+        "runningInstaller": "正在终端中安装 {{agent}}",
+        "closeInstaller": "关闭",
+        "openAccounts": "设置中的账号",
+        "agentName": {
+          "claude": "Claude Code",
+          "codex": "Codex",
+          "antigravity": "Antigravity",
+          "gemini": "Gemini",
+          "grok": "Grok",
+          "opencode": "OpenCode"
+        }
       },
       "project": {
         "openFolder": "打开文件夹",
@@ -24333,6 +24365,9 @@
         "finish": "完成登录",
         "used": "项目中已使用",
         "connect": "连接"
+      },
+      "start": {
+        "noWorkspace": "无法打开初始工作区。请添加一个文件夹，或尝试开始新对话。"
       }
     },
     "jiraUserPicker": {
@@ -25564,6 +25599,13 @@
       "web": {
         "pairFromTerminal": "要将手机与此服务器配对，请打开终端并运行 `ceru pair --mobile`。"
       }
+    },
+    "landing": {
+      "startNewChat": "开始新对话",
+      "addProjectFolder": "添加项目文件夹"
+    },
+    "contextMenu": {
+      "copyId": "复制 ID"
     }
   },
   "dashboardPopout": {
@@ -26622,6 +26664,10 @@
       "botRemoved": "Bot 已删除",
       "botUnavailable": "无法加载 Bot",
       "workspaceRemoved": "源工作区已移除"
+    },
+    "emptyState": {
+      "prompt": "开始对话或添加项目即可开始。",
+      "newChat": "新建对话"
     }
   },
   "editor": {
@@ -27665,7 +27711,6 @@
       "agyCli": "agy CLI",
       "agyUpdateAvailable": "v{{installed}} · 有可用的 v{{latest}}",
       "agyNotInstalled": "此主机上未安装",
-      "agyInstallLink": "使用 Google 的安装程序安装",
       "switchSessions": {
         "bodyFresh": "有 1 个 Antigravity 会话仍在使用 {{previous}} 运行。Ceruden 不知道它对应的对话，因此重启后会使用 {{next}} 开始新的对话。忙碌的会话会停止当前工作并立即重启",
         "body_other": "有 {{count}} 个 Antigravity 会话仍在使用 {{previous}} 运行。重启后会使用 {{next}} 继续各自的对话。忙碌的会话会停止当前工作并立即重启",
@@ -27711,9 +27756,16 @@
       "terminalUses": "终端中的 agy 会使用此账户",
       "chatsUseActive": "新聊天会使用当前账户",
       "addExpired": "请先重新登录已过期的账户。",
-      "addInstall": "请在此主机上安装 agy CLI 以添加账户。",
+      "addInstall": "请在下方安装 agy CLI 以使用 Google 登录。",
       "addPlatform": "请在终端中使用 agy 在此主机上登录。",
-      "addWsl": "请在 WSL 终端中使用 agy 登录以添加账户。"
+      "addWsl": "请在 WSL 终端中使用 agy 登录以添加账户。",
+      "agyInstallCommandCopied": "已复制 agy 安装命令。请在此主机上运行，然后点击重新检查。",
+      "closeInstallTerminal": "隐藏安装程序",
+      "installAgyCli": "安装 agy CLI",
+      "installAgyInstructions": "按 Enter 键安装 agy CLI。安装完成后，Ceruden 将自动检测。",
+      "installAgyTerminalLabel": "安装 agy CLI 终端",
+      "installFirstHint": "安装 agy CLI 以使用 Google 登录。",
+      "loadingInstaller": "正在启动安装终端..."
     },
     "claude": {
       "added": "已添加账户，选择它即可将其用于你下次启动的 Claude",
@@ -27797,13 +27849,15 @@
         "about": "关于 Claude 用量检查"
       },
       "organizationSuffix": "组织 ···{{suffix}}",
-      "personalOrganization": "个人"
+      "personalOrganization": "个人",
+      "installTitle": "安装 Claude"
     },
     "codex": {
       "usageSignInLabel": "已退出登录",
       "usageSignInMessage": "登录后即可查看使用量",
       "usageSignInSettingsMessage": "打开“设置 → 账户”登录",
-      "signInAgain": "重新登录"
+      "signInAgain": "重新登录",
+      "installTitle": "安装 Codex"
     },
     "hostSignIn": {
       "copied": "已复制",
@@ -27921,6 +27975,65 @@
       "signInCodex": "使用 Codex 登录",
       "switch": "切换",
       "usageOnly": "仅用量"
+    },
+    "gemini": {
+      "apiKeyHelp": "将作为 GEMINI_API_KEY 传递给 Gemini CLI 对话和终端。",
+      "apiKeyLabel": "Gemini API 密钥 (GEMINI_API_KEY)",
+      "apiKeyRemoveFailed": "无法移除 Gemini API 密钥。请重试。",
+      "apiKeySaveFailed": "无法保存 Gemini API 密钥。请重试。",
+      "apiKeySavedToast": "已保存 Gemini API 密钥。",
+      "cliNotInstalled": "未安装 Gemini CLI",
+      "cliNotInstalledHint": "安装 Gemini CLI 以使用 Google 登录或运行 Gemini 会话。",
+      "cliSignInHint": "在下方终端中使用 /auth 通过 Google 登录 Gemini CLI。",
+      "cliSignInTitle": "Gemini CLI 登录",
+      "closeSignIn": "关闭终端",
+      "currentApiKey": "Gemini API 密钥",
+      "currentOAuth": "Google OAuth",
+      "description": "安装 Gemini CLI 并使用 Google 登录，或使用 Gemini API 密钥连接。",
+      "hideInstaller": "隐藏安装程序",
+      "installCli": "安装 Gemini CLI",
+      "installInstructions": "按 Enter 键安装 @google/gemini-cli。安装完成后，Ceruden 将自动检测。",
+      "installTerminalLabel": "安装 Gemini CLI 终端",
+      "loadingTerminal": "正在启动终端...",
+      "signInCommand": "登录 (gemini)",
+      "signInInstructions": "按 Enter 键启动 Gemini CLI，然后运行 /auth 以使用 Google 登录。",
+      "signInTerminalLabel": "Gemini CLI 登录终端",
+      "signInTitle": "Gemini CLI 登录",
+      "title": "Gemini CLI"
+    },
+    "grok": {
+      "apiKeyHelp": "将作为 XAI_API_KEY 传递给 Grok 对话和终端。",
+      "apiKeyLabel": "xAI API 密钥 (XAI_API_KEY)",
+      "apiKeyRemoveFailed": "无法移除 xAI API 密钥。请重试。",
+      "apiKeySaveFailed": "无法保存 xAI API 密钥。请重试。",
+      "apiKeySavedToast": "已保存 xAI API 密钥。",
+      "closeLogin": "关闭终端",
+      "currentApiKey": "xAI API 密钥",
+      "description": "安装 Grok，使用 grok login 登录，或使用 xAI API 密钥连接。",
+      "installGrok": "安装 Grok",
+      "loadingTerminal": "正在启动终端...",
+      "signInCommand": "登录 (grok login)",
+      "signInInstructions": "按 Enter 键运行 grok login，并在浏览器中完成登录。",
+      "signInTerminalLabel": "Grok 登录终端",
+      "signInTitle": "Grok 登录"
+    },
+    "opencode": {
+      "authTerminalInstructions": "按 Enter 键运行 opencode auth login，并选择要登录的提供商。",
+      "authTerminalLabel": "连接 OpenCode 提供商终端",
+      "authTerminalTitle": "连接 OpenCode 提供商",
+      "closeAuthTerminal": "关闭终端",
+      "connectProvider": "连接提供商 (opencode auth login)",
+      "description": "使用 OpenCode Free Starter 快速开始（无需账户），或连接 AI 提供商。",
+      "enableFreeStarter": "启用 Free Starter（无需账户）",
+      "enablingFreeStarter": "正在设置 Free Starter...",
+      "freeStarterFailed": "暂时无法设置 OpenCode Free Starter。请重试。",
+      "freeStarterReady": "OpenCode Free Starter 已就绪。你无需账户即可开始对话。",
+      "installTitle": "安装 OpenCode",
+      "loadingTerminal": "正在启动终端..."
+    },
+    "opencodeGo": {
+      "usageDescription": "OpenCode Go 订阅的可选用量跟踪。如需安装或连接 OpenCode，请使用上方的 OpenCode 部分。",
+      "usageTitle": "OpenCode Go（用量跟踪）"
     }
   },
   "osDocumentOpen": {
@@ -28874,7 +28987,7 @@
     "homeFolder": "主文件夹",
     "moreActions": "更多操作",
     "stale": "已过时",
-    "restartLocalMenu": "重启本地守护进程…",
+    "restartLocalMenu": "重启后台引擎…",
     "noWorkspacesRunning": "没有正在运行的工作区或智能体",
     "endTerminalsWithNoTab_other": "结束 {{count}} 个无标签页的终端",
     "killAllSessionsMenu": "终止所有会话…",
@@ -29589,7 +29702,9 @@
     "fewerModels": "收起更多模型",
     "openIn": "打开方式",
     "surfaceChat": "聊天",
-    "surfaceTerminal": "终端"
+    "surfaceTerminal": "终端",
+    "installCommandCopied": "已复制安装命令。请在此主机上运行，然后点击重新检查。",
+    "installInTerminal": "在终端中安装"
   },
   "wslMove": {
     "entry": {
@@ -35477,5 +35592,8 @@
   "forms": {
     "required": "此项为必填项。",
     "port": "请输入 1 到 65535 之间的端口号。"
+  },
+  "newThread": {
+    "openAccounts": "打开账号"
   }
 }

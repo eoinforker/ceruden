@@ -118,7 +118,7 @@ code, kbd { font-family: var(--mono); }
 .stage-note .pause:hover { border-color: rgba(255, 255, 255, 0.22); color: var(--cream); background: rgba(255, 255, 255, 0.07); }
 .stage-note .pause svg { width: 14px; height: 14px; }
 
-/* Section 2: Sleek Single-Row 39 Agents Strip on Obsidian */
+/* Section 2: Sleek Single-Row 47 Agents Strip on Obsidian */
 .agents { padding: 72px 0 40px; }
 .agents-eyebrow { text-align: center; font-size: 14.5px; color: var(--mist); margin-bottom: 22px; }
 .marquee { position: relative; overflow: hidden; mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); }

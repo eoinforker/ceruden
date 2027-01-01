@@ -17,8 +17,9 @@ import {
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../shared/repository/repo-types'
+import { selectKnownWorktreeById } from '@/store/workspaces/selection/known-worktree-selection'
 import { launchOnboardingCompletionAgent } from './onboarding-completion-agent-launch'
-import { selectOnboardingWorkspaceId } from './onboarding-workspace-selection'
+import { resolveOnboardingStarterWorkspaceId } from './onboarding-workspace-selection'
 
 /** Makes the picked bot, already working on `task`; null, with a toast, when it could not be made. */
 export async function createOnboardingBot(
@@ -68,20 +69,30 @@ export async function startOnboardingAgent(
   project: Repo | null,
   task?: string
 ): Promise<void> {
-  const host: ExecutionHostId | undefined = project ? getRepoExecutionHostId(project) : undefined
+  let host: ExecutionHostId | undefined = project ? getRepoExecutionHostId(project) : undefined
+  let worktreeId: string | null = null
   if (project) {
     await appStoreActions.fetchWorktrees(project.id, host ? { executionHostId: host } : undefined)
+    const state = useAppStore.getState()
+    const worktrees = (selectWorktreesByRepo(state)[project.id] ?? []).filter(
+      (worktree) => !worktree.hostId || worktree.hostId === host
+    )
+    worktreeId = (worktrees.find((worktree) => worktree.isMainWorktree) ?? worktrees[0])?.id ?? null
+  } else {
+    worktreeId = await resolveOnboardingStarterWorkspaceId(useAppStore.getState)
+    if (worktreeId) {
+      const worktree = selectKnownWorktreeById(useAppStore.getState(), worktreeId)
+      host = worktree?.hostId ?? LOCAL_EXECUTION_HOST_ID
+    }
   }
-  const state = useAppStore.getState()
-  const worktrees = project
-    ? (selectWorktreesByRepo(state)[project.id] ?? []).filter(
-        (worktree) => !worktree.hostId || worktree.hostId === host
+  if (!worktreeId) {
+    toast.error(
+      translate(
+        'components.onboarding.start.noWorkspace',
+        'Could not open a starter workspace. Add a folder or try starting a new chat.'
       )
-    : []
-  const worktreeId = project
-    ? (worktrees.find((worktree) => worktree.isMainWorktree) ?? worktrees[0])?.id
-    : selectOnboardingWorkspaceId(state)
-  if (worktreeId) {
-    await launchOnboardingCompletionAgent(worktreeId, agent, host, task)
+    )
+    return
   }
+  await launchOnboardingCompletionAgent(worktreeId, agent, host, task)
 }

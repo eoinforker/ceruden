@@ -47,12 +47,12 @@ export function canMoveWorkspaceToNewWindowFromFocused(params: {
   if (!ownership || !focusedWindowKey) {
     return false
   }
-  if (focusedWindowKind !== 'bot' && focusedWindowKind !== 'workspace') {
-    return true
-  }
   const active = ownership.activeWorkspaceOf(focusedWindowKey)
   if (!active) {
     return false
+  }
+  if (focusedWindowKind !== 'bot' && focusedWindowKind !== 'workspace') {
+    return true
   }
   const primary = ownership
     .claimsSnapshot()

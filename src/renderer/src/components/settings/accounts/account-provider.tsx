@@ -28,6 +28,7 @@ export function AccountProvider({
   limits,
   usageOnly = false,
   configured = !usageOnly,
+  primary = false,
   matches,
   description,
   action,
@@ -43,6 +44,8 @@ export function AccountProvider({
   limits?: ProviderRateLimits | null
   usageOnly?: boolean
   configured?: boolean
+  /** Primary providers always stay listed at the top of Settings -> Accounts instead of collapsing into More providers. */
+  primary?: boolean
   matches?: boolean
   description?: ReactNode
   action?: ReactNode
@@ -62,7 +65,7 @@ export function AccountProvider({
   }
   const searching = Boolean(query || directory.searchingSettings)
   const open = searching || directory.expanded === id
-  const setup = !configured && !limits?.updatedAt
+  const setup = !primary && !configured && !limits?.updatedAt
   const visible = !query || Boolean(matchedCount) || (matches ?? match())
   const listed = !setup || directory.all || open
   const panelId = `${id}-details`

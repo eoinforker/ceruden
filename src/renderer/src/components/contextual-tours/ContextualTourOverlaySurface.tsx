@@ -47,6 +47,7 @@ export type ActiveTourRenderState = {
   secondaryAction?: ContextualTourStepAction
   preferredPlacement?: ContextualTourStepPlacement
   alignStart?: boolean
+  alignEnd?: boolean
   targetPulse?: boolean
   isLastStep: boolean
   isFirstStep: boolean
@@ -170,6 +171,7 @@ export function ContextualTourOverlaySurface({
       panelHost,
       preferredPlacement: renderState.preferredPlacement,
       alignStart: renderState.alignStart,
+      alignEnd: renderState.alignEnd,
       targetElement: renderState.targetElement,
       onPosition: setFloatingPosition
     })
@@ -178,6 +180,7 @@ export function ContextualTourOverlaySurface({
     panelRef,
     renderState.preferredPlacement,
     renderState.alignStart,
+    renderState.alignEnd,
     renderState.targetElement
   ])
 

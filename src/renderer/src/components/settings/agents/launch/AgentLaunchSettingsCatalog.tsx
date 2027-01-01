@@ -70,6 +70,7 @@ import {
   managedRuntimeChatAgents,
   useHostStructuredAgentsVersion
 } from '@/runtime/native-chat/agent-catalogs/chat-provider-agents'
+import { useAgentCatalogQuickInstallConfig } from './AgentCatalogRowQuickInstall'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../../shared/execution-host/execution-host'
 import { useTranslate } from '@/i18n/use-translate'
 import { chatProgramInstalled } from '../../../../../../shared/agent-launch/picker/agent-launch-picker-rows'
@@ -304,6 +305,10 @@ export function AgentLaunchSettingsCatalog({
         ? buildCodexSessionSourceHomeControl(local.settings, local.updateSettings)
         : undefined
   })
+  const quickInstall = useAgentCatalogQuickInstallConfig(detectionTarget, () => {
+    void refresh()
+    refreshSettings?.()
+  })
   const rowProps = (
     agent: (typeof catalog)[number],
     listedInstalled: boolean
@@ -311,6 +316,8 @@ export function AgentLaunchSettingsCatalog({
     const isDetected = listedInstalled && detectedIds?.has(agent.id) === true
     return {
       ...cliRowProps(agent, isDetected),
+      quickInstall:
+        !listedInstalled && !isDetected && !chatOnly.has(agent.id) ? quickInstall : undefined,
       opensAs: local
         ? buildAgentOpensAs({
             agent: agent.id,

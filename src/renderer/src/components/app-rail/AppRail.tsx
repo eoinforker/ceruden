@@ -37,6 +37,8 @@ import {
 import { AppRailMoreMenu, useAppRailSlotCapacity } from './AppRailMoreMenu'
 import { AppRailCustomizeMenu, type AppRailCustomizeRow } from './AppRailCustomizeMenu'
 import { AppRailAccountMenu } from './AppRailAccountMenu'
+import { AppRailHelpMenu } from './AppRailHelpMenu'
+import { AppRailSettingsButton } from './AppRailSettingsButton'
 import { partitionAppRail } from './app-rail-overflow'
 import { railItemOwningFocus } from './app-rail-focus-ownership'
 import { useWorkspaceListRegionPresent } from './workspace-list-region-presence'
@@ -84,7 +86,6 @@ export function AppRail({
   )
   const listRegionPresent = useWorkspaceListRegionPresent()
   const setupProgress = useSetupGuideProgressSnapshot()
-  // The account menu's Milestones row and ring read the app-wide setup reading; the rail runs no setup checks itself.
   const milestones = useMemo(
     () =>
       setupProgress?.ready && setupProgress.done < setupProgress.total
@@ -92,9 +93,8 @@ export function AppRail({
         : null,
     [setupProgress]
   )
-  // Milestones sits at the top of the account menu, so Help's own list leaves it out; the menu has its own groups, so
-  // Help's rows come grouped. The rail owns the controller so its feedback dialog outlives the account menu closing.
-  const help = useHelpMenuController(null, 'grouped')
+  // The rail owns the Help controller so Send Feedback's dialog outlives the Help menu closing.
+  const help = useHelpMenuController(milestones, 'default')
 
   const toolbarRef = useRef<HTMLDivElement | null>(null)
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null)
@@ -151,8 +151,9 @@ export function AppRail({
   const revealCurrentShown = workspacesActive && listVisible
   // The board is a drawer off the Workspaces list, so its toggle shows under the same condition.
   const workspaceBoardShown = revealCurrentShown && workspaceBoardAvailable
+  // Settings, Help, and Account stay pinned at the bottom (Account is counted in partitionAppRail's floor).
   const fixedExtraSlots =
-    (activityInbox ? 1 : 0) + (revealCurrentShown ? 1 : 0) + (workspaceBoardShown ? 1 : 0)
+    2 + (activityInbox ? 1 : 0) + (revealCurrentShown ? 1 : 0) + (workspaceBoardShown ? 1 : 0)
   const partition = partitionAppRail(
     shownDestinations.length,
     Math.max(0, capacity - fixedExtraSlots)
@@ -168,6 +169,8 @@ export function AppRail({
     partition.more ? 'more' : 'customize',
     ...(revealCurrentShown ? (['revealCurrent'] as const) : []),
     ...(workspaceBoardShown ? (['workspaceBoard'] as const) : []),
+    'settings',
+    'help',
     'account'
   ]
   const shownCurrentDestination =
@@ -181,7 +184,7 @@ export function AppRail({
           ? shownCurrentDestination
           : 'more'
         : settingsActive
-          ? 'account'
+          ? 'settings'
           : null
   const [lastFocusedItem, setLastFocusedItem] = useState<AppRailItemId | null>(null)
   const tabStopItem =
@@ -409,15 +412,15 @@ export function AppRail({
           {workspaceBoardShown ? (
             <WorkspaceBoardRailButton tabStop={tabStopItem === 'workspaceBoard'} />
           ) : null}
-          <AppRailAccountMenu
-            help={help}
-            milestones={milestones}
-            settingsActive={settingsActive}
-            onOpenSettings={openSettings}
-            tabStop={tabStopItem === 'account'}
+          <AppRailSettingsButton
+            active={settingsActive}
+            tabStop={tabStopItem === 'settings'}
+            onClick={openSettings}
           />
+          <AppRailHelpMenu help={help} milestones={milestones} tabStop={tabStopItem === 'help'} />
+          <AppRailAccountMenu tabStop={tabStopItem === 'account'} />
         </div>
-        {/* Rendered outside the account menu so Send Feedback's dialog survives the menu closing. */}
+        {/* Rendered outside the Help menu so Send Feedback's dialog survives the menu closing. */}
         {help.dialog}
       </div>
     </AppRailFrame>

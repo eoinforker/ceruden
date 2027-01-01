@@ -108,7 +108,9 @@ export function useNativeChatStructuredPaneNotices({
     detection?.agySignedOut &&
     antigravitySignIn.auth !== 'signedIn'
   const rawUnavailable =
-    controller.unavailable ?? nativeChatAgySignedOutBeforeSend(agySignedOut, controller.submissions)
+    controller.unavailable ??
+    (install.cliMissing ? ({ reason: 'cliMissing' } as const) : null) ??
+    nativeChatAgySignedOutBeforeSend(agySignedOut, controller.submissions)
   const unavailable =
     props.agent === 'antigravity' && sessionActive && rawUnavailable?.reason === 'notSignedIn'
       ? null

@@ -1,5 +1,7 @@
+import { ManagedRuntimeInstallRow } from '@/components/managed-runtime/ManagedRuntimeInstallRow'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
+import { useManagedRuntimeInstall } from '@/runtime/hosts/installation/use-managed-runtime-install'
 import { selectClaudeProviderAccount } from '@/runtime/provider-accounts/observations/runtime-provider-account-selection'
 import {
   getSystemDefaultLanes,
@@ -71,6 +73,15 @@ function ClaudeAccounts({
     visibleClaudeAccounts,
     wslCapabilitiesLoading
   } = model
+  const runtimeAvailable = typeof window !== 'undefined' && Boolean(window.api?.runtime)
+  const managedInstall = useManagedRuntimeInstall(
+    accountOwner,
+    'claude',
+    runtimeAvailable && accountRuntime.runtime === 'host'
+  )
+  const showManagedInstall =
+    managedInstall.kind === 'active' &&
+    (managedInstall.snapshot.kind !== 'known' || managedInstall.snapshot.state.source === null)
   // Remote Claude has no targeted select, so System default resets only the shown lane and says so.
   const skipsWslLanes = clearsHiddenWslLanes(
     getSystemDefaultLanes(
@@ -135,6 +146,25 @@ function ClaudeAccounts({
         )}
         className="@container"
       >
+        {showManagedInstall ? (
+          <div className="border-b border-border py-3">
+            <ManagedRuntimeInstallRow observation={managedInstall} agentLabel="Claude" menu={false}>
+              {(line, actions) => (
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium">
+                      {t('accounts.claude.installTitle', 'Install Claude')}
+                    </p>
+                    <div className="mt-0.5">{line}</div>
+                  </div>
+                  {actions ? (
+                    <div className="flex shrink-0 items-center gap-1.5">{actions}</div>
+                  ) : null}
+                </div>
+              )}
+            </ManagedRuntimeInstallRow>
+          </div>
+        ) : null}
         {!summary.loaded ? (
           <AccountRosterStatus model={model} />
         ) : (

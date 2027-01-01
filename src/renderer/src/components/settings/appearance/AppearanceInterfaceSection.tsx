@@ -36,6 +36,7 @@ import {
 } from './themes/AppearanceThemeControl'
 import { useIconThemePickerLabels } from './use-appearance-picker-labels'
 import { AppearanceLanguageSetting } from './AppearanceLanguageSetting'
+import { hasCustomTitleBar } from '@/app-shell/chrome/app-window-chrome'
 
 type AppearanceInterfaceSectionProps = {
   settings: GlobalSettings
@@ -108,8 +109,9 @@ export function AppearanceInterfaceSection({
   const typographyEntry = getTypographyEntries()[0]
   const zoomEntry = getZoomEntries()[0]
   const reduceVisualEffectsEntry = getReduceVisualEffectsEntries()[0]
+  const showTitlebarAppNameSetting = !hasCustomTitleBar
   const advancedEntries = [
-    ...getTitlebarEntries(),
+    ...(showTitlebarAppNameSetting ? getTitlebarEntries() : []),
     ...getReduceVisualEffectsEntries(),
     ...getSystemTrayEntries({ showSystemTray: supportsSystemTray }),
     ...getMenuBarIconEntries({ showMenuBarIcon: isDesktopMac })
@@ -294,22 +296,27 @@ export function AppearanceInterfaceSection({
 
       {showAdvanced ? (
         <SettingsGroupDisclosure>
-          <SearchableSetting
-            title={t('auto.components.settings.AppearancePane.8063dd3b6b', 'App name in title bar')}
-            description={titlebarEntry?.description}
-            keywords={titlebarEntry?.keywords}
-          >
-            <SettingsSwitchRow
-              label={t(
+          {showTitlebarAppNameSetting ? (
+            <SearchableSetting
+              title={t(
                 'auto.components.settings.AppearancePane.8063dd3b6b',
                 'App name in title bar'
               )}
-              checked={settings.showTitlebarAppName}
-              onChange={() =>
-                updateSettings({ showTitlebarAppName: !settings.showTitlebarAppName })
-              }
-            />
-          </SearchableSetting>
+              description={titlebarEntry?.description}
+              keywords={titlebarEntry?.keywords}
+            >
+              <SettingsSwitchRow
+                label={t(
+                  'auto.components.settings.AppearancePane.8063dd3b6b',
+                  'App name in title bar'
+                )}
+                checked={settings.showTitlebarAppName}
+                onChange={() =>
+                  updateSettings({ showTitlebarAppName: !settings.showTitlebarAppName })
+                }
+              />
+            </SearchableSetting>
+          ) : null}
 
           <ReduceVisualEffectsSetting
             entry={reduceVisualEffectsEntry}

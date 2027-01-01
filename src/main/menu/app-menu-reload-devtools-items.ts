@@ -28,6 +28,8 @@ export function createAppMenuReloadAndDevToolsItems(options: {
   return [
     {
       label: translateMain('menu.reload', 'Reload'),
+      accelerator: process.platform === 'darwin' ? 'Cmd+R' : 'Ctrl+R',
+      registerAccelerator: false,
       click: () => reloadFocusedWindow(false)
     },
     {

@@ -31,22 +31,18 @@ export function buildTrayMenu(opts: SystemTrayOptions, devLabel: string | null):
     },
     { type: 'separator' },
     // Share app-menu translation keys so tray labels cannot drift.
-    ...(process.platform === 'darwin'
-      ? ([
-          {
-            id: 'settings',
-            label: translateMain('menu.settings', 'Settings'),
-            click: safeMenuAction(() => opts.onOpenSettings())
-          },
-          {
-            id: 'updates',
-            enabled: !pendingUpdaterSetupRegistration(),
-            label: translateMain('menu.checkForUpdates', 'Check for Updates...'),
-            click: safeMenuAction(() => opts.onCheckForUpdates())
-          },
-          { type: 'separator' }
-        ] satisfies TrayMenuItem[])
-      : []),
+    {
+      id: 'settings',
+      label: translateMain('menu.settings', 'Settings'),
+      click: safeMenuAction(() => opts.onOpenSettings())
+    },
+    {
+      id: 'updates',
+      enabled: !pendingUpdaterSetupRegistration(),
+      label: translateMain('menu.checkForUpdates', 'Check for Updates...'),
+      click: safeMenuAction(() => opts.onCheckForUpdates())
+    },
+    { type: 'separator' },
     ...(opts.onQuitAndStopAllSessions
       ? ([
           {

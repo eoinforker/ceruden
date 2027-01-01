@@ -39,6 +39,7 @@ import {
   type AgentPickerEdit
 } from '../../../../shared/agent-launch/picker/agent-launch-picker-edits'
 import { agentPickerCatalogAuthoritative } from '../../../../shared/agent-launch/picker/agent-launch-picker-authority'
+import { isAgentPickerEntryReady } from '../../../../shared/agent-launch/picker/agent-launch-picker-listing'
 import type {
   AgentPickerDraft,
   AgentPickerEntry,
@@ -85,11 +86,9 @@ export type AgentLaunchSetupPanelProps = {
   browseOnTab?: boolean
 }
 
-const unframed = (pane: ReactNode) => pane
-
 export function AgentLaunchSetupPanel(props: AgentLaunchSetupPanelProps) {
   const { entry, draft, getDraft, disabled, search, browsing = false, mode = 'launch' } = props
-  const frame = props.frame ?? unframed
+  const frame = props.frame ?? ((pane: ReactNode) => pane)
   const density = props.density ?? 'model'
   const isSwitcher = density === 'switcher'
   const t = useTranslate()
@@ -124,7 +123,7 @@ export function AgentLaunchSetupPanel(props: AgentLaunchSetupPanelProps) {
     state
   const modelPicksDisabled = state.modelDisabled || Boolean(props.optionWriteInFlight)
   useDemandSetupModelEfforts(entry, currentModel)
-  const installed = entry.surfaces.length > 0
+  const installed = isAgentPickerEntryReady(entry)
   const { searching, results, agentResults, choices, choiceResults, startKey } =
     useAgentPickerSearch(search, modelQuery)
   const emptyMode = props.suppressEmptySearch
@@ -205,7 +204,7 @@ export function AgentLaunchSetupPanel(props: AgentLaunchSetupPanelProps) {
   )
   return (
     <div
-      className={`flex w-full flex-col ${frame === unframed ? 'min-h-0' : 'shrink-0'}`}
+      className={`flex w-full flex-col ${!props.frame ? 'min-h-0' : 'shrink-0'}`}
       data-agent-launch-setup=""
       onKeyDownCapture={(event) => {
         if (mode === 'launch' && isScreenSubmitShortcut(event)) {

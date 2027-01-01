@@ -422,6 +422,10 @@
       "changeFace": "Avatar ändern",
       "face": "Avatar {{number}}",
       "pages": "Seiten wählen"
+    },
+    "emptyState": {
+      "prompt": "Starte einen Chat oder füge ein Projekt hinzu, um loszulegen.",
+      "newChat": "Neuer Chat"
     }
   },
   "app": {
@@ -1959,7 +1963,12 @@
       "reasoningEffort": "Denktiefe",
       "search": {
         "duration": "Dauer"
-      }
+      },
+      "hideInstaller": "Installer ausblenden",
+      "installCommandCopied": "Installationsbefehl für {{agent}} kopiert. Führe ihn auf diesem Host aus und klicke dann auf „Aktualisieren“.",
+      "installTerminalInstructions": "Drücke die Eingabetaste, um {{agent}} zu installieren. Ceruden erkennt die Installation danach automatisch.",
+      "installTerminalLabel": "Terminal zur Installation von {{agent}}",
+      "loadingInstaller": "Installations-Terminal wird gestartet..."
     },
     "followSymlinkedDirectoriesKeywords": {
       "symlink": "Symbolischer Link",
@@ -3673,7 +3682,7 @@
     "checkForUpdates": "Nach Updates suchen…",
     "settings": "Einstellungen",
     "exploreCeruden": "Ceruden erkunden",
-    "gettingStarted": "Erste Schritte mit Ceruden",
+    "gettingStarted": "Erste Schritte",
     "reportCrash": "Absturz melden…",
     "file": "Datei",
     "exit": "Beenden",
@@ -3694,7 +3703,7 @@
     "resetSize": "Größe zurücksetzen",
     "zoomIn": "Vergrößern",
     "zoomOut": "Verkleinern",
-    "openWorktreePalette": "Worktree-Palette öffnen",
+    "openWorktreePalette": "Workspaces durchsuchen",
     "window": "Fenster",
     "help": "Hilfe",
     "paste": "Einfügen",
@@ -3718,7 +3727,17 @@
     "moveWorkspaceToNewWindow": "Arbeitsbereich in neues Fenster verschieben",
     "moveTabToNewWindow": "Tab in neues Fenster verschieben",
     "moveBackToMainWindow": "Zurück ins Hauptfenster verschieben",
-    "windowTitleFormat": "{{title}} - Ceruden"
+    "windowTitleFormat": "{{title}} - Ceruden",
+    "closeTab": "Tab schließen",
+    "docs": "Dokumentation",
+    "keyboardShortcuts": "Tastenkürzel",
+    "newWorkspace": "Neuer Workspace",
+    "openFolder": "Ordner öffnen...",
+    "sendFeedback": "Feedback senden",
+    "setupWizard": "Einrichtungsassistent",
+    "showArtifactsButton": "Schaltfläche „Artefakte“ anzeigen",
+    "showPluginsButton": "Schaltfläche „Plugins“ anzeigen",
+    "showSkillsButton": "Schaltfläche „Skills“ anzeigen"
   },
   "tray": {
     "openCeruden": "Ceruden öffnen",
@@ -5443,7 +5462,7 @@
         "5beaef5f9e": "GitHub CLI ist nicht installiert",
         "b673e7cf1b": "Git ist für Git-Projekte, die Quellcodeverwaltung und die Verwaltung von Arbeitsbereichen erforderlich.",
         "e5b7296d9d": "Git ist nicht installiert",
-        "cd21242762": "Zum Einstieg ein Projekt hinzufügen.",
+        "cd21242762": "Starte einen neuen Chat oder füge einen Projektordner hinzu, um loszulegen.",
         "9c00bd4adf": "Zum Einstieg einen Arbeitsbereich in der Seitenleiste auswählen.",
         "0d0ace8861": "Stern auf GitHub vergeben",
         "ec43b38ba7": "Auf GitHub mit einem Stern markiert",
@@ -9467,7 +9486,7 @@
         },
         "SidebarNav": {
           "80611a8b10": "Suchen",
-          "0c3395fd32": "Worktrees und Browser-Tabs durchsuchen",
+          "0c3395fd32": "Workspaces und Tabs durchsuchen",
           "1b5c41caee": "Ceruden Mobile",
           "f323383e9a": "Automatisierungen",
           "fee535205b": "Aufgaben",
@@ -9499,8 +9518,7 @@
           "a428c25998": "Einstellungen",
           "4e8f5710d3": "Ceruden konnte nicht neu gestartet werden.",
           "5161eef55d": "Ceruden wird neu gestartet…",
-          "f8a2c91d4e": "Meilensteine",
-          "b7e4d2a19c": "Einstieg"
+          "b7e4d2a19c": "Einrichtungsassistent"
         },
         "SidebarToolbar": {
           "87d0064026": "Arbeitsbereichsübersicht in die untere Leiste verschoben",
@@ -10440,8 +10458,8 @@
           "showError": "Entdeckte Worktrees konnten nicht angezeigt werden. Erneut versuchen."
         },
         "repoHeaderProjectActions": {
-          "hideNonCerudenWorktrees": "Nicht von Ceruden erstellte Worktrees ausblenden",
-          "showHiddenWorktrees": "Ausgeblendete Worktrees anzeigen"
+          "hideNonCerudenWorktrees": "Externe Branches ausblenden",
+          "showHiddenWorktrees": "Ausgeblendete Branches anzeigen"
         },
         "useWorktreeCardLinkedDetails": {
           "issueUnavailable": "Issue-Details nicht verfügbar",
@@ -10639,14 +10657,10 @@
           "37b4b4a3f7": "auth=…; __Host-console_session=…",
           "67e3c33670": "Sitzungs-Cookie für OpenCode Go",
           "0335bd31d5": "Den vollständigen Cookie-Header von opencode.ai einschließlich __Host-console_session einfügen, um Ratenlimits abzurufen.",
-          "ea631977b5": "Anbietereinstellungen für OpenCode Go konfigurieren.",
-          "4ac10b4d08": "OpenCode Go",
           "c2aee76420": "Ceruden liest lokale, für Gemini CLI ausgestellte OAuth-Anmeldedaten, um sich für {{value0}} bei Google anzumelden. CLI-Updates können die Anmeldung beeinträchtigen. Nutzung auf eigene Gefahr.",
           "96f3649526": "Gemini CLI-Anmeldedaten verwenden (experimentell)",
           "d676c41fc6": "Ceruden liest lokale, für Gemini CLI ausgestellte OAuth-Anmeldedaten, um sich bei Google anzumelden. CLI-Updates können die Anmeldung beeinträchtigen. Nutzung auf eigene Gefahr.",
           "0c7f915b01": "Gemini CLI-Anmeldedaten verwenden",
-          "973741a871": "Vorhandene Gemini CLI-Sitzungen weiterhin verfügbar halten. Gemini-Anmeldedaten ermöglichen keine Anmeldung bei Antigravity.",
-          "0c64dc2a64": "Gemini CLI (veraltet)",
           "3d245ef7d9": "Codex meldet, dass diese Anmeldung nicht mehr aktuell ist",
           "589eba1eee": "Erneute Authentifizierung nötig",
           "b4c9450319": "{{value0}} verwendet seine standardmäßige Codex-Anmeldung, bis du hier ein Konto hinzufügst.",
@@ -14987,7 +15001,6 @@
         },
         "GrokAccountsSection": {
           "a1b2c3d4e5": "Grok (xAI)",
-          "f6e5d4c3b2": "Zeigt den wöchentlichen Credit-Verbrauch für das bei Grok CLI angemeldete Konto an (Sitzungsdatei ~/.grok/auth.json).",
           "0d8e77bc40": "Dokumentation zu Grok CLI",
           "ad47a33f72": "Wird geladen…",
           "b2c3d4e5f6": "Angemeldet",
@@ -18718,7 +18731,7 @@
           "4123609efd": "Terminal wird gestartet…"
         },
         "OnboardingSkipConfirmationDialog": {
-          "9f47f345a4": "Du kannst die Einrichtung jederzeit über das Hilfemenü öffnen.",
+          "9f47f345a4": "Du kannst den Einrichtungsassistenten jederzeit über das Menü „Hilfe“ erneut öffnen.",
           "e4726b2d50": "Einrichtung überspringen?"
         },
         "use": {
@@ -22909,7 +22922,8 @@
       "flow": {
         "actions": {
           "continue": "Fortfahren",
-          "start": "Starten"
+          "start": "Starten",
+          "skipForNow": "Erstmal überspringen"
         }
       },
       "skipConfirmation": {
@@ -22964,17 +22978,39 @@
       },
       "helper": {
         "label": "Dein erster Helfer",
-        "chat": "Nur ein Agent, in einem Chat",
         "terminal": "Nur ein Agent, in einem Terminal",
         "checking": "Deine Agenten werden gesucht…",
-        "noAgent": "Dafür ist noch kein Agent da. Installiere Claude Code oder einen anderen Agenten, den du nutzt, und prüfe dann erneut.",
-        "installGuide": "So installierst du ihn",
+        "noAgent": "Nutze unseren kostenlosen 1-Klick-Agenten oder installiere unten einen, den du bereits verwendest.",
         "checkAgain": "Erneut prüfen",
         "runsOn": "Läuft mit",
         "asksFirst": "Er fragt, bevor er Befehle ausführt oder Dateien ändert.",
         "title": "Wer soll zuerst helfen?",
-        "subtitle": "Ein Bot hat eine Aufgabe und merkt sich dein Projekt. Weitere kannst du später hinzufügen.",
-        "subtitleAgent": "Er erledigt die Arbeit und zeigt dir, was er geändert hat."
+        "subtitle": "Chatte sofort los oder wähle später einen spezialisierten Bot.",
+        "subtitleAgent": "Er erledigt die Arbeit und zeigt dir, was er geändert hat.",
+        "freeStarterSettingUp": "Kostenloser KI-Agent wird eingerichtet (kein Konto erforderlich)…",
+        "freeStarterProgressHint": "Einmaliger Download (ca. 15 bis 30 Sekunden). Kein Konto oder API-Schlüssel erforderlich.",
+        "freeStarterLead": "Sofort kostenlos starten, ohne Konto oder API-Schlüssel.",
+        "startChatting": "Chat starten",
+        "startChattingDetail": "Stelle Fragen, erstelle Projekte oder bearbeite Dateien in normaler Sprache.",
+        "moreOptions": "Oder mit einem Spezialisten-Bot oder Terminal starten",
+        "moreTerminal": "Oder in einem Terminal starten",
+        "addAnother": "Weiteren Agenten hinzufügen",
+        "addAnotherDetail": "Installiere einen weiteren Agenten auf diesem Computer und klicke dann auf „Erneut prüfen“.",
+        "installAgent": "{{agent}} installieren",
+        "installingAgent": "{{agent}} wird installiert…",
+        "installingPercent": "{{agent}} wird installiert ({{percent}} %)",
+        "cancelInstall": "Installation von {{agent}} abbrechen",
+        "runningInstaller": "{{agent}} wird im Terminal installiert",
+        "closeInstaller": "Schließen",
+        "openAccounts": "Konten in Einstellungen",
+        "agentName": {
+          "claude": "Claude Code",
+          "codex": "Codex",
+          "antigravity": "Antigravity",
+          "gemini": "Gemini",
+          "grok": "Grok",
+          "opencode": "OpenCode"
+        }
       },
       "project": {
         "openFolder": "Ordner öffnen",
@@ -23046,6 +23082,9 @@
         "finish": "Anmeldung abschließen",
         "used": "In deinem Projekt",
         "connect": "Verbinden"
+      },
+      "start": {
+        "noWorkspace": "Start-Arbeitsbereich konnte nicht geöffnet werden. Füge einen Ordner hinzu oder starte einen neuen Chat."
       }
     },
     "jiraIssueAssigneeField": {
@@ -26960,6 +26999,13 @@
       "web": {
         "pairFromTerminal": "Um ein Smartphone mit diesem Server zu koppeln, öffne ein Terminal und führe `ceru pair --mobile` aus."
       }
+    },
+    "landing": {
+      "startNewChat": "Neuen Chat starten",
+      "addProjectFolder": "Projektordner hinzufügen"
+    },
+    "contextMenu": {
+      "copyId": "ID kopieren"
     }
   },
   "dashboardPopout": {
@@ -28221,7 +28267,6 @@
       "agyCli": "agy-CLI",
       "agyUpdateAvailable": "v{{installed}} · v{{latest}} verfügbar",
       "agyNotInstalled": "Auf diesem Host nicht installiert.",
-      "agyInstallLink": "Mit dem Installationsprogramm von Google installieren",
       "switchSessions": {
         "bodyFresh": "1 Antigravity-Sitzung läuft noch auf {{previous}}. Ceruden kennt ihr Gespräch nicht, daher beginnt beim Neustart ein neues auf {{next}}. Eine beschäftigte Sitzung bricht ihre aktuelle Arbeit ab und startet sofort neu.",
         "body_one": "{{count}} Antigravity-Sitzung läuft noch auf {{previous}}. Ein Neustart setzt das Gespräch auf {{next}} fort. Beschäftigte Sitzungen brechen ihre aktuelle Arbeit ab und starten sofort neu.",
@@ -28277,9 +28322,16 @@
       "verificationLinkMeta": "{{host}} · Bestätigungslinks laufen nach wenigen Minuten ab.",
       "dismissVerification": "Ausblenden",
       "addExpired": "Melde dich zuerst erneut beim abgelaufenen Konto an.",
-      "addInstall": "Installiere die agy-CLI auf diesem Host, um ein Konto hinzuzufügen.",
+      "addInstall": "Installiere unten die agy-CLI, um dich mit Google anzumelden.",
       "addPlatform": "Verwende agy in einem Terminal, um dich auf diesem Host anzumelden.",
-      "addWsl": "Melde dich mit agy in deinem WSL-Terminal an, um ein Konto hinzuzufügen."
+      "addWsl": "Melde dich mit agy in deinem WSL-Terminal an, um ein Konto hinzuzufügen.",
+      "agyInstallCommandCopied": "agy-Installationsbefehl kopiert. Führe ihn auf diesem Host aus und klicke dann auf „Erneut prüfen“.",
+      "closeInstallTerminal": "Installer ausblenden",
+      "installAgyCli": "agy-CLI installieren",
+      "installAgyInstructions": "Drücke die Eingabetaste, um die agy-CLI zu installieren. Ceruden erkennt sie nach Abschluss automatisch.",
+      "installAgyTerminalLabel": "Terminal zur agy-CLI-Installation",
+      "installFirstHint": "Installiere die agy-CLI, um dich mit Google anzumelden.",
+      "loadingInstaller": "Installations-Terminal wird gestartet..."
     },
     "claude": {
       "added": "Konto hinzugefügt. Das Konto auswählen, um es beim nächsten Start von Claude zu verwenden.",
@@ -28366,13 +28418,15 @@
       "personalOrganization": "Persönlich",
       "signedInAsOther": "Stattdessen als {{value0}} angemeldet. Melde dich erneut an, um dieses Konto zu nutzen",
       "signedInAsOtherInfo": "Handlungsbedarf · Stattdessen als {{value0}} angemeldet",
-      "signedInAsOtherShort": "Stattdessen als {{value0}} angemeldet"
+      "signedInAsOtherShort": "Stattdessen als {{value0}} angemeldet",
+      "installTitle": "Claude installieren"
     },
     "codex": {
       "usageSignInLabel": "Abgemeldet",
       "usageSignInMessage": "Anmelden, um die Nutzung zu sehen.",
       "usageSignInSettingsMessage": "Zum Anmelden Einstellungen → Konten öffnen.",
-      "signInAgain": "Erneut anmelden"
+      "signInAgain": "Erneut anmelden",
+      "installTitle": "Codex installieren"
     },
     "managedData": {
       "description": "Diesen Befehl auf dem Ceruden-Host ausführen. Deine Auswahl gilt dort für neue explizite Starts. Direkte SSH-Weiterleitungen und WSL-Starts auf Windows-Hosts verwenden eigene Anmeldedaten.",
@@ -28504,6 +28558,65 @@
       "signInCodex": "Mit Codex anmelden",
       "switch": "Wechseln",
       "usageOnly": "Nur Nutzung"
+    },
+    "gemini": {
+      "apiKeyHelp": "Wird als GEMINI_API_KEY an Gemini CLI-Chats und -Terminals übergeben.",
+      "apiKeyLabel": "Gemini-API-Schlüssel (GEMINI_API_KEY)",
+      "apiKeyRemoveFailed": "Der Gemini-API-Schlüssel konnte nicht entfernt werden. Versuche es erneut.",
+      "apiKeySaveFailed": "Der Gemini-API-Schlüssel konnte nicht gespeichert werden. Versuche es erneut.",
+      "apiKeySavedToast": "Gemini-API-Schlüssel gespeichert.",
+      "cliNotInstalled": "Gemini CLI nicht installiert",
+      "cliNotInstalledHint": "Installiere die Gemini CLI, um dich mit Google anzumelden oder Gemini-Sitzungen auszuführen.",
+      "cliSignInHint": "Melde dich im Terminal unten mit /auth bei der Gemini CLI über Google an.",
+      "cliSignInTitle": "Gemini CLI-Anmeldung",
+      "closeSignIn": "Terminal schließen",
+      "currentApiKey": "Gemini-API-Schlüssel",
+      "currentOAuth": "Google OAuth",
+      "description": "Installiere die Gemini CLI und melde dich mit Google an, oder verbinde dich mit einem Gemini-API-Schlüssel.",
+      "hideInstaller": "Installer ausblenden",
+      "installCli": "Gemini CLI installieren",
+      "installInstructions": "Drücke die Eingabetaste, um @google/gemini-cli zu installieren. Ceruden erkennt es nach Abschluss automatisch.",
+      "installTerminalLabel": "Terminal zur Gemini CLI-Installation",
+      "loadingTerminal": "Terminal wird gestartet...",
+      "signInCommand": "Anmelden (gemini)",
+      "signInInstructions": "Drücke die Eingabetaste, um die Gemini CLI zu starten, und führe dann /auth aus, um dich mit Google anzumelden.",
+      "signInTerminalLabel": "Terminal zur Gemini CLI-Anmeldung",
+      "signInTitle": "Gemini CLI-Anmeldung",
+      "title": "Gemini CLI"
+    },
+    "grok": {
+      "apiKeyHelp": "Wird als XAI_API_KEY an Grok-Chats und -Terminals übergeben.",
+      "apiKeyLabel": "xAI-API-Schlüssel (XAI_API_KEY)",
+      "apiKeyRemoveFailed": "Der xAI-API-Schlüssel konnte nicht entfernt werden. Versuche es erneut.",
+      "apiKeySaveFailed": "Der xAI-API-Schlüssel konnte nicht gespeichert werden. Versuche es erneut.",
+      "apiKeySavedToast": "xAI-API-Schlüssel gespeichert.",
+      "closeLogin": "Terminal schließen",
+      "currentApiKey": "xAI-API-Schlüssel",
+      "description": "Installiere Grok, melde dich mit grok login an, oder verbinde dich mit einem xAI-API-Schlüssel.",
+      "installGrok": "Grok installieren",
+      "loadingTerminal": "Terminal wird gestartet...",
+      "signInCommand": "Anmelden (grok login)",
+      "signInInstructions": "Drücke die Eingabetaste, um grok login auszuführen, und schließe die Anmeldung im Browser ab.",
+      "signInTerminalLabel": "Terminal zur Grok-Anmeldung",
+      "signInTitle": "Grok-Anmeldung"
+    },
+    "opencode": {
+      "authTerminalInstructions": "Drücke die Eingabetaste, um opencode auth login auszuführen, und wähle einen Anbieter zur Anmeldung.",
+      "authTerminalLabel": "Terminal zum Verbinden eines OpenCode-Anbieters",
+      "authTerminalTitle": "OpenCode-Anbieter verbinden",
+      "closeAuthTerminal": "Terminal schließen",
+      "connectProvider": "Anbieter verbinden (opencode auth login)",
+      "description": "Starte mit dem OpenCode Free Starter (kein Konto erforderlich) oder verbinde einen KI-Anbieter.",
+      "enableFreeStarter": "Free Starter aktivieren (kein Konto)",
+      "enablingFreeStarter": "Free Starter wird eingerichtet...",
+      "freeStarterFailed": "OpenCode Free Starter konnte gerade nicht eingerichtet werden. Versuche es erneut.",
+      "freeStarterReady": "OpenCode Free Starter ist bereit. Du kannst ohne Konto loschatten.",
+      "installTitle": "OpenCode installieren",
+      "loadingTerminal": "Terminal wird gestartet..."
+    },
+    "opencodeGo": {
+      "usageDescription": "Optionale Nutzungsverfolgung für OpenCode Go-Abos. Um OpenCode zu installieren oder zu verbinden, nutze den Abschnitt „OpenCode“ oben.",
+      "usageTitle": "OpenCode Go (Nutzungsverfolgung)"
     }
   },
   "fileSearch": {
@@ -29565,7 +29678,7 @@
     "homeFolder": "Home-Ordner",
     "moreActions": "Weitere Aktionen",
     "stale": "Veraltet",
-    "restartLocalMenu": "Lokalen Daemon neu starten…",
+    "restartLocalMenu": "Hintergrund-Engine neu starten…",
     "noWorkspacesRunning": "Keine Arbeitsbereiche oder Agenten aktiv",
     "endTerminalsWithNoTab_one": "{{count}} Terminal ohne Tab beenden",
     "endTerminalsWithNoTab_other": "{{count}} Terminals ohne Tab beenden",
@@ -34995,7 +35108,9 @@
     "fewerModels": "Weniger Modelle",
     "openIn": "Öffnen in",
     "surfaceChat": "Chat",
-    "surfaceTerminal": "Terminal"
+    "surfaceTerminal": "Terminal",
+    "installCommandCopied": "Installationsbefehl kopiert. Führe ihn auf diesem Host aus und klicke dann auf „Erneut prüfen“.",
+    "installInTerminal": "Im Terminal installieren"
   },
   "remoteHostBrowserControl": {
     "title": "{{host}} steuert einen Browser-Tab",
@@ -36708,5 +36823,8 @@
       "signIn": "Dieses Repository ist privat oder existiert nicht. Prüfe die Adresse und ob Git mit einem Konto angemeldet ist, das es öffnen kann.",
       "notFound": "Unter dieser Adresse gibt es kein Repository. Prüfe sie auf Tippfehler und ob du Zugriff hast."
     }
+  },
+  "newThread": {
+    "openAccounts": "Konten öffnen"
   }
 }

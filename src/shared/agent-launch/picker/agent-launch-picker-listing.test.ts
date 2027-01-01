@@ -83,9 +83,24 @@ it('detects 0-ready settled menus and filters disabled install offer candidates'
       rows: [{ kind: 'cli', agent: 'codex' }]
     })
   ).toBe(false)
-  expect(agentInstallOfferCandidates(undefined)).toEqual(['claude', 'codex'])
-  expect(agentInstallOfferCandidates(['claude'])).toEqual(['codex'])
-  expect(agentInstallOfferCandidates(['claude', 'codex'])).toEqual([])
+  expect(agentInstallOfferCandidates(undefined)).toEqual([
+    'claude',
+    'codex',
+    'opencode',
+    'gemini',
+    'antigravity',
+    'grok'
+  ])
+  expect(agentInstallOfferCandidates(['claude'])).toEqual([
+    'codex',
+    'opencode',
+    'gemini',
+    'antigravity',
+    'grok'
+  ])
+  expect(
+    agentInstallOfferCandidates(['claude', 'codex', 'opencode', 'gemini', 'antigravity', 'grok'])
+  ).toEqual([])
 })
 
 it('omits setup-only chats unsearched and agrees agent-for-agent with listAgentPickerEntries', () => {

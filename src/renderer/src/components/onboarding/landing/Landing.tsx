@@ -1,10 +1,19 @@
 import { Suspense, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
-import { AlertTriangle, ExternalLink, FolderPlus, GitBranchPlus, Star, X } from 'lucide-react'
+import {
+  AlertTriangle,
+  ExternalLink,
+  FolderPlus,
+  GitBranchPlus,
+  MessageSquarePlus,
+  Star,
+  X
+} from 'lucide-react'
 import { cn } from '../../../lib/class-names'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import {
   dismissPreflightIssue,
+  gitProjectKeys,
   githubProjectKeys,
   isPreflightIssueDismissed
 } from './landing-preflight-dismissal'
@@ -16,6 +25,8 @@ import { hasGitHubBackedProject, type PreflightIssue } from './landing-preflight
 import { useLandingPreflightRuntime } from './landing-preflight-runtime'
 import { useLandingCerudenStarState, type LandingStarState } from './landing-github-star-state'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { startNewThread } from '@/lib/agent-session/launch/new-thread'
+import { isStarterProject } from '@/lib/agent-session/launch/thread-place'
 import { openProjectWindowCreateComposer } from '@/lib/workspace/creation/project-window-create-target'
 import { isProjectWindow } from '@/lib/workspace/ownership/window-ownership-client'
 import { LandingBrand, LandingShortcutList, type LandingShortcutItem } from './landing-layout'
@@ -146,21 +157,21 @@ function PreflightBanner({
   repos: readonly Repo[]
 }): React.JSX.Element | null {
   const t = useTranslate()
-  // Recheck dismissals when the GitHub project set changes so expired nudges can reappear.
-  const githubKey = githubProjectKeys(repos).join('|')
+  // Recheck dismissals when the Git or GitHub project set changes so expired nudges can reappear.
+  const projectKey = `${githubProjectKeys(repos).join('|')}::${gitProjectKeys(repos).join('|')}`
   const [dismissed, setDismissed] = useState<Set<string>>(() =>
     dismissedPreflightIssueIds(issues, repos)
   )
 
   const [signingIn, setSigningIn] = useState(false)
 
-  // Reseed only when GitHub projects change; issues identity is stable and would reset transient dismissals each render.
+  // Reseed only when matching projects change; issues identity is stable and would reset transient dismissals each render.
   const reseedDismissed = useEffectEvent(() =>
     setDismissed(dismissedPreflightIssueIds(issues, repos))
   )
   useEffect(() => {
     reseedDismissed()
-  }, [githubKey])
+  }, [projectKey])
 
   const visibleIssues = issues.filter((issue) => !dismissed.has(issue.id))
   if (visibleIssues.length === 0) {
@@ -229,9 +240,11 @@ export default function Landing(): React.JSX.Element {
   const createActionLabel = t('components.newWorkspace.title', 'New workspace')
   const moveUpLabel = t('auto.components.Landing.moveUpWorkspace', 'Move up workspace')
   const moveDownLabel = t('auto.components.Landing.moveDownWorkspace', 'Move down workspace')
-  const hasProjects = repos.length > 0
+  // An untouched starter Home folder is not a real user project.
+  const realRepos = useMemo(() => repos.filter((repo) => !isStarterProject(repo)), [repos])
+  const hasProjects = realRepos.length > 0
   const hasGitHubProject = useMemo(() => hasGitHubBackedProject(repos), [repos])
-  const showGitHubSupportFooter = repos.length === 0 || hasGitHubProject
+  const showGitHubSupportFooter = realRepos.length === 0 || hasGitHubProject
 
   // Probe the active execution host, including remote runtimes.
   const { preflightIssues } = useLandingPreflightRuntime()
@@ -272,34 +285,52 @@ export default function Landing(): React.JSX.Element {
           {preflightIssues.length > 0 && <PreflightBanner issues={preflightIssues} repos={repos} />}
 
           <p className="text-sm text-muted-foreground text-center">
-            {hasProjects
+            {hasProjects || projectScoped
               ? t(
                   'auto.components.Landing.9c00bd4adf',
                   'Select a workspace from the sidebar to begin.'
                 )
-              : t('auto.components.Landing.cd21242762', 'Add a project to get started.')}
+              : t(
+                  'auto.components.Landing.cd21242762',
+                  'Start a new chat, or add a project folder to begin.'
+                )}
           </p>
 
           <div className="flex items-center justify-center gap-2.5 flex-wrap">
-            {!projectScoped && (
-              <Button
-                variant={hasProjects ? 'outline' : 'default'}
-                onClick={() => openModal('add-repo')}
-              >
-                <FolderPlus />
-                {t('auto.components.Landing.f9eaa9e12d', 'Add project')}
-              </Button>
-            )}
+            {!projectScoped && !hasProjects ? (
+              <>
+                <Button
+                  variant="default"
+                  onClick={() => void startNewThread({ launchSource: 'onboarding' })}
+                >
+                  <MessageSquarePlus />
+                  {t('components.landing.startNewChat', 'Start a new chat')}
+                </Button>
+                <Button variant="outline" onClick={() => openModal('add-repo')}>
+                  <FolderPlus />
+                  {t('components.landing.addProjectFolder', 'Add a project folder')}
+                </Button>
+              </>
+            ) : (
+              <>
+                {!projectScoped && (
+                  <Button variant="outline" onClick={() => openModal('add-repo')}>
+                    <FolderPlus />
+                    {t('auto.components.Landing.f9eaa9e12d', 'Add project')}
+                  </Button>
+                )}
 
-            <Button
-              variant={hasProjects || projectScoped ? 'default' : 'outline'}
-              onClick={handleCreateWorkspace}
-              onPointerEnter={NewWorkspaceComposerModal.preload}
-              onFocus={NewWorkspaceComposerModal.preload}
-            >
-              <GitBranchPlus />
-              {createActionLabel}
-            </Button>
+                <Button
+                  variant="default"
+                  onClick={handleCreateWorkspace}
+                  onPointerEnter={NewWorkspaceComposerModal.preload}
+                  onFocus={NewWorkspaceComposerModal.preload}
+                >
+                  <GitBranchPlus />
+                  {createActionLabel}
+                </Button>
+              </>
+            )}
           </div>
 
           <LandingShortcutList shortcuts={shortcuts} />
@@ -308,7 +339,7 @@ export default function Landing(): React.JSX.Element {
 
       {showGitHubSupportFooter && (
         <div className="absolute bottom-6 left-0 right-0 flex justify-center">
-          <GitHubStarButton hasRepos={repos.length > 0} state={starState} setState={setStarState} />
+          <GitHubStarButton hasRepos={hasProjects} state={starState} setState={setStarState} />
         </div>
       )}
     </div>

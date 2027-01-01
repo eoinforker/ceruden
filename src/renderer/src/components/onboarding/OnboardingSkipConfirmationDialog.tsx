@@ -19,7 +19,7 @@ export const ONBOARDING_SKIP_CONFIRMATION_COPY = {
   get description() {
     return translate(
       'auto.components.onboarding.OnboardingSkipConfirmationDialog.9f47f345a4',
-      'You can open setup anytime from the Help menu.'
+      'You can reopen the Setup Wizard anytime from the Help menu.'
     )
   },
   get skipLabel() {

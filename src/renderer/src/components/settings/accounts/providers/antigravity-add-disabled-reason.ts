@@ -43,10 +43,7 @@ export function antigravityAddDisabledReason(
     )
   }
   if (agyInstalled === false) {
-    return t(
-      'accounts.antigravity.addInstall',
-      'Install the agy CLI on this host to add an account.'
-    )
+    return t('accounts.antigravity.addInstall', 'Install the agy CLI below to sign in with Google.')
   }
   if (expired) {
     return t('accounts.antigravity.addExpired', 'Sign in again to the expired account first.')

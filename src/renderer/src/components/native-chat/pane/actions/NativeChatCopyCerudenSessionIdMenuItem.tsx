@@ -1,6 +1,12 @@
+import type { ReactNode } from 'react'
 import { Copy } from 'lucide-react'
 import { toast } from 'sonner'
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
+import {
+  DropdownMenuItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger
+} from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 
@@ -88,5 +94,32 @@ export function NativeChatCopyCerudenSessionIdMenuItem({
         )
       }}
     />
+  )
+}
+
+/** Always nests debug ID copy actions under Copy ID so top-level chat menus stay uncluttered. */
+export function NativeChatCopyIdSubmenu({
+  children,
+  resolveCerudenSessionId
+}: {
+  children?: ReactNode
+  resolveCerudenSessionId?: () => Promise<string | null>
+}): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger>
+        <Copy />
+        {t('components.contextMenu.copyId', 'Copy ID')}
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent>
+        {children}
+        {resolveCerudenSessionId ? (
+          <NativeChatCopyCerudenSessionIdMenuItem
+            resolveCerudenSessionId={resolveCerudenSessionId}
+          />
+        ) : null}
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
   )
 }

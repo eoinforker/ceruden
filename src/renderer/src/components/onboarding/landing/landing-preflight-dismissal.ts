@@ -2,9 +2,10 @@ import {
   getProjectIdentityKey,
   isGitHubBackedRepo
 } from '../../../../../shared/project/host-setup/project-host-setup-projection'
+import { isGitRepoKind } from '../../../../../shared/repository/repo-kind'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 
-// Snapshot GitHub identities on dismissal; show the nudge again only when a new GitHub project appears.
+// Snapshot project identities on dismissal; show the nudge again only when a new matching project appears.
 
 const STORAGE_PREFIX = 'ceruden.preflightBanner.dismissed.'
 
@@ -24,6 +25,17 @@ export function githubProjectKeys(repos: readonly Repo[]): string[] {
   return [...new Set(keys)].sort()
 }
 
+export function gitProjectKeys(repos: readonly Repo[]): string[] {
+  const keys = repos
+    .filter((repo) => isGitRepoKind(repo))
+    .map((repo) => getProjectIdentityKey(repo))
+  return [...new Set(keys)].sort()
+}
+
+function keysForIssue(issueId: string, repos: readonly Repo[]): string[] {
+  return issueId === 'git' ? gitProjectKeys(repos) : githubProjectKeys(repos)
+}
+
 function readRecord(issueId: string): DismissalRecord | null {
   try {
     const raw = localStorage.getItem(storageKey(issueId))
@@ -37,20 +49,20 @@ function readRecord(issueId: string): DismissalRecord | null {
   }
 }
 
-/** Keep dismissed while every current GitHub identity was present in the dismissal snapshot. */
+/** Keep dismissed while every current matching project identity was present in the dismissal snapshot. */
 export function isPreflightIssueDismissed(issueId: string, repos: readonly Repo[]): boolean {
   const record = readRecord(issueId)
   if (!record) {
     return false
   }
   const snapshot = new Set(record.githubKeys)
-  const hasNewGithubProject = githubProjectKeys(repos).some((key) => !snapshot.has(key))
-  return !hasNewGithubProject
+  const hasNewProject = keysForIssue(issueId, repos).some((key) => !snapshot.has(key))
+  return !hasNewProject
 }
 
 export function dismissPreflightIssue(issueId: string, repos: readonly Repo[]): void {
   try {
-    const record: DismissalRecord = { githubKeys: githubProjectKeys(repos) }
+    const record: DismissalRecord = { githubKeys: keysForIssue(issueId, repos) }
     localStorage.setItem(storageKey(issueId), JSON.stringify(record))
   } catch {
     // Blocked storage must not break dismissal; the banner’s in-memory state lasts until relaunch.

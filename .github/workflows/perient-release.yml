@@ -152,9 +152,6 @@ jobs:
       - name: Install mobile dependencies
         uses: ./.github/actions/install-mobile-dependencies
 
-      - name: Build the fast window
-        uses: ./.github/actions/build-fast-window
-
       - name: Verify macOS entitlements
         run: pnpm run verify:macos-entitlements
 
@@ -236,7 +233,7 @@ jobs:
             unset CSC_LINK CSC_KEY_PASSWORD
           fi
           pnpm exec electron-builder \
-            --config config/electron-builder.one-app.config.cjs \
+            --config config/electron-builder.config.cjs \
             --mac dmg zip \
             "--${TARGET_ARCH}" \
             --publish never
@@ -326,9 +323,6 @@ jobs:
       - name: Install mobile dependencies
         uses: ./.github/actions/install-mobile-dependencies
 
-      - name: Build the fast window
-        uses: ./.github/actions/build-fast-window
-
       - name: Validate Windows signing secrets
         if: needs.preflight.outputs.allow_unsigned != 'true'
         shell: pwsh
@@ -368,7 +362,7 @@ jobs:
           WIN_CSC_LINK: ${{ needs.preflight.outputs.allow_unsigned != 'true' && secrets.WIN_CSC_LINK || '' }}
           WIN_CSC_KEY_PASSWORD: ${{ needs.preflight.outputs.allow_unsigned != 'true' && secrets.WIN_CSC_KEY_PASSWORD || '' }}
         run: |
-          pnpm exec electron-builder --config config/electron-builder.one-app.config.cjs --win --x64 --publish never
+          pnpm exec electron-builder --config config/electron-builder.config.cjs --win --x64 --publish never
 
       - name: Upload Windows release artifacts
         uses: actions/upload-artifact@v7
@@ -415,9 +409,6 @@ jobs:
       - name: Install mobile dependencies
         uses: ./.github/actions/install-mobile-dependencies
 
-      - name: Build the fast window
-        uses: ./.github/actions/build-fast-window
-
       - name: Build release bundle
         run: pnpm run build:release
 
@@ -437,7 +428,7 @@ jobs:
       - name: Package Linux artifacts
         run: |
           pnpm exec electron-builder \
-            --config config/electron-builder.one-app.config.cjs \
+            --config config/electron-builder.config.cjs \
             --linux AppImage deb rpm \
             --x64 \
             --publish never

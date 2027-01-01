@@ -1,6 +1,7 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { projectHostSetupProjectionFromRepos } from '../../../../../shared/project/host-setup/project-host-setup-projection'
+import { isGitRepoKind } from '../../../../../shared/repository/repo-kind'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 
 export type PreflightIssue = {
@@ -10,7 +11,7 @@ export type PreflightIssue = {
   fixLabel: string
   /** Absent when Ceruden can fix it in place. */
   fixUrl?: string
-  /** Git is required globally; provider CLI setup nudges remain dismissible. */
+  /** Every preflight nudge is dismissible so non-git users are never stuck with a permanent banner. */
   dismissible?: boolean
 }
 
@@ -21,6 +22,11 @@ export type LandingPreflightStatus = {
 
 export type LandingPreflightIssueOptions = {
   hasGitHubBackedProject: boolean
+  hasGitProject?: boolean
+}
+
+export function hasGitBackedProject(repos: readonly Repo[]): boolean {
+  return repos.some((repo) => isGitRepoKind(repo))
 }
 
 export function hasGitHubBackedProject(repos: readonly Repo[]): boolean {
@@ -34,8 +40,9 @@ export function getLandingPreflightIssues(
   t: Translate = translate
 ): PreflightIssue[] {
   const issues: PreflightIssue[] = []
+  const needsGit = options.hasGitProject ?? options.hasGitHubBackedProject
 
-  if (!status.git.installed) {
+  if (!status.git.installed && needsGit) {
     issues.push({
       id: 'git',
       title: t('auto.components.Landing.e5b7296d9d', 'Git is not installed'),
@@ -44,7 +51,8 @@ export function getLandingPreflightIssues(
         'Git is required for Git projects, source control, and workspace management.'
       ),
       fixLabel: t('auto.components.Landing.installGit', 'Install Git'),
-      fixUrl: 'https://git-scm.com/downloads'
+      fixUrl: 'https://git-scm.com/downloads',
+      dismissible: true
     })
   }
 

@@ -1,18 +1,10 @@
-import { useId } from 'react'
-import { ExternalLink, MoreHorizontal } from 'lucide-react'
+import { useId, useState } from 'react'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
-import { Button } from '../../../ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../../ui/tooltip'
 import { Switch } from '../../../ui/switch'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger
-} from '../../../ui/dropdown-menu'
 import { SettingsBadge } from '../../form-controls/SettingsFormControls'
 import {
   type AgentSessionSourceHomeControl,
@@ -32,12 +24,18 @@ import {
 import { agentPermissionChoiceLabel } from '../../../agent/launch-settings/agent-permission-choice-label'
 import { AgentPermissionMenu } from '../../../agent/launch-settings/AgentPermissionMenu'
 import type { AgentPermissionChoiceRow } from '../../../agent/launch-settings/agent-permission-choice-row'
-import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
 import type { AgentOpensAs } from '../../../../lib/agent-session/launch/native-chat-provider-choice'
 import { useAgentCatalogRowExpansion } from './agent-catalog-row-expansion'
 import { AgentOpensAsControl } from '../../../agent/launch-settings/AgentChatChoiceControls'
 import { AgentRowDetailsToggle } from './AgentRowDetailsToggle'
 import { acpChatCommandIgnoringTerminal } from '../../../../../../shared/agent-launch/catalog/acp-chat-command-display'
+import {
+  AgentCatalogRowOverflowMenu,
+  AgentCatalogRowQuickInstallAction,
+  AgentCatalogRowQuickInstallTerminal,
+  useAgentCatalogRowQuickInstall,
+  type AgentCatalogRowQuickInstall
+} from './AgentCatalogRowQuickInstall'
 
 const OPENS_AS_PLACEHOLDER: AgentOpensAs = { value: 'chat', cliMissing: false, onChange: () => {} }
 
@@ -74,6 +72,8 @@ export type AgentCatalogRowProps = {
   chatRuntime?: React.ReactNode
   /** Update for the user's own CLI, shown while a newer release is out. */
   cliUpdate?: React.ReactNode
+  /** Direct 1-click installer shown on unexpanded rows for uninstalled agents. */
+  quickInstall?: AgentCatalogRowQuickInstall
   launchChoiceEditor?: (permissionControlRef: React.Ref<HTMLDivElement>) => React.ReactNode
 }
 
@@ -109,10 +109,13 @@ export function AgentCatalogRow({
   reserveOpensAsSlot = false,
   chatRuntime,
   cliUpdate,
+  quickInstall,
   expanded: cmdOpen,
   onExpandedChange: setCmdOpen
 }: AgentCatalogRowViewProps): React.JSX.Element {
   const t = useTranslate()
+  const [installTerminalOpen, setInstallTerminalOpen] = useState(false)
+  const quickInstallState = useAgentCatalogRowQuickInstall(agentId, isDetected, quickInstall)
   const envSummary = (environmentNames ?? Object.keys(envOverride)).join(' ')
   const { rowRef, panelRef, permissionRef, openPermission, toggleOpen } =
     useAgentCatalogRowExpansion(cmdOpen, setCmdOpen)
@@ -133,7 +136,7 @@ export function AgentCatalogRow({
       data-agent-opens-as={opensAs ? '' : undefined}
       className={cn(
         '@container/agent-row py-3',
-        !isDetected && !opensAs?.cliMissing && 'opacity-70'
+        !isDetected && !opensAs?.cliMissing && !installTerminalOpen && 'opacity-70'
       )}
     >
       {/* Clicking the row's empty space expands it; its controls and the name button handle their own clicks. */}
@@ -246,47 +249,27 @@ export function AgentCatalogRow({
             )
           )}
           {cliUpdate}
+          <AgentCatalogRowQuickInstallAction
+            label={label}
+            quickInstall={quickInstall}
+            state={quickInstallState}
+            terminalOpen={installTerminalOpen}
+            onToggleTerminal={() => setInstallTerminalOpen((open) => !open)}
+          />
           <Switch
             checked={isEnabled}
             onCheckedChange={onSetEnabled}
             aria-label={t(
               'auto.components.settings.AgentsPane.1c9a9679ec',
               '{{value0}} availability',
-              {
-                value0: label
-              }
+              { value0: label }
             )}
           />
-          <DropdownMenu modal={false}>
-            <DropdownMenuTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label={t('settings.agents.agentActions', '{{agent}} actions', {
-                  agent: label
-                })}
-                className="size-7 text-muted-foreground hover:text-foreground"
-              >
-                <MoreHorizontal className="size-3.5" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-44">
-              <DropdownMenuItem asChild>
-                <a
-                  href={homepageUrl}
-                  target="_blank"
-                  onClick={openAppHttpLinkFromAnchor}
-                  rel="noopener noreferrer"
-                >
-                  {isDetected
-                    ? t('auto.components.settings.AgentsPane.fe4d630c94', 'Docs')
-                    : t('auto.components.settings.AgentsPane.f95b5c79b8', 'Install')}
-                  <ExternalLink className="ml-auto size-3" />
-                </a>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <AgentCatalogRowOverflowMenu
+            label={label}
+            homepageUrl={homepageUrl}
+            showDocsLabel={isDetected || quickInstallState.hasDirectInstall}
+          />
           <AgentRowDetailsToggle
             open={cmdOpen}
             panelId={panelId}
@@ -295,6 +278,17 @@ export function AgentCatalogRow({
           />
         </div>
       </div>
+      {!isDetected &&
+      installTerminalOpen &&
+      quickInstall?.target?.kind === 'local' &&
+      quickInstallState.installCommand ? (
+        <AgentCatalogRowQuickInstallTerminal
+          agentId={agentId}
+          label={label}
+          installCommand={quickInstallState.installCommand}
+          onRefresh={quickInstall.onRefresh}
+        />
+      ) : null}
       {cmdOpen && (
         <div id={panelId} ref={panelRef} className="mt-3 space-y-3 @sm/agent-row:pl-10">
           {chatRuntime}

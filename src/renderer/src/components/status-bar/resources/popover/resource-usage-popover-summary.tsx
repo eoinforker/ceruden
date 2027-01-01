@@ -119,7 +119,7 @@ export function renderResourceUsagePopoverHeaderActions(
             onSelect={() => daemonActions.setPending('restart')}
           >
             <RotateCw className="size-3.5" />
-            {t('resourceManager.restartLocalMenu', 'Restart local daemon…')}
+            {t('resourceManager.restartLocalMenu', 'Restart background engine…')}
           </DropdownMenuItem>
           <DropdownMenuItem
             variant="destructive"
