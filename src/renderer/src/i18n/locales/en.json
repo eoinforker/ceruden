@@ -2038,7 +2038,8 @@
         "group": "group"
       },
       "codex": {
-        "emptySignedOut": "Add an account to use Codex on {{value0}}."
+        "emptySignedOut": "Add an account to use Codex on {{value0}}.",
+        "emptyNotInstalled": "Install Codex above, then sign in or add an account."
       }
     },
     "sourceControl": {
@@ -5596,7 +5597,6 @@
         "e5b7296d9d": "Git is not installed",
         "0d0ace8861": "Star on GitHub",
         "ec43b38ba7": "Starred on GitHub",
-        "157bb5ecbb": "Open GitHub",
         "preflightDismiss": "Dismiss",
         "installGit": "Install Git",
         "installGitHubCli": "Install GitHub CLI"
@@ -7500,7 +7500,8 @@
             "cliTag": "(CLI)",
             "agentsLoading": "Loading agents",
             "chatNotOnWindows": "No chat on Windows yet",
-            "chatUpdateRequired": "Update CLI for chat"
+            "chatUpdateRequired": "Update CLI for chat",
+            "connectMoreProviders": "Connect more providers…"
           },
           "RecentTabSwitcher": {
             "329638ff6f": "Switch Tab",
@@ -27229,12 +27230,17 @@
     "landing": {
       "addProjectFolder": "Add a project folder",
       "heading": "What should we work on?",
-      "promptPlaceholder": "Ask anything, describe a change, or start a task...",
+      "promptPlaceholder": "Ask anything, describe a change, or type /goal...",
       "checkingAgents": "Checking available agents...",
       "starterWorkspace": "Starter workspace",
       "sendPrompt": "Start chat",
       "noAgentPromptHint": "Connect an agent or start free to send your first prompt.",
-      "connectAgent": "Connect an agent"
+      "connectAgent": "Connect an agent",
+      "slashCommands": "Commands",
+      "goalSlashDescription": "Goal loop: keep iterating until your criteria are met",
+      "connectMoreProviders": "Connect more providers…",
+      "goalSlashUsage": "<criteria> | pause | resume | clear",
+      "goalSlashCommand": "/goal"
     },
     "contextMenu": {
       "copyId": "Copy ID"

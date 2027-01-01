@@ -1,12 +1,14 @@
 import { useEffect, useRef } from 'react'
-import { ArrowUp, ChevronDown, Folder, Sparkles } from 'lucide-react'
+import { ArrowUp, ChevronDown, Folder, Plus, Sparkles } from 'lucide-react'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
@@ -19,6 +21,17 @@ import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { FreeStarterController } from '../use-free-starter-setup'
 
 const STARTER_PROJECT_VALUE = '__starter__'
+
+function matchesLandingGoalCommand(value: string): boolean {
+  const trimmed = value.trimStart()
+  if (!trimmed.startsWith('/')) {
+    return false
+  }
+  if (trimmed.includes(' ')) {
+    return false
+  }
+  return '/goal'.startsWith(trimmed.toLowerCase())
+}
 
 export function LandingPromptCard({
   prompt,
@@ -57,6 +70,13 @@ export function LandingPromptCard({
   const hasReadyAgent = agent !== null
   const showInteractiveComposer = hasReadyAgent || detecting
   const settingUpFree = freeStarter.status === 'setting_up'
+  const showGoalSlashMenu =
+    showInteractiveComposer && !launching && matchesLandingGoalCommand(prompt)
+
+  const applyGoalSlashCommand = (): void => {
+    onPromptChange('/goal ')
+    textareaRef.current?.focus({ preventScroll: true })
+  }
 
   useEffect(() => {
     const node = textareaRef.current
@@ -80,8 +100,42 @@ export function LandingPromptCard({
   return (
     <div
       data-landing-prompt-card=""
-      className="w-full rounded-xl border border-border bg-card shadow-xs transition-[border-color,box-shadow] focus-within:border-muted-foreground/40 focus-within:ring-2 focus-within:ring-ring/30"
+      className="relative w-full rounded-xl border border-border bg-card shadow-xs transition-[border-color,box-shadow] focus-within:border-muted-foreground/40 focus-within:ring-2 focus-within:ring-ring/30"
     >
+      {showGoalSlashMenu ? (
+        <div
+          role="listbox"
+          aria-label={t('components.landing.slashCommands', 'Commands')}
+          className="absolute right-0 bottom-[calc(100%+8px)] left-0 z-20 overflow-hidden rounded-xl border border-border bg-popover p-1.5 shadow-floating"
+        >
+          <div className="px-2.5 py-1 text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+            {t('components.landing.slashCommands', 'Commands')}
+          </div>
+          <button
+            type="button"
+            role="option"
+            aria-selected="true"
+            onMouseDown={(event) => {
+              event.preventDefault()
+              applyGoalSlashCommand()
+            }}
+            className="flex w-full flex-col items-start rounded-lg bg-accent/60 px-2.5 py-2 text-left transition-colors hover:bg-accent"
+          >
+            <span className="font-mono text-xs font-medium text-foreground">
+              {t('components.landing.goalSlashCommand', '/goal')}{' '}
+              <span className="font-normal text-muted-foreground">
+                {t('components.landing.goalSlashUsage', '<criteria> | pause | resume | clear')}
+              </span>
+            </span>
+            <span className="mt-0.5 text-xs text-muted-foreground">
+              {t(
+                'components.landing.goalSlashDescription',
+                'Goal loop: keep iterating until your criteria are met'
+              )}
+            </span>
+          </button>
+        </div>
+      ) : null}
       {showInteractiveComposer ? (
         <>
           <div className="px-4 pt-3.5 pb-2">
@@ -93,10 +147,15 @@ export function LandingPromptCard({
               aria-label={t('components.landing.heading', 'What should we work on?')}
               placeholder={t(
                 'components.landing.promptPlaceholder',
-                'Ask anything, describe a change, or start a task...'
+                'Ask anything, describe a change, or type /goal...'
               )}
               onChange={(event) => onPromptChange(event.target.value)}
               onKeyDown={(event) => {
+                if (showGoalSlashMenu && event.key === 'Tab' && !event.shiftKey) {
+                  event.preventDefault()
+                  applyGoalSlashCommand()
+                  return
+                }
                 if (
                   event.key === 'Enter' &&
                   !event.shiftKey &&
@@ -106,6 +165,10 @@ export function LandingPromptCard({
                   !isImeCompositionKeyDown(event)
                 ) {
                   event.preventDefault()
+                  if (showGoalSlashMenu) {
+                    applyGoalSlashCommand()
+                    return
+                  }
                   if (hasReadyAgent && prompt.trim() && !launching) {
                     onSubmit()
                   }
@@ -118,36 +181,34 @@ export function LandingPromptCard({
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 px-3 py-2">
             <div className="flex min-w-0 flex-wrap items-center gap-1.5">
               {agent ? (
-                readyAgents.length > 1 ? (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button type="button" size="xs" variant="ghost-muted" disabled={launching}>
-                        <AgentIcon agent={agent} size={14} />
-                        <span className="max-w-[130px] truncate">{getAgentLabel(agent)}</span>
-                        <ChevronDown className="size-3 text-muted-foreground" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start">
-                      <DropdownMenuRadioGroup value={agent}>
-                        {readyAgents.map((id) => (
-                          <DropdownMenuRadioItem
-                            key={id}
-                            value={id}
-                            onSelect={() => onSelectAgent(id)}
-                          >
-                            <AgentIcon agent={id} size={14} />
-                            {getAgentLabel(id)}
-                          </DropdownMenuRadioItem>
-                        ))}
-                      </DropdownMenuRadioGroup>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                ) : (
-                  <span className="inline-flex h-6 items-center gap-1.5 px-1.5 text-xs text-muted-foreground">
-                    <AgentIcon agent={agent} size={14} />
-                    <span>{getAgentLabel(agent)}</span>
-                  </span>
-                )
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button type="button" size="xs" variant="ghost-muted" disabled={launching}>
+                      <AgentIcon agent={agent} size={14} />
+                      <span className="max-w-[130px] truncate">{getAgentLabel(agent)}</span>
+                      <ChevronDown className="size-3 text-muted-foreground" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start">
+                    <DropdownMenuRadioGroup value={agent}>
+                      {readyAgents.map((id) => (
+                        <DropdownMenuRadioItem
+                          key={id}
+                          value={id}
+                          onSelect={() => onSelectAgent(id)}
+                        >
+                          <AgentIcon agent={id} size={14} />
+                          {getAgentLabel(id)}
+                        </DropdownMenuRadioItem>
+                      ))}
+                    </DropdownMenuRadioGroup>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onSelect={onConnectAgent}>
+                      <Plus className="size-3.5" />
+                      {t('components.landing.connectMoreProviders', 'Connect more providers…')}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               ) : (
                 <span
                   role="status"

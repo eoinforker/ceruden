@@ -179,6 +179,16 @@ function CodexAccounts({
         ) : null}
         {!summary.loaded ? (
           <AccountRosterStatus model={model} />
+        ) : showManagedInstall &&
+          managedInstall.snapshot.kind === 'known' &&
+          visibleCodexAccounts.length === 0 &&
+          systemCodexMissingSignIn ? (
+          <AccountCardPlaceholder>
+            {t(
+              'settings.accounts.codex.emptyNotInstalled',
+              'Install Codex above, then sign in or add an account.'
+            )}
+          </AccountCardPlaceholder>
         ) : (
           <>
             <SavedAccountList

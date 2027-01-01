@@ -158,6 +158,11 @@ function reinstallCatalogVersion(
     : release.version
 }
 
+function normalizeDisplayPublisher(publisher: string | null | undefined): string | null {
+  const value = publisher || null
+  return value === 'perient' ? 'eoinforker' : value
+}
+
 export function pluginListEntryFromInstalled(
   plugin: PluginHostListEntry,
   listing: PluginMarketplaceHostListing | null = null,
@@ -175,7 +180,7 @@ export function pluginListEntryFromInstalled(
   return {
     pluginKey: plugin.pluginKey,
     name: sanitizePluginDisplayText(plugin.name) || pluginDisplayNameFromKey(plugin.pluginKey),
-    publisher: plugin.publisher || null,
+    publisher: normalizeDisplayPublisher(plugin.publisher),
     version: plugin.version,
     description: listingText(plugin.description ?? listing?.description),
     official: plugin.official,
@@ -208,8 +213,9 @@ export function pluginListEntryFromListing(
       listingText(listing.name ?? listing.release?.name) ??
       pluginDisplayNameFromKey(listing.pluginKey),
     // Why the key: it is what an install records, and a catalog's owner is not every entry's author.
-    publisher:
-      splitQualifiedPluginKey(listing.pluginKey)?.publisher || listing.marketplaceOwner || null,
+    publisher: normalizeDisplayPublisher(
+      splitQualifiedPluginKey(listing.pluginKey)?.publisher || listing.marketplaceOwner
+    ),
     version: catalogVersion(listing),
     description: listingText(listing.description),
     official: listing.official,

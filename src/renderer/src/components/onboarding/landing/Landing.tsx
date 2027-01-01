@@ -138,9 +138,7 @@ function GitHubStarButton({
         )}
         {state === 'starred'
           ? t('auto.components.Landing.ec43b38ba7', 'Starred on GitHub')
-          : state === 'web-fallback'
-            ? t('auto.components.Landing.157bb5ecbb', 'Open GitHub')
-            : t('auto.components.Landing.0d0ace8861', 'Star on GitHub')}
+          : t('auto.components.Landing.0d0ace8861', 'Star on GitHub')}
       </Button>
       {state === 'starred' && menuOpen && (
         <div className="absolute right-0 bottom-[calc(100%+4px)] z-10 min-w-[100px] rounded-md border border-border bg-popover py-1 shadow-floating">

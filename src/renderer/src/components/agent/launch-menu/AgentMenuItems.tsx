@@ -6,6 +6,8 @@ import {
   listAgentMenuRows
 } from '../../../../../shared/agent-launch/picker/agent-launch-picker-listing'
 import React from 'react'
+import { Plus } from 'lucide-react'
+import { appStoreActions } from '@/store/actions'
 import { TabAgentSurfaceChoiceRow } from './TabAgentSurfaceChoiceRow'
 import { OpenAgentSettingsMenuItem } from './OpenAgentSettingsMenuItem'
 import {
@@ -204,6 +206,23 @@ export function ProjectedAgentMenuItems({
           )
         })
       )}
+      {!detectionError && !zeroReady && detectedIds !== null && detectedIds.length < 2 ? (
+        <DropdownMenuItem
+          variant="launch"
+          onSelect={() => {
+            appStoreActions.openSettingsTarget({ pane: 'accounts', repoId: null })
+            appStoreActions.openSettingsPage()
+          }}
+        >
+          <Plus className="size-4" />
+          <span className="min-w-0 flex-1 truncate">
+            {t(
+              'auto.components.tab.bar.QuickLaunchButton.connectMoreProviders',
+              'Connect more providers…'
+            )}
+          </span>
+        </DropdownMenuItem>
+      ) : null}
       <OpenAgentSettingsMenuItem />
     </>
   )

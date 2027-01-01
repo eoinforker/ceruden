@@ -81,8 +81,8 @@ export function useOnboardingAndFeatureTips() {
     if (!persistedUIReady || !onboardingLoaded || contextualToursAutoEligible !== null) {
       return
     }
-    // Classify existing profiles once; auto-tour only first-run onboarding users.
-    actions.setContextualToursAutoEligible(shouldShowOnboarding(onboarding))
+    // Keep fresh installs calm by default; users can still launch tours explicitly from Help.
+    actions.setContextualToursAutoEligible(false)
   }, [actions, contextualToursAutoEligible, onboarding, onboardingLoaded, persistedUIReady])
 
   useEffect(() => {

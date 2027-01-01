@@ -57,7 +57,11 @@ function GeminiAccountsSection({
       primary
       name="Gemini CLI"
       current={current}
-      limits={model.geminiUsage}
+      limits={
+        isInstalled === false && !hasSavedApiKey && !settings.geminiCliOAuthEnabled
+          ? null
+          : model.geminiUsage
+      }
       configured={Boolean(settings.geminiCliOAuthEnabled || hasSavedApiKey)}
       title={
         <span className="flex items-center gap-2">
