@@ -4,6 +4,7 @@
 
 import type { Bot, BotAgent } from '../../shared/bot-types'
 import { type BotWorkStyle, botWorkStyle } from '../../shared/bots/bot-work-style'
+import { type BotMemoryOwner, botMemoryOwner } from '../../shared/bots/bot-memory-owner'
 import type { StructuredAgentSessionTurnContextPlan } from '../native-chat/agent-session-wire/structured-agent-session-turn-context'
 import { botTurnFingerprint as fingerprint } from './bot-turn-memory-update'
 import { botNameLine, botRulesBlock } from './bot-preamble'
@@ -21,6 +22,8 @@ export const botRulesKey = (rules: { block: string; name: string }): string =>
 
 const COPY =
   '[Ceruden rules update: your name and the Ceruden instructions below replace all earlier Ceruden instructions (its Tools and Rules sections, or everything before SOUL.md); SOUL.md, MEMORY.md and the request are unchanged.]'
+const AGENT_MEMORY_COPY =
+  '[Ceruden rules update: your name and the Ceruden instructions below replace all earlier Ceruden instructions (its Tools and Rules sections, or everything before SOUL.md); SOUL.md and the request are unchanged.]'
 
 /** What a launch knows of the block. */
 export type BotLaunchedRules = {
@@ -30,6 +33,8 @@ export type BotLaunchedRules = {
   agent?: BotAgent
   /** The owner's settings `block` was rendered for; absent is the default. */
   workStyle?: BotWorkStyle
+  /** Who manages durable memory for this bot; absent defaults to 'ceruden'. */
+  memoryOwner?: BotMemoryOwner
   /** The bot's name the launch prompt states. */
   name: string
   /** Whether the launch gave the agent `block` (a fresh context, or one that rebuilds its prompt). */
@@ -44,6 +49,7 @@ export type BotTurnRules = {
   block: string
   agent?: BotAgent
   workStyle?: BotWorkStyle
+  memoryOwner?: BotMemoryOwner
   /** The bot's name as of the latest turn, or the launch's. */
   name: string
   /** The key the agent holds, as far as Ceruden knows; null: unknown, so the next turn sends it. */
@@ -54,11 +60,12 @@ export type BotTurnRules = {
 }
 
 export function botLaunchedTurnRules(launch: BotLaunchedRules): BotTurnRules {
-  const { block, agent, workStyle, name, delivered, recorded, rebuilt } = launch
+  const { block, agent, workStyle, memoryOwner, name, delivered, recorded, rebuilt } = launch
   return {
     block,
     ...(agent ? { agent } : {}),
     ...(workStyle ? { workStyle } : {}),
+    ...(memoryOwner ? { memoryOwner } : {}),
     name,
     held: delivered ? botRulesKey(launch) : recorded,
     recorded,
@@ -67,18 +74,20 @@ export function botLaunchedTurnRules(launch: BotLaunchedRules): BotTurnRules {
 }
 
 /** What the rules a chat should have now depend on. */
-type RulesBot = Pick<Bot, 'name'> & Partial<Pick<Bot, 'useHelpers' | 'trackItems'>>
+type RulesBot = Pick<Bot, 'name'> & Partial<Pick<Bot, 'useHelpers' | 'trackItems' | 'memoryOwner'>>
 
-/** `rules` as the host renders them now, under the bot's current name and work style. */
+/** `rules` as the host renders them now, under the bot's current name, work style, and memory owner. */
 export function currentBotRules(
   rules: BotTurnRules,
   bot: RulesBot | null | undefined
 ): BotTurnRules {
   const workStyle = bot ? botWorkStyle(bot) : rules.workStyle
+  const memoryOwner = bot ? botMemoryOwner(bot) : rules.memoryOwner
   return {
     ...rules,
-    ...(rules.agent ? { block: botRulesBlock(rules.agent, workStyle) } : {}),
+    ...(rules.agent ? { block: botRulesBlock(rules.agent, workStyle, memoryOwner) } : {}),
     ...(workStyle ? { workStyle } : {}),
+    ...(memoryOwner ? { memoryOwner } : {}),
     name: bot?.name ?? rules.name
   }
 }
@@ -109,10 +118,11 @@ export function withBotRulesUpdate(
   if (!send && rules.recorded === key) {
     return plan
   }
+  const copy = rules.memoryOwner === 'agent' ? AGENT_MEMORY_COPY : COPY
   return {
     ...plan,
     text: [
-      ...(send ? [`${COPY}\n\n${rulesText(rules)}`] : []),
+      ...(send ? [`${copy}\n\n${rulesText(rules)}`] : []),
       ...(plan?.text ? [plan.text] : [])
     ].join('\n\n'),
     instructionsKey: key,

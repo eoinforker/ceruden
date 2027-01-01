@@ -34,7 +34,7 @@ export async function updateBot(params: BotUpdateParams, context: RpcContext) {
       throw new InvalidArgumentError(refusal)
     }
   }
-  if (u.useHelpers !== undefined || u.trackItems !== undefined) {
+  if (u.useHelpers !== undefined || u.trackItems !== undefined || u.memoryOwner !== undefined) {
     const refusal = 'Only your owner changes how you work, in Ceruden.'
     ownerOnly(context, refusal)
     if (isTeammate) {

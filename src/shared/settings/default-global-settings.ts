@@ -155,7 +155,8 @@ export function buildDefaultSettings(args: {
     agentDefaultSurface: 'chat',
     ...getDefaultNativeChatSettings(),
     openInApplications: [...DEFAULT_OPEN_IN_APPLICATIONS],
-    rightSidebarOpenByDefault: true,
+    // Fresh installs start closed so the workspace stays calm until toggled.
+    rightSidebarOpenByDefault: false,
     showGitIgnoredFiles: true,
     followSymlinkedDirectories: false,
     sourceControlViewMode: 'list',

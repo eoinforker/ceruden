@@ -720,7 +720,53 @@
       "installCommandCopied": "{{agent}} 설치 명령을 복사했습니다. 이 호스트에서 실행한 뒤 새로고침을 클릭하세요.",
       "installTerminalInstructions": "Enter 키를 눌러 {{agent}}를 설치하세요. 설치가 끝나면 Ceruden이 자동으로 감지합니다.",
       "installTerminalLabel": "{{agent}} 설치 터미널",
-      "loadingInstaller": "설치 터미널 시작 중..."
+      "loadingInstaller": "설치 터미널 시작 중...",
+      "acpRegistry": {
+        "copyFailed": "실행 명령을 복사하지 못했습니다.",
+        "installed": "설치됨",
+        "adding": "추가 중...",
+        "addToCeruden": "Ceruden에 추가",
+        "distribution": "배포 방식",
+        "launchCommand": "실행 명령",
+        "copied": "복사됨",
+        "copy": "복사",
+        "hideTerminal": "터미널 숨기기",
+        "setupTerminal": "설정 터미널",
+        "environment": "환경 변수",
+        "detectedLocally": "이 기기에서 감지됨",
+        "docs": "문서",
+        "remove": "제거",
+        "runTitle": "{{agent}} 실행",
+        "runTerminalLabel": "{{agent}} 설정 터미널 실행",
+        "runDescription": "Enter 키를 눌러 이 터미널에서 {{agent}}를 직접 실행하거나 인증하세요.",
+        "loadFailed": "ACP 레지스트리를 불러오지 못했습니다.",
+        "installFailed": "ACP 레지스트리에서 에이전트를 추가하지 못했습니다.",
+        "installSuccess": "{{agent}}를 Ceruden에 추가했습니다.",
+        "removeFailed": "Ceruden에서 에이전트를 제거하지 못했습니다.",
+        "removeSuccess": "Ceruden에서 에이전트를 제거했습니다.",
+        "title": "ACP 레지스트리",
+        "agentsCount": "개 에이전트",
+        "cachedBadge": "캐시됨",
+        "offlineBadge": "오프라인 카탈로그",
+        "description": "개방형 ACP(에이전트 클라이언트 프로토콜) 에이전트를 검색해 Ceruden에 바로 추가하세요.",
+        "refreshing": "새로고침 중...",
+        "refresh": "새로고침",
+        "searchPlaceholder": "이름, ID 또는 패키지로 ACP 에이전트 검색...",
+        "searchAriaLabel": "ACP 레지스트리 검색",
+        "clearSearch": "검색 지우기",
+        "filterDistribution": "배포 방식별로 필터링",
+        "filterAll": "전체",
+        "installedFilter": "설치됨",
+        "offlineCacheNotice": "레지스트리에 연결할 수 없습니다. 마지막으로 캐시된 카탈로그를 표시합니다.",
+        "offlineFallbackNotice": "레지스트리에 연결할 수 없습니다. 내장 오프라인 카탈로그를 표시합니다.",
+        "retry": "다시 시도",
+        "loading": "ACP 레지스트리 불러오는 중...",
+        "noMatches": "검색 조건과 일치하는 ACP 레지스트리 에이전트가 없습니다.",
+        "emptyCatalog": "현재 사용할 수 있는 ACP 레지스트리 에이전트가 없습니다.",
+        "clearFilters": "필터 지우기"
+      },
+      "viewSwitcher": "에이전트 설정 보기",
+      "tabInstalledAndSettings": "설치 및 설정"
     },
     "followSymlinkedDirectoriesKeywords": {
       "symlink": "심볼릭 링크",
@@ -1229,7 +1275,10 @@
         "repeat": "반복",
         "after": "이후",
         "runAfter": "실행 시각",
-        "neverAnyTime": "아직 없음. 새 채팅 후 처음 실행됩니다."
+        "neverAnyTime": "아직 없음. 새 채팅 후 처음 실행됩니다.",
+        "nowAgentManaged": "에이전트가 자체 메모리를 관리하는 동안 메모리 정리가 일시 중지됩니다.",
+        "agentManagedSubtitle": "에이전트가 자체 메모리를 관리하는 동안 일시 중지됨.",
+        "agentManagedDescription": "MEMORY.md 정리를 다시 활성화하려면 메모리 설정에서 메모리 관리 주체를 Ceruden으로 되돌리세요."
       },
       "notifyCouldNotFinishOnHostDescription": "자동화 실행이나 워커가 실패할 때. {{host}}에 페어링된 휴대폰만 알림을 받습니다.",
       "group": {
@@ -1417,7 +1466,16 @@
       "queueFollowUps": "봇이 작업하는 동안 후속 메시지를 대기열에 추가",
       "queueFollowUpsDescription": "봇이 완료될 때까지 기다립니다. 끄면 다음 단계에서 후속 메시지를 읽습니다. Slack에는 영향이 없습니다.",
       "askAgentSwitch": "봇의 에이전트를 전환하기 전에 확인",
-      "askAgentSwitchDescription": "홈 채팅에서 에이전트를 전환하면 봇의 기본 에이전트도 변경됩니다."
+      "askAgentSwitchDescription": "홈 채팅에서 에이전트를 전환하면 봇의 기본 에이전트도 변경됩니다.",
+      "memoryOwner": {
+        "agentPausedNote": "에이전트가 자체 메모리를 관리하는 동안 Ceruden은 MEMORY.md 주입을 건너뛰고 메모리 정리를 일시 중지합니다. 아래 기존 메모는 봇 폴더에 그대로 보관됩니다.",
+        "title": "메모리 관리 주체",
+        "agentDescription": "두 메모리 저장소가 어긋나지 않도록 에이전트가 자체 메모리를 관리하게 합니다.",
+        "cerudenDescription": "Ceruden이 MEMORY.md에 정보를 저장하고 모든 채팅에서 공유합니다.",
+        "backgroundProtection": "백그라운드 실행은 MEMORY.md를 직접 덮어쓸 수 없습니다. 제안된 메모는 검토를 위해 memory/proposed.md에 격리됩니다.",
+        "ceruden": "Ceruden",
+        "agent": "에이전트가 관리"
+      }
     },
     "windowMaterial": {
       "description": "반투명 터미널 뒤에 보이는 것을 정합니다. 다시 시작해야 합니다.",
@@ -1493,7 +1551,14 @@
       "anywhereNoSignInDescription": "휴대전화가 모바일 데이터나 어떤 Wi‑Fi에 있어도 연결됩니다. 로그인은 필요하지 않습니다."
     },
     "computerUse": {
-      "teamDisabled": "팀에서 컴퓨터 사용을 꺼 두었습니다."
+      "teamDisabled": "팀에서 컴퓨터 사용을 꺼 두었습니다.",
+      "protectedAppsTitle": "보호된 앱",
+      "protectedAppsDescription": "민감한 자격 증명 및 보안 화면은 스크린샷, 클릭, 키 입력에서 항상 차단됩니다.",
+      "sensitiveBlocklistLabel": "비밀번호 관리자 및 OS 보안 프롬프트",
+      "sensitiveBlocklistDescription": "1Password, Bitwarden, KeePassXC, Apple Passwords, Keychain Access, GNOME Keyring, UAC, polkit, macOS SecurityAgent 및 잠긴 개인정보 보호 및 보안 창은 강제 차단됩니다.",
+      "alwaysProtected": "항상 보호됨",
+      "allowlistLabel": "앱별 허용 목록",
+      "allowlistDescription": "CERUDEN_COMPUTER_USE_ALLOWED_APPS 또는 computer-use-policy.json의 allowedApps를 설정해 Computer Use를 승인된 앱으로 제한하고 전체 화면 캡처를 차단할 수 있습니다."
     },
     "browserUse": {
       "teamDisabled": "팀에서 브라우저 사용을 꺼 두었습니다.",
@@ -4214,14 +4279,10 @@
         "5beaef5f9e": "GitHub CLI가 설치되지 않았습니다.",
         "b673e7cf1b": "Git 프로젝트, 소스 제어 및 워크스페이스 관리에는 Git이 필요합니다.",
         "e5b7296d9d": "Git이 설치되지 않았습니다.",
-        "cd21242762": "새 채팅을 시작하거나 프로젝트 폴더를 추가해 시작하세요.",
-        "9c00bd4adf": "시작하려면 사이드바에서 워크스페이스를 선택하세요.",
         "0d0ace8861": "GitHub에서 별표 주기",
         "ec43b38ba7": "GitHub에 별표 표시됨",
         "157bb5ecbb": "GitHub 열기",
         "preflightDismiss": "닫기",
-        "moveUpWorkspace": "이전 워크스페이스 선택",
-        "moveDownWorkspace": "다음 워크스페이스 선택",
         "installGit": "Git 설치",
         "installGitHubCli": "GitHub CLI 설치"
       },
@@ -15810,9 +15871,6 @@
             "741ff8a0d2": "{{value0}} 푸시 및 생성",
             "stopGeneratingDetails": "중지"
           },
-          "FileExplorer": {
-            "79b1537dd3": "파일을 찾아보려면 워크스페이스를 선택하세요."
-          },
           "FileExplorerBackgroundMenu": {
             "3b5e2dcb8d": "새 폴더",
             "21fe46ed36": "새 파일"
@@ -21840,6 +21898,20 @@
       },
       "start": {
         "noWorkspace": "시작 워크스페이스를 열 수 없습니다. 폴더를 추가하거나 새 채팅을 시작해 보세요."
+      },
+      "zeroAgent": {
+        "ariaLabel": "에이전트로 시작하기",
+        "supportedAgents": "지원되는 에이전트",
+        "title": "에이전트를 준비해 볼까요",
+        "subtitle": "Ceruden에서 작업을 시작할 가장 빠른 방법을 선택하세요.",
+        "recommended": "추천",
+        "freeDetail": "클릭 한 번으로 바로 대화할 수 있는 에이전트를 설정합니다. 계정이나 API 키가 필요하지 않습니다.",
+        "askOwnTitle": "사용 중인 AI에게 물어보기",
+        "copied": "복사됨",
+        "askOwnDetail": "Claude, ChatGPT 또는 이미 사용 중인 AI에 붙여넣을 간단한 설정 프롬프트를 복사합니다.",
+        "installTitle": "에이전트 설치 또는 연결",
+        "installDetail": "Ceruden 안에서 Claude Code, Codex, Antigravity, Gemini, Grok 또는 OpenCode를 설치하거나 계정을 연결합니다.",
+        "skipForNow": "지금은 건너뛰기"
       }
     },
     "native-chat": {
@@ -24235,6 +24307,24 @@
         "detectedPrefix": "자격 증명이 붙여넣어진 것 같습니다:",
         "redactInDraft": "초안에서 가리기",
         "keepAnyway": "그대로 두기"
+      },
+      "goalLoop": {
+        "statusActive": "목표",
+        "statusPaused": "일시 중지됨",
+        "statusCompleted": "목표 달성",
+        "statusCapped": "반복 한도 도달",
+        "passCounter": "{{current}} / {{max}}회차",
+        "pause": "일시 중지",
+        "resume": "재개",
+        "clear": "지우기",
+        "commandDescription": "목표 루프: 기준을 충족할 때까지 계속 반복합니다",
+        "argumentHint": "<기준> | pause | resume | clear",
+        "unavailable": "이 세션에서는 목표 루프를 사용할 수 없습니다.",
+        "usage": "/goal <기준>, /goal pause, /goal resume 또는 /goal clear를 사용하세요.",
+        "noActiveGoal": "이 스레드에 활성 목표 루프가 없습니다.",
+        "noPausedGoal": "이 스레드에 재개할 일시 중지된 목표 루프가 없습니다.",
+        "nothingToClear": "이 스레드에 지울 목표 루프가 없습니다.",
+        "startFailed": "목표 루프를 시작하지 못했습니다."
       }
     },
     "tab": {
@@ -25756,11 +25846,29 @@
       }
     },
     "landing": {
-      "startNewChat": "새 채팅 시작",
-      "addProjectFolder": "프로젝트 폴더 추가"
+      "addProjectFolder": "프로젝트 폴더 추가",
+      "heading": "무엇을 함께 작업할까요?",
+      "promptPlaceholder": "무엇이든 묻거나, 변경 사항을 설명하거나, 작업을 시작하세요...",
+      "checkingAgents": "사용 가능한 에이전트 확인 중...",
+      "starterWorkspace": "시작 워크스페이스",
+      "sendPrompt": "채팅 시작",
+      "noAgentPromptHint": "첫 프롬프트를 보내려면 에이전트를 연결하거나 무료로 시작하세요.",
+      "connectAgent": "에이전트 연결"
     },
     "contextMenu": {
       "copyId": "ID 복사"
+    },
+    "prWatch": {
+      "stoppedToast": "PR #{{number}} 감시를 중지했습니다",
+      "stopFailed": "PR #{{number}} 감시를 중지하지 못했습니다",
+      "startedToast": "PR #{{number}}의 CI 실패, 리뷰, 충돌을 감시하는 중입니다",
+      "startFailed": "PR #{{number}} 감시를 시작하지 못했습니다",
+      "watchLabel": "PR 감시",
+      "watchingLabel": "감시 중",
+      "attachWorkspaceHint": "이 PR의 CI 실패, 리뷰, 충돌을 감시하려면 워크스페이스를 연결하세요",
+      "watchingWithWakesTooltip": "PR #{{number}} 감시 중(에이전트 호출 {{wakes}} / {{max}}회). 클릭하여 중지하세요.",
+      "watchingTooltip": "PR #{{number}}의 새 CI 실패, 리뷰 댓글, 병합 충돌을 감시 중입니다. 클릭하여 중지하세요.",
+      "watchTooltip": "PR #{{number}}을 감시하고 새 CI 실패, 리뷰 댓글 또는 충돌이 발생하면 이 워크스페이스의 에이전트를 깨웁니다"
     }
   },
   "dashboardPopout": {
@@ -26608,6 +26716,11 @@
     },
     "popup": {
       "unknownOrigin": "알 수 없음"
+    },
+    "agentHandoff": {
+      "regionLabel": "브라우저 에이전트 제어",
+      "controllingHandBack": "브라우저 제어 중 · 에이전트에게 넘기기",
+      "takeControl": "제어권 가져오기"
     }
   },
   "runtimeRpc": {
@@ -34146,7 +34259,8 @@
       "tidyUpShort": {
         "day": "매일",
         "sevenDays": "7일마다"
-      }
+      },
+      "memoryOwnerAgentShort": "에이전트가 관리"
     },
     "failures": {
       "lookUnfinished": "마지막 둘러보기가 끝나지 않았습니다.",
@@ -36044,7 +36158,16 @@
   },
   "rightSidebar": {
     "loadingNamedPanel": "{{panel}} 로드 중…",
-    "loadingPanel": "패널 로드 중…"
+    "loadingPanel": "패널 로드 중…",
+    "surfaceLauncher": {
+      "files": "파일",
+      "changes": "변경 사항",
+      "browser": "브라우저",
+      "terminal": "터미널",
+      "artifacts": "아티팩트",
+      "heading": "서피스",
+      "subtitle": "시작하려면 서피스를 열거나 워크스페이스를 선택하세요."
+    }
   },
   "projectSetup": {
     "absolutePath": "프로젝트 경로는 절대 경로여야 합니다",

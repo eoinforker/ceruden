@@ -263,6 +263,8 @@ function PullRequestPageItem({
         }}
         hasAttachedWorkspace={attachedWorkspace !== null}
         attachedWorkspaceLabel={attachedWorkspaceLabel}
+        attachedWorkspaceId={attachedWorkspace?.id ?? null}
+        watchRepoPath={attachedWorkspace?.path ?? repoPath ?? null}
         localState={localState}
         Icon={Icon}
         stateActions={stateActions}

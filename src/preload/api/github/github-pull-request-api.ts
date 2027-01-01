@@ -24,6 +24,7 @@ import type {
   PRInfo
 } from '../../../shared/github/pull-requests/pull-request-types'
 import type { GetRateLimitResult } from '../../../shared/github/api/rate-limit-types'
+import type { PrWatchEvent, PrWatchStatus, PrWatchTarget } from '../../../shared/git/pr-watch-types'
 import type { GitHubRepoSelectorArgs } from './github-work-item-api'
 
 export type GithubPullRequestApi = {
@@ -218,4 +219,12 @@ export type GithubPullRequestApi = {
   rateLimit: (args?: { force?: boolean }) => Promise<GetRateLimitResult>
   /** Detects missing scopes and shell tokens shadowing keyring credentials. */
   diagnoseAuth: (args?: { host?: string }) => Promise<GhAuthDiagnostic>
+  startPRWatch?: (target: PrWatchTarget) => Promise<PrWatchStatus | null>
+  stopPRWatch?: (args: { worktreeId: string; prNumber: number }) => Promise<PrWatchStatus | null>
+  getPRWatchStatus?: (args: {
+    worktreeId: string
+    prNumber: number
+  }) => Promise<PrWatchStatus | null>
+  listPRWatches?: () => Promise<PrWatchStatus[]>
+  onPRWatchEvent?: (callback: (event: PrWatchEvent) => void) => () => void
 }

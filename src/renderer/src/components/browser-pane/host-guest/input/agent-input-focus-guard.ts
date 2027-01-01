@@ -1,5 +1,6 @@
 import { webviewRegistry } from '../webview-registry'
 import { findBrowserClientPageWebview } from '../client-pages/browser-client-page-renderer-installation'
+import { isBrowserPageUserControlled } from '../../agent-cursor/browser-agent-activity-state'
 
 // Main brackets agent guest input; restore the user’s element afterward because guest/CDP focus would otherwise retain their keyboard.
 
@@ -71,12 +72,12 @@ export function watchUserComposition(): () => void {
   }
 }
 
-/** Refuses the input while the user composes; otherwise holds their focus until the input ends. */
+/** Refuses the input while the user composes or holds manual control; otherwise holds their focus until the input ends. */
 export function beginAgentInputFocusGuard(
   browserPageId: string,
   token: string
 ): 'ready' | 'composing' {
-  if (isUserComposing()) {
+  if (isUserComposing() || isBrowserPageUserControlled(browserPageId)) {
     return 'composing'
   }
   guardUserFocus(browserPageId, token)

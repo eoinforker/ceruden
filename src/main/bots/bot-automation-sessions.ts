@@ -26,6 +26,7 @@ import { automationHome } from './bot-conversation-acts-for'
 import { closeSupersededLooks } from './bot-superseded-look-close'
 import { isBotSessionThreadLinked } from './bot-chat-replacement'
 import { botHomeRootOf } from './bot-home-chat-name'
+import { registerBackgroundRunSession } from './bot-background-run'
 
 const MAX_TRACKED_AUTOMATIONS = 512
 const MAX_TRACKED_FAILED_RUNS_PER_AUTOMATION = 32
@@ -147,6 +148,9 @@ export function botAutomationSessions(
       bot,
       { text, title, sessionId: named, run, actsFor, beforeFirstMessage, beforeDelivery }
     ) => {
+      if (named) {
+        registerBackgroundRunSession(named)
+      }
       const clientMessageId = run?.messageId ?? randomUUID()
       const sessionId = await deps.startSession(
         bot,
@@ -156,6 +160,7 @@ export function botAutomationSessions(
         named,
         ...(beforeFirstMessage || beforeDelivery ? [{ beforeFirstMessage, beforeDelivery }] : [])
       )
+      registerBackgroundRunSession(sessionId)
       return {
         sessionId,
         clientMessageId,

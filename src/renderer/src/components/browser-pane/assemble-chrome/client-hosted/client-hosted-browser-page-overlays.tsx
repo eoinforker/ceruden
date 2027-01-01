@@ -3,6 +3,7 @@ import {
   BrowserPageFeedbackBadge,
   type BrowserPageFeedbackBadgeHandle
 } from '../feedback/browser-page-feedback-badge'
+import { BrowserAgentHandoffPill } from '../feedback/BrowserAgentHandoffPill'
 import { BrowserLinkStatusBubble } from '../feedback/browser-link-status-bubble'
 import BrowserFind from '../find/BrowserFind'
 import { BrowserPasswordFillDropdown } from '../../passwords/BrowserPasswordFillDropdown'
@@ -36,6 +37,11 @@ export function ClientHostedBrowserPageOverlays({
       className="pointer-events-none absolute inset-0 z-10 isolate"
     >
       <BrowserPageFeedbackBadge ref={feedbackBadgeRef} />
+      <BrowserAgentHandoffPill
+        browserPageId={browserPageId}
+        isActive={isActive}
+        onTakeControl={() => webviewRef.current?.focus()}
+      />
       <BrowserPasswordFillDropdown
         isActive={isActive}
         browserPageId={browserPageId}

@@ -17,6 +17,7 @@ import type {
 } from '../../../shared/github/work-items/work-item-types'
 import type { GitHubCreateIssueResult } from '../../../shared/work-items/issue-mutation-types'
 import type { TaskSourceContext } from '../../../shared/work-items/task-source-context'
+import type { PrWatchEvent, PrWatchStatus, PrWatchTarget } from '../../../shared/git/pr-watch-types'
 import type { PreloadApi } from '../../api-types'
 
 const prRefreshBackendReadyListeners = new Set<() => void>()
@@ -256,5 +257,20 @@ export const ghPullRequestsAndWorkItemsApi = {
     method?: 'merge' | 'squash' | 'rebase'
     prRepo?: GitHubOwnerRepo | null
     expectedHeadSha?: string | null
-  }): Promise<{ ok: true } | { ok: false; error: string }> => ipcRenderer.invoke('gh:mergePR', args)
+  }): Promise<{ ok: true } | { ok: false; error: string }> =>
+    ipcRenderer.invoke('gh:mergePR', args),
+  startPRWatch: (target: PrWatchTarget): Promise<PrWatchStatus | null> =>
+    ipcRenderer.invoke('gh:prWatchStart', target),
+  stopPRWatch: (args: { worktreeId: string; prNumber: number }): Promise<PrWatchStatus | null> =>
+    ipcRenderer.invoke('gh:prWatchStop', args),
+  getPRWatchStatus: (args: {
+    worktreeId: string
+    prNumber: number
+  }): Promise<PrWatchStatus | null> => ipcRenderer.invoke('gh:prWatchStatus', args),
+  listPRWatches: (): Promise<PrWatchStatus[]> => ipcRenderer.invoke('gh:prWatchList'),
+  onPRWatchEvent: (callback: (event: PrWatchEvent) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, event: PrWatchEvent): void =>
+      callback(event)
+    return subscribeToIpc('gh:prWatchEvent', listener)
+  }
 } satisfies Partial<PreloadApi['gh']>

@@ -1227,6 +1227,11 @@
       "busyFile": "The file kept changing. Try again.",
       "board": "Board",
       "emptyPage": "There is nothing on this page to read yet."
+    },
+    "agentHandoff": {
+      "regionLabel": "Browser agent control",
+      "controllingHandBack": "Controlling browser · Hand back to agent",
+      "takeControl": "Take control"
     }
   },
   "editor": {
@@ -1969,7 +1974,53 @@
       "hideInstaller": "Hide installer",
       "loadingInstaller": "Starting installer terminal...",
       "installTerminalLabel": "Install {{agent}} terminal",
-      "installTerminalInstructions": "Press Enter to install {{agent}}. Ceruden will detect it automatically when installation finishes."
+      "installTerminalInstructions": "Press Enter to install {{agent}}. Ceruden will detect it automatically when installation finishes.",
+      "acpRegistry": {
+        "copyFailed": "Could not copy launch command.",
+        "installed": "Installed",
+        "adding": "Adding...",
+        "addToCeruden": "Add to Ceruden",
+        "distribution": "Distribution",
+        "launchCommand": "Launch command",
+        "copied": "Copied",
+        "copy": "Copy",
+        "hideTerminal": "Hide terminal",
+        "setupTerminal": "Setup terminal",
+        "environment": "Environment",
+        "detectedLocally": "Detected on this machine",
+        "docs": "Docs",
+        "remove": "Remove",
+        "runTitle": "Run {{agent}}",
+        "runTerminalLabel": "Run {{agent}} setup terminal",
+        "runDescription": "Press Enter to run or authenticate {{agent}} directly in this terminal.",
+        "loadFailed": "Could not load the ACP Registry.",
+        "installFailed": "Could not add agent from ACP Registry.",
+        "installSuccess": "Added {{agent}} to Ceruden.",
+        "removeFailed": "Could not remove agent from Ceruden.",
+        "removeSuccess": "Removed agent from Ceruden.",
+        "title": "ACP Registry",
+        "agentsCount": "agents",
+        "cachedBadge": "Cached",
+        "offlineBadge": "Offline catalog",
+        "description": "Search and add open Agent Client Protocol agents directly into Ceruden.",
+        "refreshing": "Refreshing...",
+        "refresh": "Refresh",
+        "searchPlaceholder": "Search ACP agents by name, ID, or package...",
+        "searchAriaLabel": "Search ACP Registry",
+        "clearSearch": "Clear search",
+        "filterDistribution": "Filter by distribution type",
+        "filterAll": "All",
+        "installedFilter": "Installed",
+        "offlineCacheNotice": "Registry unreachable. Showing the last cached catalog.",
+        "offlineFallbackNotice": "Registry unreachable. Showing the built-in offline catalog.",
+        "retry": "Retry",
+        "loading": "Loading ACP Registry...",
+        "noMatches": "No ACP Registry agents match your search.",
+        "emptyCatalog": "No ACP Registry agents are available right now.",
+        "clearFilters": "Clear filters"
+      },
+      "viewSwitcher": "Agents settings view",
+      "tabInstalledAndSettings": "Installed & settings"
     },
     "followSymlinkedDirectoriesKeywords": {
       "symlink": "symlink",
@@ -2609,7 +2660,10 @@
         "repeat": "Repeat",
         "after": "after",
         "runAfter": "Run after",
-        "neverAnyTime": "Not yet. The first runs after new chats."
+        "neverAnyTime": "Not yet. The first runs after new chats.",
+        "nowAgentManaged": "Memory upkeep is paused while the agent manages its own memory.",
+        "agentManagedSubtitle": "Paused while the agent manages its own memory.",
+        "agentManagedDescription": "Switch Who keeps memory back to Ceruden in Memory settings to re-enable MEMORY.md upkeep."
       },
       "notifyCouldNotFinishOnHostDescription": "An automation run or worker fails. Only phones paired to {{host}} hear of it.",
       "group": {
@@ -2660,7 +2714,16 @@
       "askAgentSwitch": "Ask before switching a bot’s agent",
       "askAgentSwitchDescription": "Switching agents in Home Chat also changes the bot’s default agent.",
       "queueFollowUps": "Queue follow-ups while a bot works",
-      "queueFollowUpsDescription": "Wait until the bot finishes. When off, it reads follow-ups at its next step. Slack is unaffected."
+      "queueFollowUpsDescription": "Wait until the bot finishes. When off, it reads follow-ups at its next step. Slack is unaffected.",
+      "memoryOwner": {
+        "agentPausedNote": "Ceruden skips injecting MEMORY.md and pauses memory upkeep while the agent manages its own memory. Existing notes below stay saved in the bot folder.",
+        "title": "Who keeps memory",
+        "agentDescription": "Let the agent manage its own memory so two stores never drift apart.",
+        "cerudenDescription": "Ceruden saves facts in MEMORY.md and shares them in every chat.",
+        "backgroundProtection": "Background runs cannot directly overwrite MEMORY.md. Proposed notes are quarantined in memory/proposed.md for review.",
+        "ceruden": "Ceruden",
+        "agent": "Managed by agent"
+      }
     },
     "windowMaterial": {
       "description": "What shows behind translucent terminals. Requires restart.",
@@ -2920,7 +2983,14 @@
       "anywhereNoSignInDescription": "Phone can be on cellular or any Wi‑Fi. No sign-in needed."
     },
     "computerUse": {
-      "teamDisabled": "Computer Use is turned off by your team."
+      "teamDisabled": "Computer Use is turned off by your team.",
+      "protectedAppsTitle": "Protected apps",
+      "protectedAppsDescription": "Sensitive credential and security surfaces are always blocked from screenshots, clicks, and keystrokes.",
+      "sensitiveBlocklistLabel": "Password managers and OS security prompts",
+      "sensitiveBlocklistDescription": "1Password, Bitwarden, KeePassXC, Apple Passwords, Keychain Access, GNOME Keyring, UAC, polkit, macOS SecurityAgent, and locked Privacy & Security panes are hard-blocked.",
+      "alwaysProtected": "Always protected",
+      "allowlistLabel": "Per-app allowlist",
+      "allowlistDescription": "Set CERUDEN_COMPUTER_USE_ALLOWED_APPS or allowedApps in computer-use-policy.json to restrict Computer Use to approved apps and refuse whole-screen captures."
     },
     "browserUse": {
       "teamDisabled": "Browser Use is turned off by your team.",
@@ -5524,14 +5594,10 @@
         "5beaef5f9e": "GitHub CLI is not installed",
         "b673e7cf1b": "Git is required for Git projects, source control, and workspace management.",
         "e5b7296d9d": "Git is not installed",
-        "cd21242762": "Start a new chat, or add a project folder to begin.",
-        "9c00bd4adf": "Select a workspace from the sidebar to begin.",
         "0d0ace8861": "Star on GitHub",
         "ec43b38ba7": "Starred on GitHub",
         "157bb5ecbb": "Open GitHub",
         "preflightDismiss": "Dismiss",
-        "moveUpWorkspace": "Move up workspace",
-        "moveDownWorkspace": "Move down workspace",
         "installGit": "Install Git",
         "installGitHubCli": "Install GitHub CLI"
       },
@@ -17134,9 +17200,6 @@
             "741ff8a0d2": "Push & Create {{value0}}",
             "stopGeneratingDetails": "Stop"
           },
-          "FileExplorer": {
-            "79b1537dd3": "Select a workspace to browse files"
-          },
           "FileExplorerBackgroundMenu": {
             "3b5e2dcb8d": "New folder",
             "21fe46ed36": "New file"
@@ -23156,6 +23219,20 @@
       },
       "start": {
         "noWorkspace": "Could not open a starter workspace. Add a folder or try starting a new chat."
+      },
+      "zeroAgent": {
+        "ariaLabel": "Get started with an agent",
+        "supportedAgents": "Supported agents",
+        "title": "Let's get you an agent",
+        "subtitle": "Pick the fastest way to start working in Ceruden.",
+        "recommended": "Recommended",
+        "freeDetail": "Set up a ready-to-chat agent in one click. No account or API key needed.",
+        "askOwnTitle": "Ask your own agent",
+        "copied": "Copied",
+        "askOwnDetail": "Copy a plain-English setup prompt to paste into Claude, ChatGPT, or any AI you already use.",
+        "installTitle": "Install or connect an agent",
+        "installDetail": "Install Claude Code, Codex, Antigravity, Gemini, Grok, or OpenCode inside Ceruden, or connect an account.",
+        "skipForNow": "Skip for now"
       }
     },
     "jiraIssueAssigneeField": {
@@ -25582,6 +25659,24 @@
         "chipLabel": "{{kind}}: {{title}}",
         "citeOption": "Cite option {{label}}",
         "citeOptionNumber": "Cite option {{number}}"
+      },
+      "goalLoop": {
+        "statusActive": "Goal",
+        "statusPaused": "Paused",
+        "statusCompleted": "Goal met",
+        "statusCapped": "Pass limit",
+        "passCounter": "Pass {{current}} of {{max}}",
+        "pause": "Pause",
+        "resume": "Resume",
+        "clear": "Clear",
+        "commandDescription": "Goal loop: keep iterating until your criteria are met",
+        "argumentHint": "<criteria> | pause | resume | clear",
+        "unavailable": "Goal loop is unavailable in this session.",
+        "usage": "Use /goal <criteria>, /goal pause, /goal resume, or /goal clear.",
+        "noActiveGoal": "No active goal loop on this thread.",
+        "noPausedGoal": "No paused goal loop to resume on this thread.",
+        "nothingToClear": "No goal loop to clear on this thread.",
+        "startFailed": "Could not start the goal loop."
       }
     },
     "tab": {
@@ -27132,11 +27227,29 @@
       "linesDeleted_other": "{{count}} lines deleted"
     },
     "landing": {
-      "startNewChat": "Start a new chat",
-      "addProjectFolder": "Add a project folder"
+      "addProjectFolder": "Add a project folder",
+      "heading": "What should we work on?",
+      "promptPlaceholder": "Ask anything, describe a change, or start a task...",
+      "checkingAgents": "Checking available agents...",
+      "starterWorkspace": "Starter workspace",
+      "sendPrompt": "Start chat",
+      "noAgentPromptHint": "Connect an agent or start free to send your first prompt.",
+      "connectAgent": "Connect an agent"
     },
     "contextMenu": {
       "copyId": "Copy ID"
+    },
+    "prWatch": {
+      "stoppedToast": "Stopped watching PR #{{number}}",
+      "stopFailed": "Could not stop watching PR #{{number}}",
+      "startedToast": "Watching PR #{{number}} for CI failures, reviews, and conflicts",
+      "startFailed": "Could not start watching PR #{{number}}",
+      "watchLabel": "Watch PR",
+      "watchingLabel": "Watching",
+      "attachWorkspaceHint": "Attach a workspace to watch this PR for CI failures, reviews, and conflicts",
+      "watchingWithWakesTooltip": "Watching PR #{{number}} ({{wakes}} of {{max}} agent wakes). Click to stop.",
+      "watchingTooltip": "Watching PR #{{number}} for new CI failures, review comments, and merge conflicts. Click to stop.",
+      "watchTooltip": "Watch PR #{{number}} and wake this workspace agent on new CI failures, review comments, or conflicts"
     }
   },
   "dashboardPopout": {
@@ -34138,7 +34251,8 @@
         "detail": "Keeps a list of its work and what it needs from you. Off, it just answers in the chat."
       },
       "work": "Work",
-      "workFoot": "A change here starts with its next message."
+      "workFoot": "A change here starts with its next message.",
+      "memoryOwnerAgentShort": "Managed by agent"
     },
     "items": {
       "activity": {
@@ -36318,6 +36432,15 @@
         "queued": "Queued",
         "done": "Done"
       }
+    },
+    "surfaceLauncher": {
+      "files": "Files",
+      "changes": "Changes",
+      "browser": "Browser",
+      "terminal": "Terminal",
+      "artifacts": "Artifacts",
+      "heading": "Surfaces",
+      "subtitle": "Open a surface or pick a workspace to begin."
     }
   },
   "projectSetup": {

@@ -23,6 +23,7 @@ import {
   showsWorkspaceSidebarForView
 } from '../../components/app-rail/app-rail-layout'
 import { useNarrowWindowRightSidebar } from './use-narrow-window-right-sidebar'
+import { useFreshProfileRightSidebar } from './use-fresh-profile-right-sidebar'
 import {
   hasRequestedBackgroundTerminalWorktreeMount,
   subscribeBackgroundTerminalWorktreeMountRequests
@@ -120,6 +121,7 @@ export function useAppChromeLayout() {
         }
       })
     )
+  useFreshProfileRightSidebar(hasActiveWorktree)
   const backgroundTerminalMountRequested = useSyncExternalStore(
     subscribeBackgroundTerminalWorktreeMountRequests,
     hasRequestedBackgroundTerminalWorktreeMount,

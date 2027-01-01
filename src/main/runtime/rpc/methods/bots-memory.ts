@@ -17,7 +17,13 @@ import type {
   BotMemoryHistoryRow,
   BotMemoryHistoryView
 } from '../../../../shared/bots/bot-memory-history'
-import { botHomeFolder } from '../../../bots/bot-home'
+import { isCerudenManagedMemory } from '../../../../shared/bots/bot-memory-owner'
+import { botHomeFolder, localBotHomeFilesystem } from '../../../bots/bot-home'
+import { isBackgroundRunSession } from '../../../bots/bot-background-run'
+import {
+  BACKGROUND_MEMORY_QUARANTINE_ERROR,
+  recordBackgroundProposedMemoryChange
+} from '../../../bots/bot-memory-quarantine'
 import { namedOrCallerBot } from './bots-caller-bot'
 import { readBotChats } from './bots-chats'
 import { defineMethod, InvalidArgumentError } from '../core'
@@ -53,6 +59,24 @@ export const BOT_MEMORY_METHODS = [
     handler: async (params, context) => {
       context.runtime.bots.assertEnabled()
       const { bot, caller } = namedOrCallerBot(params, context)
+      if (caller && !isCerudenManagedMemory(bot)) {
+        throw new InvalidArgumentError(
+          "This bot's memory is managed by the agent, so Ceruden memory writes are disabled."
+        )
+      }
+      if (
+        caller &&
+        (isBackgroundRunSession(caller) ||
+          context.runtime.lookAround.botOfLook(caller) !== null ||
+          context.runtime.lookAround.botOfTidyUp(caller) !== null)
+      ) {
+        await recordBackgroundProposedMemoryChange(localBotHomeFilesystem, botHomeFolder(bot), {
+          sessionId: caller,
+          removed: [params.fact],
+          reason: 'Blocked direct forget request from autonomous background run.'
+        })
+        throw new InvalidArgumentError(BACKGROUND_MEMORY_QUARANTINE_ERROR)
+      }
       return {
         forgot: await context.runtime.bots.memory.forget(
           bot.id,

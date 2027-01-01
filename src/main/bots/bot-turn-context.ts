@@ -2,7 +2,6 @@
 import type { AgentJournalMessageItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import {
   type BotMemoryTopics,
-  botMemoryTopicsKey,
   botTurnFingerprint as fingerprint,
   readBotMemoryTopics
 } from './bot-turn-memory-update'
@@ -25,6 +24,7 @@ import {
 import {
   type BotTurnGiven as Given,
   botTurnHomeUpdate,
+  botTurnMemoryStart,
   clearedBotTurnFiles,
   createBotTurnEndWait,
   launchedBotTurnGiven,
@@ -34,12 +34,15 @@ import { NO_BOT_CHAT_JOURNAL } from './bot-turn-rows'
 import { endBotTurnMemory } from './bot-turn-end-memory'
 import { readBotHomeFiles } from './bot-preamble'
 import { botTurnFirstRunRules, carriesBotFirstRunRules } from './bot-turn-first-run'
+import { botMemoryOwner, isCerudenManagedMemory } from '../../shared/bots/bot-memory-owner'
+import { isBackgroundRunSession } from './bot-background-run'
 import type { BotHomeFilesystem } from './bot-home'
 import { type BotMemoryRecord, createBotMemoryRecord } from './bot-memory-record'
 
 export type { BotTurnContext } from './bot-turn-context-types'
 
 const NO_FIRST_RUN: BotFirstRun = { active: () => false, turnReplied: () => null }
+const EMPTY_TOPICS: BotMemoryTopics = new Map()
 const noteContextKeys = (note: BotTurnNote | null) => ({
   ...(note?.idleKey ? { idleItems: note.idleKey } : {}),
   ...(note?.turns ? { personTurns: note.turns } : {})
@@ -71,11 +74,15 @@ export function createBotTurnContext(
   ) => Promise<BotRecentChatsSection | null> = async () => null,
   /** Idle work for this chat and, outside automation runs, its owner-question reminders. */
   unansweredQuestionNote: BotTurnNoteRead = async () => null,
-  /** Current metadata, so a rename or a work-style change also reaches an already-running chat. */
+  /** Current metadata, so a rename, work-style, or memory-owner change reaches already-running chats. */
   currentBot: (botId: string) => Parameters<typeof currentBotRules>[1] = () => null,
-  turnEndWaitMs?: number
+  turnEndWaitMs?: number,
+  /** True for autonomous background runs whose direct MEMORY.md edits must be quarantined. */
+  isBackgroundRun: (sessionId: string) => boolean = isBackgroundRunSession
 ): BotTurnContext {
   const readTopics = (folder: string): Promise<BotMemoryTopics> => readBotMemoryTopics(fs, folder)
+  const memoryOwnerOf = (botId: string) => botMemoryOwner(currentBot(botId))
+  const isCerudenMemory = (botId: string) => isCerudenManagedMemory(currentBot(botId))
   // Per session, in memory: after a host restart, `launched` says what the relaunched agent read.
   const given = new Map<string, Given>()
   const compactions = new Map<string, number>()
@@ -91,6 +98,17 @@ export function createBotTurnContext(
     if (entry) {
       given.set(sessionId, { ...entry, ...fields })
     }
+  }
+  const turnEndMemory = {
+    fs,
+    chats,
+    record,
+    given,
+    update,
+    readTopics,
+    compactionGeneration,
+    memoryOwner: memoryOwnerOf,
+    isBackgroundRun
   }
   const markTurnActive = (
     sessionId: string,
@@ -116,13 +134,88 @@ export function createBotTurnContext(
       update(sessionId, { cerudenRules })
     )
   }
+  const takeTurn = (
+    sessionId: string,
+    gen: number,
+    unanswered: BotTurnNote | null,
+    fields: () => Partial<Omit<Given, 'botId' | 'folder'>>
+  ) =>
+    withNoteGiven(unanswered, () => {
+      if ((compactions.get(sessionId) ?? 0) === gen) {
+        update(sessionId, fields())
+      }
+    })
+  const planTurn = async (
+    sessionId: string,
+    message: AgentJournalMessageItem,
+    held: Held,
+    clientMessageId: string | undefined,
+    personTurn: boolean
+  ): Promise<TurnPlan | null> => {
+    const stored = await storedAfterTurn(sessionId)
+    if (!stored) {
+      return null
+    }
+    const gen = compactions.get(sessionId) ?? 0
+    update(sessionId, rewoundBotTurnFiles(stored, held))
+    const recorded = given.get(sessionId) ?? stored
+    const skipMemory = !isCerudenMemory(stored.botId)
+    const receiptVersion = record.version(stored.botId)
+    const [entry, files, work, topics, recent, unanswered] = await Promise.all([
+      relinked(sessionId, stored),
+      readBotHomeFiles(fs, stored.folder),
+      personTurn ? workNote(sessionId, message, stored.botId).catch(() => null) : null,
+      skipMemory ? Promise.resolve(EMPTY_TOPICS) : readTopics(stored.folder),
+      personTurn ? recentChats(stored.botId, sessionId).catch(() => null) : null,
+      unansweredQuestionNote(sessionId, stored.botId, message, clientMessageId, recorded).catch(
+        () => null
+      )
+    ])
+    update(sessionId, botTurnMemoryStart(entry, files, topics, receiptVersion, skipMemory))
+    const home = botTurnHomeUpdate(entry, files, topics, receiptVersion, personTurn, { skipMemory })
+    const skillsNow = skillsUpdate(entry)
+    const rules = carriesBotFirstRunRules(message)
+      ? await botTurnFirstRunRules(fs, firstRun, sessionId, entry, files.soul)
+      : null
+    const recentKey = recent ? fingerprint(recent.key) : null
+    const others = recent && recentKey !== entry.recentChats ? recent.text : null
+    const nextRecent =
+      recentKey && recentKey !== entry.recentChats ? { recentChats: recentKey } : undefined
+    const noteKeys = noteContextKeys(unanswered)
+    const botContextKeys =
+      home.contextKeys || nextRecent || Object.keys(noteKeys).length > 0
+        ? { ...home.contextKeys, ...nextRecent, ...noteKeys }
+        : undefined
+    const text = [rules, ...home.updates, skillsNow?.text, others, work, unanswered?.text].filter(
+      Boolean
+    )
+    const plan =
+      text.length === 0 && !unanswered
+        ? null
+        : {
+            text: text.join('\n\n'),
+            ...(home.note ? { note: home.note } : {}),
+            ...(botContextKeys ? { botContextKeys } : {}),
+            given: takeTurn(sessionId, gen, unanswered, () => ({
+              ...home.given(),
+              ...(rules ? { firstRunRulesGiven: true } : {}),
+              ...(recentKey ? { recentChats: recentKey } : {}),
+              ...(skillsNow ? { skills: skillsNow.skills } : {}),
+              ...noteKeys
+            }))
+          }
+    return withCerudenRules(sessionId, entry, held, plan)
+  }
   return {
     launched: (sessionId, botId, folder, files, delivered, cerudenRules, resumed, recordedKeys) => {
       if (!resumed) {
         turnEnd.clear(sessionId)
         firstRunEnd.clear(sessionId)
       }
-      record.started(botId, files.memory)
+      const skipMemory = cerudenRules.memoryOwner === 'agent' || !isCerudenMemory(botId)
+      if (!skipMemory) {
+        record.started(botId, files.memory)
+      }
       given.set(
         sessionId,
         launchedBotTurnGiven({
@@ -144,7 +237,7 @@ export function createBotTurnContext(
       // A resumed conversation keeps the memory/ it saw, so its first turn tells what changed since.
       // Otherwise what memory/ held at launch is what the agent can have read; a turn before this lands
       // takes it.
-      if (given.get(sessionId)?.topics) {
+      if (skipMemory || given.get(sessionId)?.topics) {
         return
       }
       void readTopics(folder).then((topics) => {
@@ -171,124 +264,10 @@ export function createBotTurnContext(
       }
     },
     compactionGeneration,
-    launchUpdate: async (sessionId, message, held) => {
-      const stored = await storedAfterTurn(sessionId)
-      if (!stored) {
-        return null
-      }
-      const gen = compactions.get(sessionId) ?? 0
-      update(sessionId, rewoundBotTurnFiles(stored, held))
-      const recorded = given.get(sessionId) ?? stored
-      const receiptVersion = record.version(stored.botId)
-      const [entry, files, topics, unanswered] = await Promise.all([
-        relinked(sessionId, stored),
-        readBotHomeFiles(fs, stored.folder),
-        readTopics(stored.folder),
-        unansweredQuestionNote(sessionId, stored.botId, message, undefined, recorded).catch(
-          () => null
-        )
-      ])
-      update(sessionId, {
-        memoryAtStart: fingerprint(files.memory),
-        receiptAtStart: { memory: files.memory, topics, version: receiptVersion },
-        topicsAtStart: botMemoryTopicsKey(topics),
-        ...(entry.topics ? {} : { topics })
-      })
-      const home = botTurnHomeUpdate(entry, files, topics, receiptVersion, false)
-      const rules = carriesBotFirstRunRules(message)
-        ? await botTurnFirstRunRules(fs, firstRun, sessionId, entry, files.soul)
-        : null
-      const skillsNow = skillsUpdate(entry)
-      const text = [rules, ...home.updates, skillsNow?.text, unanswered?.text].filter(Boolean)
-      const noteKeys = noteContextKeys(unanswered)
-      const botContextKeys =
-        home.contextKeys || Object.keys(noteKeys).length > 0
-          ? { ...home.contextKeys, ...noteKeys }
-          : undefined
-      const taken = withNoteGiven(unanswered, () => {
-        if ((compactions.get(sessionId) ?? 0) !== gen) {
-          return
-        }
-        update(sessionId, {
-          ...home.given(),
-          ...(rules ? { firstRunRulesGiven: true } : {}),
-          ...(skillsNow ? { skills: skillsNow.skills } : {}),
-          ...noteKeys
-        })
-      })
-      const plan =
-        text.length === 0 && !unanswered
-          ? null
-          : {
-              text: text.join('\n\n'),
-              ...(home.note ? { note: home.note } : {}),
-              ...(botContextKeys ? { botContextKeys } : {}),
-              given: taken
-            }
-      return withCerudenRules(sessionId, entry, held, plan)
-    },
-    plan: async (sessionId, message, held, clientMessageId) => {
-      const stored = await storedAfterTurn(sessionId)
-      if (!stored) {
-        return null
-      }
-      const gen = compactions.get(sessionId) ?? 0
-      update(sessionId, rewoundBotTurnFiles(stored, held))
-      const recorded = given.get(sessionId) ?? stored
-      const receiptVersion = record.version(stored.botId)
-      const [entry, files, work, topics, recent, unanswered] = await Promise.all([
-        relinked(sessionId, stored),
-        readBotHomeFiles(fs, stored.folder),
-        workNote(sessionId, message, stored.botId).catch(() => null),
-        readTopics(stored.folder),
-        recentChats(stored.botId, sessionId).catch(() => null),
-        unansweredQuestionNote(sessionId, stored.botId, message, clientMessageId, recorded).catch(
-          () => null
-        )
-      ])
-      update(sessionId, {
-        memoryAtStart: fingerprint(files.memory),
-        receiptAtStart: { memory: files.memory, topics, version: receiptVersion },
-        topicsAtStart: botMemoryTopicsKey(topics),
-        ...(entry.topics ? {} : { topics })
-      })
-      const home = botTurnHomeUpdate(entry, files, topics, receiptVersion, true)
-      const skillsNow = skillsUpdate(entry)
-      const rules = carriesBotFirstRunRules(message)
-        ? await botTurnFirstRunRules(fs, firstRun, sessionId, entry, files.soul)
-        : null
-      const recentKey = recent ? fingerprint(recent.key) : null
-      const others = recent && recentKey !== entry.recentChats ? recent.text : null
-      const nextRecent =
-        recentKey && recentKey !== entry.recentChats ? { recentChats: recentKey } : undefined
-      const noteKeys = noteContextKeys(unanswered)
-      const botContextKeys =
-        home.contextKeys || nextRecent || Object.keys(noteKeys).length > 0
-          ? { ...home.contextKeys, ...nextRecent, ...noteKeys }
-          : undefined
-      const workNotes = [work, unanswered?.text].filter(Boolean)
-      const updates = [...home.updates, skillsNow?.text, others].filter(Boolean)
-      if (updates.length === 0 && !rules && workNotes.length === 0 && !unanswered) {
-        return withCerudenRules(sessionId, entry, held, null)
-      }
-      return withCerudenRules(sessionId, entry, held, {
-        text: [...(rules ? [rules] : []), ...updates, ...workNotes].join('\n\n'),
-        ...(home.note ? { note: home.note } : {}),
-        ...(botContextKeys ? { botContextKeys } : {}),
-        given: withNoteGiven(unanswered, () => {
-          if ((compactions.get(sessionId) ?? 0) !== gen) {
-            return
-          }
-          update(sessionId, {
-            ...home.given(),
-            ...(rules ? { firstRunRulesGiven: true } : {}),
-            ...(recentKey ? { recentChats: recentKey } : {}),
-            ...(skillsNow ? { skills: skillsNow.skills } : {}),
-            ...noteKeys
-          })
-        })
-      })
-    },
+    launchUpdate: (sessionId, message, held) =>
+      planTurn(sessionId, message, held, undefined, false),
+    plan: (sessionId, message, held, clientMessageId) =>
+      planTurn(sessionId, message, held, clientMessageId, true),
     handedOver: (sessionId) =>
       markTurnActive(sessionId, { memoryAtStart: null, topicsAtStart: null, receiptAtStart: null }),
     turnRunning: (sessionId) => markTurnActive(sessionId),
@@ -302,9 +281,8 @@ export function createBotTurnContext(
       }
     },
     turnEnded: (sessionId, turnId, readItems, writeNote, _ended, recordBotContextKeys) => {
-      const memory = { fs, chats, record, given, update, readTopics, compactionGeneration }
       const done = endBotTurnMemory(
-        memory,
+        turnEndMemory,
         sessionId,
         turnId,
         readItems,

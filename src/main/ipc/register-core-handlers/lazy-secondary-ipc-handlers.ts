@@ -7,6 +7,7 @@ import type { CerudenRuntimeService } from '../../runtime/ceruden-runtime'
 import type { StatsCollector } from '../../stats/collector'
 import { registerLazyIpcHandleGroup } from '../lazy-ipc-handle-group'
 import { CERUDEN_TOOLS_IPC_CHANNELS } from '../ceruden-tools/ceruden-tools-channels'
+import { ACP_REGISTRY_IPC_CHANNELS } from '../../../shared/acp/acp-registry-types'
 
 export const HOSTED_REVIEW_IPC_CHANNELS = [
   'hostedReview:getCreationEligibility',
@@ -150,5 +151,9 @@ export function registerLazySecondaryIpcHandlers(
   registerLazyIpcHandleGroup(CERUDEN_TOOLS_IPC_CHANNELS, async (ipc) => {
     const { registerCerudenToolsHandlers } = await import('../ceruden-tools/ceruden-tools-handlers')
     registerCerudenToolsHandlers(ipc, { store })
+  })
+  registerLazyIpcHandleGroup(ACP_REGISTRY_IPC_CHANNELS, async (ipc) => {
+    const { registerAcpRegistryHandlers } = await import('../acp-registry')
+    registerAcpRegistryHandlers(store, ipc)
   })
 }

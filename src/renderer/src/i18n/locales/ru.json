@@ -1289,6 +1289,11 @@
     },
     "popup": {
       "unknownOrigin": "неизвестно"
+    },
+    "agentHandoff": {
+      "regionLabel": "Управление агентом браузера",
+      "controllingHandBack": "Вы управляете браузером · Вернуть агенту",
+      "takeControl": "Взять управление"
     }
   },
   "editor": {
@@ -2070,7 +2075,53 @@
       "installCommandCopied": "Команда установки {{agent}} скопирована. Выполните её на этом хосте, затем нажмите «Обновить».",
       "installTerminalInstructions": "Нажмите Enter, чтобы установить {{agent}}. Ceruden обнаружит его автоматически после завершения установки.",
       "installTerminalLabel": "Терминал установки {{agent}}",
-      "loadingInstaller": "Запуск терминала установщика..."
+      "loadingInstaller": "Запуск терминала установщика...",
+      "acpRegistry": {
+        "copyFailed": "Не удалось скопировать команду запуска.",
+        "installed": "Установлено",
+        "adding": "Добавление...",
+        "addToCeruden": "Добавить в Ceruden",
+        "distribution": "Распространение",
+        "launchCommand": "Команда запуска",
+        "copied": "Скопировано",
+        "copy": "Копировать",
+        "hideTerminal": "Скрыть терминал",
+        "setupTerminal": "Терминал настройки",
+        "environment": "Окружение",
+        "detectedLocally": "Обнаружено на этом компьютере",
+        "docs": "Документация",
+        "remove": "Удалить",
+        "runTitle": "Запустить {{agent}}",
+        "runTerminalLabel": "Запустить терминал настройки {{agent}}",
+        "runDescription": "Нажмите Enter, чтобы запустить или авторизовать {{agent}} прямо в этом терминале.",
+        "loadFailed": "Не удалось загрузить реестр ACP.",
+        "installFailed": "Не удалось добавить агента из реестра ACP.",
+        "installSuccess": "Агент {{agent}} добавлен в Ceruden.",
+        "removeFailed": "Не удалось удалить агента из Ceruden.",
+        "removeSuccess": "Агент удалён из Ceruden.",
+        "title": "Реестр ACP",
+        "agentsCount": "агентов",
+        "cachedBadge": "Из кэша",
+        "offlineBadge": "Офлайн-каталог",
+        "description": "Ищите и добавляйте открытые агенты ACP (Agent Client Protocol) прямо в Ceruden.",
+        "refreshing": "Обновление...",
+        "refresh": "Обновить",
+        "searchPlaceholder": "Поиск агентов ACP по имени, ID или пакету...",
+        "searchAriaLabel": "Поиск по реестру ACP",
+        "clearSearch": "Очистить поиск",
+        "filterDistribution": "Фильтр по типу распространения",
+        "filterAll": "Все",
+        "installedFilter": "Установленные",
+        "offlineCacheNotice": "Реестр недоступен. Показан последний кэшированный каталог.",
+        "offlineFallbackNotice": "Реестр недоступен. Показан встроенный офлайн-каталог.",
+        "retry": "Повторить",
+        "loading": "Загрузка реестра ACP...",
+        "noMatches": "В реестре ACP не найдено агентов по вашему запросу.",
+        "emptyCatalog": "Сейчас в реестре ACP нет доступных агентов.",
+        "clearFilters": "Сбросить фильтры"
+      },
+      "viewSwitcher": "Переключатель разделов настроек агентов",
+      "tabInstalledAndSettings": "Установленные и настройки"
     },
     "followSymlinkedDirectoriesKeywords": {
       "symlink": "символическая ссылка",
@@ -2458,7 +2509,10 @@
         "repeat": "Повторять",
         "after": "после",
         "runAfter": "Запускать после",
-        "neverAnyTime": "Пока не запускалось. Первый запуск: после появления новых чатов."
+        "neverAnyTime": "Пока не запускалось. Первый запуск: после появления новых чатов.",
+        "nowAgentManaged": "Обслуживание памяти приостановлено, пока агент управляет собственной памятью.",
+        "agentManagedSubtitle": "Приостановлено, пока агент управляет собственной памятью.",
+        "agentManagedDescription": "Верните параметр «Кто хранит память» на Ceruden в настройках памяти, чтобы снова включить обслуживание MEMORY.md."
       },
       "lookAround": {
         "firstLook": "Первый осмотр: {{time}}",
@@ -2649,7 +2703,16 @@
       "queueFollowUps": "Ставить сообщения в очередь, пока бот работает",
       "queueFollowUpsDescription": "Ждать завершения работы бота. Если выключено, бот читает новые сообщения на следующем шаге. На Slack не влияет.",
       "askAgentSwitch": "Спрашивать перед переключением агента бота",
-      "askAgentSwitchDescription": "Смена агента в главном чате также меняет агента бота по умолчанию."
+      "askAgentSwitchDescription": "Смена агента в главном чате также меняет агента бота по умолчанию.",
+      "memoryOwner": {
+        "agentPausedNote": "Ceruden не подключает MEMORY.md и приостанавливает обслуживание памяти, пока агент управляет ею сам. Существующие заметки ниже остаются сохранёнными в папке бота.",
+        "title": "Кто хранит память",
+        "agentDescription": "Позвольте агенту управлять собственной памятью, чтобы два хранилища никогда не расходились.",
+        "cerudenDescription": "Ceruden сохраняет факты в MEMORY.md и передаёт их в каждый чат.",
+        "backgroundProtection": "Фоновые запуски не могут напрямую перезаписывать MEMORY.md. Предложенные заметки помещаются в memory/proposed.md для проверки.",
+        "ceruden": "Ceruden",
+        "agent": "Управляется агентом"
+      }
     },
     "automaticUpdates": {
       "title": "Автоматические обновления",
@@ -2679,7 +2742,14 @@
       "anywhereNoSignInDescription": "Телефон может быть в мобильной сети или в любой сети Wi‑Fi. Вход не требуется."
     },
     "computerUse": {
-      "teamDisabled": "Управление компьютером отключено вашей командой."
+      "teamDisabled": "Управление компьютером отключено вашей командой.",
+      "protectedAppsTitle": "Защищённые приложения",
+      "protectedAppsDescription": "Конфиденциальные окна учётных данных и безопасности всегда защищены от скриншотов, кликов и нажатий клавиш.",
+      "sensitiveBlocklistLabel": "Менеджеры паролей и системные запросы безопасности",
+      "sensitiveBlocklistDescription": "1Password, Bitwarden, KeePassXC, Apple Passwords, Keychain Access, GNOME Keyring, UAC, polkit, macOS SecurityAgent и защищённые разделы конфиденциальности и безопасности жёстко заблокированы.",
+      "alwaysProtected": "Всегда защищено",
+      "allowlistLabel": "Список разрешённых приложений",
+      "allowlistDescription": "Задайте CERUDEN_COMPUTER_USE_ALLOWED_APPS или allowedApps в computer-use-policy.json, чтобы ограничить Computer Use одобренными приложениями и запретить снимки всего экрана."
     },
     "artifacts": {
       "teamDisabled": "Общий доступ к артефактам отключён вашей командой.",
@@ -5690,14 +5760,10 @@
         "5beaef5f9e": "GitHub CLI не установлен",
         "b673e7cf1b": "Git нужен для Git-проектов, управления исходным кодом и рабочими пространствами.",
         "e5b7296d9d": "Git не установлен",
-        "cd21242762": "Начните новый чат или добавьте папку проекта, чтобы приступить к работе.",
-        "9c00bd4adf": "Выберите рабочее пространство в боковой панели.",
         "0d0ace8861": "Поставить звезду на GitHub",
         "ec43b38ba7": "Звезда на GitHub поставлена",
         "157bb5ecbb": "Открыть GitHub",
         "preflightDismiss": "Скрыть",
-        "moveUpWorkspace": "Выбрать предыдущее рабочее пространство",
-        "moveDownWorkspace": "Выбрать следующее рабочее пространство",
         "installGit": "Установить Git",
         "installGitHubCli": "Установить GitHub CLI"
       },
@@ -17606,9 +17672,6 @@
             "741ff8a0d2": "Отправить и создать {{value0}}",
             "stopGeneratingDetails": "Остановить"
           },
-          "FileExplorer": {
-            "79b1537dd3": "Выберите рабочее пространство для просмотра файлов"
-          },
           "FileExplorerBackgroundMenu": {
             "3b5e2dcb8d": "Новая папка",
             "21fe46ed36": "Новый файл"
@@ -23854,6 +23917,20 @@
       },
       "start": {
         "noWorkspace": "Не удалось открыть стартовое рабочее пространство. Добавьте папку или начните новый чат."
+      },
+      "zeroAgent": {
+        "ariaLabel": "Начать работу с агентом",
+        "supportedAgents": "Поддерживаемые агенты",
+        "title": "Давайте подключим агента",
+        "subtitle": "Выберите самый быстрый способ начать работу в Ceruden.",
+        "recommended": "Рекомендуется",
+        "freeDetail": "Настройте готового к общению агента в один клик. Аккаунт и API-ключ не нужны.",
+        "askOwnTitle": "Спросить свой ИИ",
+        "copied": "Скопировано",
+        "askOwnDetail": "Скопируйте простой запрос для настройки и вставьте его в Claude, ChatGPT или любой ИИ, которым уже пользуетесь.",
+        "installTitle": "Установить или подключить агента",
+        "installDetail": "Установите Claude Code, Codex, Antigravity, Gemini, Grok или OpenCode прямо в Ceruden или подключите аккаунт.",
+        "skipForNow": "Пропустить пока"
       }
     },
     "jiraIssueAssigneeField": {
@@ -26412,6 +26489,24 @@
         "detectedPrefix": "Возможно, вставлены учётные данные:",
         "redactInDraft": "Скрыть в черновике",
         "keepAnyway": "Всё равно оставить"
+      },
+      "goalLoop": {
+        "statusActive": "Цель",
+        "statusPaused": "На паузе",
+        "statusCompleted": "Цель достигнута",
+        "statusCapped": "Лимит итераций",
+        "passCounter": "Итерация {{current}} из {{max}}",
+        "pause": "Пауза",
+        "resume": "Продолжить",
+        "clear": "Очистить",
+        "commandDescription": "Цикл цели: продолжать итерации, пока критерии не выполнены",
+        "argumentHint": "<критерии> | pause | resume | clear",
+        "unavailable": "Цикл цели недоступен в этой сессии.",
+        "usage": "Используйте /goal <критерии>, /goal pause, /goal resume или /goal clear.",
+        "noActiveGoal": "В этой ветке нет активного цикла цели.",
+        "noPausedGoal": "В этой ветке нет приостановленного цикла цели для возобновления.",
+        "nothingToClear": "В этой ветке нет цикла цели для очистки.",
+        "startFailed": "Не удалось запустить цикл цели."
       }
     },
     "tab": {
@@ -27996,11 +28091,29 @@
       }
     },
     "landing": {
-      "startNewChat": "Начать новый чат",
-      "addProjectFolder": "Добавить папку проекта"
+      "addProjectFolder": "Добавить папку проекта",
+      "heading": "Над чем поработаем?",
+      "promptPlaceholder": "Задайте вопрос, опишите изменение или начните задачу...",
+      "checkingAgents": "Проверка доступных агентов...",
+      "starterWorkspace": "Стартовое рабочее пространство",
+      "sendPrompt": "Начать чат",
+      "noAgentPromptHint": "Подключите агента или начните бесплатно, чтобы отправить первый запрос.",
+      "connectAgent": "Подключить агента"
     },
     "contextMenu": {
       "copyId": "Копировать ID"
+    },
+    "prWatch": {
+      "stoppedToast": "Отслеживание PR #{{number}} остановлено",
+      "stopFailed": "Не удалось остановить отслеживание PR #{{number}}",
+      "startedToast": "Отслеживаем PR #{{number}} на ошибки CI, ревью и конфликты",
+      "startFailed": "Не удалось запустить отслеживание PR #{{number}}",
+      "watchLabel": "Отслеживать PR",
+      "watchingLabel": "Отслеживается",
+      "attachWorkspaceHint": "Привяжите рабочее пространство, чтобы отслеживать этот PR на ошибки CI, ревью и конфликты",
+      "watchingWithWakesTooltip": "Отслеживание PR #{{number}} ({{wakes}} из {{max}} запусков агента). Нажмите, чтобы остановить.",
+      "watchingTooltip": "Отслеживание PR #{{number}} на новые ошибки CI, комментарии ревью и конфликты слияния. Нажмите, чтобы остановить.",
+      "watchTooltip": "Отслеживать PR #{{number}} и запускать агента этого рабочего пространства при новых ошибках CI, комментариях ревью или конфликтах"
     }
   },
   "dashboardPopout": {
@@ -34536,7 +34649,8 @@
       "tidyUpShort": {
         "day": "Каждый день",
         "sevenDays": "Каждые 7 дней"
-      }
+      },
+      "memoryOwnerAgentShort": "Управляется агентом"
     },
     "share": {
       "none": "Нет",
@@ -37336,7 +37450,16 @@
   },
   "rightSidebar": {
     "loadingNamedPanel": "Загрузка: {{panel}}…",
-    "loadingPanel": "Загрузка панели…"
+    "loadingPanel": "Загрузка панели…",
+    "surfaceLauncher": {
+      "files": "Файлы",
+      "changes": "Изменения",
+      "browser": "Браузер",
+      "terminal": "Терминал",
+      "artifacts": "Артефакты",
+      "heading": "Панели",
+      "subtitle": "Откройте панель или выберите рабочее пространство, чтобы начать."
+    }
   },
   "projectSetup": {
     "absolutePath": "Путь к проекту должен быть абсолютным",

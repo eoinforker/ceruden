@@ -14,6 +14,7 @@ import type { BotChatRow } from '../../shared/bots/bot-chat-row'
 import { botWorkStyle } from '../../shared/bots/bot-work-style'
 import { createBotLookupIndex } from '../../shared/bots/bot-lookup-index'
 import type { BotLookAroundStore } from './bot-look-around-store'
+import { isBackgroundRunSession } from './bot-background-run'
 import type { BotTurnNoteRead } from './bot-active-work'
 import {
   createSessionLaunchedToolsStore,
@@ -179,7 +180,9 @@ export function botStructuredSessionWiring(
     },
     deps.recentChats,
     deps.unansweredQuestionNote,
-    botById
+    botById,
+    undefined,
+    (id) => isBackgroundRunSession(id) || readOnlySession(id) !== null
   )
   // The host's bots at install move their saved values out now, not when each next launches.
   deps.botsAtInstall?.forEach((bot) => {
@@ -285,11 +288,9 @@ export function botStructuredSessionWiring(
       try {
         const { linked, ids, disabled } = await syncLinkedSkills(bot)
         launchScans.set(record.sessionId, { ids: ids.length > 0 ? ids : null, disabled })
-        if (LIVE_SKILLS_PROVIDERS.has(record.provider)) {
-          liveSkills.add(record.sessionId)
-        } else {
-          liveSkills.delete(record.sessionId)
-        }
+        void (LIVE_SKILLS_PROVIDERS.has(record.provider)
+          ? liveSkills.add(record.sessionId)
+          : liveSkills.delete(record.sessionId))
         return linked
       } catch (error) {
         // The chat starts without the folder; its turns list the skills instead.

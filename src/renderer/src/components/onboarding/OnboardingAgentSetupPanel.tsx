@@ -254,7 +254,9 @@ export function OnboardingAgentSetupPanel({
   onSelectAgent,
   onCheckAgain,
   onOpenAccountsSettings,
-  compact = false
+  compact = false,
+  hideFreeStarter = false,
+  hideLead = false
 }: {
   activeAgent: TuiAgent | null
   detectedAgents: readonly TuiAgent[]
@@ -264,6 +266,10 @@ export function OnboardingAgentSetupPanel({
   onOpenAccountsSettings?: () => void
   /** Compact header when opened via "Add another agent" alongside an existing agent. */
   compact?: boolean
+  /** Suppresses the inline free starter button when the caller renders it as a dedicated card. */
+  hideFreeStarter?: boolean
+  /** Suppresses the top lead copy when embedded inside an already-titled card. */
+  hideLead?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const [terminalInstall, setTerminalInstall] = useState<{
@@ -271,8 +277,9 @@ export function OnboardingAgentSetupPanel({
     label: string
     command: string
   } | null>(null)
-  const settingUpFree = freeStarter?.status === 'setting_up'
-  const showFreeStarter = Boolean(freeStarter) && (!compact || !detectedAgents.includes('opencode'))
+  const settingUpFree = !hideFreeStarter && freeStarter?.status === 'setting_up'
+  const showFreeStarter =
+    !hideFreeStarter && Boolean(freeStarter) && (!compact || !detectedAgents.includes('opencode'))
 
   return (
     <div className="space-y-3 rounded-lg border border-border bg-muted/40 px-3.5 py-3">
@@ -294,7 +301,7 @@ export function OnboardingAgentSetupPanel({
         </div>
       ) : (
         <>
-          {!compact ? (
+          {hideLead ? null : !compact ? (
             <div className="space-y-1">
               <p className="text-sm font-medium text-card-foreground">
                 {t(
@@ -317,7 +324,7 @@ export function OnboardingAgentSetupPanel({
               )}
             </p>
           )}
-          {freeStarter?.error ? (
+          {!hideFreeStarter && freeStarter?.error ? (
             <p role="alert" className="text-xs text-destructive">
               {freeStarter.error}
             </p>

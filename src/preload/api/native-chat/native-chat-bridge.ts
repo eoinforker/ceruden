@@ -83,5 +83,31 @@ export const nativeChatApi = {
   }): Promise<{ png: Uint8Array; width: number; height: number }> =>
     ipcRenderer.invoke('nativeChat:captureFrame', rect),
   getConversationNameFailureOutput: (sessionId: string): Promise<string | null> =>
-    ipcRenderer.invoke('nativeChat:conversationNameFailureOutput', sessionId)
+    ipcRenderer.invoke('nativeChat:conversationNameFailureOutput', sessionId),
+  goalLoop: {
+    get: (sessionId: string) => ipcRenderer.invoke('nativeChat:goalLoopGet', { sessionId }),
+    start: (args: {
+      sessionId: string
+      criteria: string
+      maxIterations?: number
+      sendInitial?: boolean
+    }) => ipcRenderer.invoke('nativeChat:goalLoopStart', args),
+    pause: (sessionId: string) => ipcRenderer.invoke('nativeChat:goalLoopPause', { sessionId }),
+    resume: (sessionId: string, options?: { triggerFollowUp?: boolean }) =>
+      ipcRenderer.invoke('nativeChat:goalLoopResume', {
+        sessionId,
+        triggerFollowUp: options?.triggerFollowUp
+      }),
+    clear: (sessionId: string) => ipcRenderer.invoke('nativeChat:goalLoopClear', { sessionId }),
+    onChanged: (listener) => {
+      const handler = (
+        _event: Electron.IpcRendererEvent,
+        payload: Parameters<typeof listener>[0]
+      ): void => listener(payload)
+      ipcRenderer.on('nativeChat:goalLoopChanged', handler)
+      return () => {
+        ipcRenderer.removeListener('nativeChat:goalLoopChanged', handler)
+      }
+    }
+  }
 } satisfies PreloadApi['nativeChat']

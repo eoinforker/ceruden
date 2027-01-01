@@ -28,7 +28,7 @@ type AdvancedVia = 'button' | 'keyboard'
 const STEPS_WITHOUT_TOOLS = STEPS.filter((entry) => entry.id !== 'tools')
 
 /** Skipping first-run onboarding should land on Landing, not an untouched starter bash shell. */
-function clearUntouchedStarterWorkspaceOnDismiss(): void {
+export function clearUntouchedStarterWorkspaceOnDismiss(): void {
   const state = useAppStore.getState()
   const activeWorktreeId = state.activeWorktreeId
   if (!activeWorktreeId) {

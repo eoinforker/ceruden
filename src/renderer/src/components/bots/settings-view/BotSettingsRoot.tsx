@@ -5,7 +5,6 @@ import {
   Activity,
   BookOpen,
   Bot as BotIcon,
-  Brain,
   Eye,
   Laptop,
   Moon,
@@ -13,7 +12,6 @@ import {
   Server,
   Share2,
   Shield,
-  Smile,
   Trash2,
   Users,
   Wrench
@@ -25,12 +23,12 @@ import { useAccessRequests } from '@/lib/bot-access-requests'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useBotPermissionRowValue } from '../../settings/bots/BotGeneralSettings'
 import { botMembersFrom, tidyUpSupported, type Bot } from '../../../../../shared/bot-types'
+import { botMemoryOwner } from '../../../../../shared/bots/bot-memory-owner'
 import { botLookAround, lookAroundSupported } from '../../../../../shared/bots/bot-look-around'
 import { botTidyUp } from '../../../../../shared/bots/bot-tidy-up'
 import type { BotUpdateParams } from '../../../../../shared/rpc-contract/bots-params'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import type { BotHome } from '../../settings/bots/bot-home-files'
-import { useBotMemoryTopicCount } from '../../settings/bots/use-bot-memory-topics'
 import { useBotNotificationToggles } from '../../settings/bots/use-bot-notification-toggles'
 import { botSkillSourceNames, useBotOwnSkills } from '../../settings/bots/use-bot-skill-projects'
 import { useBotPictureSetting } from '../../settings/bots/use-bot-picture-setting'
@@ -42,7 +40,6 @@ import { botAgentLabel } from '../bot-presentation'
 import {
   countValue,
   lookAroundValue,
-  memoryValue,
   tidyUpValue,
   whoCanAskValue
 } from '../bot-settings-row-states'
@@ -57,6 +54,7 @@ import type { BotSettingsPage } from './bot-settings-place'
 import { SettingsControlsOffContext, SettingsInsetGroup, SettingsInsetRow } from './BotSettingsRows'
 import { BotSettingsSwitch } from './BotSettingsSwitch'
 import { BotItemsSettingsGroup } from './BotItemsSettingsGroup'
+import { BotSoulAndMemoryGroup } from './BotSoulAndMemoryGroup'
 import { BotWorkSettingsGroup } from './BotWorkSettingsGroup'
 import { BotProjectBindingGroup } from './BotProjectBindingGroup'
 import { appStoreActions } from '@/store/actions'
@@ -90,6 +88,7 @@ function ScheduleGroup({
   const t = useTranslate()
   const lookAround = botLookAround(bot)
   const tidyUp = botTidyUp(bot)
+  const agentManagedMemory = botMemoryOwner(bot) === 'agent'
   const lookAroundTitle = t('settings.bots.lookAround.title', 'Look around')
   const tidyUpTitle = t('settings.bots.tidyUp.title', 'Memory upkeep')
   return (
@@ -113,44 +112,21 @@ function ScheduleGroup({
       <SettingsInsetRow
         icon={<Moon />}
         title={tidyUpTitle}
-        value={tidyUpValue(tidyUp)}
+        value={
+          agentManagedMemory
+            ? t('bots.settingsView.memoryOwnerAgentShort', 'Managed by agent')
+            : tidyUpValue(tidyUp)
+        }
         page="tidy-up"
         onOpen={() => open('tidy-up')}
         end={
           <BotSettingsSwitch
-            checked={tidyUp.on}
+            checked={!agentManagedMemory && tidyUp.on}
+            disabled={agentManagedMemory}
             aria-label={tidyUpTitle}
             onCheckedChange={() => void update({ tidyUp: { on: !tidyUp.on } })}
           />
         }
-      />
-    </SettingsInsetGroup>
-  )
-}
-
-function SoulAndMemoryGroup({
-  home,
-  open
-}: {
-  home: BotHome
-  open: (page: BotSettingsPage) => void
-}): React.JSX.Element {
-  const t = useTranslate()
-  const topicFiles = useBotMemoryTopicCount(home)
-  return (
-    <SettingsInsetGroup title={t('bots.settingsView.soulAndMemory', 'Soul and memory')}>
-      <SettingsInsetRow
-        icon={<Smile />}
-        title={t('settings.bots.soul', 'Soul')}
-        page="soul"
-        onOpen={() => open('soul')}
-      />
-      <SettingsInsetRow
-        icon={<Brain />}
-        title={t('settings.bots.memory', 'Memory')}
-        value={memoryValue(topicFiles)}
-        page="memory"
-        onOpen={() => open('memory')}
       />
     </SettingsInsetGroup>
   )
@@ -386,7 +362,7 @@ export function BotSettingsRoot({
       {tidyUpSupported(bot.agent) ? <ScheduleGroup bot={bot} update={update} open={open} /> : null}
       <BotWorkSettingsGroup bot={bot} update={update} />
       <BotItemsSettingsGroup bot={bot} update={update} />
-      {home ? <SoulAndMemoryGroup home={home} open={open} /> : null}
+      <BotSoulAndMemoryGroup bot={bot} home={home} open={open} />
       <AccessGroup bot={bot} open={open} />
       <BotSharingGroup bot={bot} open={open} />
       <NotificationsGroup bot={bot} update={update} />

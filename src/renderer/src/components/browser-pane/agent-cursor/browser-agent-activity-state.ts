@@ -31,7 +31,11 @@ type BrowserAgentActivity = {
   cursor?: StagedCursorPoint
 }
 
+export type BrowserAgentControlState = 'idle' | 'agent' | 'user'
+
 const activeByPage = new Map<string, BrowserAgentActivity>()
+/** Pages where the user explicitly took manual control from an active agent. */
+const userControlledPages = new Set<string>()
 /** Activity no chat claimed: older CLIs, remote hosts and terminal agents. */
 const lastUnclaimedPageIdByWorktree = new Map<string, string>()
 const lastPageIdByChatSession = new Map<string, string>()
@@ -66,6 +70,34 @@ function subscribe(listener: () => void): () => void {
   return () => {
     listeners.delete(listener)
   }
+}
+
+export function isBrowserPageUserControlled(browserPageId: string): boolean {
+  return userControlledPages.has(browserPageId)
+}
+
+export function takeBrowserPageControl(browserPageId: string): void {
+  if (userControlledPages.has(browserPageId)) {
+    return
+  }
+  userControlledPages.add(browserPageId)
+  sinksByPage.get(browserPageId)?.setActive(false)
+  notify()
+}
+
+export function handBackBrowserPageControl(browserPageId: string): void {
+  if (!userControlledPages.delete(browserPageId)) {
+    return
+  }
+  const active = activeByPage.get(browserPageId)
+  const sink = sinksByPage.get(browserPageId)
+  if (sink) {
+    sink.setActive(Boolean(active))
+    if (active?.cursor) {
+      sink.show({ ...active.cursor.event, press: false, awaitsArrival: false }, active.cursor.at)
+    }
+  }
+  notify()
 }
 
 export function setBrowserAgentPageActive(
@@ -147,8 +179,9 @@ function updateBrowserAgentPage(
     activeByPage.delete(browserPageId)
   }
   const sink = sinksByPage.get(browserPageId)
-  sink?.setActive(Boolean(activity), { resetCursor: starting })
-  if (pending) {
+  const userControlled = userControlledPages.has(browserPageId)
+  sink?.setActive(Boolean(activity) && !userControlled, { resetCursor: starting })
+  if (pending && !userControlled) {
     sink?.show(pending.event, pending.at)
   }
   notify()
@@ -187,6 +220,9 @@ function deliverCursor(active: BrowserAgentActivity, event: BrowserAgentCursorEv
   }
   const at = nowMs()
   active.cursor = { event, at }
+  if (userControlledPages.has(event.browserPageId)) {
+    return false
+  }
   return sinksByPage.get(event.browserPageId)?.show(event, at) ?? false
 }
 
@@ -197,8 +233,9 @@ export function attachBrowserAgentCursorSink(
 ): () => void {
   sinksByPage.set(browserPageId, sink)
   const active = activeByPage.get(browserPageId)
-  sink.setActive(Boolean(active))
-  if (active?.cursor) {
+  const visible = Boolean(active) && !userControlledPages.has(browserPageId)
+  sink.setActive(visible)
+  if (visible && active?.cursor) {
     sink.show({ ...active.cursor.event, press: false, awaitsArrival: false }, active.cursor.at)
   }
   return () => {
@@ -211,6 +248,21 @@ export function attachBrowserAgentCursorSink(
 /** Notifies a mounted cursor sink when its page or pane reveals at unchanged dimensions (e.g. opacity 0 -> 1). */
 export function notifyBrowserAgentPageRevealed(browserPageId: string): void {
   sinksByPage.get(browserPageId)?.onRevealed?.()
+}
+
+export function useBrowserAgentControlState(
+  browserPageId: string | null | undefined
+): BrowserAgentControlState {
+  const read = (): BrowserAgentControlState => {
+    if (!browserPageId) {
+      return 'idle'
+    }
+    if (userControlledPages.has(browserPageId)) {
+      return 'user'
+    }
+    return activeByPage.has(browserPageId) ? 'agent' : 'idle'
+  }
+  return useSyncExternalStore(subscribe, read, read)
 }
 
 export function useBrowserAgentDrivesAnyPage(
@@ -252,6 +304,9 @@ export function useLastBrowserAgentPageId(
 /** Drop cached activity state referencing a closed browser page. */
 export function forgetBrowserAgentPage(browserPageId: string): void {
   let changed = activeByPage.delete(browserPageId)
+  if (userControlledPages.delete(browserPageId)) {
+    changed = true
+  }
   if (changed) {
     sinksByPage.get(browserPageId)?.setActive(false)
   }

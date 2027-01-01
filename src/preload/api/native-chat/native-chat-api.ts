@@ -5,6 +5,10 @@ import type {
   NativeChatTurnLifecycle
 } from '../../../shared/native-chat/native-chat-types'
 import type { GrokTranscriptLookup } from '../../../shared/native-chat/grok-transcript-lookup'
+import type {
+  GoalLoopChangedEvent,
+  GoalLoopState
+} from '../../../shared/native-chat/goal-loop-types'
 
 // notFound marks a not-yet-on-disk miss (retry-worthy) vs a real read/parse error (#8401).
 export type NativeChatReadSessionResult =
@@ -67,6 +71,23 @@ export type NativeChatReadSessionOptions = {
   beforeOffset?: number
 }
 
+export type NativeChatGoalLoopApi = {
+  get: (sessionId: string) => Promise<GoalLoopState | null>
+  start: (args: {
+    sessionId: string
+    criteria: string
+    maxIterations?: number
+    sendInitial?: boolean
+  }) => Promise<GoalLoopState | null>
+  pause: (sessionId: string) => Promise<GoalLoopState | null>
+  resume: (
+    sessionId: string,
+    options?: { triggerFollowUp?: boolean }
+  ) => Promise<GoalLoopState | null>
+  clear: (sessionId: string) => Promise<boolean>
+  onChanged: (listener: (event: GoalLoopChangedEvent) => void) => () => void
+}
+
 export type NativeChatApi = {
   /** A PNG of what the window shows inside `rect` (CSS pixels), within the notes-image limits:
    *  a paused video's frame, and the PNG's size.
@@ -97,4 +118,6 @@ export type NativeChatApi = {
   resolveGrokTranscriptPath?: (lookup: GrokTranscriptLookup) => Promise<string | null>
   /** A local structured chat's last failed naming output; null when none or not local. */
   getConversationNameFailureOutput: (sessionId: string) => Promise<string | null>
+  /** Autonomous multi-turn goal loop controls for structured chat threads. */
+  goalLoop?: NativeChatGoalLoopApi
 }

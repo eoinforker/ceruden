@@ -64,6 +64,7 @@ import type { SettingsHostScope } from '../host-scope/settings-host-scope'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { useTranslate } from '@/i18n/use-translate'
 import { AgentWorkspaceTrustSetting } from './behavior/AgentWorkspaceTrustSetting'
+import { AgentsPaneRegistryTabs } from './registry/AgentsPaneRegistryTabs'
 
 type AgentSettingProps = {
   settings: GlobalSettings
@@ -93,7 +94,7 @@ export function AgentsPane({
 }: AgentsPaneProps): React.JSX.Element {
   const t = useTranslate()
   return (
-    <div className="space-y-10">
+    <AgentsPaneRegistryTabs hostScope={hostScope}>
       <AgentLaunchSettingsSection
         settings={settings}
         updateSettings={updateSettings}
@@ -163,7 +164,7 @@ export function AgentsPane({
         ) : null}
       </SettingsGroup>
       <AgentCacheTimerSection settings={settings} updateSettings={updateSettings} />
-    </div>
+    </AgentsPaneRegistryTabs>
   )
 }
 

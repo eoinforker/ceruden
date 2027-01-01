@@ -261,3 +261,11 @@ export function partitionPersistedBots(
 }
 
 export { botFolderName } from './bots/bot-folder-name'
+export {
+  BOT_MEMORY_OWNERS,
+  BotMemoryOwnerSchema,
+  DEFAULT_BOT_MEMORY_OWNER,
+  botMemoryOwner,
+  isCerudenManagedMemory,
+  type BotMemoryOwner
+} from './bots/bot-memory-owner'

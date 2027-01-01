@@ -2333,6 +2333,11 @@
     },
     "popup": {
       "unknownOrigin": "desconhecida"
+    },
+    "agentHandoff": {
+      "regionLabel": "Controle do agente no navegador",
+      "controllingHandBack": "Controlando o navegador · Devolver ao agente",
+      "takeControl": "Assumir o controle"
     }
   },
   "settings": {
@@ -3024,7 +3029,53 @@
       "installCommandCopied": "Comando de instalação de {{agent}} copiado. Execute-o neste host e clique em Atualizar.",
       "installTerminalInstructions": "Pressione Enter para instalar {{agent}}. O Ceruden o detectará automaticamente quando a instalação terminar.",
       "installTerminalLabel": "Terminal de instalação de {{agent}}",
-      "loadingInstaller": "Iniciando terminal do instalador..."
+      "loadingInstaller": "Iniciando terminal do instalador...",
+      "acpRegistry": {
+        "copyFailed": "Não foi possível copiar o comando de inicialização.",
+        "installed": "Instalado",
+        "adding": "Adicionando...",
+        "addToCeruden": "Adicionar ao Ceruden",
+        "distribution": "Distribuição",
+        "launchCommand": "Comando de inicialização",
+        "copied": "Copiado",
+        "copy": "Copiar",
+        "hideTerminal": "Ocultar terminal",
+        "setupTerminal": "Terminal de configuração",
+        "environment": "Ambiente",
+        "detectedLocally": "Detectado nesta máquina",
+        "docs": "Documentação",
+        "remove": "Remover",
+        "runTitle": "Executar {{agent}}",
+        "runTerminalLabel": "Executar terminal de configuração de {{agent}}",
+        "runDescription": "Pressione Enter para executar ou autenticar {{agent}} diretamente neste terminal.",
+        "loadFailed": "Não foi possível carregar o registro ACP.",
+        "installFailed": "Não foi possível adicionar o agente do registro ACP.",
+        "installSuccess": "{{agent}} foi adicionado ao Ceruden.",
+        "removeFailed": "Não foi possível remover o agente do Ceruden.",
+        "removeSuccess": "Agente removido do Ceruden.",
+        "title": "Registro ACP",
+        "agentsCount": "agentes",
+        "cachedBadge": "Em cache",
+        "offlineBadge": "Catálogo offline",
+        "description": "Pesquise e adicione agentes abertos de ACP (Agent Client Protocol) diretamente ao Ceruden.",
+        "refreshing": "Atualizando...",
+        "refresh": "Atualizar",
+        "searchPlaceholder": "Pesquisar agentes ACP por nome, ID ou pacote...",
+        "searchAriaLabel": "Pesquisar no registro ACP",
+        "clearSearch": "Limpar pesquisa",
+        "filterDistribution": "Filtrar por tipo de distribuição",
+        "filterAll": "Todos",
+        "installedFilter": "Instalados",
+        "offlineCacheNotice": "Registro inacessível. Exibindo o último catálogo em cache.",
+        "offlineFallbackNotice": "Registro inacessível. Exibindo o catálogo offline integrado.",
+        "retry": "Tentar novamente",
+        "loading": "Carregando registro ACP...",
+        "noMatches": "Nenhum agente do registro ACP corresponde à sua pesquisa.",
+        "emptyCatalog": "Nenhum agente do registro ACP está disponível no momento.",
+        "clearFilters": "Limpar filtros"
+      },
+      "viewSwitcher": "Visualização das configurações de agentes",
+      "tabInstalledAndSettings": "Instalados e configurações"
     },
     "followSymlinkedDirectoriesKeywords": {
       "symlink": "link simbólico",
@@ -3669,7 +3720,10 @@
         "repeat": "Repetir",
         "after": "após",
         "runAfter": "Executar após",
-        "neverAnyTime": "Ainda não. A primeira execução ocorre após novos chats."
+        "neverAnyTime": "Ainda não. A primeira execução ocorre após novos chats.",
+        "nowAgentManaged": "A manutenção de memória fica pausada enquanto o agente gerencia a própria memória.",
+        "agentManagedSubtitle": "Pausado enquanto o agente gerencia a própria memória.",
+        "agentManagedDescription": "Altere \"Quem mantém a memória\" de volta para Ceruden nas configurações de memória para reativar a manutenção de MEMORY.md."
       },
       "teamDisabled": "Os bots foram desativados pela sua equipe.",
       "lookAround": {
@@ -3952,7 +4006,16 @@
       "queueFollowUps": "Enfileirar mensagens enquanto o bot trabalha",
       "queueFollowUpsDescription": "Aguarde o bot terminar. Quando desativado, ele lê as mensagens seguintes na próxima etapa. Não afeta o Slack.",
       "askAgentSwitch": "Perguntar antes de trocar o agente de um bot",
-      "askAgentSwitchDescription": "Trocar de agente no Chat da Página Inicial também muda o agente padrão do bot."
+      "askAgentSwitchDescription": "Trocar de agente no Chat da Página Inicial também muda o agente padrão do bot.",
+      "memoryOwner": {
+        "agentPausedNote": "O Ceruden deixa de injetar MEMORY.md e pausa a manutenção de memória enquanto o agente gerencia a própria memória. As notas existentes abaixo permanecem salvas na pasta do bot.",
+        "title": "Quem mantém a memória",
+        "agentDescription": "Deixe o agente gerenciar a própria memória para que dois armazenamentos nunca fiquem dessincronizados.",
+        "cerudenDescription": "O Ceruden salva fatos em MEMORY.md e os compartilha em cada conversa.",
+        "backgroundProtection": "Execuções em segundo plano não podem sobrescrever MEMORY.md diretamente. Notas propostas ficam isoladas em memory/proposed.md para revisão.",
+        "ceruden": "Ceruden",
+        "agent": "Gerenciado pelo agente"
+      }
     },
     "automaticUpdates": {
       "title": "Comportamento de atualização",
@@ -3982,7 +4045,14 @@
       "anywhereNoSignInDescription": "O telefone pode estar em dados móveis ou em qualquer Wi‑Fi. Não precisa entrar."
     },
     "computerUse": {
-      "teamDisabled": "O Uso do Computador foi desativado pela sua equipe."
+      "teamDisabled": "O Uso do Computador foi desativado pela sua equipe.",
+      "protectedAppsTitle": "Aplicativos protegidos",
+      "protectedAppsDescription": "Superfícies sensíveis de credenciais e segurança ficam sempre bloqueadas para capturas de tela, cliques e digitação.",
+      "sensitiveBlocklistLabel": "Gerenciadores de senhas e avisos de segurança do sistema",
+      "sensitiveBlocklistDescription": "1Password, Bitwarden, KeePassXC, Apple Passwords, Keychain Access, GNOME Keyring, UAC, polkit, macOS SecurityAgent e painéis bloqueados de Privacidade e Segurança são sempre bloqueados.",
+      "alwaysProtected": "Sempre protegido",
+      "allowlistLabel": "Lista de permissões por aplicativo",
+      "allowlistDescription": "Defina CERUDEN_COMPUTER_USE_ALLOWED_APPS ou allowedApps em computer-use-policy.json para restringir o Computer Use a aplicativos aprovados e recusar capturas de tela inteira."
     },
     "browserUse": {
       "teamDisabled": "O Uso do Navegador por Agente foi desativado pela sua equipe.",
@@ -14884,9 +14954,6 @@
             "noEnabledAgentsDetected": "Nenhum agente habilitado foi detectado no host deste espaço de trabalho.",
             "startAgent": "Iniciar agente"
           },
-          "FileExplorer": {
-            "79b1537dd3": "Selecione um espaço de trabalho para navegar pelos arquivos"
-          },
           "SearchFilters": {
             "01e4671ccf": "arquivos a excluir (ex.: *.min.js, dist/**)",
             "0a6412a895": "Arquivos a Excluir",
@@ -23017,14 +23084,10 @@
         "5beaef5f9e": "A CLI do GitHub não está instalada",
         "b673e7cf1b": "O Git é necessário para projetos Git, controle de código-fonte e gerenciamento de espaços de trabalho.",
         "e5b7296d9d": "O Git não está instalado",
-        "cd21242762": "Inicie um novo chat ou adicione uma pasta de projeto para começar.",
-        "9c00bd4adf": "Selecione um espaço de trabalho na barra lateral para começar.",
         "0d0ace8861": "Dar estrela no GitHub",
         "ec43b38ba7": "Com estrela no GitHub",
         "157bb5ecbb": "Abrir GitHub",
         "preflightDismiss": "Descartar",
-        "moveUpWorkspace": "Selecionar espaço de trabalho anterior",
-        "moveDownWorkspace": "Selecionar próximo espaço de trabalho",
         "installGit": "Instalar Git",
         "installGitHubCli": "Instalar GitHub CLI"
       },
@@ -24339,6 +24402,20 @@
       },
       "start": {
         "noWorkspace": "Não foi possível abrir um espaço de trabalho inicial. Adicione uma pasta ou tente iniciar um novo chat."
+      },
+      "zeroAgent": {
+        "ariaLabel": "Começar com um agente",
+        "supportedAgents": "Agentes compatíveis",
+        "title": "Vamos configurar um agente para você",
+        "subtitle": "Escolha a maneira mais rápida de começar a trabalhar no Ceruden.",
+        "recommended": "Recomendado",
+        "freeDetail": "Configure um agente pronto para conversar com um clique. Não precisa de conta nem chave de API.",
+        "askOwnTitle": "Pergunte à sua própria IA",
+        "copied": "Copiado",
+        "askOwnDetail": "Copie um prompt de configuração simples para colar no Claude, no ChatGPT ou em qualquer IA que você já usa.",
+        "installTitle": "Instalar ou conectar um agente",
+        "installDetail": "Instale Claude Code, Codex, Antigravity, Gemini, Grok ou OpenCode no Ceruden, ou conecte uma conta.",
+        "skipForNow": "Pular por enquanto"
       }
     },
     "jiraUserPicker": {
@@ -26816,6 +26893,24 @@
         "detectedPrefix": "Possível credencial colada:",
         "redactInDraft": "Ocultar no rascunho",
         "keepAnyway": "Manter mesmo assim"
+      },
+      "goalLoop": {
+        "statusActive": "Objetivo",
+        "statusPaused": "Pausado",
+        "statusCompleted": "Objetivo atingido",
+        "statusCapped": "Limite de ciclos",
+        "passCounter": "Ciclo {{current}} de {{max}}",
+        "pause": "Pausar",
+        "resume": "Retomar",
+        "clear": "Limpar",
+        "commandDescription": "Ciclo de objetivo: continuar iterando até atingir seus critérios",
+        "argumentHint": "<critérios> | pause | resume | clear",
+        "unavailable": "O ciclo de objetivo não está disponível nesta sessão.",
+        "usage": "Use /goal <critérios>, /goal pause, /goal resume ou /goal clear.",
+        "noActiveGoal": "Não há ciclo de objetivo ativo nesta conversa.",
+        "noPausedGoal": "Não há ciclo de objetivo pausado para retomar nesta conversa.",
+        "nothingToClear": "Não há ciclo de objetivo para limpar nesta conversa.",
+        "startFailed": "Não foi possível iniciar o ciclo de objetivo."
       }
     },
     "tab": {
@@ -28368,11 +28463,29 @@
       }
     },
     "landing": {
-      "startNewChat": "Iniciar um novo chat",
-      "addProjectFolder": "Adicionar uma pasta de projeto"
+      "addProjectFolder": "Adicionar uma pasta de projeto",
+      "heading": "No que vamos trabalhar?",
+      "promptPlaceholder": "Pergunte qualquer coisa, descreva uma alteração ou inicie uma tarefa...",
+      "checkingAgents": "Verificando agentes disponíveis...",
+      "starterWorkspace": "Espaço inicial",
+      "sendPrompt": "Iniciar conversa",
+      "noAgentPromptHint": "Conecte um agente ou comece grátis para enviar seu primeiro prompt.",
+      "connectAgent": "Conectar um agente"
     },
     "contextMenu": {
       "copyId": "Copiar ID"
+    },
+    "prWatch": {
+      "stoppedToast": "Monitoramento do PR #{{number}} interrompido",
+      "stopFailed": "Não foi possível interromper o monitoramento do PR #{{number}}",
+      "startedToast": "Monitorando o PR #{{number}} para falhas de CI, revisões e conflitos",
+      "startFailed": "Não foi possível iniciar o monitoramento do PR #{{number}}",
+      "watchLabel": "Monitorar PR",
+      "watchingLabel": "Monitorando",
+      "attachWorkspaceHint": "Vincule um espaço de trabalho para monitorar este PR quanto a falhas de CI, revisões e conflitos",
+      "watchingWithWakesTooltip": "Monitorando o PR #{{number}} ({{wakes}} de {{max}} ativações do agente). Clique para parar.",
+      "watchingTooltip": "Monitorando o PR #{{number}} para novas falhas de CI, comentários de revisão e conflitos de mesclagem. Clique para parar.",
+      "watchTooltip": "Monitorar o PR #{{number}} e ativar o agente deste espaço de trabalho em novas falhas de CI, comentários de revisão ou conflitos"
     }
   },
   "csv": {
@@ -33941,7 +34054,8 @@
       "tidyUpShort": {
         "day": "Todos os dias",
         "sevenDays": "A cada 7 dias"
-      }
+      },
+      "memoryOwnerAgentShort": "Gerenciado pelo agente"
     },
     "share": {
       "cancelSignIn": "Cancelar login",
@@ -36697,7 +36811,16 @@
   },
   "rightSidebar": {
     "loadingNamedPanel": "Carregando {{panel}}…",
-    "loadingPanel": "Carregando painel…"
+    "loadingPanel": "Carregando painel…",
+    "surfaceLauncher": {
+      "files": "Arquivos",
+      "changes": "Alterações",
+      "browser": "Navegador",
+      "terminal": "Terminal",
+      "artifacts": "Artefatos",
+      "heading": "Superfícies",
+      "subtitle": "Abra uma superfície ou escolha um espaço de trabalho para começar."
+    }
   },
   "projectSetup": {
     "absolutePath": "O caminho do projeto deve ser um caminho absoluto",

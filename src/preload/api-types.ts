@@ -105,6 +105,7 @@ import type {
   WorktreeApi
 } from './api/workspaces/worktree-api'
 import type { CerudenToolsApi } from './api/ceruden-tools/ceruden-tools-api'
+import type { AcpRegistryApi } from './api/acp/acp-registry-api'
 
 // Flattens contracts that share one PreloadApi key: an intersection is not type-identical to the flat shape.
 type Merged<T> = { [K in keyof T]: T[K] }
@@ -233,6 +234,8 @@ export type PreloadApi = {
   speech: SpeechApi
   /** Desktop only: Tailscale Serve, Over-the-Shoulder Share, and DTCG/WCAG Design Audit. */
   cerudenTools?: CerudenToolsApi
+  /** Desktop only: searchable ACP Registry browser and 1-click agent installer. */
+  acpRegistry?: AcpRegistryApi
 }
 
 declare global {

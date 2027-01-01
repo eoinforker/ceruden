@@ -8,6 +8,14 @@ const NATIVE_CHAT_HANDLE_CHANNELS = [
   'nativeChat:conversationNameFailureOutput'
 ] as const
 
+const GOAL_LOOP_HANDLE_CHANNELS = [
+  'nativeChat:goalLoopGet',
+  'nativeChat:goalLoopStart',
+  'nativeChat:goalLoopPause',
+  'nativeChat:goalLoopResume',
+  'nativeChat:goalLoopClear'
+] as const
+
 export function registerLazyNativeChatHandlers(): void {
   let loadedModule: Promise<typeof NativeChatIpc> | null = null
   const loadModule = (): Promise<typeof NativeChatIpc> => {
@@ -23,6 +31,11 @@ export function registerLazyNativeChatHandlers(): void {
   registerLazyIpcHandleGroup(NATIVE_CHAT_HANDLE_CHANNELS, async (ipc) => {
     const mod = await loadModule()
     mod.registerNativeChatHandleChannels(ipc)
+  })
+
+  registerLazyIpcHandleGroup(GOAL_LOOP_HANDLE_CHANNELS, async (ipc) => {
+    const { registerGoalLoopHandleChannels } = await import('./goal-loop')
+    registerGoalLoopHandleChannels(ipc)
   })
 
   ipcMain.on('nativeChat:subscribe', (event, args: NativeChatIpc.NativeChatSubscribeArgs) => {

@@ -48,6 +48,7 @@ import {
   BrowserPageFeedbackBadge,
   type BrowserPageFeedbackBadgeHandle
 } from '../assemble-chrome/feedback/browser-page-feedback-badge'
+import { BrowserAgentHandoffPill } from '../assemble-chrome/feedback/BrowserAgentHandoffPill'
 import { useBrowserAgentCursor } from '../agent-cursor/use-browser-agent-cursor'
 import { RemoteBrowserPageDriverOverlay } from './remote-browser-page-driver-overlay'
 import type { RemoteBrowserPageDriver } from './use-remote-browser-stream-viewer-state'
@@ -290,6 +291,11 @@ export function RemoteBrowserPageViewport({
         browserPageId={browserTab.id}
         targetUrl={pagePointer?.targetUrl ?? ''}
         viewportRef={remoteViewportRef}
+      />
+      <BrowserAgentHandoffPill
+        browserPageId={browserTab.id}
+        isActive={isActive}
+        onTakeControl={() => keyboardProxyRef.current?.focus({ preventScroll: true })}
       />
       {showRemoteFailureOverlay && loadError ? (
         <BrowserLoadFailureOverlay

@@ -15,6 +15,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useBotHostHas } from '@/lib/bot-host-status'
 import { BOTS_TIDY_UP_TIME_RUNTIME_CAPABILITY } from '../../../../../shared/bot-runtime-capabilities'
 import { tidyUpSupported, type Bot } from '../../../../../shared/bot-types'
+import { botMemoryOwner } from '../../../../../shared/bots/bot-memory-owner'
 import {
   botTidyUp,
   formatTidyUpTime,
@@ -46,6 +47,7 @@ export function BotTidyUpSection({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const setting = botTidyUp(bot)
+  const agentManagedMemory = botMemoryOwner(bot) === 'agent'
   const supportsTime = useBotHostHas(bot.hostId, BOTS_TIDY_UP_TIME_RUNTIME_CAPABILITY)
   const { view, tidyNow, undo } = useBotTidyUp(bot)
   const [reviewing, setReviewing] = useState(false)
@@ -67,19 +69,32 @@ export function BotTidyUpSection({
       <SettingsSubsectionHeader
         title={t('settings.bots.tidyUp.title', 'Memory upkeep')}
         description={
-          setting.on
-            ? t('settings.bots.tidyUp.subtitle', 'Tidies memory when there are new chats.')
-            : t('bots.settingsPage.off', 'Off')
+          agentManagedMemory
+            ? t(
+                'settings.bots.tidyUp.agentManagedSubtitle',
+                'Paused while the agent manages its own memory.'
+              )
+            : setting.on
+              ? t('settings.bots.tidyUp.subtitle', 'Tidies memory when there are new chats.')
+              : t('bots.settingsPage.off', 'Off')
         }
         action={
           <Switch
-            checked={setting.on}
+            checked={!agentManagedMemory && setting.on}
+            disabled={agentManagedMemory}
             onCheckedChange={() => change({ on: !setting.on })}
             aria-label={t('settings.bots.tidyUp.title', 'Memory upkeep')}
           />
         }
       />
-      {view?.turnedOff || !setting.on ? (
+      {agentManagedMemory ? (
+        <p className="text-xs text-muted-foreground">
+          {t(
+            'settings.bots.tidyUp.agentManagedDescription',
+            'Switch Who keeps memory back to Ceruden in Memory settings to re-enable MEMORY.md upkeep.'
+          )}
+        </p>
+      ) : view?.turnedOff || !setting.on ? (
         <p className="text-xs text-muted-foreground">
           {view?.turnedOff
             ? t(
@@ -93,7 +108,7 @@ export function BotTidyUpSection({
               )}
         </p>
       ) : null}
-      {setting.on ? (
+      {!agentManagedMemory && setting.on ? (
         <>
           <SettingsRow
             label={t('settings.bots.tidyUp.schedule', 'Schedule')}

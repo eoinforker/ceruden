@@ -16,6 +16,7 @@ import {
   unknownBotMemoryLineCount
 } from '../../shared/bot-memory-lines'
 import { fenceQuotedText } from '../../shared/quoted-text-fence'
+import { BOT_MEMORY_PROPOSED_FILE } from '../../shared/bots/bot-memory-owner'
 import type { BotHomeFilesystem } from './bot-home'
 import { quotedBotMemory } from './bot-preamble'
 
@@ -139,7 +140,7 @@ export async function readBotMemoryTopics(
 ): Promise<BotMemoryTopics> {
   const dir = join(folder, 'memory')
   const names = (await (fs.listNames?.(dir) ?? []))
-    .filter((name) => name.endsWith('.md'))
+    .filter((name) => name.endsWith('.md') && name !== BOT_MEMORY_PROPOSED_FILE)
     .toSorted()
     .slice(0, BOT_MEMORY_TOPICS.files)
   const read = await Promise.all(

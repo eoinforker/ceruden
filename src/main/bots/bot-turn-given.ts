@@ -4,6 +4,7 @@ import { botContextNoteBody, type BotContextChange } from '../../shared/bots/bot
 import type { BotMemoryTopics } from './bot-turn-memory-update'
 import {
   botMemoryKnown,
+  botMemoryTopicsKey,
   botMemoryTopicsUpdateText,
   botMemoryUpdateText,
   botSoulUpdateText,
@@ -89,25 +90,31 @@ export function launchedBotTurnGiven(launch: {
   const kept = resumed && !rewound ? prior : undefined
   const resumedKey = <K extends keyof AgentSessionBotContextKeys>(k: K) =>
     resumed ? (kept ? kept[k] : (recordedKeys?.[k] ?? null)) : null
+  const skipMemory = launch.cerudenRules.memoryOwner === 'agent'
   const soul = delivered ? launchedHomeKeys.soul : resumedKey('soul')
-  const memory = delivered ? launchedHomeKeys.memory : resumedKey('memory')
+  const memory = skipMemory ? null : delivered ? launchedHomeKeys.memory : resumedKey('memory')
   return {
     botId: launch.botId,
     folder: launch.folder,
     soul,
     memory,
-    memoryText: delivered
-      ? botMemoryKnown(null, files.memory)
-      : memory !== null && kept?.memory === memory
-        ? kept.memoryText
-        : null,
+    memoryText: skipMemory
+      ? null
+      : delivered
+        ? botMemoryKnown(null, files.memory)
+        : memory !== null && kept?.memory === memory
+          ? kept.memoryText
+          : null,
     lastHad: {
       soul: prior?.soul ?? prior?.lastHad.soul ?? (resumed ? (recordedKeys?.soul ?? null) : null),
-      memory:
-        prior?.memory ?? prior?.lastHad.memory ?? (resumed ? (recordedKeys?.memory ?? null) : null)
+      memory: skipMemory
+        ? null
+        : (prior?.memory ??
+          prior?.lastHad.memory ??
+          (resumed ? (recordedKeys?.memory ?? null) : null))
     },
     launchedHomeKeys,
-    topics: resumed ? (prior?.topics ?? null) : null,
+    topics: skipMemory ? null : resumed ? (prior?.topics ?? null) : null,
     topicsAtStart: null,
     recentChats: resumedKey('recentChats'),
     idleItems: resumedKey('idleItems'),
@@ -160,35 +167,69 @@ export function botTurnHomeUpdate(
   files: BotHomeFiles,
   topics: BotMemoryTopics,
   memoryRecord: number,
-  personTurn: boolean
+  personTurn: boolean,
+  options?: { skipMemory?: boolean }
 ) {
+  const skipMemory = options?.skipMemory === true
   const soul = fingerprint(files.soul)
   const memory = fingerprint(files.memory)
   const memoryNow =
-    memory !== entry.memory ? botMemoryUpdateText(entry.memoryText, files.memory) : null
-  const topicsNow = entry.topics ? botMemoryTopicsUpdateText(entry.topics, topics) : null
+    !skipMemory && memory !== entry.memory
+      ? botMemoryUpdateText(entry.memoryText, files.memory)
+      : null
+  const topicsNow =
+    !skipMemory && entry.topics ? botMemoryTopicsUpdateText(entry.topics, topics) : null
   const soulNow = soul !== entry.soul ? botSoulUpdateText(files.soul, personTurn) : null
   // The row names only a file that differs from what the chat last had, not a resume's resend.
   const hadSoul = entry.soul ?? entry.lastHad.soul
   const hadMemory = entry.memory ?? entry.lastHad.memory
   const changed: BotContextChange[] = [
     ...(soul !== hadSoul ? ['soul' as const] : []),
-    ...((memoryNow && memory !== hadMemory) || topicsNow ? ['memory' as const] : [])
+    ...(!skipMemory && ((memoryNow && memory !== hadMemory) || topicsNow)
+      ? ['memory' as const]
+      : [])
   ]
-  const contextKeys: AgentSessionBotContextKeys | undefined =
-    soul !== entry.soul || memory !== entry.memory ? { soul, memory } : undefined
+  const contextKeys: AgentSessionBotContextKeys | undefined = skipMemory
+    ? soul !== entry.soul
+      ? { soul }
+      : undefined
+    : soul !== entry.soul || memory !== entry.memory
+      ? { soul, memory }
+      : undefined
   return {
     updates: [soulNow, memoryNow, topicsNow],
     note: changed.length > 0 ? botContextNoteBody({ botId: entry.botId, changed }) : null,
     contextKeys,
     given: () => ({
       soul,
-      memory,
-      memoryText: botMemoryKnown(entry.memoryText, files.memory),
-      memoryRecord,
-      topics
+      ...(skipMemory
+        ? {}
+        : {
+            memory,
+            memoryText: botMemoryKnown(entry.memoryText, files.memory),
+            memoryRecord,
+            topics
+          })
     })
   }
+}
+
+/** Snapshot recorded on `given` when a turn starts; cleared when memory is managed by the agent. */
+export function botTurnMemoryStart(
+  entry: Pick<BotTurnGiven, 'topics'>,
+  files: Pick<BotHomeFiles, 'memory'>,
+  topics: BotMemoryTopics,
+  version: number,
+  skipMemory: boolean
+): Partial<Omit<BotTurnGiven, 'botId' | 'folder'>> {
+  return skipMemory
+    ? { memoryAtStart: null, receiptAtStart: null, topicsAtStart: null }
+    : {
+        memoryAtStart: fingerprint(files.memory),
+        receiptAtStart: { memory: files.memory, topics, version },
+        topicsAtStart: botMemoryTopicsKey(topics),
+        ...(entry.topics ? {} : { topics })
+      }
 }
 
 /** Waits briefly (default 2s) for an in-flight `turnEnded` before reading home files. */

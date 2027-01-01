@@ -23,6 +23,46 @@ const OnboardingInlineCommandTerminal = lazyWithRetry(
 
 const FREE_STARTER_TIMEOUT_MS = 180_000
 
+async function runEnableFreeStarter({
+  onRefreshAccounts,
+  readyText,
+  failedText,
+  onError,
+  onFinish
+}: {
+  onRefreshAccounts: () => Promise<void>
+  readyText: string
+  failedText: string
+  onError: (message: string) => void
+  onFinish: () => void
+}): Promise<void> {
+  try {
+    const result = await callRuntimeRpc<FreeStarterSetupResult>(
+      { kind: 'local' },
+      'onboarding.setupFreeStarter',
+      {},
+      { timeoutMs: FREE_STARTER_TIMEOUT_MS, wake: true }
+    )
+    if (!result.ok) {
+      onError(result.message || failedText)
+      return
+    }
+    await Promise.all([
+      useAppStore
+        .getState()
+        .refreshDetectedAgents(undefined, { wakeWslDistro: true, userInitiated: true })
+        .catch(() => undefined),
+      relearnHostStructuredAgents(LOCAL_EXECUTION_HOST_ID, null, undefined).catch(() => undefined),
+      onRefreshAccounts().catch(() => undefined)
+    ])
+    toast.success(readyText)
+  } catch (cause) {
+    onError(cause instanceof Error ? cause.message : failedText)
+  } finally {
+    onFinish()
+  }
+}
+
 /** In-app OpenCode setup: 1-click managed install, Free Starter (no account), and provider auth login. */
 export function OpenCodeQuickConnectSection({
   target,
@@ -54,51 +94,21 @@ export function OpenCodeQuickConnectSection({
     }
     setFreeStarterPending(true)
     setFreeStarterError(null)
-    try {
-      const result = await callRuntimeRpc<FreeStarterSetupResult>(
-        { kind: 'local' },
-        'onboarding.setupFreeStarter',
-        {},
-        { timeoutMs: FREE_STARTER_TIMEOUT_MS, wake: true }
-      )
-      if (!result.ok) {
-        setFreeStarterError(
-          result.message ||
-            t(
-              'accounts.opencode.freeStarterFailed',
-              'Could not set up OpenCode Free Starter right now. Try again.'
-            )
-        )
-        return
+    await runEnableFreeStarter({
+      onRefreshAccounts,
+      readyText: t(
+        'accounts.opencode.freeStarterReady',
+        'OpenCode Free Starter is ready. You can start chatting without an account.'
+      ),
+      failedText: t(
+        'accounts.opencode.freeStarterFailed',
+        'Could not set up OpenCode Free Starter right now. Try again.'
+      ),
+      onError: setFreeStarterError,
+      onFinish: () => {
+        setFreeStarterPending(false)
       }
-      await Promise.all([
-        useAppStore
-          .getState()
-          .refreshDetectedAgents(undefined, { wakeWslDistro: true, userInitiated: true })
-          .catch(() => undefined),
-        relearnHostStructuredAgents(LOCAL_EXECUTION_HOST_ID, null, undefined).catch(
-          () => undefined
-        ),
-        onRefreshAccounts().catch(() => undefined)
-      ])
-      toast.success(
-        t(
-          'accounts.opencode.freeStarterReady',
-          'OpenCode Free Starter is ready. You can start chatting without an account.'
-        )
-      )
-    } catch (cause) {
-      setFreeStarterError(
-        cause instanceof Error
-          ? cause.message
-          : t(
-              'accounts.opencode.freeStarterFailed',
-              'Could not set up OpenCode Free Starter right now. Try again.'
-            )
-      )
-    } finally {
-      setFreeStarterPending(false)
-    }
+    })
   }
 
   if (!showManagedInstall && !isLocal) {

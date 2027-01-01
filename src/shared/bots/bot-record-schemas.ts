@@ -7,6 +7,7 @@ import { LOCAL_EXECUTION_HOST_ID } from '../execution-host/execution-host'
 import { BotLookAroundSchema } from './bot-look-around'
 import { BotLaunchSchema } from './bot-launch'
 import { BotTidyUpSchema } from './bot-tidy-up'
+import { BotMemoryOwnerSchema } from './bot-memory-owner'
 import { BotOfferAnswerSchema } from './bot-offer-answers'
 import { BotCancelledWaitSchema } from './bot-cancelled-waits'
 import { BotAvatarColorSchema } from './bot-avatar-color'
@@ -248,6 +249,8 @@ export const BotSchema = lazyZodSchema(() =>
     /** Nightly Tidy-up of its memory, once turned off (by its owner, or after it kept failing);
      *  absent is on. Older hosts drop it. */
     tidyUp: BotTidyUpSchema.optional().catch(undefined),
+    /** Who keeps the bot's durable memory ('ceruden' or 'agent'). Absent or invalid defaults to 'ceruden'. */
+    memoryOwner: BotMemoryOwnerSchema.optional().catch(undefined),
     /** Off: it does repo work itself instead of handing it to workers. Absent is on; older hosts drop it. */
     useHelpers: z.boolean().optional().catch(undefined),
     /** Off: it keeps no items and asks in chat. Absent is on; older hosts drop it. */

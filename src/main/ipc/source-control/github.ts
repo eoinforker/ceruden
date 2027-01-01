@@ -32,6 +32,13 @@ const GITHUB_PR_READ_CHANNELS = [
   'gh:resolveReviewThread'
 ] as const
 
+const GITHUB_PR_WATCH_CHANNELS = [
+  'gh:prWatchStart',
+  'gh:prWatchStop',
+  'gh:prWatchStatus',
+  'gh:prWatchList'
+] as const
+
 function clearChannels(channels: readonly string[]): void {
   for (const channel of channels) {
     ipcMain.removeHandler(channel)
@@ -56,6 +63,12 @@ export function registerGitHubHandlers(
   registerLazyIpcHandleGroup(GITHUB_PR_READ_CHANNELS, async (ipc) => {
     const { registerGitHubPRReadHandlers } = await import('./github-pr-read-handlers')
     registerGitHubPRReadHandlers(store, ipc)
+  })
+
+  clearChannels(GITHUB_PR_WATCH_CHANNELS)
+  registerLazyIpcHandleGroup(GITHUB_PR_WATCH_CHANNELS, async (ipc) => {
+    const { registerPrWatchHandlers } = await import('./pr-watch-handlers')
+    registerPrWatchHandlers(ipc)
   })
 
   registerLazyGitHubSecondaryHandlers(store)

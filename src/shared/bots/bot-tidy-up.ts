@@ -176,7 +176,13 @@ export const BotTidyUpViewSchema = lazyZodSchema(() =>
 
 export type BotTidyUpView = z.infer<typeof BotTidyUpViewSchema>
 
-export type TidyNowRefusal = 'not_found' | 'unsupported' | 'paused' | 'running' | 'busy'
+export type TidyNowRefusal =
+  | 'not_found'
+  | 'unsupported'
+  | 'agent_managed'
+  | 'paused'
+  | 'running'
+  | 'busy'
 
 // The Home Chat line a tidy-up that changed something leaves; older clients paint its `text`.
 export const TIDY_UP_NOTE_PRESENTATION = 'tidy-up'

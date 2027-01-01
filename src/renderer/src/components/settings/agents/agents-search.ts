@@ -50,6 +50,7 @@ import {
   getDeleteCerudenChatsSearchEntry
 } from './behavior/delete-agent-history-search'
 import { getDefaultAgentSearchEntry } from './launch/default-agent-search'
+import { getAcpRegistrySearchEntry } from './registry/acp-registry-search'
 import { translate } from '@/i18n/i18n'
 import {
   searchKeywords,
@@ -273,7 +274,8 @@ const getAllAgentsPaneSearchEntries = createLocalizedCatalog(() => [
   {
     ...getAgentCacheTimerDurationSearchEntry(),
     id: AGENT_CACHE_TIMER_DURATION_SEARCH_ENTRY_ID
-  }
+  },
+  getAcpRegistrySearchEntry()
 ])
 
 export function getAgentsPaneSearchEntries({

@@ -10,6 +10,7 @@ import {
   BrowserPageFeedbackBadge,
   type BrowserPageFeedbackBadgeHandle
 } from './feedback/browser-page-feedback-badge'
+import { BrowserAgentHandoffPill } from './feedback/BrowserAgentHandoffPill'
 import { BrowserLinkStatusBubble } from './feedback/browser-link-status-bubble'
 import { useBrowserAgentCursor } from '../agent-cursor/use-browser-agent-cursor'
 import type {
@@ -129,6 +130,11 @@ export function BrowserPageViewportOverlays({
       />
       {showTextEditHint ? <DocPreviewTextEditHint /> : null}
       <BrowserPageFeedbackBadge ref={feedbackBadgeRef} />
+      <BrowserAgentHandoffPill
+        browserPageId={browserTab.id}
+        isActive={isActive}
+        onTakeControl={() => webviewRef.current?.focus()}
+      />
       <BrowserPasswordFillDropdown
         isActive={isActive}
         browserPageId={browserTab.id}

@@ -1,15 +1,8 @@
-import { Suspense, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
-import {
-  AlertTriangle,
-  ExternalLink,
-  FolderPlus,
-  GitBranchPlus,
-  MessageSquarePlus,
-  Star,
-  X
-} from 'lucide-react'
+import { Suspense, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { AlertTriangle, ExternalLink, FolderPlus, GitBranchPlus, Star, X } from 'lucide-react'
 import { cn } from '../../../lib/class-names'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import {
   dismissPreflightIssue,
@@ -17,7 +10,6 @@ import {
   githubProjectKeys,
   isPreflightIssueDismissed
 } from './landing-preflight-dismissal'
-import { useShortcutKeyDetails } from '@/lib/keyboard/useShortcutLabel'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { NewWorkspaceComposerModal } from '@/components/new-workspace/composer/new-workspace-composer-modal-preload'
 import { useTranslate } from '@/i18n/use-translate'
@@ -25,17 +17,47 @@ import { hasGitHubBackedProject, type PreflightIssue } from './landing-preflight
 import { useLandingPreflightRuntime } from './landing-preflight-runtime'
 import { useLandingCerudenStarState, type LandingStarState } from './landing-github-star-state'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
-import { startNewThread } from '@/lib/agent-session/launch/new-thread'
 import { isStarterProject } from '@/lib/agent-session/launch/thread-place'
-import { openProjectWindowCreateComposer } from '@/lib/workspace/creation/project-window-create-target'
-import { isProjectWindow } from '@/lib/workspace/ownership/window-ownership-client'
-import { LandingBrand, LandingShortcutList, type LandingShortcutItem } from './landing-layout'
+import {
+  findProjectWindowRepo,
+  openProjectWindowCreateComposer
+} from '@/lib/workspace/creation/project-window-create-target'
+import {
+  isProjectWindow,
+  useCurrentWindowProjectClaim
+} from '@/lib/workspace/ownership/window-ownership-client'
 import { appStoreActions } from '@/store/actions'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { Button } from '@/components/ui/button'
+import { CerudenMark } from '../../studio/CerudenMark'
+import { startOnboardingAgent } from '../onboarding-start'
+import { useFreeStarterSetup } from '../use-free-starter-setup'
+import { useReadyAgents } from '../use-ready-agents'
+import { LandingPromptCard } from './LandingPromptCard'
 
 // Do not deep-link to /stargazers: GitHub 404s that page for users without repo write access.
 const CERUDEN_GITHUB_URL = 'https://github.com/eoinforker/ceruden'
+
+async function runOnboardingPromptLaunch({
+  targetAgent,
+  selectedProject,
+  taskText,
+  onSuccess,
+  onFinally
+}: {
+  targetAgent: TuiAgent
+  selectedProject: Repo | null
+  taskText?: string
+  onSuccess: () => void
+  onFinally: () => void
+}): Promise<void> {
+  try {
+    await startOnboardingAgent(targetAgent, selectedProject, taskText)
+    onSuccess()
+  } finally {
+    onFinally()
+  }
+}
 
 type StarButtonProps = {
   hasRepos: boolean
@@ -188,7 +210,7 @@ function PreflightBanner({
     <div
       className={cn(
         'w-full space-y-1.5 rounded-lg border border-border bg-muted/40 p-3',
-        signingIn ? 'max-w-lg' : 'max-w-sm'
+        signingIn ? 'max-w-lg' : 'max-w-xl'
       )}
     >
       {visibleIssues.map((issue) => (
@@ -235,40 +257,84 @@ function PreflightBanner({
 export default function Landing(): React.JSX.Element {
   const t = useTranslate()
   const repos = useAppStoreKey('repos')
+  const activeRepoId = useAppStoreKey('activeRepoId')
   const openModal = appStoreActions.openModal
+  const projectScoped = isProjectWindow()
+  const projectClaim = useCurrentWindowProjectClaim()
 
   const createActionLabel = t('components.newWorkspace.title', 'New workspace')
-  const moveUpLabel = t('auto.components.Landing.moveUpWorkspace', 'Move up workspace')
-  const moveDownLabel = t('auto.components.Landing.moveDownWorkspace', 'Move down workspace')
   // An untouched starter Home folder is not a real user project.
   const realRepos = useMemo(() => repos.filter((repo) => !isStarterProject(repo)), [repos])
   const hasProjects = realRepos.length > 0
   const hasGitHubProject = useMemo(() => hasGitHubBackedProject(repos), [repos])
   const showGitHubSupportFooter = realRepos.length === 0 || hasGitHubProject
 
+  const scopedRepo = useMemo(
+    () =>
+      projectScoped && projectClaim ? (findProjectWindowRepo(repos, projectClaim) ?? null) : null,
+    [projectClaim, projectScoped, repos]
+  )
+  const [pickedProjectId, setPickedProjectId] = useState<string | null | undefined>(undefined)
+  const selectedProject = useMemo<Repo | null>(() => {
+    if (projectScoped) {
+      return scopedRepo
+    }
+    if (pickedProjectId === null) {
+      return null
+    }
+    const targetId = pickedProjectId ?? activeRepoId
+    return realRepos.find((repo) => repo.id === targetId) ?? null
+  }, [activeRepoId, pickedProjectId, projectScoped, realRepos, scopedRepo])
+
+  const [prompt, setPrompt] = useState('')
+  const [launching, setLaunching] = useState(false)
+  const launchingRef = useRef(false)
+  const mountedRef = useMountedRef()
+
+  const { agent, readyAgents, detecting, setAgent, refreshAllAgents } = useReadyAgents({
+    wakeWslDistro: false,
+    autoRefresh: true
+  })
+
+  const launchPrompt = useCallback(
+    async (targetAgent: TuiAgent, taskText?: string): Promise<void> => {
+      if (launchingRef.current) {
+        return
+      }
+      launchingRef.current = true
+      setLaunching(true)
+      await runOnboardingPromptLaunch({
+        targetAgent,
+        selectedProject,
+        taskText,
+        onSuccess: () => {
+          if (mountedRef.current) {
+            setPrompt('')
+          }
+        },
+        onFinally: () => {
+          launchingRef.current = false
+          if (mountedRef.current) {
+            setLaunching(false)
+          }
+        }
+      })
+    },
+    [mountedRef, selectedProject]
+  )
+
+  const freeStarter = useFreeStarterSetup({
+    refreshAgents: refreshAllAgents,
+    onReady: (readyAgent) => {
+      setAgent(readyAgent)
+      void launchPrompt(readyAgent, prompt.trim() || undefined)
+    }
+  })
+
   // Probe the active execution host, including remote runtimes.
   const { preflightIssues } = useLandingPreflightRuntime()
   const [starState, setStarState] = useLandingCerudenStarState()
 
-  const createWorktreeShortcut = useShortcutKeyDetails('workspace.create')
-  const previousWorktreeShortcut = useShortcutKeyDetails('worktree.navigateUp')
-  const nextWorktreeShortcut = useShortcutKeyDetails('worktree.navigateDown')
-  const shortcuts = useMemo<LandingShortcutItem[]>(() => {
-    return [
-      { id: 'create', shortcut: createWorktreeShortcut, action: createActionLabel },
-      { id: 'up', shortcut: previousWorktreeShortcut, action: moveUpLabel },
-      { id: 'down', shortcut: nextWorktreeShortcut, action: moveDownLabel }
-    ]
-  }, [
-    createActionLabel,
-    moveUpLabel,
-    moveDownLabel,
-    createWorktreeShortcut,
-    nextWorktreeShortcut,
-    previousWorktreeShortcut
-  ])
-
-  const projectScoped = isProjectWindow()
   const handleCreateWorkspace = (): void => {
     if (projectScoped && openProjectWindowCreateComposer('unknown')) {
       return
@@ -276,69 +342,74 @@ export default function Landing(): React.JSX.Element {
     openModal('new-workspace-composer', { telemetrySource: 'unknown' })
   }
 
+  const handleConnectAgent = (): void => {
+    appStoreActions.openSettingsTarget({ pane: 'accounts', repoId: null })
+    appStoreActions.openSettingsPage()
+  }
+
+  const handleSubmit = (): void => {
+    const trimmed = prompt.trim()
+    if (!agent || !trimmed) {
+      return
+    }
+    void launchPrompt(agent, trimmed)
+  }
+
   return (
     <div className="absolute inset-0 flex items-center justify-center bg-background">
-      <div className="w-full max-w-lg px-6">
-        <div className="flex flex-col items-center gap-4 py-8">
-          <LandingBrand />
+      <div className="w-full max-w-xl px-6">
+        <div className="flex flex-col items-center gap-5 py-8">
+          <div className="flex flex-col items-center gap-3 text-center">
+            <CerudenMark className="size-6 text-foreground/85" />
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+              {t('components.landing.heading', 'What should we work on?')}
+            </h1>
+          </div>
 
           {preflightIssues.length > 0 && <PreflightBanner issues={preflightIssues} repos={repos} />}
 
-          <p className="text-sm text-muted-foreground text-center">
-            {hasProjects || projectScoped
-              ? t(
-                  'auto.components.Landing.9c00bd4adf',
-                  'Select a workspace from the sidebar to begin.'
-                )
-              : t(
-                  'auto.components.Landing.cd21242762',
-                  'Start a new chat, or add a project folder to begin.'
-                )}
-          </p>
+          <LandingPromptCard
+            prompt={prompt}
+            onPromptChange={setPrompt}
+            onSubmit={handleSubmit}
+            launching={launching}
+            agent={agent}
+            readyAgents={readyAgents}
+            detecting={detecting}
+            onSelectAgent={setAgent}
+            projects={realRepos}
+            selectedProject={selectedProject}
+            onSelectProject={(repo) => setPickedProjectId(repo ? repo.id : null)}
+            projectScoped={projectScoped}
+            freeStarter={freeStarter}
+            onConnectAgent={handleConnectAgent}
+          />
 
-          <div className="flex items-center justify-center gap-2.5 flex-wrap">
-            {!projectScoped && !hasProjects ? (
-              <>
-                <Button
-                  variant="default"
-                  onClick={() => void startNewThread({ launchSource: 'onboarding' })}
-                >
-                  <MessageSquarePlus />
-                  {t('components.landing.startNewChat', 'Start a new chat')}
-                </Button>
-                <Button variant="outline" onClick={() => openModal('add-repo')}>
-                  <FolderPlus />
-                  {t('components.landing.addProjectFolder', 'Add a project folder')}
-                </Button>
-              </>
-            ) : (
-              <>
-                {!projectScoped && (
-                  <Button variant="outline" onClick={() => openModal('add-repo')}>
-                    <FolderPlus />
-                    {t('auto.components.Landing.f9eaa9e12d', 'Add project')}
-                  </Button>
-                )}
-
-                <Button
-                  variant="default"
-                  onClick={handleCreateWorkspace}
-                  onPointerEnter={NewWorkspaceComposerModal.preload}
-                  onFocus={NewWorkspaceComposerModal.preload}
-                >
-                  <GitBranchPlus />
-                  {createActionLabel}
-                </Button>
-              </>
-            )}
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {!projectScoped ? (
+              <Button variant="ghost-muted" size="sm" onClick={() => openModal('add-repo')}>
+                <FolderPlus className="size-3.5" />
+                {t('components.landing.addProjectFolder', 'Add a project folder')}
+              </Button>
+            ) : null}
+            {hasProjects || projectScoped ? (
+              <Button
+                variant="ghost-muted"
+                size="sm"
+                onClick={handleCreateWorkspace}
+                onPointerEnter={NewWorkspaceComposerModal.preload}
+                onFocus={NewWorkspaceComposerModal.preload}
+              >
+                <GitBranchPlus className="size-3.5" />
+                {createActionLabel}
+              </Button>
+            ) : null}
           </div>
-
-          <LandingShortcutList shortcuts={shortcuts} />
         </div>
       </div>
 
       {showGitHubSupportFooter && (
-        <div className="absolute bottom-6 left-0 right-0 flex justify-center">
+        <div className="absolute right-0 bottom-6 left-0 flex justify-center">
           <GitHubStarButton hasRepos={hasProjects} state={starState} setState={setStarState} />
         </div>
       )}

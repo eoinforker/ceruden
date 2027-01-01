@@ -22,6 +22,12 @@ function tidyNowRefusalText(error: unknown): string {
       'A chat is still working. Try again when it’s done.'
     )
   }
+  if (code.includes('tidy_now_agent_managed')) {
+    return translate(
+      'settings.bots.tidyUp.nowAgentManaged',
+      'Memory upkeep is paused while the agent manages its own memory.'
+    )
+  }
   if (code.includes('tidy_now_paused')) {
     return translate('settings.bots.tidyUp.nowPaused', 'Turn the bot on to tidy its memory.')
   }

@@ -21,6 +21,8 @@ import {
   createBotMemoryHistory,
   NO_BOT_MEMORY_HISTORY
 } from './bot-memory-history'
+import { isBackgroundRunSession } from './bot-background-run'
+import { BACKGROUND_MEMORY_QUARANTINE_ERROR } from './bot-memory-quarantine'
 
 const REWRITE_ATTEMPTS = 3
 /** Lines a bot's removals are remembered for; the oldest goes first. */
@@ -76,7 +78,8 @@ export type BotMemoryRecord = ReturnType<typeof createBotMemoryRecord>
 
 export function createBotMemoryRecord(
   fs: Pick<BotHomeFilesystem, 'readText' | 'replaceText' | 'writeText'>,
-  history: BotMemoryHistory = NO_BOT_MEMORY_HISTORY
+  history: BotMemoryHistory = NO_BOT_MEMORY_HISTORY,
+  isQuarantinedSession: (sessionId: string) => boolean = isBackgroundRunSession
 ) {
   const bots = new Map<string, Recorded>()
 
@@ -138,6 +141,9 @@ export function createBotMemoryRecord(
     signal?: AbortSignal
   ): Promise<BotMemoryChange> => {
     signal?.throwIfAborted()
+    if (by.kind === 'bot' && isQuarantinedSession(by.sessionId)) {
+      throw new Error(BACKGROUND_MEMORY_QUARANTINE_ERROR)
+    }
     const path = join(folder, 'MEMORY.md')
     let made = NO_CHANGE
     const writer = by.kind === 'bot' ? by.sessionId : undefined

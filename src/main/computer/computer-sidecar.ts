@@ -1,3 +1,9 @@
+import {
+  assertComputerUseLaunchAllowed,
+  assertComputerUseParamsAllowed,
+  assertComputerUseSnapshotAllowed,
+  assertComputerUseWindowsAllowed
+} from './computer-app-policy-store'
 import { computerProviderUnavailableMessage } from './computer-provider-unavailable-message'
 import { currentComputerProvider, shutdownComputerProviders } from './computer-provider-lifecycle'
 import { RuntimeClientError } from './runtime-client-error'
@@ -60,46 +66,47 @@ async function dispatch(method: string, params: Record<string, unknown>): Promis
       return await provider.listApps()
     }
     case 'launchApp': {
-      return await provider.launchApp(params)
+      assertComputerUseParamsAllowed(params)
+      const launched = await provider.launchApp(params)
+      assertComputerUseLaunchAllowed(launched)
+      return launched
     }
     case 'listWindows': {
-      return await provider.listWindows(params)
+      assertComputerUseParamsAllowed(params)
+      const windows = await provider.listWindows(params)
+      assertComputerUseWindowsAllowed(windows)
+      return windows
     }
     case 'getAppState': {
-      return treeBaselines.apply(params, await provider.snapshot(params))
+      assertComputerUseParamsAllowed(params)
+      const snapshot = await provider.snapshot(params)
+      assertComputerUseSnapshotAllowed(snapshot)
+      return treeBaselines.apply(params, snapshot)
     }
-    case 'click': {
-      return treeBaselines.apply(params, await provider.action('click', params))
-    }
-    case 'performSecondaryAction': {
-      return treeBaselines.apply(params, await provider.action('performSecondaryAction', params))
-    }
-    case 'scroll': {
-      return treeBaselines.apply(params, await provider.action('scroll', params))
-    }
-    case 'drag': {
-      return treeBaselines.apply(params, await provider.action('drag', params))
+    case 'click':
+    case 'performSecondaryAction':
+    case 'scroll':
+    case 'drag':
+    case 'pressKey':
+    case 'hotkey':
+    case 'pasteText':
+    case 'setValue': {
+      assertComputerUseParamsAllowed(params)
+      const result = await provider.action(method, params)
+      assertComputerUseSnapshotAllowed(result)
+      return treeBaselines.apply(params, result)
     }
     case 'typeText': {
+      assertComputerUseParamsAllowed(params)
       if (params.elementIndex !== undefined) {
         const unsupported = computerTypeTextTargetUnsupportedMessage(await provider.capabilities())
         if (unsupported) {
           throw new RuntimeClientError('unsupported_capability', unsupported)
         }
       }
-      return treeBaselines.apply(params, await provider.action('typeText', params))
-    }
-    case 'pressKey': {
-      return treeBaselines.apply(params, await provider.action('pressKey', params))
-    }
-    case 'hotkey': {
-      return treeBaselines.apply(params, await provider.action('hotkey', params))
-    }
-    case 'pasteText': {
-      return treeBaselines.apply(params, await provider.action('pasteText', params))
-    }
-    case 'setValue': {
-      return treeBaselines.apply(params, await provider.action('setValue', params))
+      const result = await provider.action('typeText', params)
+      assertComputerUseSnapshotAllowed(result)
+      return treeBaselines.apply(params, result)
     }
     default:
       throw new RuntimeClientError(

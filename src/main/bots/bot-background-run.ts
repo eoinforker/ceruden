@@ -78,6 +78,31 @@ export type BackgroundRunWatch = {
 const liveRuns = new Map<string, BackgroundRunWatch>()
 const sleptRuns = new Set<string>()
 const SLEPT_RUNS_KEPT = 50
+const backgroundRunSessions = new Set<string>()
+const BACKGROUND_RUN_SESSIONS_KEPT = 256
+
+/** Marks a session as an autonomous background run so direct MEMORY.md writes stay quarantined
+ *  even while its turn-end handler settles asynchronously after the run watch ends. */
+export function registerBackgroundRunSession(sessionId: string): void {
+  backgroundRunSessions.delete(sessionId)
+  backgroundRunSessions.add(sessionId)
+  for (const old of backgroundRunSessions) {
+    if (backgroundRunSessions.size <= BACKGROUND_RUN_SESSIONS_KEPT) {
+      break
+    }
+    backgroundRunSessions.delete(old)
+  }
+}
+
+/** True when `sessionId` is currently running or recently ran as an autonomous background run. */
+export function isBackgroundRunSession(sessionId: string): boolean {
+  return liveRuns.has(sessionId) || backgroundRunSessions.has(sessionId)
+}
+
+/** Removes a session from the background-run registry (for tests). */
+export function unregisterBackgroundRunSession(sessionId: string): void {
+  backgroundRunSessions.delete(sessionId)
+}
 
 /** The host slept during this background run's session. */
 export function backgroundRunSlept(sessionId: string): boolean {
@@ -148,6 +173,7 @@ export function watchBackgroundRun(
     }
   }
   liveRuns.set(sessionId, watch)
+  registerBackgroundRunSession(sessionId)
   return watch
 }
 

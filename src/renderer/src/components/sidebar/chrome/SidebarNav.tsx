@@ -12,6 +12,7 @@ import type { GlobalSettings } from '../../../../../shared/settings/global-setti
 import { useBotsEnabled } from '@/lib/bot-catalog'
 import { useCurrentWindowProjectClaim } from '@/lib/workspace/ownership/window-ownership-client'
 import { findProjectWindowRepo } from '@/lib/workspace/creation/project-window-create-target'
+import { isStarterProject } from '@/lib/agent-session/launch/thread-place'
 import { appStoreActions } from '@/store/actions'
 
 export function shouldShowMobileButton(
@@ -58,6 +59,10 @@ const SidebarNav = React.memo(function SidebarNav({
   const botsEnabled = useBotsEnabled()
   const projectClaim = useCurrentWindowProjectClaim()
   const repos = useAppStoreKey('repos')
+  const hasRealProjects = React.useMemo(
+    () => repos.some((repo) => !isStarterProject(repo)),
+    [repos]
+  )
   const projectName = React.useMemo(() => {
     if (!projectScoped || !projectClaim) {
       return null
@@ -117,7 +122,7 @@ const SidebarNav = React.memo(function SidebarNav({
       </button>
       {projectScoped ? null : (
         <>
-          <SetupGuideSidebarEntry />
+          {hasRealProjects ? <SetupGuideSidebarEntry /> : null}
           {showAgentDashboardButton ? (
             <React.Suspense fallback={null}>
               <AgentDashboardSidebarEntry />

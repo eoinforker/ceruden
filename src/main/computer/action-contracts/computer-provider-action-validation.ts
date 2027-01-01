@@ -5,6 +5,7 @@ import {
 } from '../../../shared/computer/computer-use-key-spec'
 import { assertComputerKeyComboAllowed } from './computer-blocked-key-combos'
 import { validateComputerClipboardPasteTextWithBoundedYield } from './computer-clipboard-paste-validation'
+import { assertComputerUseParamsAllowed } from '../computer-app-policy-store'
 import { RuntimeClientError } from '../runtime-client-error'
 
 type ComputerProviderActionMethod =
@@ -24,6 +25,7 @@ export async function validateComputerProviderActionParams(
   platform: NodeJS.Platform = process.platform
 ): Promise<string> {
   const app = requireNonEmptyString(params, 'app')
+  assertComputerUseParamsAllowed(params)
   validateWindowTarget(params)
   switch (method) {
     case 'click':

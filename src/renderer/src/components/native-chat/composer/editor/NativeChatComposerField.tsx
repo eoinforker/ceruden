@@ -7,6 +7,7 @@ import { cn } from '@/lib/class-names'
 import { NativeChatComposerMenus } from '../pickers/NativeChatComposerMenus'
 import { NativeChatComposerActions } from '../controls/NativeChatComposerActions'
 import { NativeChatComposerNotices } from '../controls/NativeChatComposerNotices'
+import { NativeChatGoalLoopBar } from '../controls/NativeChatGoalLoopBar'
 import { NativeChatSecretGuardBanner } from '../controls/NativeChatSecretGuardBanner'
 import { NativeChatReplyStrip } from '../reply/NativeChatReplyStrip'
 import { NativeChatCiteStrip } from '../cite/NativeChatCiteStrip'
@@ -251,6 +252,7 @@ export function NativeChatComposerField({
             className="mb-1.5"
           />
           <NativeChatSecretGuardBanner guard={powerUx?.secretGuard} className="mb-1.5" />
+          <NativeChatGoalLoopBar draftScopeKey={draftScopeKey} docked={docked} className="mb-1.5" />
           {joinedCard}
           <div
             ref={card}

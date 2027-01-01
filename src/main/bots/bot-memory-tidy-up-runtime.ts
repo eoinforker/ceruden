@@ -4,6 +4,7 @@ import { isBotBackgroundRun } from './bot-background-run-records'
 import { join } from 'node:path'
 import { StringDecoder } from 'node:string_decoder'
 import type { Bot } from '../../shared/bot-types'
+import { BOT_MEMORY_PROPOSED_FILE } from '../../shared/bots/bot-memory-owner'
 import { botOfHomeWorkspace } from '../../shared/bots/bot-homes'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import type { CerudenRuntimeService } from '../runtime/ceruden-runtime'
@@ -84,7 +85,9 @@ async function memoryFiles(folder: string): Promise<TidyUpMemoryFile[]> {
   const names = await readdir(join(folder, 'memory')).catch(() => [])
   const files: TidyUpMemoryFile[] = []
   let topicChars = 0
-  for (const file of names.filter((name) => name.endsWith('.md')).toSorted()) {
+  for (const file of names
+    .filter((name) => name.endsWith('.md') && name !== BOT_MEMORY_PROPOSED_FILE)
+    .toSorted()) {
     const name = file.slice(0, -'.md'.length)
     const archive = name === TIDY_UP_ARCHIVE
     if (!archive && topicChars >= TIDY_UP_MEMORY_FILES.topics) {

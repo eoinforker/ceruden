@@ -7,6 +7,10 @@ import { isBunStandaloneRuntime } from '../../../shared/runtime/bun-compiled-exe
 import { deleteEnvKeys, nodeModeEnv } from '../../../shared/runtime/install-sibling-require'
 import { buildCerudenInternalChildArgs } from '../../../shared/runtime/cerudend-internal-child'
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import {
+  COMPUTER_USE_POLICY_PATH_ENV,
+  resolveComputerUsePolicyPath
+} from '../computer-app-policy-store'
 import { RuntimeClientError } from '../runtime-client-error'
 import { COMPUTER_SIDECAR_DEV_BUILD_ENV } from './computer-sidecar-dev-build-env'
 import { isComputerSidecarDiagnostic, logComputerDiagnostic } from './computer-sidecar-diagnostics'
@@ -164,9 +168,11 @@ export class ComputerSidecarProcess {
       }
     }
 
+    const policyPath = resolveComputerUsePolicyPath()
     const baseEnv = {
       ...process.env,
       CERUDEN_COMPUTER_SIDECAR: '1',
+      ...(policyPath ? { [COMPUTER_USE_POLICY_PATH_ENV]: policyPath } : {}),
       [COMPUTER_SIDECAR_DEV_BUILD_ENV]:
         hasAppEnvironment() && !getAppEnvironment().isPackaged() ? '1' : '0'
     }

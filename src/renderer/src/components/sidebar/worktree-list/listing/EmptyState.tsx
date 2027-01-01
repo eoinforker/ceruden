@@ -104,7 +104,7 @@ export function SidebarWorktreeListEmptyState({
           ) : showMainWindowActions ? (
             <div className="flex w-full flex-col gap-1.5">
               <Button
-                variant="default"
+                variant="secondary"
                 size="sm"
                 className="w-full justify-center"
                 onClick={() => void startNewThread({ launchSource: 'sidebar' })}

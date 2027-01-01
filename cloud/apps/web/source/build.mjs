@@ -12,7 +12,7 @@ const pluginFolder = (id) => BUILT_IN.includes(id) ? `launch/eoinforker.${id}` :
 const SITE = 'https://ceruden.com'
 const REPO = 'https://github.com/eoinforker/ceruden'
 // Set to the published tag, such as 'v1.4.214', to turn the download page and install guide over to installers.
-const RELEASE = 'v1.4.227'
+const RELEASE = 'v1.4.228'
 const SIGNED = false
 const esc = (s) =>
   String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')

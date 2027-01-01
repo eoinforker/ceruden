@@ -12,6 +12,7 @@ import { useCerudenTeamFeatureBlocked } from '@/lib/ceruden-team-policy'
 import { Button } from '../../ui/button'
 import { Badge } from '../../ui/badge'
 import { ComputerUseSkillSetupPanel } from './ComputerUseSkillSetupPanel'
+import { ComputerUseProtectedAppsSection } from './ComputerUseProtectedAppsSection'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { SettingsRow } from '../form-controls/SettingsFormControls'
 import { COMPUTER_USE_SETTINGS_TARGET_ID } from './computer-use-search'
@@ -401,6 +402,8 @@ function ComputerUseSetup(): React.JSX.Element {
           </button>
         </SettingsGroup>
       ) : null}
+
+      <ComputerUseProtectedAppsSection />
 
       <SettingsGroup id={isMac ? undefined : COMPUTER_USE_SETTINGS_TARGET_ID}>
         {/* The inline panel adds pt-1.5 of its own; this evens the top inset with the bottom. */}

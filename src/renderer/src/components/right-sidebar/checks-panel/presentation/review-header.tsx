@@ -17,12 +17,16 @@ import type { ChecksPanelHostedReviewModifierDestination } from '../review-actio
 import { useTranslate } from '@/i18n/use-translate'
 import { PullRequestIcon, prStateColor } from './check-presentation'
 import { HostedReviewUnlinkMenuItem } from '@/components/source-control/HostedReviewUnlinkMenuItem'
+import { PrWatchToggleButton } from '@/components/pull-request-page/actions/PrWatchToggleButton'
+import { parseGitHubItemRepository } from '../../../../../../shared/github/work-items/work-item-target'
 
 type ChecksPanelReviewHeaderProps = {
   review: ChecksPanelReview
   isRefreshing: boolean
   canUnlinkReview: boolean
   modifierHintDestination: ChecksPanelHostedReviewModifierDestination
+  watchWorktreeId?: string | null
+  watchRepoPath?: string | null
   onRefresh: () => void
   onOpenReview: (event: React.MouseEvent<HTMLButtonElement>) => void
   onUnlinkReview: () => void
@@ -34,6 +38,8 @@ export function ChecksPanelReviewHeader({
   isRefreshing,
   canUnlinkReview,
   modifierHintDestination,
+  watchWorktreeId = null,
+  watchRepoPath = null,
   onRefresh,
   onOpenReview,
   onUnlinkReview,
@@ -59,6 +65,11 @@ export function ChecksPanelReviewHeader({
         ? getTerminalUrlCerudenBrowserHint()
         : null
   const title = modifierHint ? `${openTitle}. ${modifierHint}` : openTitle
+  const normalizedState = review.state.toUpperCase()
+  const canWatchGithubPr =
+    review.provider === 'github' && (normalizedState === 'OPEN' || normalizedState === 'DRAFT')
+  const ownerRepo = review.url ? parseGitHubItemRepository(review.url) : null
+  const repoSlug = ownerRepo ? `${ownerRepo.owner}/${ownerRepo.repo}` : null
 
   return (
     <div className="flex items-center gap-2">
@@ -80,6 +91,16 @@ export function ChecksPanelReviewHeader({
         {review.state}
       </span>
       <div className="flex-1" />
+      {canWatchGithubPr ? (
+        <PrWatchToggleButton
+          worktreeId={watchWorktreeId}
+          repoPath={watchRepoPath}
+          prNumber={review.number}
+          repoSlug={repoSlug}
+          prUrl={review.url}
+          compact
+        />
+      ) : null}
       <button
         className="cursor-pointer rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:cursor-default disabled:opacity-50"
         title={t('auto.components.right.sidebar.ChecksPanel.7f4489f370', 'Refresh')}

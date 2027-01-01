@@ -11,6 +11,12 @@ import {
   rejectContradictedComputerAction
 } from '../action-contracts/computer-action-verification-normalization'
 import { validateComputerSidecarPasteText } from '../action-contracts/computer-sidecar-paste-validation'
+import {
+  assertComputerUseLaunchAllowed,
+  assertComputerUseParamsAllowed,
+  assertComputerUseSnapshotAllowed,
+  assertComputerUseWindowsAllowed
+} from '../computer-app-policy-store'
 import { assertTeamAllowsComputerUse } from '../computer-team-policy'
 import { getForkedChildEntryPath } from '../../worker-threads/forked-child-entry-path'
 import { ComputerSidecarProcess, type ComputerSidecarMethod } from './computer-sidecar-process'
@@ -31,20 +37,32 @@ export async function callComputerSidecarCapabilities(): Promise<ComputerProvide
 export async function callComputerSidecarLaunchApp(
   params: unknown
 ): Promise<ComputerLaunchAppResult> {
+  assertComputerUseParamsAllowed(params)
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the sidecar returns the provider's launchApp result unchanged, like its sibling calls.
-  return (await getComputerSidecar().call('launchApp', params)) as ComputerLaunchAppResult
+  const result = (await getComputerSidecar().call('launchApp', params)) as ComputerLaunchAppResult
+  assertComputerUseLaunchAllowed(result)
+  return result
 }
 
 export async function callComputerSidecarListWindows(
   params: unknown
 ): Promise<ComputerListWindowsResult> {
-  return (await getComputerSidecar().call('listWindows', params)) as ComputerListWindowsResult
+  assertComputerUseParamsAllowed(params)
+  const result = (await getComputerSidecar().call(
+    'listWindows',
+    params
+  )) as ComputerListWindowsResult
+  assertComputerUseWindowsAllowed(result)
+  return result
 }
 
 export async function callComputerSidecarSnapshot(
   params: unknown
 ): Promise<ComputerSnapshotResult> {
-  return (await getComputerSidecar().call('getAppState', params)) as ComputerSnapshotResult
+  assertComputerUseParamsAllowed(params)
+  const result = (await getComputerSidecar().call('getAppState', params)) as ComputerSnapshotResult
+  assertComputerUseSnapshotAllowed(result)
+  return result
 }
 
 export async function callComputerSidecarAction(
@@ -54,15 +72,18 @@ export async function callComputerSidecarAction(
   >,
   params: unknown
 ): Promise<ComputerActionResult> {
+  assertComputerUseParamsAllowed(params)
   const validation = validateComputerSidecarPasteText(method, params)
   if (validation) {
     await validation
   }
-  return rejectContradictedComputerAction(
+  const result = rejectContradictedComputerAction(
     normalizeComputerActionResult(
       (await getComputerSidecar().call(method, params)) as ComputerActionResult
     )
   )
+  assertComputerUseSnapshotAllowed(result)
+  return result
 }
 
 function getComputerSidecar(): ComputerSidecarProcess {

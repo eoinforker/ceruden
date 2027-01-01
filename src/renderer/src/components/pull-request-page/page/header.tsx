@@ -30,6 +30,7 @@ import type { GitHubWorkItem } from '../../../../../shared/github/work-items/wor
 import { getSolidStateTone } from '../presentation/state-badge'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import type { PullRequestStateActions } from '../actions/pull-request-state-actions'
+import { PrWatchToggleButton } from '../actions/PrWatchToggleButton'
 
 const branchChip =
   'min-w-0 truncate rounded-md border border-border bg-muted/40 px-1.5 py-0.5 font-mono text-[12px] text-foreground'
@@ -42,6 +43,8 @@ export function PullRequestPageHeader({
   onCopyLink,
   hasAttachedWorkspace,
   attachedWorkspaceLabel,
+  attachedWorkspaceId = null,
+  watchRepoPath = null,
   localState,
   Icon,
   stateActions,
@@ -55,6 +58,8 @@ export function PullRequestPageHeader({
   onCopyLink: () => void
   hasAttachedWorkspace: boolean
   attachedWorkspaceLabel: string | null
+  attachedWorkspaceId?: string | null
+  watchRepoPath?: string | null
   localState: GitHubWorkItem['state']
   Icon: React.ComponentType<{ className?: string }>
   stateActions: PullRequestStateActions
@@ -76,6 +81,8 @@ export function PullRequestPageHeader({
     : t('auto.components.PullRequestPage.25690a3855', 'Start workspace from PR')
   const canReview =
     (localState === 'open' || localState === 'draft') && /^https?:\/\//i.test(workItem.url)
+  const canWatch = workItem.type === 'pr' && (localState === 'open' || localState === 'draft')
+  const watchRepoSlug = ownerRepo ? `${ownerRepo.owner}/${ownerRepo.repo}` : null
   const reviewUrl = `${workItem.url.replace(/\/$/, '')}/files`
   const reviewOnGitHubLabel = t(
     'auto.components.PullRequestPage.reviewOnGitHub',
@@ -115,6 +122,15 @@ export function PullRequestPageHeader({
         ) : null}
         <span className="shrink-0 font-mono">#{workItem.number}</span>
         <span className="min-w-0 flex-1" />
+        {canWatch ? (
+          <PrWatchToggleButton
+            worktreeId={attachedWorkspaceId}
+            repoPath={watchRepoPath}
+            prNumber={workItem.number}
+            repoSlug={watchRepoSlug}
+            prUrl={workItem.url}
+          />
+        ) : null}
         {/* Why: Ceruden cannot submit a review yet, so this opens the PR's review on GitHub. */}
         {canReview ? (
           <Tooltip>

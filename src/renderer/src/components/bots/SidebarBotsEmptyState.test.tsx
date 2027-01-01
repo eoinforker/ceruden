@@ -9,10 +9,20 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { selectBotsEnabled } from '@/lib/bots-enabled'
 import { useAppStore } from '@/store'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
+import type { Repo } from '../../../../shared/repository/repo-types'
 import { BotsSettingsPane } from '../settings/bots/BotsSettingsPane'
 import { LOCAL_SETTINGS_HOST_SCOPE } from '../settings/host-scope/settings-host-scope'
 import { SidebarBotsSection } from './SidebarBotsSection'
 import { resetSidebarBotsCardPitchForTest } from './sidebar-bots-card-pitch'
+
+const REAL_REPO: Repo = {
+  id: 'repo-1',
+  path: '/fixture/app',
+  displayName: 'app',
+  badgeColor: '#52525b',
+  addedAt: 1,
+  kind: 'git'
+}
 
 // The pane's per-computer and per-account groups read runtimes; only its Enable bots switch is under test.
 vi.mock('../settings/bots/bot-settings-computers', () => ({
@@ -32,6 +42,7 @@ beforeEach(() => {
   useAppStore.setState({
     settings,
     persistedUIReady: true,
+    repos: [REAL_REPO],
     markFeatureTipsSeen: (ids) =>
       useAppStore.setState((s) => ({
         featureTipsSeenIds: [...new Set([...s.featureTipsSeenIds, ...ids])]
@@ -138,4 +149,12 @@ it('turning Enable bots off still hides the Bots section', async () => {
   })
   expect(settings.botsEnabled).toBe(false)
   expect(botsShown()).toBe(false)
+})
+
+it('hides the promo card and keeps a quiet New bot row when 0 real projects exist', async () => {
+  useAppStore.setState({ repos: [] })
+  renderSidebarBots()
+  expect(await screen.findByRole('button', { name: 'New bot' })).toBeTruthy()
+  expect(screen.queryByText('Your AI teammate')).toBeNull()
+  expect(useAppStore.getState().featureTipsSeenIds).not.toContain('bots-teammate')
 })

@@ -3,7 +3,7 @@
 // run is one History row whose Undo puts MEMORY.md back. Files in memory/ are written first.
 import { randomUUID } from 'node:crypto'
 import { botMemoryDate } from '../../shared/bot-memory-lines'
-import { tidyUpSupported, type Bot } from '../../shared/bot-types'
+import { isCerudenManagedMemory, tidyUpSupported, type Bot } from '../../shared/bot-types'
 import { botTidyUp, type TidyNowRefusal } from '../../shared/bots/bot-tidy-up'
 import {
   type BackgroundRunWatch,
@@ -74,7 +74,9 @@ export class BotTidyUpRunner {
 
   /** None of the bot's conversations is running a turn, and it may tidy at all. */
   private idle(bot: Bot): boolean {
-    return !bot.paused && tidyUpSupported(bot.agent) && !this.busy(bot)
+    return (
+      !bot.paused && isCerudenManagedMemory(bot) && tidyUpSupported(bot.agent) && !this.busy(bot)
+    )
   }
 
   private busy(bot: Bot): boolean {
@@ -117,7 +119,8 @@ export class BotTidyUpRunner {
       // Never in a dark wake, where the host sleeps again within seconds. Read every tick while
       // a bot tidies, so the awake clock keeps sampling and sees a sleep without power events.
       const due = (list: readonly Bot[]) => list.filter((bot) => this.scheduledMayStart(bot, now))
-      const owed = bots.some((b) => botTidyUp(b).on) && this.deps.power.settled() ? due(bots) : []
+      const anyOn = bots.some((b) => isCerudenManagedMemory(b) && botTidyUp(b).on)
+      const owed = anyOn && this.deps.power.settled() ? due(bots) : []
       // Read only when a run is due: on a Mac it asks the system whether this is a full wake.
       if (owed.length > 0 && (await this.deps.power.checkFullWake())) {
         due(owed).forEach((bot) => void this.run(bot, 'scheduled'))

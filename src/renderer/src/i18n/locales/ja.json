@@ -720,7 +720,53 @@
       "installCommandCopied": "{{agent}} のインストールコマンドをコピーしました。このホストで実行してから、[更新] をクリックしてください。",
       "installTerminalInstructions": "Enter キーを押して {{agent}} をインストールします。インストール完了後、Ceruden が自動で検出します。",
       "installTerminalLabel": "{{agent}} インストールターミナル",
-      "loadingInstaller": "インストーラーターミナルを起動しています..."
+      "loadingInstaller": "インストーラーターミナルを起動しています...",
+      "acpRegistry": {
+        "copyFailed": "起動コマンドをコピーできませんでした。",
+        "installed": "インストール済み",
+        "adding": "追加中...",
+        "addToCeruden": "Ceruden に追加",
+        "distribution": "配布形式",
+        "launchCommand": "起動コマンド",
+        "copied": "コピー済み",
+        "copy": "コピー",
+        "hideTerminal": "ターミナルを隠す",
+        "setupTerminal": "セットアップターミナル",
+        "environment": "環境変数",
+        "detectedLocally": "このマシンで検出済み",
+        "docs": "ドキュメント",
+        "remove": "削除",
+        "runTitle": "{{agent}} を実行",
+        "runTerminalLabel": "{{agent}} のセットアップターミナルを実行",
+        "runDescription": "Enter キーを押して、このターミナルで {{agent}} を直接実行または認証します。",
+        "loadFailed": "ACP レジストリを読み込めませんでした。",
+        "installFailed": "ACP レジストリから Agent を追加できませんでした。",
+        "installSuccess": "{{agent}} を Ceruden に追加しました。",
+        "removeFailed": "Ceruden から Agent を削除できませんでした。",
+        "removeSuccess": "Ceruden から Agent を削除しました。",
+        "title": "ACP レジストリ",
+        "agentsCount": "Agent",
+        "cachedBadge": "キャッシュ済み",
+        "offlineBadge": "オフラインカタログ",
+        "description": "オープンな Agent Client Protocol 対応 Agent を検索して Ceruden に直接追加します。",
+        "refreshing": "更新中...",
+        "refresh": "更新",
+        "searchPlaceholder": "名前、ID、またはパッケージで ACP Agent を検索…",
+        "searchAriaLabel": "ACP レジストリを検索",
+        "clearSearch": "検索をクリア",
+        "filterDistribution": "配布形式で絞り込み",
+        "filterAll": "すべて",
+        "installedFilter": "インストール済み",
+        "offlineCacheNotice": "レジストリに接続できません。最後にキャッシュされたカタログを表示しています。",
+        "offlineFallbackNotice": "レジストリに接続できません。内蔵のオフラインカタログを表示しています。",
+        "retry": "再試行",
+        "loading": "ACP レジストリを読み込み中...",
+        "noMatches": "検索条件に一致する ACP レジストリ Agent が見つかりません。",
+        "emptyCatalog": "現在利用できる ACP レジストリ Agent はありません。",
+        "clearFilters": "フィルターをクリア"
+      },
+      "viewSwitcher": "Agent 設定の表示切替",
+      "tabInstalledAndSettings": "インストール済みと設定"
     },
     "followSymlinkedDirectoriesKeywords": {
       "symlink": "シンボリックリンク",
@@ -1432,7 +1478,10 @@
         "repeat": "繰り返し",
         "after": "以降",
         "runAfter": "実行時刻",
-        "neverAnyTime": "まだ実行されていません。新規チャット後に初回が実行されます。"
+        "neverAnyTime": "まだ実行されていません。新規チャット後に初回が実行されます。",
+        "nowAgentManaged": "Agent が独自にメモリを管理している間、メモリ整理は一時停止されます。",
+        "agentManagedSubtitle": "Agent によるメモリ管理中は一時停止中。",
+        "agentManagedDescription": "MEMORY.md の整理を再度有効にするには、メモリ設定の「メモリの管理者」を Ceruden に戻してください。"
       },
       "notifyCouldNotFinishOnHostDescription": "オートメーションの実行またはワーカーが失敗したとき。{{host}} とペアリングされているスマートフォンにのみ通知されます。",
       "group": {
@@ -1620,7 +1669,16 @@
       "queueFollowUps": "ボットの作業中は追加メッセージをキューに入れる",
       "queueFollowUpsDescription": "ボットの作業完了まで待ちます。オフの場合は次のステップで追加のメッセージを読みます。Slack には影響しません。",
       "askAgentSwitch": "ボットの Agent を切り替える前に確認する",
-      "askAgentSwitchDescription": "ホームチャットで Agent を切り替えると、ボットのデフォルト Agent も変わります。"
+      "askAgentSwitchDescription": "ホームチャットで Agent を切り替えると、ボットのデフォルト Agent も変わります。",
+      "memoryOwner": {
+        "agentPausedNote": "Agent が独自にメモリを管理している間、Ceruden は MEMORY.md の読み込みをスキップし、メモリ整理を一時停止します。以下の既存メモはボットフォルダーにそのまま保存されます。",
+        "title": "メモリの管理者",
+        "agentDescription": "2 つのメモリが食い違わないよう、Agent 自身にメモリ管理を任せます。",
+        "cerudenDescription": "Ceruden が MEMORY.md に情報を保存し、すべてのチャットで共有します。",
+        "backgroundProtection": "バックグラウンド実行では MEMORY.md を直接上書きできません。提案されたメモは確認のため memory/proposed.md に隔離されます。",
+        "ceruden": "Ceruden",
+        "agent": "Agent が管理"
+      }
     },
     "sharedLinks": {
       "bots": "Bots",
@@ -1662,7 +1720,14 @@
       "anywhereNoSignInDescription": "スマートフォンはモバイル通信でも任意の Wi‑Fi でも接続できます。サインインは不要です。"
     },
     "computerUse": {
-      "teamDisabled": "コンピュータ操作はチームによってオフにされています。"
+      "teamDisabled": "コンピュータ操作はチームによってオフにされています。",
+      "protectedAppsTitle": "保護されたアプリ",
+      "protectedAppsDescription": "機密の認証情報やセキュリティ画面は、スクリーンショット、クリック、キー入力から常にブロックされます。",
+      "sensitiveBlocklistLabel": "パスワードマネージャーと OS セキュリティダイアログ",
+      "sensitiveBlocklistDescription": "1Password、Bitwarden、KeePassXC、Apple Passwords、Keychain Access、GNOME Keyring、UAC、polkit、macOS SecurityAgent、およびロックされたプライバシーとセキュリティ画面は常にブロックされます。",
+      "alwaysProtected": "常に保護",
+      "allowlistLabel": "アプリ別の許可リスト",
+      "allowlistDescription": "computer-use-policy.json の allowedApps または CERUDEN_COMPUTER_USE_ALLOWED_APPS を設定すると、Computer Use を承認済みアプリのみに制限し、画面全体のキャプチャを拒否できます。"
     },
     "browserUse": {
       "teamDisabled": "Browser Use はチームによってオフにされています。",
@@ -4214,14 +4279,10 @@
         "5beaef5f9e": "GitHub CLIがインストールされていません",
         "b673e7cf1b": "Git は、Git プロジェクト、ソース管理、およびワークスペース管理に必要です。",
         "e5b7296d9d": "Git がインストールされていません",
-        "cd21242762": "新しいチャットを始めるか、プロジェクトフォルダを追加して開始しましょう。",
-        "9c00bd4adf": "開始するには、サイドバーからワークスペースを選択します。",
         "0d0ace8861": "GitHub でスターを付ける",
         "ec43b38ba7": "GitHub でスター済み",
         "157bb5ecbb": "GitHub を開く",
         "preflightDismiss": "閉じる",
-        "moveUpWorkspace": "前のワークスペースを選択",
-        "moveDownWorkspace": "次のワークスペースを選択",
         "installGit": "Git をインストール",
         "installGitHubCli": "GitHub CLI をインストール"
       },
@@ -15810,9 +15871,6 @@
             "741ff8a0d2": "プッシュして{{value0}}を作成",
             "stopGeneratingDetails": "停止"
           },
-          "FileExplorer": {
-            "79b1537dd3": "ファイルを参照するワークスペースを選択"
-          },
           "FileExplorerBackgroundMenu": {
             "3b5e2dcb8d": "新規フォルダー",
             "21fe46ed36": "新規ファイル"
@@ -21840,6 +21898,20 @@
       },
       "start": {
         "noWorkspace": "スターターワークスペースを開けませんでした。フォルダを追加するか、新しいチャットを試してください。"
+      },
+      "zeroAgent": {
+        "ariaLabel": "Agent で始める",
+        "supportedAgents": "対応 Agent",
+        "title": "Agent を準備しましょう",
+        "subtitle": "Ceruden で作業を始める最も手軽な方法を選んでください。",
+        "recommended": "おすすめ",
+        "freeDetail": "ワンクリックですぐに会話できる Agent を準備します。アカウントも API キーも不要です。",
+        "askOwnTitle": "お使いの AI に聞く",
+        "copied": "コピー済み",
+        "askOwnDetail": "Claude や ChatGPT など、すでにお使いの AI に貼り付けられる分かりやすいセットアップ用プロンプトをコピーします。",
+        "installTitle": "Agent をインストールまたは接続",
+        "installDetail": "Ceruden 内で Claude Code、Codex、Antigravity、Gemini、Grok、または OpenCode をインストールするか、アカウントを接続します。",
+        "skipForNow": "今はスキップ"
       }
     },
     "native-chat": {
@@ -24235,6 +24307,24 @@
         "detectedPrefix": "認証情報が貼り付けられた可能性があります:",
         "redactInDraft": "下書き内で伏せる",
         "keepAnyway": "そのまま残す"
+      },
+      "goalLoop": {
+        "statusActive": "ゴール",
+        "statusPaused": "一時停止中",
+        "statusCompleted": "ゴール達成",
+        "statusCapped": "実行回数上限",
+        "passCounter": "{{current}} / {{max}} 回目",
+        "pause": "一時停止",
+        "resume": "再開",
+        "clear": "クリア",
+        "commandDescription": "ゴールループ: 条件を満たすまで反復実行を継続します",
+        "argumentHint": "<条件> | pause | resume | clear",
+        "unavailable": "このセッションではゴールループを利用できません。",
+        "usage": "/goal <条件>、/goal pause、/goal resume、または /goal clear を使用してください。",
+        "noActiveGoal": "このスレッドに実行中のゴールループはありません。",
+        "noPausedGoal": "このスレッドに再開できる一時停止中のゴールループはありません。",
+        "nothingToClear": "このスレッドにクリアするゴールループはありません。",
+        "startFailed": "ゴールループを開始できませんでした。"
       }
     },
     "tab": {
@@ -25756,11 +25846,29 @@
       }
     },
     "landing": {
-      "startNewChat": "新しいチャットを始める",
-      "addProjectFolder": "プロジェクトフォルダを追加"
+      "addProjectFolder": "プロジェクトフォルダを追加",
+      "heading": "何に取り組みますか？",
+      "promptPlaceholder": "質問する、変更内容を説明する、またはタスクを開始する...",
+      "checkingAgents": "利用可能な Agent を確認中…",
+      "starterWorkspace": "スターターワークスペース",
+      "sendPrompt": "チャットを開始",
+      "noAgentPromptHint": "最初のプロンプトを送るには、Agent を接続するか無料で開始してください。",
+      "connectAgent": "Agent を接続"
     },
     "contextMenu": {
       "copyId": "ID をコピー"
+    },
+    "prWatch": {
+      "stoppedToast": "PR #{{number}} の監視を停止しました",
+      "stopFailed": "PR #{{number}} の監視を停止できませんでした",
+      "startedToast": "PR #{{number}} の CI 失敗、レビュー、競合を監視しています",
+      "startFailed": "PR #{{number}} の監視を開始できませんでした",
+      "watchLabel": "PR を監視",
+      "watchingLabel": "監視中",
+      "attachWorkspaceHint": "この PR の CI 失敗、レビュー、競合を監視するにはワークスペースを関連付けてください",
+      "watchingWithWakesTooltip": "PR #{{number}} を監視中（Agent 起動 {{wakes}} / {{max}} 回）。クリックして停止。",
+      "watchingTooltip": "PR #{{number}} の新しい CI 失敗、レビューコメント、マージ競合を監視中です。クリックして停止。",
+      "watchTooltip": "PR #{{number}} を監視し、新規 CI 失敗、レビューコメント、または競合が発生した際にこのワークスペースの Agent を起動します"
     }
   },
   "dashboardPopout": {
@@ -26608,6 +26716,11 @@
     },
     "popup": {
       "unknownOrigin": "不明"
+    },
+    "agentHandoff": {
+      "regionLabel": "ブラウザ Agent 制御",
+      "controllingHandBack": "ブラウザを操作中 · Agent に戻す",
+      "takeControl": "操作を引き継ぐ"
     }
   },
   "runtimeRpc": {
@@ -34204,7 +34317,8 @@
       "tidyUpShort": {
         "day": "毎日",
         "sevenDays": "7 日ごと"
-      }
+      },
+      "memoryOwnerAgentShort": "Agent が管理"
     },
     "failures": {
       "lookUnfinished": "前回の見回りは完了しませんでした。",
@@ -36044,7 +36158,16 @@
   },
   "rightSidebar": {
     "loadingNamedPanel": "{{panel}} を読み込み中…",
-    "loadingPanel": "パネルを読み込み中…"
+    "loadingPanel": "パネルを読み込み中…",
+    "surfaceLauncher": {
+      "files": "ファイル",
+      "changes": "変更",
+      "browser": "ブラウザ",
+      "terminal": "ターミナル",
+      "artifacts": "アーティファクト",
+      "heading": "サーフェス",
+      "subtitle": "始めるにはサーフェスを開くか、ワークスペースを選択してください。"
+    }
   },
   "projectSetup": {
     "absolutePath": "プロジェクトのパスは絶対パスである必要があります",

@@ -8,6 +8,7 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { OnboardingState } from '../../../../shared/onboarding/onboarding-state-types'
 import { OnboardingFooter } from './OnboardingFooter'
+import { OnboardingFreshFirstRun } from './OnboardingFreshFirstRun'
 import { OnboardingHelperStep } from './OnboardingHelperStep'
 import { OnboardingLanguageLoading } from './OnboardingLanguageLoading'
 import { OnboardingLanguageSwitcher } from './OnboardingLanguageSwitcher'
@@ -20,6 +21,7 @@ import { CerudenMark } from '../studio/CerudenMark'
 import type { FoundProject } from './found-projects'
 import { OnboardingPreview } from './OnboardingPreview'
 import { onboardingStepCopy } from './onboarding-step-copy'
+import { clearOnboardingManualReopen, isFreshFirstRunOnboarding } from './show-onboarding-event'
 import { useOnboardingFlow } from './use-onboarding-flow'
 import { useOnboardingLanguageOffer } from './use-onboarding-language-offer'
 
@@ -49,8 +51,8 @@ function previewProjects(
   }
 }
 
-/** First-run setup: a project, a first helper, and a real task for it to start on. */
-export default function OnboardingFlow({
+/** Full multi-step Setup Wizard, available anytime from the Help menu. */
+function OnboardingSetupWizard({
   onboarding,
   onOnboardingChange
 }: {
@@ -73,6 +75,8 @@ export default function OnboardingFlow({
   const [toolOpen, setToolOpen] = useState(false)
   const covered = dialogOpen || toolOpen || languagePickerOpen || skipConfirmOpen
   const copy = onboardingStepCopy(t, step.id, flow.botsEnabled)
+
+  useEffect(() => () => clearOnboardingManualReopen(), [])
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (covered || isImeOwnedKeyboardEvent(event)) {
@@ -237,4 +241,21 @@ export default function OnboardingFlow({
       />
     </div>
   )
+}
+
+/** First-run setup: zero-wizard fast path for pros, 1-screen setup for 0-agent users, full wizard on manual reopen. */
+export default function OnboardingFlow({
+  onboarding,
+  onOnboardingChange
+}: {
+  onboarding: OnboardingState
+  onOnboardingChange: (state: OnboardingState) => void
+}): React.JSX.Element {
+  const [freshFirstRun] = useState(() => isFreshFirstRunOnboarding(onboarding))
+  if (freshFirstRun) {
+    return (
+      <OnboardingFreshFirstRun onboarding={onboarding} onOnboardingChange={onOnboardingChange} />
+    )
+  }
+  return <OnboardingSetupWizard onboarding={onboarding} onOnboardingChange={onOnboardingChange} />
 }

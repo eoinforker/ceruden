@@ -11,6 +11,7 @@ import {
   type NativeChatResumeCommand
 } from './use-native-chat-resume-command'
 import type { NativeChatStructuredComposerTransport } from '../submit/native-chat-structured-composer-transport'
+import { useNativeChatGoalLoopCommand } from './use-native-chat-goal-loop-command'
 import { useNativeChatSideChatCommand } from './use-native-chat-side-chat-command'
 import { useNativeChatMentionNameMatches } from '../../native-chat-composer-room'
 import type { NativeChatComposerRoom } from '../native-chat-composer-types'
@@ -127,20 +128,32 @@ export function useNativeChatComposerCommandPicker(
     setNotice
   })
   const side = useNativeChatSideChatCommand({ structuredTransport, picker, editor })
-  // `/btw` and `/resume` never collide, so each draft and pick has at most one owner.
+  const goalLoop = useNativeChatGoalLoopCommand({ structuredTransport, picker, editor, setNotice })
+  // `/goal`, `/btw` and `/resume` never collide, so each draft and pick has at most one owner.
   const { consume: sideConsume, matchesDraft: sideMatches, interceptPick: sideIntercept } = side
   const {
     consume: resumeConsume,
     matchesDraft: resumeMatches,
     interceptPick: resumeIntercept
   } = resume
+  const { consume: goalConsume, matchesDraft: goalMatches, interceptPick: goalIntercept } = goalLoop
   const cerudenCommands = useMemo(
     (): NativeChatResumeCommand => ({
-      matchesDraft: (draft) => sideMatches(draft) || resumeMatches(draft),
-      consume: (draft) => sideConsume(draft) || resumeConsume(draft),
-      interceptPick: (pick) => sideIntercept(resumeIntercept(pick))
+      matchesDraft: (draft) => goalMatches(draft) || sideMatches(draft) || resumeMatches(draft),
+      consume: (draft) => goalConsume(draft) || sideConsume(draft) || resumeConsume(draft),
+      interceptPick: (pick) => goalIntercept(sideIntercept(resumeIntercept(pick)))
     }),
-    [resumeConsume, resumeIntercept, resumeMatches, sideConsume, sideIntercept, sideMatches]
+    [
+      goalConsume,
+      goalIntercept,
+      goalMatches,
+      resumeConsume,
+      resumeIntercept,
+      resumeMatches,
+      sideConsume,
+      sideIntercept,
+      sideMatches
+    ]
   )
   return {
     picker,

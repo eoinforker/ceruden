@@ -12,6 +12,27 @@ import { Button } from '../../../ui/button'
 import { Input } from '../../../ui/input'
 import { Label } from '../../../ui/label'
 
+async function runApiKeyMutation({
+  run,
+  onSuccess,
+  onFailure,
+  onFinish
+}: {
+  run: () => void | Promise<void>
+  onSuccess: () => void
+  onFailure: () => void
+  onFinish: () => void
+}): Promise<void> {
+  try {
+    await run()
+    onSuccess()
+  } catch {
+    onFailure()
+  } finally {
+    onFinish()
+  }
+}
+
 /** Masked API key form stored in an agent's default environment variables so chats and terminals inherit it. */
 export function AgentEnvApiKeySection({
   agent,
@@ -56,21 +77,27 @@ export function AgentEnvApiKeySection({
     }
     setSavingKey(true)
     setKeyError(null)
-    try {
-      const updates = agentEnvironmentMutationUpdates(
-        settings,
-        { type: 'environment-set', agent, name: envName, value: trimmed },
-        getRendererAppPlatform()
-      )
-      await updateSettings(updates)
-      setApiKeyDraft('')
-      setReplacingKey(false)
-      toast.success(savedToast)
-    } catch {
-      setKeyError(saveFailedText)
-    } finally {
-      setSavingKey(false)
-    }
+    await runApiKeyMutation({
+      run: () => {
+        const updates = agentEnvironmentMutationUpdates(
+          settings,
+          { type: 'environment-set', agent, name: envName, value: trimmed },
+          getRendererAppPlatform()
+        )
+        return updateSettings(updates)
+      },
+      onSuccess: () => {
+        setApiKeyDraft('')
+        setReplacingKey(false)
+        toast.success(savedToast)
+      },
+      onFailure: () => {
+        setKeyError(saveFailedText)
+      },
+      onFinish: () => {
+        setSavingKey(false)
+      }
+    })
   }
 
   const handleRemove = async (): Promise<void> => {
@@ -79,20 +106,26 @@ export function AgentEnvApiKeySection({
     }
     setSavingKey(true)
     setKeyError(null)
-    try {
-      const updates = agentEnvironmentMutationUpdates(
-        settings,
-        { type: 'environment-remove', agent, name: envName },
-        getRendererAppPlatform()
-      )
-      await updateSettings(updates)
-      setApiKeyDraft('')
-      setReplacingKey(false)
-    } catch {
-      setKeyError(removeFailedText)
-    } finally {
-      setSavingKey(false)
-    }
+    await runApiKeyMutation({
+      run: () => {
+        const updates = agentEnvironmentMutationUpdates(
+          settings,
+          { type: 'environment-remove', agent, name: envName },
+          getRendererAppPlatform()
+        )
+        return updateSettings(updates)
+      },
+      onSuccess: () => {
+        setApiKeyDraft('')
+        setReplacingKey(false)
+      },
+      onFailure: () => {
+        setKeyError(removeFailedText)
+      },
+      onFinish: () => {
+        setSavingKey(false)
+      }
+    })
   }
 
   return (

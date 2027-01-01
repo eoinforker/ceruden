@@ -108,6 +108,7 @@ import { mobileApi } from './api/mobile/mobile-bridge'
 import { agentStatusApi } from './api/agent-status/agent-status-bridge'
 import { speechApi } from './api/speech/speech-bridge'
 import { cerudenToolsApi } from './api/ceruden-tools/ceruden-tools-bridge'
+import { acpRegistryApi } from './api/acp/acp-registry-bridge'
 
 installBrowserFindListener()
 
@@ -232,7 +233,8 @@ const api = {
   mobile: mobileApi,
   agentStatus: agentStatusApi,
   speech: speechApi,
-  cerudenTools: cerudenToolsApi
+  cerudenTools: cerudenToolsApi,
+  acpRegistry: acpRegistryApi
 } satisfies PreloadApi
 
 if (process.contextIsolated) {

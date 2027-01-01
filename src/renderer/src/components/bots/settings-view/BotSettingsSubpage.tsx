@@ -8,9 +8,11 @@ import type { BotHome } from '../../settings/bots/bot-home-files'
 import { openBotHomeFileTab } from '../../settings/bots/bot-home-file-open'
 import { BotLookAroundSection } from '../../settings/bots/BotLookAroundSection'
 import { BotSkillsSection } from '../../settings/bots/BotSkillsSection'
+import { BotMemoryOwnerCard } from '../../settings/bots/BotMemoryOwnerCard'
 import { BotMemoryBody, BotSoulBody } from '../../settings/bots/BotSoulAndMemoryBodies'
 import { BotTidyUpSection } from '../../settings/bots/BotTidyUpSection'
 import { BotToolsSection } from '../../settings/bots/BotToolsSection'
+import { botMemoryOwner } from '../../../../../shared/bots/bot-memory-owner'
 import { botFolderDisplay } from '../bot-presentation'
 import { BotComputerPage } from './BotComputerPage'
 import { BotMemoryTopicFiles } from './BotMemoryTopicFiles'
@@ -33,6 +35,18 @@ function NoHome({ bot }: { bot: Bot }): React.JSX.Element {
         'bots.settingsView.noHome',
         'Can’t open {{name}}’s soul and memory here. They stay in its folder at {{path}}.',
         { name: bot.name, path: botFolderDisplay(bot.folder) }
+      )}
+    </p>
+  )
+}
+
+function AgentManagedMemoryNote(): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <p className="px-1 text-xs leading-5 text-muted-foreground">
+      {t(
+        'settings.bots.memoryOwner.agentPausedNote',
+        'Ceruden skips injecting MEMORY.md and pauses memory upkeep while the agent manages its own memory. Existing notes below stay saved in the bot folder.'
       )}
     </p>
   )
@@ -62,19 +76,27 @@ export function BotSettingsSubpage({
       return <BotTidyUpSection bot={bot} update={update} />
     case 'soul':
       return home ? <SoulPage bot={bot} home={home} /> : <NoHome bot={bot} />
-    case 'memory':
-      return home ? (
-        <BotMemoryBody
-          bot={bot}
-          home={home}
-          defaultTab={place.memoryTab === 'history' ? 'history' : 'facts'}
-          onOpenAsFile={() => openBotHomeFileTab(bot, home, 'MEMORY.md')}
-        >
-          <BotMemoryTopicFiles bot={bot} home={home} />
-        </BotMemoryBody>
-      ) : (
-        <NoHome bot={bot} />
+    case 'memory': {
+      const agentManaged = botMemoryOwner(bot) === 'agent'
+      return (
+        <>
+          <BotMemoryOwnerCard bot={bot} update={update} />
+          {agentManaged ? <AgentManagedMemoryNote /> : null}
+          {home ? (
+            <BotMemoryBody
+              bot={bot}
+              home={home}
+              defaultTab={place.memoryTab === 'history' ? 'history' : 'facts'}
+              onOpenAsFile={() => openBotHomeFileTab(bot, home, 'MEMORY.md')}
+            >
+              <BotMemoryTopicFiles bot={bot} home={home} />
+            </BotMemoryBody>
+          ) : (
+            <NoHome bot={bot} />
+          )}
+        </>
       )
+    }
     case 'connectors':
       return <BotConnectorsSection bot={bot} />
     case 'who-can-ask':

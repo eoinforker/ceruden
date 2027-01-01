@@ -15,7 +15,7 @@ import {
   tidyUpChangeCount
 } from '../../shared/bots/bot-tidy-up'
 import type { BotMemoryHistoryRow } from '../../shared/bots/bot-memory-history'
-import { tidyUpSupported, type Bot } from '../../shared/bot-types'
+import { isCerudenManagedMemory, tidyUpSupported, type Bot } from '../../shared/bot-types'
 import { lookAroundSupported } from '../../shared/bots/bot-look-around'
 import { journalRowReplyText } from '../../shared/agent-session/view/messages/antigravity-invented-user-turn'
 import { nativeChatProseToMarkdown } from '../../shared/native-chat/transcript/row-content/native-chat-prose'
@@ -136,12 +136,15 @@ export function tidyUpStartOffset(botId: string): number {
   return createHash('sha256').update(botId).digest().readUInt32BE(0) % TIDY_UP_START_SPREAD_MS
 }
 
-/** The bot's scheduled tidy-up is due: on, and owed a night it was on for. */
+/** The bot's scheduled tidy-up is due: on, Ceruden-managed memory, and owed a night it was on for. */
 export function tidyUpOwed(
-  bot: Pick<Bot, 'id' | 'tidyUp' | 'createdAt'>,
+  bot: Pick<Bot, 'id' | 'tidyUp' | 'createdAt'> & Partial<Pick<Bot, 'memoryOwner'>>,
   state: BotTidyUpState,
   now: number
 ): boolean {
+  if (!isCerudenManagedMemory(bot)) {
+    return false
+  }
   const { on, at, since, every, atSince = 0 } = botTidyUp(bot)
   const from = tidyUpSlot(now, at)
   if (!on || (state.offeredAt ?? 0) > from) {
@@ -192,25 +195,22 @@ export function tidyUpRunSummary(
 
 /** Why Tidy now won't start a run; null when it will. */
 export function tidyNowRefusal(
-  bot: Pick<Bot, 'agent' | 'paused'> | undefined,
+  bot: (Pick<Bot, 'agent' | 'paused'> & Partial<Pick<Bot, 'memoryOwner'>>) | undefined,
   at: { running: boolean; busy: boolean }
 ): TidyNowRefusal | null {
-  if (!bot) {
-    return 'not_found'
-  }
-  if (!tidyUpSupported(bot.agent)) {
-    return 'unsupported'
-  }
-  if (bot.paused) {
-    return 'paused'
-  }
-  if (at.running) {
-    return 'running'
-  }
-  if (at.busy) {
-    return 'busy'
-  }
-  return null
+  return !bot
+    ? 'not_found'
+    : !isCerudenManagedMemory(bot)
+      ? 'agent_managed'
+      : !tidyUpSupported(bot.agent)
+        ? 'unsupported'
+        : bot.paused
+          ? 'paused'
+          : at.running
+            ? 'running'
+            : at.busy
+              ? 'busy'
+              : null
 }
 
 export function beginTidyUp(

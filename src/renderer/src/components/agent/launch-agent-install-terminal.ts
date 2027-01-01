@@ -8,6 +8,7 @@ import { createWebRuntimeSessionTerminalOnHost } from '@/runtime/hosted-terminal
 import { notifyWebRuntimeTerminalCreateFailure } from '@/runtime/hosted-terminals/creation/web-runtime-terminal-create-failure-notice'
 import { startStoppedWslHostForUserAct } from '@/runtime/hosts/wsl/wsl-host-user-start'
 import { useAppStore } from '@/store/index'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/workspace/identity/floating-workspace-id'
 
@@ -36,7 +37,7 @@ export async function launchAgentInstallTerminal({
         runtimeEnvironmentIdOrLocalUnlessTwin(store, activeId) === environmentId
       const fallbackWorktreeId = activeMatches
         ? activeId
-        : (Object.values(store.worktreesByRepo)
+        : (Object.values(selectWorktreesByRepo(store))
             .flat()
             .find((wt) => runtimeEnvironmentIdOrLocalUnlessTwin(store, wt.id) === environmentId)
             ?.id ?? null)

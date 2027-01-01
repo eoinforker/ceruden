@@ -1014,6 +1014,11 @@
         "keptChanged_one": "保留了 {{count}} 個在 Ceruden 中已變更的網站：{{sites}}"
       },
       "rowSiteCount_one": "{{count}} 個網站"
+    },
+    "agentHandoff": {
+      "regionLabel": "瀏覽器代理程式控制",
+      "controllingHandBack": "正在控制瀏覽器 · 交還給代理程式",
+      "takeControl": "接管控制"
     }
   },
   "editor": {
@@ -1756,7 +1761,53 @@
       "installCommandCopied": "已複製 {{agent}} 安裝指令。請在此主機上執行，然後點擊重新整理。",
       "installTerminalInstructions": "按 Enter 鍵安裝 {{agent}}。安裝完成後，Ceruden 將自動偵測。",
       "installTerminalLabel": "安裝 {{agent}} 終端機",
-      "loadingInstaller": "正在啟動安裝終端機..."
+      "loadingInstaller": "正在啟動安裝終端機...",
+      "acpRegistry": {
+        "copyFailed": "無法複製啟動指令。",
+        "installed": "已安裝",
+        "adding": "正在新增...",
+        "addToCeruden": "新增至 Ceruden",
+        "distribution": "發佈方式",
+        "launchCommand": "啟動指令",
+        "copied": "已複製",
+        "copy": "複製",
+        "hideTerminal": "隱藏終端機",
+        "setupTerminal": "設定終端機",
+        "environment": "環境變數",
+        "detectedLocally": "已在此裝置上偵測到",
+        "docs": "文件",
+        "remove": "移除",
+        "runTitle": "執行 {{agent}}",
+        "runTerminalLabel": "執行 {{agent}} 設定終端機",
+        "runDescription": "按下 Enter 鍵即可在此終端機中直接執行或驗證 {{agent}}。",
+        "loadFailed": "無法載入 ACP 登錄檔。",
+        "installFailed": "無法從 ACP 登錄檔新增代理程式。",
+        "installSuccess": "已將 {{agent}} 新增至 Ceruden。",
+        "removeFailed": "無法從 Ceruden 移除代理程式。",
+        "removeSuccess": "已從 Ceruden 移除代理程式。",
+        "title": "ACP 登錄檔",
+        "agentsCount": "個代理程式",
+        "cachedBadge": "已快取",
+        "offlineBadge": "離線目錄",
+        "description": "搜尋並將開放的 ACP（代理程式用戶端通訊協定）代理程式直接新增至 Ceruden。",
+        "refreshing": "正在重新整理...",
+        "refresh": "重新整理",
+        "searchPlaceholder": "依名稱、ID 或套件搜尋 ACP 代理程式...",
+        "searchAriaLabel": "搜尋 ACP 登錄檔",
+        "clearSearch": "清除搜尋",
+        "filterDistribution": "依發佈類型篩選",
+        "filterAll": "全部",
+        "installedFilter": "已安裝",
+        "offlineCacheNotice": "無法存取登錄檔，目前顯示上次快取的目錄。",
+        "offlineFallbackNotice": "無法存取登錄檔，目前顯示內建離線目錄。",
+        "retry": "重試",
+        "loading": "正在載入 ACP 登錄檔...",
+        "noMatches": "沒有符合搜尋條件的 ACP 登錄檔代理程式。",
+        "emptyCatalog": "目前沒有可用的 ACP 登錄檔代理程式。",
+        "clearFilters": "清除篩選"
+      },
+      "viewSwitcher": "代理程式設定檢視",
+      "tabInstalledAndSettings": "已安裝與設定"
     },
     "followSymlinkedDirectoriesKeywords": {
       "symlink": "符號連結",
@@ -2109,7 +2160,10 @@
         "repeat": "重複",
         "after": "之後",
         "runAfter": "執行時間",
-        "neverAnyTime": "尚未執行。首次會在有新聊天後執行。"
+        "neverAnyTime": "尚未執行。首次會在有新聊天後執行。",
+        "nowAgentManaged": "當代理程式自行管理記憶時，記憶整理已暫停。",
+        "agentManagedSubtitle": "代理程式自行管理記憶時已暫停。",
+        "agentManagedDescription": "在記憶設定中將「記憶管理方式」切回 Ceruden 即可重新啟用 MEMORY.md 整理。"
       },
       "notifyCouldNotFinishOnHostDescription": "自動化執行或工作者失敗時通知。只有與 {{host}} 配對的手機會收到。",
       "group": {
@@ -2302,7 +2356,16 @@
       "queueFollowUps": "機器人工作時將後續訊息排入佇列",
       "queueFollowUpsDescription": "等到機器人完成後再處理。關閉時，會在下一步讀取後續訊息。Slack 不受影響。",
       "askAgentSwitch": "切換機器人的代理程式前先詢問",
-      "askAgentSwitchDescription": "在 Home Chat 中切換代理程式，也會變更機器人的預設代理程式。"
+      "askAgentSwitchDescription": "在 Home Chat 中切換代理程式，也會變更機器人的預設代理程式。",
+      "memoryOwner": {
+        "agentPausedNote": "當代理程式自行管理記憶時，Ceruden 會略過注入 MEMORY.md 並暫停記憶整理。下方的現有筆記仍會保留在機器人資料夾中。",
+        "title": "記憶管理方式",
+        "agentDescription": "讓代理程式自行管理記憶，避免兩套記憶儲存產生分歧。",
+        "cerudenDescription": "Ceruden 會將事實儲存在 MEMORY.md 中，並在每次對話中共享。",
+        "backgroundProtection": "背景執行無法直接覆寫 MEMORY.md。提議的筆記會隔離儲存在 memory/proposed.md 中以供檢閱。",
+        "ceruden": "Ceruden",
+        "agent": "由代理程式管理"
+      }
     },
     "windowMaterial": {
       "description": "半透明終端機後方顯示的內容。需要重新啟動。",
@@ -2511,7 +2574,14 @@
       "anywhereNoSignInDescription": "手機可使用行動網路或任意 Wi‑Fi，無需登入。"
     },
     "computerUse": {
-      "teamDisabled": "你的團隊已關閉電腦控制。"
+      "teamDisabled": "你的團隊已關閉電腦控制。",
+      "protectedAppsTitle": "受保護的應用程式",
+      "protectedAppsDescription": "敏感的憑證與安全性畫面一律封鎖螢幕截圖、點擊與按鍵輸入。",
+      "sensitiveBlocklistLabel": "密碼管理員與作業系統安全性提示",
+      "sensitiveBlocklistDescription": "1Password、Bitwarden、KeePassXC、Apple Passwords、Keychain Access、GNOME Keyring、UAC、polkit、macOS SecurityAgent 及已鎖定的隱私權與安全性面板一律強制封鎖。",
+      "alwaysProtected": "一律受保護",
+      "allowlistLabel": "個別應用程式允許清單",
+      "allowlistDescription": "在 computer-use-policy.json 中設定 allowedApps 或環境變數 CERUDEN_COMPUTER_USE_ALLOWED_APPS，即可將 Computer Use 限制為僅限核准的應用程式並拒絕全螢幕擷取。"
     },
     "browserUse": {
       "teamDisabled": "你的團隊已關閉代理程式使用瀏覽器的功能。",
@@ -5187,14 +5257,10 @@
         "5beaef5f9e": "GitHub CLI 未安裝",
         "b673e7cf1b": "Git 專案、原始碼控制和工作區管理需要 Git。",
         "e5b7296d9d": "未安裝 Git",
-        "cd21242762": "開始新對話，或加入專案資料夾即可開始。",
-        "9c00bd4adf": "從側邊欄中選擇一個工作區開始。",
         "0d0ace8861": "在 GitHub 上加星標",
         "ec43b38ba7": "已在 GitHub 上加星標",
         "157bb5ecbb": "開啟 GitHub",
         "preflightDismiss": "關閉",
-        "moveUpWorkspace": "選取上一個工作區",
-        "moveDownWorkspace": "選取下一個工作區",
         "installGit": "安裝 Git",
         "installGitHubCli": "安裝 GitHub CLI"
       },
@@ -16782,9 +16848,6 @@
             "741ff8a0d2": "推送並建立 {{value0}}",
             "stopGeneratingDetails": "停止"
           },
-          "FileExplorer": {
-            "79b1537dd3": "選擇一個工作區來瀏覽檔案"
-          },
           "FileExplorerBackgroundMenu": {
             "3b5e2dcb8d": "新增資料夾",
             "21fe46ed36": "新檔案"
@@ -22793,6 +22856,20 @@
       },
       "start": {
         "noWorkspace": "無法開啟初始工作區。請加入一個資料夾，或嘗試開始新對話。"
+      },
+      "zeroAgent": {
+        "ariaLabel": "開始使用代理程式",
+        "supportedAgents": "支援的代理程式",
+        "title": "先為你準備一個代理程式",
+        "subtitle": "選擇在 Ceruden 中開始工作的最快方式。",
+        "recommended": "推薦",
+        "freeDetail": "一鍵設定立即可對話的代理程式，無需帳號或 API 金鑰。",
+        "askOwnTitle": "詢問你自己的 AI",
+        "copied": "已複製",
+        "askOwnDetail": "複製一段簡明的設定提示詞，貼到 Claude、ChatGPT 或你已使用的任何 AI 中。",
+        "installTitle": "安裝或連線代理程式",
+        "installDetail": "在 Ceruden 中安裝 Claude Code、Codex、Antigravity、Gemini、Grok 或 OpenCode，或連結現有帳號。",
+        "skipForNow": "暫時略過"
       }
     },
     "jiraIssueAssigneeField": {
@@ -25181,6 +25258,24 @@
         "seconds": "{{seconds}} 秒",
         "minutesSeconds": "{{minutes}} 分 {{seconds}} 秒",
         "hoursMinutesSeconds": "{{hours}} 小時 {{minutes}} 分 {{seconds}} 秒"
+      },
+      "goalLoop": {
+        "statusActive": "目標",
+        "statusPaused": "已暫停",
+        "statusCompleted": "目標已達成",
+        "statusCapped": "已達輪次上限",
+        "passCounter": "第 {{current}} / {{max}} 輪",
+        "pause": "暫停",
+        "resume": "繼續",
+        "clear": "清除",
+        "commandDescription": "目標循環：持續迭代直到符合你的條件",
+        "argumentHint": "<條件> | pause | resume | clear",
+        "unavailable": "此工作階段不支援目標循環。",
+        "usage": "請使用 /goal <條件>、/goal pause、/goal resume 或 /goal clear。",
+        "noActiveGoal": "此對話中沒有進行中的目標循環。",
+        "noPausedGoal": "此對話中沒有可繼續的已暫停目標循環。",
+        "nothingToClear": "此對話中沒有可清除的目標循環。",
+        "startFailed": "無法啟動目標循環。"
       }
     },
     "tab": {
@@ -26677,11 +26772,29 @@
       }
     },
     "landing": {
-      "startNewChat": "開始新對話",
-      "addProjectFolder": "加入專案資料夾"
+      "addProjectFolder": "加入專案資料夾",
+      "heading": "接下來想處理什麼？",
+      "promptPlaceholder": "提問、描述變更或開始一項任務...",
+      "checkingAgents": "正在檢查可用的代理程式...",
+      "starterWorkspace": "入門工作區",
+      "sendPrompt": "開始對話",
+      "noAgentPromptHint": "連線代理程式或免費開始，以傳送你的第一則提示。",
+      "connectAgent": "連線代理程式"
     },
     "contextMenu": {
       "copyId": "複製 ID"
+    },
+    "prWatch": {
+      "stoppedToast": "已停止監看 PR #{{number}}",
+      "stopFailed": "無法停止監看 PR #{{number}}",
+      "startedToast": "正在監看 PR #{{number}} 的 CI 失敗、審查與衝突",
+      "startFailed": "無法開始監看 PR #{{number}}",
+      "watchLabel": "監看 PR",
+      "watchingLabel": "監看中",
+      "attachWorkspaceHint": "關聯工作區以監看此 PR 的 CI 失敗、審查與衝突",
+      "watchingWithWakesTooltip": "正在監看 PR #{{number}}（已喚醒代理程式 {{wakes}} / {{max}} 次）。點擊以停止。",
+      "watchingTooltip": "正在監看 PR #{{number}} 的新 CI 失敗、審查意見與合併衝突。點擊以停止。",
+      "watchTooltip": "監看 PR #{{number}}，並在出現新 CI 失敗、審查意見或衝突時喚醒此工作區代理程式"
     }
   },
   "dashboardPopout": {
@@ -33618,7 +33731,8 @@
       "tidyUpShort": {
         "day": "每天",
         "sevenDays": "每 7 天"
-      }
+      },
+      "memoryOwnerAgentShort": "由代理程式管理"
     },
     "failures": {
       "lookUnfinished": "上次四處檢視沒有完成。",
@@ -35597,7 +35711,16 @@
   },
   "rightSidebar": {
     "loadingNamedPanel": "正在載入「{{panel}}」…",
-    "loadingPanel": "正在載入面板…"
+    "loadingPanel": "正在載入面板…",
+    "surfaceLauncher": {
+      "files": "檔案",
+      "changes": "變更",
+      "browser": "瀏覽器",
+      "terminal": "終端機",
+      "artifacts": "產出物",
+      "heading": "檢視",
+      "subtitle": "開啟檢視或選擇工作區即可開始。"
+    }
   },
   "projectSetup": {
     "absolutePath": "專案路徑必須是絕對路徑",

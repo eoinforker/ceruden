@@ -7,6 +7,7 @@ import {
   botLookAroundLine,
   type BotSettingsLineWords
 } from '../../../../shared/bots/bot-settings-row-lines'
+import type { BotMemoryOwner } from '../../../../shared/bots/bot-memory-owner'
 import type { BotTidyUp } from '../../../../shared/bots/bot-tidy-up'
 import { botToolsLine } from '../../../../shared/bots/bot-tool-labels'
 
@@ -28,8 +29,14 @@ export function lookAroundLine(setting: BotLookAround, lastLookedAt: number | un
   return botLookAroundLine(setting, lastLookedAt, LINE_WORDS)
 }
 
-/** "7 files": MEMORY.md and its topic files; null before the folder is read. */
-export function memoryValue(topicFiles: number | null): string | null {
+/** "7 files": MEMORY.md and its topic files; "Managed by agent" when agent owns memory; null before the folder is read. */
+export function memoryValue(
+  topicFiles: number | null,
+  memoryOwner: BotMemoryOwner = 'ceruden'
+): string | null {
+  if (memoryOwner === 'agent') {
+    return translate('bots.settingsView.memoryOwnerAgentShort', 'Managed by agent')
+  }
   return topicFiles === null
     ? null
     : translate('bots.settingsView.memoryFiles', '{{count}} files', {

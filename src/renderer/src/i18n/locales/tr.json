@@ -1014,6 +1014,11 @@
     },
     "popup": {
       "unknownOrigin": "bilinmeyen"
+    },
+    "agentHandoff": {
+      "regionLabel": "Tarayıcı ajan kontrolü",
+      "controllingHandBack": "Tarayıcı kontrol ediliyor · Ajana geri ver",
+      "takeControl": "Kontrolü al"
     }
   },
   "editor": {
@@ -1756,7 +1761,53 @@
       "installCommandCopied": "{{agent}} kurulum komutu kopyalandı. Bu ana bilgisayarda çalıştırıp Yenile seçeneğine tıklayın.",
       "installTerminalInstructions": "{{agent}} kurulumu için Enter tuşuna basın. Kurulum bittiğinde Ceruden bunu otomatik olarak algılar.",
       "installTerminalLabel": "{{agent}} kurulum terminali",
-      "loadingInstaller": "Yükleyici terminali başlatılıyor..."
+      "loadingInstaller": "Yükleyici terminali başlatılıyor...",
+      "acpRegistry": {
+        "copyFailed": "Başlatma komutu kopyalanamadı.",
+        "installed": "Yüklü",
+        "adding": "Ekleniyor...",
+        "addToCeruden": "Ceruden’e ekle",
+        "distribution": "Dağıtım",
+        "launchCommand": "Başlatma komutu",
+        "copied": "Kopyalandı",
+        "copy": "Kopyala",
+        "hideTerminal": "Terminali gizle",
+        "setupTerminal": "Kurulum terminali",
+        "environment": "Ortam",
+        "detectedLocally": "Bu cihazda algılandı",
+        "docs": "Belgeler",
+        "remove": "Kaldır",
+        "runTitle": "{{agent}} çalıştır",
+        "runTerminalLabel": "{{agent}} kurulum terminalini çalıştır",
+        "runDescription": "{{agent}} öğesini doğrudan bu terminalde çalıştırmak veya doğrulamak için Enter tuşuna basın.",
+        "loadFailed": "ACP Kayıt Defteri yüklenemedi.",
+        "installFailed": "Ajan ACP Kayıt Defteri’nden eklenemedi.",
+        "installSuccess": "{{agent}} Ceruden’e eklendi.",
+        "removeFailed": "Ajan Ceruden’den kaldırılamadı.",
+        "removeSuccess": "Ajan Ceruden’den kaldırıldı.",
+        "title": "ACP Kayıt Defteri",
+        "agentsCount": "ajan",
+        "cachedBadge": "Önbellekte",
+        "offlineBadge": "Çevrimdışı katalog",
+        "description": "Açık ACP (Agent Client Protocol) ajanlarını arayın ve doğrudan Ceruden’e ekleyin.",
+        "refreshing": "Yenileniyor...",
+        "refresh": "Yenile",
+        "searchPlaceholder": "ACP ajanlarını ad, kimlik veya pakete göre arayın...",
+        "searchAriaLabel": "ACP Kayıt Defteri’nde ara",
+        "clearSearch": "Aramayı temizle",
+        "filterDistribution": "Dağıtım türüne göre filtrele",
+        "filterAll": "Tümü",
+        "installedFilter": "Yüklü",
+        "offlineCacheNotice": "Kayıt defterine ulaşılamıyor. Son önbelleğe alınan katalog gösteriliyor.",
+        "offlineFallbackNotice": "Kayıt defterine ulaşılamıyor. Yerleşik çevrimdışı katalog gösteriliyor.",
+        "retry": "Tekrar dene",
+        "loading": "ACP Kayıt Defteri yükleniyor...",
+        "noMatches": "Aramanızla eşleşen ACP Kayıt Defteri ajanı bulunamadı.",
+        "emptyCatalog": "Şu anda kullanılabilir ACP Kayıt Defteri ajanı yok.",
+        "clearFilters": "Filtreleri temizle"
+      },
+      "viewSwitcher": "Ajan ayarları görünümü",
+      "tabInstalledAndSettings": "Yüklü ve ayarlar"
     },
     "followSymlinkedDirectoriesKeywords": {
       "symlink": "sembolik bağlantı",
@@ -2102,7 +2153,14 @@
       "anywhereNoSignInDescription": "Telefon hücresel ağda veya herhangi bir Wi‑Fi ağında olabilir. Oturum açmak gerekmez."
     },
     "computerUse": {
-      "teamDisabled": "Computer Use ekibiniz tarafından kapatıldı."
+      "teamDisabled": "Computer Use ekibiniz tarafından kapatıldı.",
+      "protectedAppsTitle": "Korunan uygulamalar",
+      "protectedAppsDescription": "Hassas kimlik bilgisi ve güvenlik yüzeyleri ekran görüntüsü, tıklama ve tuş vuruşlarına karşı her zaman engellenir.",
+      "sensitiveBlocklistLabel": "Parola yöneticileri ve işletim sistemi güvenlik istemleri",
+      "sensitiveBlocklistDescription": "1Password, Bitwarden, KeePassXC, Apple Passwords, Keychain Access, GNOME Keyring, UAC, polkit, macOS SecurityAgent ve kilitli Gizlilik ve Güvenlik panelleri kesin olarak engellenir.",
+      "alwaysProtected": "Her zaman korumalı",
+      "allowlistLabel": "Uygulama bazlı izin listesi",
+      "allowlistDescription": "Computer Use özelliğini onaylı uygulamalarla sınırlamak ve tam ekran yakalamalarını reddetmek için computer-use-policy.json içinde allowedApps veya CERUDEN_COMPUTER_USE_ALLOWED_APPS ayarlayın."
     },
     "artifacts": {
       "teamDisabled": "Artifact paylaşımı ekibiniz tarafından kapatıldı.",
@@ -2328,7 +2386,10 @@
         "repeat": "Yinele",
         "after": "sonrası",
         "runAfter": "Şu saatten sonra çalıştır",
-        "neverAnyTime": "Henüz değil. İlk çalışma yeni sohbetlerden sonra gerçekleşir."
+        "neverAnyTime": "Henüz değil. İlk çalışma yeni sohbetlerden sonra gerçekleşir.",
+        "nowAgentManaged": "Ajan kendi belleğini yönetirken bellek bakımı duraklatılır.",
+        "agentManagedSubtitle": "Ajan kendi belleğini yönetirken duraklatıldı.",
+        "agentManagedDescription": "MEMORY.md bakımını yeniden etkinleştirmek için Bellek ayarlarında Belleği kim yönetir seçeneğini tekrar Ceruden olarak değiştirin."
       },
       "lookAround": {
         "title": "Etrafa göz at",
@@ -2610,7 +2671,16 @@
       "queueFollowUps": "Bot çalışırken takip mesajlarını sıraya al",
       "queueFollowUpsDescription": "Botun işini bitirmesini bekleyin. Kapalıyken takip mesajlarını bir sonraki adımda okur. Slack etkilenmez.",
       "askAgentSwitch": "Bir botun ajanını değiştirmeden önce sor",
-      "askAgentSwitchDescription": "Ana sohbette ajanı değiştirmek, botun varsayılan ajanını da değiştirir."
+      "askAgentSwitchDescription": "Ana sohbette ajanı değiştirmek, botun varsayılan ajanını da değiştirir.",
+      "memoryOwner": {
+        "agentPausedNote": "Ajan kendi belleğini yönetirken Ceruden, MEMORY.md eklemeyi atlar ve bellek bakımını duraklatır. Aşağıdaki mevcut notlar bot klasöründe saklanmaya devam eder.",
+        "title": "Belleği kim yönetir",
+        "agentDescription": "İki bellek deposunun birbirinden kopmaması için ajanın kendi belleğini yönetmesine izin verin.",
+        "cerudenDescription": "Ceruden bilgileri MEMORY.md dosyasına kaydeder ve her sohbette paylaşır.",
+        "backgroundProtection": "Arka plan çalıştırmaları MEMORY.md dosyasının üzerine doğrudan yazamaz. Önerilen notlar inceleme için memory/proposed.md içinde karantinaya alınır.",
+        "ceruden": "Ceruden",
+        "agent": "Ajan tarafından yönetilir"
+      }
     },
     "automaticUpdates": {
       "title": "Güncelleme davranışı",
@@ -5187,14 +5257,10 @@
         "5beaef5f9e": "GitHub CLI kurulu değil",
         "b673e7cf1b": "Git, Git projeleri, kaynak kontrolü ve çalışma alanı yönetimi için gereklidir.",
         "e5b7296d9d": "Git kurulu değil",
-        "cd21242762": "Başlamak için yeni bir sohbet başlatın veya bir proje klasörü ekleyin.",
-        "9c00bd4adf": "Başlamak için kenar çubuğundan bir çalışma alanı seçin.",
         "0d0ace8861": "GitHub'da yıldızla",
         "ec43b38ba7": "GitHub'da yıldızlandı",
         "157bb5ecbb": "GitHub'ı aç",
         "preflightDismiss": "Kapat",
-        "moveUpWorkspace": "Önceki çalışma alanını seç",
-        "moveDownWorkspace": "Sonraki çalışma alanını seç",
         "installGit": "Git'i yükle",
         "installGitHubCli": "GitHub CLI'yi yükle"
       },
@@ -16782,9 +16848,6 @@
             "741ff8a0d2": "Push Yap ve {{value0}} Oluştur",
             "stopGeneratingDetails": "Durdur"
           },
-          "FileExplorer": {
-            "79b1537dd3": "Dosyalara göz atmak için bir çalışma alanı seçin"
-          },
           "FileExplorerBackgroundMenu": {
             "3b5e2dcb8d": "Yeni Klasör",
             "21fe46ed36": "Yeni Dosya"
@@ -22783,6 +22846,20 @@
       },
       "start": {
         "noWorkspace": "Başlangıç çalışma alanı açılamadı. Bir klasör ekleyin veya yeni bir sohbet başlatmayı deneyin."
+      },
+      "zeroAgent": {
+        "ariaLabel": "Bir ajanla başlayın",
+        "supportedAgents": "Desteklenen ajanlar",
+        "title": "Size bir ajan kuralım",
+        "subtitle": "Ceruden’de çalışmaya başlamak için en hızlı yolu seçin.",
+        "recommended": "Önerilen",
+        "freeDetail": "Tek tıkla sohbete hazır bir ajan kurun. Hesap veya API anahtarı gerekmez.",
+        "askOwnTitle": "Kendi yapay zekanıza sorun",
+        "copied": "Kopyalandı",
+        "askOwnDetail": "Claude, ChatGPT veya zaten kullandığınız herhangi bir yapay zekaya yapıştırabileceğiniz sade bir kurulum istemi kopyalayın.",
+        "installTitle": "Bir ajan yükle veya bağla",
+        "installDetail": "Ceruden içinde Claude Code, Codex, Antigravity, Gemini, Grok veya OpenCode yükleyin ya da bir hesap bağlayın.",
+        "skipForNow": "Şimdilik atla"
       }
     },
     "jiraIssueAssigneeField": {
@@ -25164,6 +25241,24 @@
         "hoursMinutesSeconds": "{{hours}} sa {{minutes}} dk {{seconds}} sn",
         "minutesSeconds": "{{minutes}} dk {{seconds}} sn",
         "seconds": "{{seconds}} sn"
+      },
+      "goalLoop": {
+        "statusActive": "Hedef",
+        "statusPaused": "Duraklatıldı",
+        "statusCompleted": "Hedefe ulaşıldı",
+        "statusCapped": "Tur sınırı",
+        "passCounter": "Tur {{current}} / {{max}}",
+        "pause": "Duraklat",
+        "resume": "Devam et",
+        "clear": "Temizle",
+        "commandDescription": "Hedef döngüsü: ölçütleriniz karşılanana kadar yinelemeye devam et",
+        "argumentHint": "<ölçütler> | pause | resume | clear",
+        "unavailable": "Hedef döngüsü bu oturumda kullanılamıyor.",
+        "usage": "/goal <ölçütler>, /goal pause, /goal resume veya /goal clear kullanın.",
+        "noActiveGoal": "Bu konuda etkin bir hedef döngüsü yok.",
+        "noPausedGoal": "Bu konuda devam ettirilecek duraklatılmış bir hedef döngüsü yok.",
+        "nothingToClear": "Bu konuda temizlenecek bir hedef döngüsü yok.",
+        "startFailed": "Hedef döngüsü başlatılamadı."
       }
     },
     "tab": {
@@ -26660,11 +26755,29 @@
       }
     },
     "landing": {
-      "startNewChat": "Yeni sohbet başlat",
-      "addProjectFolder": "Proje klasörü ekle"
+      "addProjectFolder": "Proje klasörü ekle",
+      "heading": "Ne üzerinde çalışalım?",
+      "promptPlaceholder": "İstediğinizi sorun, bir değişikliği tarif edin veya bir görev başlatın...",
+      "checkingAgents": "Kullanılabilir ajanlar kontrol ediliyor...",
+      "starterWorkspace": "Başlangıç çalışma alanı",
+      "sendPrompt": "Sohbeti başlat",
+      "noAgentPromptHint": "İlk isteminizi göndermek için bir ajan bağlayın veya ücretsiz başlayın.",
+      "connectAgent": "Ajan bağla"
     },
     "contextMenu": {
       "copyId": "Kimliği kopyala"
+    },
+    "prWatch": {
+      "stoppedToast": "PR #{{number}} izlemesi durduruldu",
+      "stopFailed": "PR #{{number}} izlemesi durdurulamadı",
+      "startedToast": "PR #{{number}} CI hataları, incelemeler ve çakışmalar için izleniyor",
+      "startFailed": "PR #{{number}} izlemesi başlatılamadı",
+      "watchLabel": "PR’yi izle",
+      "watchingLabel": "İzleniyor",
+      "attachWorkspaceHint": "Bu PR’yi CI hataları, incelemeler ve çakışmalar için izlemek üzere bir çalışma alanı bağlayın",
+      "watchingWithWakesTooltip": "PR #{{number}} izleniyor ({{wakes}} / {{max}} ajan uyandırması). Durdurmak için tıklayın.",
+      "watchingTooltip": "PR #{{number}} yeni CI hataları, inceleme yorumları ve birleştirme çakışmaları için izleniyor. Durdurmak için tıklayın.",
+      "watchTooltip": "PR #{{number}} öğesini izleyin ve yeni CI hatalarında, inceleme yorumlarında veya çakışmalarda bu çalışma alanı ajanını uyandırın"
     }
   },
   "dashboardPopout": {
@@ -32295,7 +32408,8 @@
       "tidyUpShort": {
         "day": "Her gün",
         "sevenDays": "Her 7 günde bir"
-      }
+      },
+      "memoryOwnerAgentShort": "Ajan tarafından yönetilir"
     },
     "share": {
       "cancelSignIn": "Oturum açmayı iptal et",
@@ -35578,7 +35692,16 @@
   },
   "rightSidebar": {
     "loadingNamedPanel": "{{panel}} yükleniyor…",
-    "loadingPanel": "Panel yükleniyor…"
+    "loadingPanel": "Panel yükleniyor…",
+    "surfaceLauncher": {
+      "files": "Dosyalar",
+      "changes": "Değişiklikler",
+      "browser": "Tarayıcı",
+      "terminal": "Terminal",
+      "artifacts": "Yapıtlar",
+      "heading": "Yüzeyler",
+      "subtitle": "Başlamak için bir yüzey açın veya bir çalışma alanı seçin."
+    }
   },
   "projectSetup": {
     "absolutePath": "Proje yolu mutlak bir yol olmalıdır",

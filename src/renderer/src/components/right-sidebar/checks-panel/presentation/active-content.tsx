@@ -136,6 +136,8 @@ export function ChecksPanelActiveContent({
           isRefreshing={isRefreshing}
           canUnlinkReview={activeReview.provider === 'github' ? true : linkedGitLabMR !== null}
           modifierHintDestination={hostedReviewModifierHintDestination}
+          watchWorktreeId={activeWorktreeId ?? null}
+          watchRepoPath={activeWorktree?.path ?? repo?.path ?? null}
           onRefresh={() => void handleRefresh()}
           onOpenReview={handleOpenPR}
           onUnlinkReview={handleUnlinkReview}
