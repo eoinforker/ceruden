@@ -54,7 +54,12 @@ export type RelayRenewal =
 export async function renewRelayAuthorization(
   options: Pick<
     RelaySessionBrokerOptions,
-    'authConfig' | 'refreshAccessToken' | 'keypair' | 'fetch' | 'isCurrent'
+    | 'authConfig'
+    | 'refreshAccessToken'
+    | 'onAccessTokenRejected'
+    | 'keypair'
+    | 'fetch'
+    | 'isCurrent'
   >,
   authOrigin: string | undefined
 ): Promise<RelayRenewal> {
@@ -95,6 +100,13 @@ export async function renewRelayAuthorization(
     })
     return { kind: 'renewed', authorization }
   } catch (error) {
+    if (
+      error instanceof RelayHttpError &&
+      error.operation === 'token-exchange' &&
+      error.statusCode === 401
+    ) {
+      options.onAccessTokenRejected?.(refresh.accessToken)
+    }
     throw unanswered ? new RelayTokenUnansweredError(error) : error
   }
 }

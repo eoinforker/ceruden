@@ -9,13 +9,17 @@ import type {
 import {
   extractInstaboxError,
   InstaboxExecSchema,
+  instaboxError,
   InstaboxLateErrorSchema,
   InstaboxMachineListSchema,
   InstaboxMachineSchema,
   InstaboxMeSchema,
   InstaboxOperationSchema,
   InstaboxSshTokenSchema,
+  isInstaboxOperationConflict,
+  parseInstaboxResponse,
   parseInstaboxSshAccess,
+  toInstaboxNetworkError,
   type InstaboxMachine,
   type InstaboxSshAccess
 } from './instabox-api-schemas'
@@ -27,7 +31,6 @@ const OP_TIMEOUT_MS = 10 * 60_000
 const DELETE_WAIT_MS = 2 * 60_000
 
 export type InstaboxFetch = MainHttpClient['fetch']
-
 const defaultFetch: InstaboxFetch = (url, init) =>
   getMainHttpClient().fetch(url, { ...init, credentials: 'omit' })
 
@@ -87,20 +90,16 @@ export class InstaboxApiClient implements CloudComputerExecClient {
   }
 
   async create(args: CreateInstaboxMachineArgs): Promise<InstaboxMachine> {
-    const body = {
-      name: args.name,
-      templateId: 'agent-browser',
-      metadata: args.labels,
-      ...(args.vcpus ? { vcpus: args.vcpus } : {}),
-      ...(args.memMiB ? { memMiB: args.memMiB } : {})
-    }
     const raw = await this.requestRaw('/machines', {
       method: 'POST',
-      body: JSON.stringify(body),
-      headers: {
-        'Content-Type': 'application/json',
-        'Idempotency-Key': args.idempotencyKey
-      },
+      body: JSON.stringify({
+        name: args.name,
+        templateId: 'agent-browser',
+        metadata: args.labels,
+        ...(args.vcpus ? { vcpus: args.vcpus } : {}),
+        ...(args.memMiB ? { memMiB: args.memMiB } : {})
+      }),
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': args.idempotencyKey },
       signal: args.signal
     })
     const op = InstaboxOperationSchema.safeParse(raw)
@@ -111,43 +110,36 @@ export class InstaboxApiClient implements CloudComputerExecClient {
       }
       const machineId = done.machineId ?? op.data.machineId
       if (!machineId) {
-        throw new BoatApiError(
-          500,
-          'missing_machine_id',
-          'InstaBox did not return a machine ID.',
-          null,
-          'InstaBox'
-        )
+        throw instaboxError(500, 'missing_machine_id', 'InstaBox did not return a machine ID.')
       }
       return this.get(machineId, args.signal)
     }
-    return InstaboxMachineSchema.parse(raw)
+    return parseInstaboxResponse(raw, InstaboxMachineSchema)
   }
 
   async suspend(id: string, signal?: AbortSignal): Promise<void> {
-    const raw = await this.requestRaw(`/machines/${encodeURIComponent(id)}/suspend`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() },
-      body: '{}',
-      signal
-    })
-    const op = InstaboxOperationSchema.safeParse(raw)
-    if (op.success) {
-      await this.waitForOperation(op.data.id, signal)
-    }
+    await this.postMachineAction(id, 'suspend', signal)
   }
 
-  async wake(id: string, state: string, signal?: AbortSignal): Promise<void> {
+  async wake(
+    id: string,
+    state: string,
+    signal?: AbortSignal,
+    deadline = Date.now() + DELETE_WAIT_MS
+  ): Promise<void> {
     const action = state === 'paused' || state === 'suspended' ? 'resume' : 'start'
-    const raw = await this.requestRaw(`/machines/${encodeURIComponent(id)}/${action}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() },
-      body: '{}',
-      signal
-    })
-    const op = InstaboxOperationSchema.safeParse(raw)
-    if (op.success) {
-      await this.waitForOperation(op.data.id, signal)
+    try {
+      await this.postMachineAction(id, action, signal)
+    } catch (error) {
+      if (isInstaboxOperationConflict(error) && Date.now() < deadline) {
+        await abortableDelay(this.pollMs, signal)
+        const latest = await this.get(id, signal)
+        if (latest.state === 'running' || latest.state === 'ready') {
+          return
+        }
+        return this.wake(id, latest.state, signal, deadline)
+      }
+      throw error
     }
   }
 
@@ -172,11 +164,7 @@ export class InstaboxApiClient implements CloudComputerExecClient {
         return false
       }
       // A machine still being created or paused can't be deleted until that finishes.
-      if (
-        error instanceof BoatApiError &&
-        error.code === 'operation_conflict' &&
-        Date.now() < deadline
-      ) {
+      if (isInstaboxOperationConflict(error) && Date.now() < deadline) {
         await abortableDelay(this.pollMs, signal)
         return this.remove(id, signal, deadline)
       }
@@ -191,12 +179,16 @@ export class InstaboxApiClient implements CloudComputerExecClient {
     signal?: AbortSignal
   ): Promise<void> {
     const query = new URLSearchParams({ path: remotePath })
-    await this.requestRaw(`/machines/${encodeURIComponent(id)}/files?${query.toString()}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/octet-stream' },
-      body: Buffer.from(bytes),
-      signal
-    })
+    await this.requestRaw(
+      `/machines/${encodeURIComponent(id)}/files?${query.toString()}`,
+      {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/octet-stream' },
+        body: Buffer.from(bytes),
+        signal
+      },
+      10 * 60_000
+    )
   }
 
   async run(
@@ -204,19 +196,22 @@ export class InstaboxApiClient implements CloudComputerExecClient {
     args: { command: string; env?: Record<string, string>; timeoutSeconds?: number },
     signal?: AbortSignal
   ): Promise<CloudComputerCommandResult> {
-    return this.request(`/machines/${encodeURIComponent(id)}/exec`, InstaboxExecSchema, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Instabox-Exec-Keepalive': '1'
+    const timeoutSeconds = Math.min(600, Math.max(10, args.timeoutSeconds ?? 300))
+    return this.request(
+      `/machines/${encodeURIComponent(id)}/exec`,
+      InstaboxExecSchema,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Instabox-Exec-Keepalive': '1' },
+        body: JSON.stringify({
+          cmd: args.command,
+          ...(args.env ? { envs: args.env } : {}),
+          timeoutSeconds
+        }),
+        signal
       },
-      body: JSON.stringify({
-        cmd: args.command,
-        ...(args.env ? { envs: args.env } : {}),
-        timeoutSeconds: Math.min(600, Math.max(10, args.timeoutSeconds ?? 300))
-      }),
-      signal
-    })
+      (timeoutSeconds + 75) * 1000
+    )
   }
 
   async createSshToken(id: string, signal?: AbortSignal): Promise<InstaboxSshAccess> {
@@ -232,15 +227,26 @@ export class InstaboxApiClient implements CloudComputerExecClient {
     )
     const parsed = parseInstaboxSshAccess(raw)
     if (!parsed) {
-      throw new BoatApiError(
-        500,
-        'missing_ssh',
-        'InstaBox did not return an SSH connection token.',
-        null,
-        'InstaBox'
-      )
+      throw instaboxError(500, 'missing_ssh', 'InstaBox did not return an SSH connection token.')
     }
     return parsed
+  }
+
+  private async postMachineAction(
+    id: string,
+    action: 'suspend' | 'resume' | 'start',
+    signal?: AbortSignal
+  ): Promise<void> {
+    const raw = await this.requestRaw(`/machines/${encodeURIComponent(id)}/${action}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() },
+      body: '{}',
+      signal
+    })
+    const op = InstaboxOperationSchema.safeParse(raw)
+    if (op.success) {
+      await this.waitForOperation(op.data.id, signal)
+    }
   }
 
   private async waitForOperation(
@@ -258,51 +264,46 @@ export class InstaboxApiClient implements CloudComputerExecClient {
         return op
       }
       if (op.state === 'failed') {
-        const errMsg =
+        const msg =
           typeof op.error === 'string'
             ? op.error
             : (op.error?.message ?? 'InstaBox operation failed.')
-        const errCode = typeof op.error === 'object' && op.error ? (op.error.code ?? null) : null
-        throw new BoatApiError(500, errCode, errMsg, null, 'InstaBox')
+        const code = typeof op.error === 'object' && op.error ? (op.error.code ?? null) : null
+        throw instaboxError(500, code, msg)
       }
       await abortableDelay(this.pollMs, signal)
     }
-    throw new BoatApiError(
-      504,
-      'timeout',
-      'InstaBox timed out waiting for machine.',
-      null,
-      'InstaBox'
-    )
+    throw instaboxError(504, 'timeout', 'InstaBox timed out waiting for machine.')
   }
 
-  private async request<T>(path: string, schema: z.ZodType<T>, init: RequestInit = {}): Promise<T> {
-    const raw = await this.requestRaw(path, init)
-    return schema.parse(raw)
+  private async request<T>(
+    path: string,
+    schema: z.ZodType<T>,
+    init: RequestInit = {},
+    timeoutMs?: number
+  ): Promise<T> {
+    return parseInstaboxResponse(await this.requestRaw(path, init, timeoutMs), schema)
   }
 
-  private async requestRaw(path: string, init: RequestInit = {}): Promise<unknown> {
+  private async requestRaw(
+    path: string,
+    init: RequestInit = {},
+    timeoutMs = 60_000
+  ): Promise<unknown> {
+    const timeout = AbortSignal.timeout(timeoutMs)
+    const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout
     let response: Response
     try {
       response = await this.fetcher(`${this.base}${path}`, {
         ...init,
-        headers: {
-          Authorization: `Bearer ${this.key}`,
-          'X-API-Key': this.key,
-          ...init.headers
-        }
+        signal,
+        headers: { Authorization: `Bearer ${this.key}`, 'X-API-Key': this.key, ...init.headers }
       })
     } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') {
+      if (init.signal?.aborted) {
         throw error
       }
-      throw new BoatApiError(
-        null,
-        'network_error',
-        error instanceof Error ? error.message : 'Network error',
-        null,
-        'InstaBox'
-      )
+      throw toInstaboxNetworkError(error)
     }
     if (response.status === 204) {
       return null
@@ -314,7 +315,7 @@ export class InstaboxApiClient implements CloudComputerExecClient {
     if (!response.ok || late.success) {
       const status = late.success ? late.data.status : response.status
       const { code, message } = extractInstaboxError(body, status)
-      throw new BoatApiError(status, code, message, null, 'InstaBox')
+      throw instaboxError(status, code, message)
     }
     return body
   }

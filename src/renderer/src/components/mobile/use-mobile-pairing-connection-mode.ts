@@ -19,7 +19,9 @@ export function useMobilePairingConnectionMode(): [
   )
   const signedIn = useAppStoreKey(
     'cerudenProfileAuthStatus',
-    (cerudenProfileAuthStatus) => cerudenProfileAuthStatus?.state === 'connected'
+    (cerudenProfileAuthStatus) =>
+      cerudenProfileAuthStatus?.state === 'connected' ||
+      cerudenProfileAuthStatus?.relayWithoutSignIn === true
   )
   const relayBlocked = useCerudenTeamFeatureBlocked(CERUDEN_CLOUD_TEAM_POLICY_FLAGS.mobileRelay)
   const [connectionMode, setConnectionMode] = useState<MobilePairingConnectionMode>(() =>

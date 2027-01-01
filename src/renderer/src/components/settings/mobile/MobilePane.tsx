@@ -59,7 +59,9 @@ export function MobilePane(): React.JSX.Element {
   const [deviceCountAtQr, setDeviceCountAtQr] = useState<number | null>(null)
   const signedIn = useAppStoreFields(
     ['cerudenProfileAuthStatus'],
-    (state) => state.cerudenProfileAuthStatus?.state === 'connected'
+    (state) =>
+      state.cerudenProfileAuthStatus?.state === 'connected' ||
+      state.cerudenProfileAuthStatus?.relayWithoutSignIn === true
   )
   const settingsSearchQuery = useAppStoreKey('settingsSearchQuery')
   const [connectionMode, setConnectionMode] = useMobilePairingConnectionMode()
@@ -171,10 +173,11 @@ export function MobilePane(): React.JSX.Element {
       opts: { rotate?: boolean; connectionModeOverride?: MobilePairingConnectionMode } = {}
     ) => {
       const preferredMode = opts.connectionModeOverride ?? connectionMode
+      const authStatus = useAppStore.getState().cerudenProfileAuthStatus
       if (
         !canMintMobilePairingOffer({
           connectionMode: preferredMode,
-          signedIn: useAppStore.getState().cerudenProfileAuthStatus?.state === 'connected'
+          signedIn: authStatus?.state === 'connected' || authStatus?.relayWithoutSignIn === true
         })
       ) {
         return
@@ -305,10 +308,9 @@ export function MobilePane(): React.JSX.Element {
     await copyMobileRelayDiagnostics({
       connectionMode,
       failure: relayMintFailure,
-      selectedAddress,
       isMounted: () => mountedRef.current
     })
-  }, [connectionMode, mountedRef, relayMintFailure, selectedAddress])
+  }, [connectionMode, mountedRef, relayMintFailure])
 
   useEffect(() => {
     void loadNetworkInterfaces()

@@ -863,9 +863,9 @@
       "keywordWall": "fond"
     },
     "faceStyle": {
-      "animals": "Animaux",
+      "animals": "Compagnons",
       "marks": "Symboles",
-      "title": "Visages",
+      "title": "Style d’avatar",
       "description": "La façon dont vos bots et vous êtes dessinés dans l’application. Les projets sont des dossiers et les espaces de travail ont leurs propres symboles.",
       "keywordAvatar": "avatar",
       "keywordAnimals": "animaux",
@@ -4754,7 +4754,7 @@
         "94cc673726": "Compris",
         "fc5cc29955": "Refuser",
         "d1deebb050": "Politique de confidentialité",
-        "958d2cc31b": "Des comptages anonymes des fonctionnalités que vous utilisez nous aident à prioriser ce qu'il faut construire. Aucun contenu de fichier, prompt, sortie de terminal ni rien qui vous identifie. Modifiable à tout moment dans Paramètres -> Confidentialité & télémétrie.",
+        "958d2cc31b": "Des comptages anonymes des fonctionnalités que vous utilisez nous aident à prioriser ce qu'il faut construire. Aucun contenu de fichier, prompt, sortie de terminal ni rien qui vous identifie. Modifiable à tout moment dans Paramètres → Confidentialité et sécurité.",
         "9784b4d7bc": "Aidez-nous à décider quoi construire ensuite",
         "fcbee32f08": "Avis de télémétrie"
       },
@@ -9723,9 +9723,9 @@
             "226d1e7773": "Progression",
             "a702bc08d4": "Point",
             "b4a7101fe1": "Cercle",
-            "1a9383112b": "Progression Conductor",
-            "caebe3c10f": "Revue Conductor",
-            "895f381714": "Conductor terminé",
+            "1a9383112b": "En cours",
+            "caebe3c10f": "En revue",
+            "895f381714": "Terminé",
             "caabd5ca85": "Zinc",
             "7adb43ecf0": "Rose",
             "ddf25b6262": "Émeraude",
@@ -18530,7 +18530,7 @@
           "4123609efd": "Démarrage du terminal..."
         },
         "OnboardingSkipConfirmationDialog": {
-          "9f47f345a4": "Ça ne sera pas long !",
+          "9f47f345a4": "Vous pouvez ouvrir la configuration à tout moment depuis le menu Aide.",
           "e4726b2d50": "Passer la prise en main ?"
         },
         "use": {
@@ -18812,7 +18812,7 @@
           "cliBadge": "CLI",
           "localBadge": "Cet ordinateur",
           "relayBadge": "Relay",
-          "cliBody": "Créé depuis la ligne de commande sur cet ordinateur. Révoquez-le si vous n’avez pas exécuté <code>ceruden pair</code>.",
+          "cliBody": "Créé depuis la ligne de commande sur cet ordinateur. Révoquez-le si vous n’avez pas exécuté <code>ceru pair</code>.",
           "pairedLoopbackBody": "{{deviceName}} s’est connecté depuis cet ordinateur. Révoquez l’accès si vous ne vous y attendiez pas.",
           "pairedPublicBody": "{{deviceName}} s’est connecté depuis un réseau externe. Révoquez l’accès si vous ne vous y attendiez pas.",
           "pairedRelayBody": "{{deviceName}} s’est connecté via Ceruden Relay.",
@@ -27661,8 +27661,8 @@
     "profile": {
       "label": "Vous",
       "accounts": "Comptes et utilisation",
-      "changeFace": "Changer votre visage",
-      "face": "Visage {{number}}",
+      "changeFace": "Changer d’avatar",
+      "face": "Avatar {{number}}",
       "pages": "Choisir les pages"
     }
   },

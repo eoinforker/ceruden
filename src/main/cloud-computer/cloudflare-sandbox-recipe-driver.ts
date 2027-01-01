@@ -32,7 +32,7 @@ import {
 import { INSTALL_LABEL, INSTANCE_LABEL } from './cloud-computer-account'
 import { installIdOf, type AccountLedger, type CloudComputerSshKey } from './cloud-computer-files'
 import { signInToGitHub } from './cloud-computer-github-sign-in'
-import { syncLocalConfigToCloudComputer } from './cloud-computer-local-handoff'
+import { syncLocalConfigWithLog } from './cloud-computer-local-handoff'
 import { bundleProject, copyProjectToMachine } from './cloud-computer-project-copy'
 import type {
   CloudflareSandboxApiClient,
@@ -65,6 +65,8 @@ export class CloudflareSandboxRecipeDriver implements EnvironmentRecipeDriver {
     const log = logger(args.onStderr)
     let client: CloudflareSandboxApiClient | null = null
     let created: CloudflareSandboxRecord | null = null
+    let mayExist = false
+    const sandboxId = `cf-${instanceId.slice(0, 12)}`
     try {
       client = await this.requireClient()
       const accountId = await client.accountId(signal)
@@ -75,8 +77,9 @@ export class CloudflareSandboxRecipeDriver implements EnvironmentRecipeDriver {
       try {
         log.write('Starting a Cloudflare Sandbox')
         await this.deps.accounts.remember(instanceId, accountId)
+        mayExist = true
         created = await client.create({
-          id: `cf-${instanceId.slice(0, 12)}`,
+          id: sandboxId,
           name: machineName(context),
           size: preferences.size,
           labels: { [INSTANCE_LABEL]: instanceId, [INSTALL_LABEL]: installIdOf(sshKey) },
@@ -98,14 +101,7 @@ export class CloudflareSandboxRecipeDriver implements EnvironmentRecipeDriver {
           log.write(signedIn ? 'Signed in to GitHub' : 'Couldn’t sign in to GitHub, continuing')
         }
         if (preferences.shareLocalConfig === true) {
-          const synced = await syncLocalConfigToCloudComputer(
-            client,
-            created.id,
-            signal ? { signal } : {}
-          )
-          if (synced > 0) {
-            log.write(`Synced ${synced} local MCP/skill file(s)`)
-          }
+          await syncLocalConfigWithLog(client, created.id, log.write, signal)
         }
         log.write('Connecting')
         const result = await this.connect(client, created.id, projectRoot, signal)
@@ -114,8 +110,9 @@ export class CloudflareSandboxRecipeDriver implements EnvironmentRecipeDriver {
         await bundle.dispose()
       }
     } catch (error) {
-      if (client && created) {
-        await client.remove(created.id).catch(() => undefined)
+      if (client && mayExist && !(await this.discard(client, instanceId, created, sandboxId))) {
+        // Keeps the row, so the user can delete a sandbox that may still exist.
+        args.onSpawn?.()
       }
       return startFailure(context, error, log.text())
     }
@@ -165,6 +162,29 @@ export class CloudflareSandboxRecipeDriver implements EnvironmentRecipeDriver {
         await this.deps.accounts.forget(instanceId)
       }
     })
+  }
+
+  /** Not tied to the user's cancel: a cancelled create must still delete what it started. */
+  private async discard(
+    client: CloudflareSandboxApiClient,
+    instanceId: string,
+    created: CloudflareSandboxRecord | null,
+    sandboxId: string
+  ): Promise<boolean> {
+    try {
+      if (created) {
+        await client.remove(created.id)
+        return true
+      }
+      await client.remove(sandboxId)
+      const matches = (await client.list()).filter(
+        (s) => s.id !== sandboxId && s.labels?.[INSTANCE_LABEL] === instanceId
+      )
+      await Promise.all(matches.map((match) => client.remove(match.id)))
+      return true
+    } catch {
+      return false
+    }
   }
 
   private async connect(

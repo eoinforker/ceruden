@@ -4860,7 +4860,7 @@
         "94cc673726": "Anladım",
         "fc5cc29955": "Vazgeç",
         "d1deebb050": "Gizlilik politikası",
-        "958d2cc31b": "Hangi özellikleri kullandığınızın anonim sayıları, neyi öncelikli geliştireceğimize karar vermemize yardımcı olur. Dosya içeriği, istemler, terminal çıktısı veya sizi tanımlayan hiçbir şey gönderilmez. Ayarlar -> Gizlilik ve Telemetri'den istediğiniz zaman değiştirebilirsiniz.",
+        "958d2cc31b": "Hangi özellikleri kullandığınızın anonim sayıları, neyi öncelikli geliştireceğimize karar vermemize yardımcı olur. Dosya içeriği, istemler, terminal çıktısı veya sizi tanımlayan hiçbir şey gönderilmez. Ayarlar → Gizlilik ve güvenlik'den istediğiniz zaman değiştirebilirsiniz.",
         "9784b4d7bc": "Sırada neyi geliştireceğimize karar vermemize yardımcı olun",
         "fcbee32f08": "Telemetri bildirimi"
       },
@@ -9720,9 +9720,9 @@
             "226d1e7773": "İlerleme",
             "a702bc08d4": "Nokta",
             "b4a7101fe1": "Daire",
-            "1a9383112b": "Conductor İlerleme",
-            "caebe3c10f": "Conductor İnceleme",
-            "895f381714": "Conductor Tamamlandı",
+            "1a9383112b": "Devam ediyor",
+            "caebe3c10f": "İncelemede",
+            "895f381714": "Tamamlandı",
             "caabd5ca85": "Çinko Grisi",
             "7adb43ecf0": "Gül Rengi",
             "ddf25b6262": "Zümrüt",
@@ -18429,7 +18429,7 @@
           "4123609efd": "Terminal başlatılıyor..."
         },
         "OnboardingSkipConfirmationDialog": {
-          "9f47f345a4": "Uzun sürmeyecek!",
+          "9f47f345a4": "Kurulumu Yardım menüsünden istediğiniz zaman açabilirsiniz.",
           "e4726b2d50": "Onboarding atlansın mı?"
         },
         "use": {
@@ -18711,7 +18711,7 @@
           "cliBadge": "CLI",
           "localBadge": "Bu bilgisayar",
           "relayBadge": "Relay",
-          "cliBody": "Bu bilgisayarda komut satırından oluşturuldu. <code>ceruden pair</code> komutunu siz çalıştırmadıysanız erişimi iptal edin.",
+          "cliBody": "Bu bilgisayarda komut satırından oluşturuldu. <code>ceru pair</code> komutunu siz çalıştırmadıysanız erişimi iptal edin.",
           "pairedLoopbackBody": "{{deviceName}} bu bilgisayardan bağlandı. Bu bağlantıyı beklemiyorsanız erişimi iptal edin.",
           "pairedPublicBody": "{{deviceName}} harici bir ağdan bağlandı. Bu bağlantıyı beklemiyorsanız erişimi iptal edin.",
           "pairedRelayBody": "{{deviceName}}, Ceruden Relay üzerinden bağlandı.",

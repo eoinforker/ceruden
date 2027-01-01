@@ -35,7 +35,8 @@ function toProviderComputer(sandbox: CloudflareSandboxRecord): ProviderComputer[
       awakeSince: sandbox.awakeSince ?? null,
       sleepsAt: sandbox.sleepsAt ?? null,
       filesKeptUntil: null,
-      monthDollars: null
+      monthDollars: sandbox.monthDollars ?? null,
+      previewUrl: sandbox.previewUrl ?? null
     }
   ]
 }

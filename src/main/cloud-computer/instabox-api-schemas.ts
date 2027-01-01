@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import { BoatApiError } from './boat-api-errors'
 
 const DEFAULT_SSH_HOST = 'ssh.instabox.sh'
 const DEFAULT_SSH_PORT = 2222
@@ -164,4 +165,35 @@ export function extractInstaboxError(
     return { code: null, message: body.message }
   }
   return { code: null, message: `InstaBox returned HTTP ${status}` }
+}
+
+export function isInstaboxOperationConflict(error: unknown): boolean {
+  return error instanceof Error && 'code' in error && error.code === 'operation_conflict'
+}
+
+export function instaboxError(
+  status: number | null,
+  code: string | null,
+  message: string
+): BoatApiError {
+  return new BoatApiError(status, code, message, null, 'InstaBox')
+}
+
+export function parseInstaboxResponse<T>(raw: unknown, schema: z.ZodType<T>): T {
+  const parsed = schema.safeParse(raw)
+  if (!parsed.success) {
+    throw instaboxError(200, 'invalid_response', 'InstaBox sent an answer Ceruden can’t read.')
+  }
+  return parsed.data
+}
+
+export function toInstaboxNetworkError(error: unknown): BoatApiError {
+  if (error instanceof Error && error.name === 'TimeoutError') {
+    return instaboxError(null, 'timeout', 'InstaBox timed out.')
+  }
+  return instaboxError(
+    null,
+    'network_error',
+    error instanceof Error ? error.message : 'Network error'
+  )
 }

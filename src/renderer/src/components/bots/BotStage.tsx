@@ -33,7 +33,7 @@ export function BotStage({
 }): React.JSX.Element {
   const fill = color ?? DEFAULT_BOT_AVATAR_COLOR
   const drawn =
-    useAppStoreKey('settings', (settings) => settings?.faceStyle ?? 'animals') !== 'animals'
+    useAppStoreKey('settings', (settings) => settings?.faceStyle ?? 'marks') !== 'animals'
   const pattern = botPatternForMascot(id)
   const size = (botPx / BOT_PATTERN_BOT_WIDTH) * BOT_PATTERN_SIZE
   return (

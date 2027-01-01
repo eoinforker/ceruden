@@ -6,15 +6,14 @@ import type { MobileRelayMintFailure } from '../../../../../shared/remote-runtim
 export async function copyMobileRelayDiagnostics(args: {
   connectionMode: MobilePairingConnectionMode
   failure: MobileRelayMintFailure
-  selectedAddress: string | undefined
   isMounted: () => boolean
 }): Promise<void> {
   try {
+    // Users share this payload; omit selectedAddress so LAN/Tailscale IPs or hostnames are not leaked.
     const payload = {
       kind: 'mobile_pairing_relay_failure',
       preferredConnectionMode: args.connectionMode,
       failure: args.failure,
-      selectedAddress: args.selectedAddress ?? null,
       at: new Date().toISOString()
     }
     await window.api.ui.writeClipboardText(JSON.stringify(payload, null, 2))

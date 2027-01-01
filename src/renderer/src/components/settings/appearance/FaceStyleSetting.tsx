@@ -24,12 +24,12 @@ export function FaceStyleSetting({
         control={
           <SettingsSegmentedControl
             ariaLabel={entry.title}
-            value={settings.faceStyle ?? 'animals'}
+            value={settings.faceStyle ?? 'marks'}
             onChange={(faceStyle) => updateSettings({ faceStyle })}
             options={[
-              { value: 'animals', label: t('settings.faceStyle.animals', 'Animals') },
               { value: 'marks', label: t('settings.faceStyle.marks', 'Marks') },
-              { value: 'shapes', label: t('settings.faceStyle.shapes', 'Shapes') }
+              { value: 'shapes', label: t('settings.faceStyle.shapes', 'Shapes') },
+              { value: 'animals', label: t('settings.faceStyle.animals', 'Companions') }
             ]}
           />
         }

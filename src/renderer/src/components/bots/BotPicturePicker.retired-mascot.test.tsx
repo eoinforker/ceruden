@@ -2,16 +2,22 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { useAppStore } from '@/store'
+import { getDefaultSettings } from '../../../../shared/ceruden-profiles/constants'
 import { BotPicturePicker } from './BotPicturePicker'
 import { readAvatarCapability, refreshAvatarCapability } from './avatar-generation-capability-store'
 
 afterEach(() => {
   cleanup()
+  useAppStore.setState(useAppStore.getInitialState(), true)
   Reflect.deleteProperty(window, 'api')
 })
 
 describe('BotPicturePicker on a retired mascot', () => {
   it('keeps the bot on S2 and lets it wear an outfit', async () => {
+    useAppStore.setState({
+      settings: { ...getDefaultSettings('/fixture'), faceStyle: 'animals' }
+    })
     // A ready agent: Generate never takes the retired mascot's tile.
     Reflect.set(window, 'api', {
       avatarGeneration: {

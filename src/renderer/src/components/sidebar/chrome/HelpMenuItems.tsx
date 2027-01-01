@@ -2,6 +2,7 @@ import React from 'react'
 import {
   BookOpen,
   Bug,
+  Compass,
   ExternalLink,
   Github,
   Keyboard,
@@ -9,7 +10,6 @@ import {
   MessageSquareText,
   RefreshCw,
   RotateCw,
-  School,
   ScrollText
 } from 'lucide-react'
 import logo from '../../../../../../resources/logo.svg'
@@ -165,7 +165,7 @@ export function HelpMenuItems({
         onClick={handleShowOnboarding}
         onSelect={handleShowOnboarding}
       >
-        <School className="size-3.5" />
+        <Compass className="size-3.5" />
         {t('auto.components.sidebar.SidebarSettingsHelpMenu.b7e4d2a19c', 'Onboarding')}
       </DropdownMenuItem>
       <ExternalMenuItem

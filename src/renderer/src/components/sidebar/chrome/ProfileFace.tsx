@@ -41,7 +41,7 @@ export function ProfileFaceMenu(): React.JSX.Element {
     <DropdownMenuSub>
       <DropdownMenuSubTrigger>
         <ProfileFace className="size-3.5" />
-        {t('sidebar.profile.changeFace', 'Change your face')}
+        {t('sidebar.profile.changeFace', 'Change avatar')}
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent>
         <div className="grid grid-cols-5">
@@ -50,7 +50,7 @@ export function ProfileFaceMenu(): React.JSX.Element {
               key={id}
               role="menuitemradio"
               aria-checked={id === current}
-              aria-label={t('sidebar.profile.face', 'Face {{number}}', { number: index + 1 })}
+              aria-label={t('sidebar.profile.face', 'Avatar {{number}}', { number: index + 1 })}
               onSelect={(event) => {
                 event.preventDefault()
                 void appStoreActions.updateSettings({ profileFace: id })

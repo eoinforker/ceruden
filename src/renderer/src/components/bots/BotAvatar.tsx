@@ -146,7 +146,7 @@ export function BotAvatarTile({
 }): React.JSX.Element {
   const drawn = useAppStoreKey(
     'settings',
-    (settings) => (settings?.faceStyle ?? 'animals') !== 'animals'
+    (settings) => (settings?.faceStyle ?? 'marks') !== 'animals'
   )
   if (mascot && drawn) {
     return (

@@ -7,7 +7,7 @@ import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import { mainSessionFetch } from '../../../network/main-session-fetch'
 import { answerPushHostChallenge } from '../../push/push-host-proof'
 import { deriveRelayHostId } from '../director/relay-http-client'
-import type { RelayAuthContext } from './relay-auth-identity'
+import type { RelayAuthContext, RelayAuthContextReader } from './relay-auth-identity'
 
 export const HOST_KEY_RELAY_PROFILE_ID = 'default'
 const REQUEST_DEADLINE_MS = 15_000
@@ -79,6 +79,11 @@ async function postJson(
   return response.json()
 }
 
+export type HostKeyRelayAuthReader = (() => Promise<RelayAuthContext>) & {
+  /** Clears a matching cached session token; returns true only if that token had been reused from cache. */
+  invalidate: (rejectedToken?: string) => boolean
+}
+
 /**
  * Reads a relay auth context for an account-free host. Never returns null: null means "signed out"
  * to the coordinator, and a host key cannot sign out. Network and proof failures throw, which the
@@ -89,11 +94,11 @@ export function createHostKeyRelayAuthReader(options: {
   keypair: HostKeypair
   fetch?: typeof globalThis.fetch
   now?: () => number
-}): () => Promise<RelayAuthContext> {
+}): HostKeyRelayAuthReader {
   const fetchImpl = options.fetch ?? mainSessionFetch
   const now = options.now ?? Date.now
   const identity = hostKeyRelayIdentity(options.keypair.publicKey)
-  let cached: { token: string; expiresAt: number } | null = null
+  let cached: { token: string; expiresAt: number; reused: boolean } | null = null
   let inflight: Promise<RelayAuthContext> | null = null
 
   const context = (token: string): RelayAuthContext => ({
@@ -140,18 +145,47 @@ export function createHostKeyRelayAuthReader(options: {
     if (!session.success) {
       throw new RelayHostKeyAuthError('session', 502)
     }
-    cached = { token: session.data.sessionToken, expiresAt: session.data.expiresAt }
+    cached = {
+      token: session.data.sessionToken,
+      expiresAt: session.data.expiresAt,
+      reused: false
+    }
     return context(cached.token)
   }
 
-  return async () => {
-    if (cached && cached.expiresAt - SESSION_REUSE_MARGIN_MS > now()) {
-      return context(cached.token)
+  const read: HostKeyRelayAuthReader = Object.assign(
+    async (): Promise<RelayAuthContext> => {
+      if (cached && cached.expiresAt - SESSION_REUSE_MARGIN_MS > now()) {
+        cached.reused = true
+        return context(cached.token)
+      }
+      // Concurrent reads share one proof instead of each spending a challenge.
+      inflight ??= prove().finally(() => {
+        inflight = null
+      })
+      return inflight
+    },
+    {
+      invalidate: (rejectedToken?: string): boolean => {
+        if (!cached || (rejectedToken !== undefined && cached.token !== rejectedToken)) {
+          return false
+        }
+        const wasReused = cached.reused
+        cached = null
+        return wasReused
+      }
     }
-    // Concurrent reads share one proof instead of each spending a challenge.
-    inflight ??= prove().finally(() => {
-      inflight = null
-    })
-    return inflight
-  }
+  )
+
+  return read
+}
+
+export function resolveRelayAuthReader(
+  hostKeyRelayOrigin: string | undefined,
+  keypair: HostKeypair,
+  fallback: () => Promise<RelayAuthContext | null>
+): RelayAuthContextReader {
+  return hostKeyRelayOrigin
+    ? createHostKeyRelayAuthReader({ relayOrigin: hostKeyRelayOrigin, keypair })
+    : fallback
 }

@@ -168,7 +168,10 @@ export function MobileRelayMintFailureNotice({
           >
             {t('auto.components.mobile.MobileRelayMintFailureNotice.useLan', 'Use LAN')}
           </Button>
-          {!reconnectRequired && !notEntitled ? (
+          {!reconnectRequired &&
+          !notEntitled &&
+          !providerMissing &&
+          failure.stage !== 'e2ee_missing' ? (
             <Button
               type="button"
               size={compact ? 'xs' : 'sm'}

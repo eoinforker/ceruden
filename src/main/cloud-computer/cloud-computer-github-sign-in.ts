@@ -24,11 +24,26 @@ export async function signInToGitHub(
   token: string,
   signal?: AbortSignal
 ): Promise<boolean> {
-  await client.upload(sandboxId, TOKEN_PATH, new TextEncoder().encode(`${token}\n`), signal)
-  const result = await client.run(
-    sandboxId,
-    { command: `sh -c '${SIGN_IN}'`, timeoutSeconds: 60 },
-    signal
-  )
-  return result.exitCode === 0
+  let uploaded = false
+  try {
+    await client.upload(sandboxId, TOKEN_PATH, new TextEncoder().encode(`${token}\n`), signal)
+    uploaded = true
+    const result = await client.run(
+      sandboxId,
+      { command: `sh -c '${SIGN_IN}'`, timeoutSeconds: 60 },
+      signal
+    )
+    return result.exitCode === 0
+  } catch (error) {
+    if (uploaded) {
+      await client
+        .run(sandboxId, { command: `rm -f ${TOKEN_PATH}`, timeoutSeconds: 15 })
+        .catch(() => undefined)
+    }
+    signal?.throwIfAborted()
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw error
+    }
+    return false
+  }
 }

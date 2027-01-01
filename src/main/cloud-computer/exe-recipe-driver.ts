@@ -34,7 +34,7 @@ import {
 import { INSTALL_LABEL, INSTANCE_LABEL } from './cloud-computer-account'
 import { installIdOf, type AccountLedger, type CloudComputerSshKey } from './cloud-computer-files'
 import { signInToGitHub } from './cloud-computer-github-sign-in'
-import { syncLocalConfigToCloudComputer } from './cloud-computer-local-handoff'
+import { syncLocalConfigWithLog } from './cloud-computer-local-handoff'
 import { bundleProject, copyProjectToMachine } from './cloud-computer-project-copy'
 import { sanitizeExeVmName, shellQuote, type ExeApiClient, type ExeVm } from './exe-api-client'
 
@@ -65,6 +65,7 @@ export class ExeRecipeDriver implements EnvironmentRecipeDriver {
     const log = logger(args.onStderr)
     let client: ExeApiClient | null = null
     let created: ExeVm | null = null
+    let mayExist = false
     try {
       client = await this.requireClient()
       const accountId = await client.accountId(signal)
@@ -76,6 +77,7 @@ export class ExeRecipeDriver implements EnvironmentRecipeDriver {
         log.write('Starting an exe.dev cloud computer')
         await this.deps.accounts.remember(instanceId, accountId)
         const spec = cloudComputerSpecFor('exe', preferences.size)
+        mayExist = true
         created = await client.create({
           name: sanitizeExeVmName(machineName(context), instanceId),
           vcpus: spec.vcpu,
@@ -98,14 +100,7 @@ export class ExeRecipeDriver implements EnvironmentRecipeDriver {
           log.write(signedIn ? 'Signed in to GitHub' : 'Couldn’t sign in to GitHub, continuing')
         }
         if (preferences.shareLocalConfig === true) {
-          const synced = await syncLocalConfigToCloudComputer(
-            client,
-            created.name,
-            signal ? { signal } : {}
-          )
-          if (synced > 0) {
-            log.write(`Synced ${synced} local MCP/skill file(s)`)
-          }
+          await syncLocalConfigWithLog(client, created.name, log.write, signal)
         }
         log.write('Connecting')
         const result = await this.connect(client, created, sshKey, projectRoot, context, signal)
@@ -114,8 +109,9 @@ export class ExeRecipeDriver implements EnvironmentRecipeDriver {
         await bundle.dispose()
       }
     } catch (error) {
-      if (client && created) {
-        await client.remove(created.name).catch(() => undefined)
+      if (client && mayExist && !(await this.discard(client, instanceId, created))) {
+        // Keeps the row, so the user can delete a computer that may still exist.
+        args.onSpawn?.()
       }
       return startFailure(context, error, log.text())
     }
@@ -179,6 +175,26 @@ export class ExeRecipeDriver implements EnvironmentRecipeDriver {
         await this.deps.accounts.forget(instanceId)
       }
     })
+  }
+
+  /** Not tied to the user's cancel: a cancelled create must still delete what it started. */
+  private async discard(
+    client: ExeApiClient,
+    instanceId: string,
+    created: ExeVm | null
+  ): Promise<boolean> {
+    try {
+      if (created) {
+        await client.remove(created.name)
+        return true
+      }
+      const tag = `${INSTANCE_LABEL}:${instanceId}`
+      const matches = (await client.list()).filter((vm) => vm.tags.includes(tag))
+      await Promise.all(matches.map((match) => client.remove(match.name)))
+      return true
+    } catch {
+      return false
+    }
   }
 
   private async connect(

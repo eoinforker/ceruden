@@ -82,7 +82,7 @@ export function FirstLaunchBanner({
         <p className="text-xs leading-snug text-muted-foreground">
           {t(
             'auto.components.FirstLaunchBanner.958d2cc31b',
-            'Anonymous counts of which features you use help us prioritize what to build. No file contents, prompts, terminal output, or anything that identifies you. Change anytime in Settings -> Privacy & Telemetry.'
+            'Anonymous counts of which features you use help us prioritize what to build. No file contents, prompts, terminal output, or anything that identifies you. Change anytime in Settings → Privacy & security.'
           )}{' '}
           <button
             type="button"

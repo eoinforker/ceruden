@@ -30,7 +30,7 @@ export const getLeftSidebarAppearanceEntry = createLocalizedCatalog((): Settings
 }))
 
 export const getFaceStyleEntry = createLocalizedCatalog((): SettingsSearchEntry => ({
-  title: translate('settings.faceStyle.title', 'Faces'),
+  title: translate('settings.faceStyle.title', 'Avatar style'),
   description: translate(
     'settings.faceStyle.description',
     'How your bots and you are drawn in the app. Projects are folders and workspaces have their own marks.'

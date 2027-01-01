@@ -199,12 +199,16 @@ export class CloudflareSandboxApiClient implements CloudComputerExecClient {
     signal?: AbortSignal
   ): Promise<void> {
     const query = new URLSearchParams({ path: remotePath })
-    await this.requestRaw(`/v1/sandboxes/${encodeURIComponent(id)}/files?${query.toString()}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/octet-stream' },
-      body: Buffer.from(bytes),
-      signal
-    })
+    await this.requestRaw(
+      `/v1/sandboxes/${encodeURIComponent(id)}/files?${query.toString()}`,
+      {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/octet-stream' },
+        body: Buffer.from(bytes),
+        signal
+      },
+      10 * 60_000
+    )
   }
 
   async run(
@@ -212,16 +216,22 @@ export class CloudflareSandboxApiClient implements CloudComputerExecClient {
     args: { command: string; env?: Record<string, string>; timeoutSeconds?: number },
     signal?: AbortSignal
   ): Promise<CloudComputerCommandResult> {
-    return this.request(`/v1/sandboxes/${encodeURIComponent(id)}/exec`, ExecSchema, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        command: args.command,
-        ...(args.env ? { env: args.env } : {}),
-        timeoutSeconds: args.timeoutSeconds ?? 300
-      }),
-      signal
-    })
+    const timeoutSeconds = Math.min(600, Math.max(10, args.timeoutSeconds ?? 300))
+    return this.request(
+      `/v1/sandboxes/${encodeURIComponent(id)}/exec`,
+      ExecSchema,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          command: args.command,
+          ...(args.env ? { env: args.env } : {}),
+          timeoutSeconds
+        }),
+        signal
+      },
+      (timeoutSeconds + 75) * 1000
+    )
   }
 
   async connect(
@@ -242,8 +252,13 @@ export class CloudflareSandboxApiClient implements CloudComputerExecClient {
     return { pairingCode: reply.pairingCode, projectRoot: reply.projectRoot ?? projectRoot }
   }
 
-  private async request<T>(path: string, schema: z.ZodType<T>, init: RequestInit = {}): Promise<T> {
-    const raw = await this.requestRaw(path, init)
+  private async request<T>(
+    path: string,
+    schema: z.ZodType<T>,
+    init: RequestInit = {},
+    timeoutMs?: number
+  ): Promise<T> {
+    const raw = await this.requestRaw(path, init, timeoutMs)
     const parsed = schema.safeParse(raw)
     if (!parsed.success) {
       throw new BoatApiError(
@@ -257,8 +272,12 @@ export class CloudflareSandboxApiClient implements CloudComputerExecClient {
     return parsed.data
   }
 
-  private async requestRaw(path: string, init: RequestInit = {}): Promise<unknown> {
-    const timeout = AbortSignal.timeout(60_000)
+  private async requestRaw(
+    path: string,
+    init: RequestInit = {},
+    timeoutMs = 60_000
+  ): Promise<unknown> {
+    const timeout = AbortSignal.timeout(timeoutMs)
     const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout
     let response: Response
     try {

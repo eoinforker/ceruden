@@ -1,3 +1,4 @@
+import { RelayHttpError, shouldRetryRelayConnectionError } from '../director/relay-http-client'
 import {
   RELAY_HOST_CLOSE_REASON,
   type RelayHostCloseReason
@@ -13,8 +14,29 @@ export type RelayAuthContext = {
   relayEntitled: boolean
 }
 
+export type RelayAuthContextReader = (() => Promise<RelayAuthContext | null>) & {
+  invalidate?: (rejectedToken?: string) => boolean
+}
+
 export function relayIdentityKey(identity: RelayIdentity): string {
   return `${identity.userId}\0${identity.profileId}\0${identity.organizationId}`
+}
+
+export function shouldRetryRelayReconcile(
+  error: unknown,
+  accessToken: string | undefined,
+  reader: RelayAuthContextReader
+): boolean {
+  if (
+    accessToken !== undefined &&
+    error instanceof RelayHttpError &&
+    error.operation === 'token-exchange' &&
+    error.statusCode === 401 &&
+    reader.invalidate?.(accessToken) === true
+  ) {
+    return true
+  }
+  return shouldRetryRelayConnectionError(error)
 }
 
 // Only null proves session loss; transient reads throw and lost entitlement is not sign-out.

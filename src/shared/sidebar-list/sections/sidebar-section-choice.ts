@@ -4,6 +4,7 @@ export const SIDEBAR_SECTION_IDS = ['threads', 'projects', 'bots'] as const
 export type SidebarSectionId = (typeof SIDEBAR_SECTION_IDS)[number]
 
 export type FaceStyle = 'animals' | 'marks' | 'shapes'
+export const DEFAULT_FACE_STYLE: FaceStyle = 'marks'
 
 export type SidebarSectionSettings = {
   /** Left-sidebar sections turned off; absent shows Threads, Projects and Bots. */
@@ -12,9 +13,9 @@ export type SidebarSectionSettings = {
   sidebarSectionsIntroSeen?: boolean
   /** Shows the open project's wall behind the panes; absent is off. */
   projectWalls?: boolean
-  /** How bots, workspaces and you are drawn; absent is animals. */
+  /** How bots, workspaces and you are drawn; absent is marks. */
   faceStyle?: FaceStyle
-  /** The animal shown as you on this computer; absent picks one from your account. */
+  /** The avatar shown as you on this computer; absent picks one from your account. */
   profileFace?: BotMascotId
 }
 

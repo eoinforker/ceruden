@@ -255,6 +255,8 @@ describe('Multi-provider Cloud Computers (InstaBox, exe.dev, Cloudflare, Boat)',
                   name: 'edge-box',
                   state: 'on',
                   size: 'default',
+                  monthDollars: 4.5,
+                  previewUrl: 'https://cf-1.preview.ceruden.com',
                   labels: { [INSTANCE_LABEL]: 'inst-3', [INSTALL_LABEL]: 'install-a' }
                 }
               ]
@@ -306,11 +308,13 @@ describe('Multi-provider Cloud Computers (InstaBox, exe.dev, Cloudflare, Boat)',
       machineId: 'cf-1',
       runtimeId: 'inst-3',
       workspaceId: 'ws-3',
-      state: 'on'
+      state: 'on',
+      monthDollars: 4.5,
+      previewUrl: 'https://cf-1.preview.ceruden.com'
     })
   })
 
-  it('converts malformed Cloudflare Sandbox JSON into BoatApiError and stops InstaBox repeated cursor loops', async () => {
+  it('converts malformed Cloudflare/InstaBox JSON into BoatApiError, retries InstaBox wake conflict, creates 0-byte exe uploads, and stops cursor loops', async () => {
     const badCf = new CloudflareSandboxApiClient(
       { baseUrl: 'https://worker.example.com', token: 'tok' },
       { fetch: async () => jsonResponse({ sandboxes: 'not-an-array' }) }
@@ -319,6 +323,42 @@ describe('Multi-provider Cloud Computers (InstaBox, exe.dev, Cloudflare, Boat)',
       name: 'BoatApiError',
       code: 'invalid_response'
     })
+
+    const badInstabox = new InstaboxApiClient('ibk_test', {
+      fetch: async () => jsonResponse({ machines: 'not-an-array' })
+    })
+    await expect(badInstabox.list()).rejects.toMatchObject({
+      name: 'BoatApiError',
+      code: 'invalid_response'
+    })
+
+    let wakeCalls = 0
+    const wakingInstabox = new InstaboxApiClient('ibk_test', {
+      pollMs: 1,
+      fetch: async (url, init) => {
+        const u = new URL(String(url))
+        if (u.pathname === '/v1/machines/m_1/resume' && init?.method === 'POST') {
+          wakeCalls += 1
+          return jsonResponse({ error: { code: 'operation_conflict', message: 'busy' } }, 409)
+        }
+        if (u.pathname === '/v1/machines/m_1' && (!init?.method || init.method === 'GET')) {
+          return jsonResponse({ id: 'm_1', name: 'box', state: 'running', metadata: {} })
+        }
+        return new Response(null, { status: 204 })
+      }
+    })
+    await wakingInstabox.wake('m_1', 'paused')
+    expect(wakeCalls).toBe(1)
+
+    const exeCommands: string[] = []
+    const exe = new ExeApiClient('exe1.token', {
+      fetch: async (_url, init) => {
+        exeCommands.push(String(init?.body ?? ''))
+        return new Response(`${JSON.stringify({ exit_code: 0 })}\n`, { status: 200 })
+      }
+    })
+    await exe.upload('vm-1', '/tmp/empty.txt', new Uint8Array())
+    expect(exeCommands).toEqual(["ssh 'vm-1' ': > '\\''/tmp/empty.txt'\\'''"])
 
     let pages = 0
     const loopingInstabox = new InstaboxApiClient('ibk_test', {

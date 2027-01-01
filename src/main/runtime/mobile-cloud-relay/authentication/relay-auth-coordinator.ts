@@ -6,7 +6,6 @@ import { relayStatusCellUrl } from '../../../../shared/remote-runtime/relay/mobi
 import type * as RelayStatus from '../../../../shared/remote-runtime/relay/mobile-relay-status'
 import type { RelayAccessTokenRefresh } from '../session-lifecycle/relay-session-broker-contract'
 
-import { shouldRetryRelayConnectionError } from '../director/relay-http-client'
 import * as relayReadiness from './relay-readiness'
 import { RelayRetrySchedule, RelaySuspendGate } from './relay-retry-schedule'
 import { RelayLingerTimer } from './relay-linger-timer'
@@ -14,7 +13,7 @@ import type { CoordinatedRelayBroker, RelayReadiness } from './relay-coordinated
 import * as relayIdentity from './relay-auth-identity'
 
 type RelayAuthCoordinatorOptions = {
-  readContext: () => Promise<relayIdentity.RelayAuthContext | null>
+  readContext: relayIdentity.RelayAuthContextReader
   hasDemand?: (context: relayIdentity.RelayAuthContext) => boolean
   openBroker: (input: {
     context: relayIdentity.RelayAuthContext
@@ -173,6 +172,7 @@ export class RelayAuthCoordinator {
   ): Promise<void> {
     this.activeReconcileEpoch = epoch
     let retryIdentityKey: string | undefined
+    let attemptedAccessToken: string | undefined
     try {
       const context = await this.options.readContext()
       if (!this.isEpochCurrent(epoch)) {
@@ -223,6 +223,7 @@ export class RelayAuthCoordinator {
         return
       }
       retryIdentityKey = nextIdentityKey
+      attemptedAccessToken = context.accessToken
       this.invalidateOwnership()
       this.publish('connecting')
       const ownership: BrokerOwnership = {
@@ -268,7 +269,8 @@ export class RelayAuthCoordinator {
       console.warn('[relay] broker reconcile failed:', msg)
       this.unavailable = relayReadiness.relayUnavailableFor(error)
       this.publish('offline')
-      if (shouldRetryRelayConnectionError(error)) {
+      const { readContext } = this.options
+      if (relayIdentity.shouldRetryRelayReconcile(error, attemptedAccessToken, readContext)) {
         const current = () => this.isEpochCurrent(epoch)
         const retry = () => this.beginReconcile(false, retryIdentityKey, !hasWaiters())
         this.suspendGate.scheduleRetry(floorMs, current, retry, hasWaiters, retryIdentityKey)

@@ -45,7 +45,7 @@ import {
 } from './boat-sandbox-calls'
 import { INSTALL_LABEL, INSTANCE_LABEL } from './cloud-computer-account'
 import { signInToGitHub } from './cloud-computer-github-sign-in'
-import { syncLocalConfigToCloudComputer } from './cloud-computer-local-handoff'
+import { syncLocalConfigWithLog } from './cloud-computer-local-handoff'
 import { installIdOf, type AccountLedger, type CloudComputerSshKey } from './cloud-computer-files'
 
 const SSH_USER = 'user'
@@ -121,11 +121,7 @@ export class BoatRecipeDriver implements EnvironmentRecipeDriver {
           log.write(signedIn ? 'Signed in to GitHub' : 'Couldn’t sign in to GitHub, continuing')
         }
         if (preferences.shareLocalConfig === true) {
-          const options = signal ? { signal } : {}
-          const synced = await syncLocalConfigToCloudComputer(client, created.id, options)
-          if (synced > 0) {
-            log.write(`Synced ${synced} local MCP/skill file(s)`)
-          }
+          await syncLocalConfigWithLog(client, created.id, log.write, signal)
         }
         log.write('Connecting')
         const { id } = created
@@ -159,7 +155,9 @@ export class BoatRecipeDriver implements EnvironmentRecipeDriver {
       await this.poll(client, id, args.signal, (current) => {
         const status = current.stop?.status
         if (current.state === 'error' || status === 'failed') {
-          throw new Error(current.error || 'Boat couldn’t save this computer’s disk.')
+          throw new Error(
+            current.error || `${this.serviceName()} couldn’t save this computer’s disk.`
+          )
         }
         return current.state === 'archived'
       })
@@ -226,6 +224,10 @@ export class BoatRecipeDriver implements EnvironmentRecipeDriver {
     return client
   }
 
+  private serviceName(): string {
+    return this.deps.provider === 'ceruden-cloud' ? 'Ceruden Cloud' : 'Boat'
+  }
+
   /** Address and host key both change on every wake, so each connection asks for them again. */
   private async connect(
     client: BoatApiClient,
@@ -242,7 +244,7 @@ export class BoatRecipeDriver implements EnvironmentRecipeDriver {
     }
     const hostKey = parseHostKey(access.hostKey)
     if (!endpoint.host || !hostKey) {
-      throw new Error('Boat didn’t say how to reach this computer.')
+      throw new Error(`${this.serviceName()} didn’t say how to reach this computer.`)
     }
     await this.deps.trustHostKey({ ...endpoint, ...hostKey })
     return {
@@ -269,7 +271,7 @@ export class BoatRecipeDriver implements EnvironmentRecipeDriver {
   ): Promise<void> {
     return this.poll(client, id, signal, (sandbox) => {
       if (sandbox.state === 'error' || sandbox.state === 'cancelled') {
-        throw new Error(sandbox.error || 'Boat couldn’t start this computer.')
+        throw new Error(sandbox.error || `${this.serviceName()} couldn’t start this computer.`)
       }
       return READY_STATES.has(sandbox.state)
     })

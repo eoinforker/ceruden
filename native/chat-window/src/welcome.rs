@@ -382,21 +382,21 @@ fn helper(s: &State, setup: &Setup, l: &Look) -> El {
                         .disabled(!ready)
                         .on_press(|s: &mut State| s.start_free_starter()),
                 )
-                .child(button("install-claude", "Sign in to Claude Code", None, false, l).disabled(!ready).on_press(
+                .child(button("install-claude", "Install Claude Code", None, false, l).disabled(!ready).on_press(
                     |s: &mut State, tx: &mut Tx| {
                         if tx.open_url(INSTALL).is_err() {
                             s.error = Some(format!("Open {INSTALL} in your browser."))
                         }
                     },
                 ))
-                .child(button("install-codex", "Sign in to Codex", None, false, l).disabled(!ready).on_press(
+                .child(button("install-codex", "Install Codex", None, false, l).disabled(!ready).on_press(
                     |s: &mut State, tx: &mut Tx| {
                         if tx.open_url(INSTALL_CODEX).is_err() {
                             s.error = Some(format!("Open {INSTALL_CODEX} in your browser."))
                         }
                     },
                 ))
-                .child(button("install-gemini", "Sign in to Gemini", None, false, l).disabled(!ready).on_press(
+                .child(button("install-gemini", "Install Gemini", None, false, l).disabled(!ready).on_press(
                     |s: &mut State, tx: &mut Tx| {
                         if tx.open_url(INSTALL_GEMINI).is_err() {
                             s.error = Some(format!("Open {INSTALL_GEMINI} in your browser."))

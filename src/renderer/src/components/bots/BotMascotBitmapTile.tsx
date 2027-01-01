@@ -229,7 +229,7 @@ export function BotMascotBitmapTile({
   generating?: boolean
 }): React.JSX.Element {
   const tile = color ?? DEFAULT_BOT_AVATAR_COLOR
-  const faceStyle = useAppStoreKey('settings', (settings) => settings?.faceStyle ?? 'animals')
+  const faceStyle = useAppStoreKey('settings', (settings) => settings?.faceStyle ?? 'marks')
   const drawn = faceStyle !== 'animals'
   const rim = isDarkBotAvatarColor(tile) ? bitmap(`${id}-rim`) : undefined
   const primaryTarget: BotMascotTileLook | null =

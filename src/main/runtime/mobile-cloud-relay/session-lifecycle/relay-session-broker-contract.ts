@@ -30,6 +30,8 @@ export type RelaySessionBrokerOptions = {
   mobileSocketWiring: MobileSocketWiring
   isCurrent: () => boolean
   refreshAccessToken: () => Promise<RelayAccessTokenRefresh>
+  /** Notifies the auth reader when token exchange rejects the supplied access token with 401. */
+  onAccessTokenRejected?: (accessToken: string) => void
   /** The broker gave up on token refresh and closed; its owner should reconcile now, not at a tick. */
   onSelfClose?: () => void
   resolvePreferredRegion?: () => Promise<RelayRegion | undefined>

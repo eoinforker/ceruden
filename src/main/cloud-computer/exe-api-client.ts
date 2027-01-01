@@ -233,9 +233,11 @@ export class ExeApiClient implements CloudComputerExecClient {
           .join(' ')
       : ''
     const remoteCmd = envPrefix ? `${envPrefix} ${args.command}` : args.command
+    const timeoutSeconds = Math.min(600, Math.max(10, args.timeoutSeconds ?? 300))
     const text = await this.execRaw(`ssh ${shellQuote(vmName)} ${shellQuote(remoteCmd)}`, {
       accept: 'application/x-ndjson',
-      signal
+      signal,
+      timeoutMs: (timeoutSeconds + 75) * 1000
     })
     return parseExeNdjson(text)
   }
@@ -247,26 +249,31 @@ export class ExeApiClient implements CloudComputerExecClient {
     signal?: AbortSignal
   ): Promise<void> {
     // exe.dev POST /exec has a 64 KiB body cap, so stream 36 KiB raw (~48 KiB base64) chunks.
+    const runUploadStep = async (command: string): Promise<void> => {
+      const res = await this.run(vmName, { command }, signal)
+      if (res.exitCode !== 0) {
+        throw new BoatApiError(
+          500,
+          'upload_failed',
+          res.stderr || 'Failed to upload file to exe.dev VM.',
+          null,
+          'exe.dev'
+        )
+      }
+    }
+    if (bytes.length === 0) {
+      await runUploadStep(`: > ${shellQuote(remotePath)}`)
+      return
+    }
     await this.run(vmName, { command: `rm -f ${shellQuote(remotePath)}` }, signal)
     for (let offset = 0; offset < bytes.length; offset += UPLOAD_CHUNK_BYTES) {
       const slice = Buffer.from(bytes.subarray(offset, offset + UPLOAD_CHUNK_BYTES)).toString(
         'base64'
       )
       const op = offset === 0 ? '>' : '>>'
-      const res = await this.run(
-        vmName,
-        { command: `printf '%s' ${shellQuote(slice)} | base64 -d ${op} ${shellQuote(remotePath)}` },
-        signal
+      await runUploadStep(
+        `printf '%s' ${shellQuote(slice)} | base64 -d ${op} ${shellQuote(remotePath)}`
       )
-      if (res.exitCode !== 0) {
-        throw new BoatApiError(
-          500,
-          'upload_failed',
-          res.stderr || 'Failed to upload file chunk to exe.dev VM.',
-          null,
-          'exe.dev'
-        )
-      }
     }
   }
 
@@ -277,9 +284,9 @@ export class ExeApiClient implements CloudComputerExecClient {
 
   private async execRaw(
     command: string,
-    options: { accept: string; signal?: AbortSignal }
+    options: { accept: string; signal?: AbortSignal; timeoutMs?: number }
   ): Promise<string> {
-    const timeout = AbortSignal.timeout(60_000)
+    const timeout = AbortSignal.timeout(options.timeoutMs ?? 60_000)
     const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout
     let response: Response
     try {

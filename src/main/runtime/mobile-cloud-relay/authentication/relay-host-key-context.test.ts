@@ -126,4 +126,26 @@ describe('account-free relay auth', () => {
     })
     await expect(read()).rejects.toBeInstanceOf(RelayHostKeyAuthError)
   })
+
+  it('invalidates a reused cached session so a 401 triggers one fresh proof without looping', async () => {
+    const relay = fakeRelay()
+    const read = createHostKeyRelayAuthReader({
+      relayOrigin: ORIGIN,
+      keypair: createPushHostKeypair(),
+      fetch: relay.fetchImpl,
+      now: () => FIXED_NOW
+    })
+    const fresh = await read()
+    expect(read.invalidate('other-token')).toBe(false)
+    // Freshly proved token clears cache but returns false so an immediate 401 cannot loop.
+    expect(read.invalidate(fresh.accessToken)).toBe(false)
+
+    const second = await read()
+    const reused = await read()
+    expect(reused.accessToken).toBe(second.accessToken)
+    expect(read.invalidate(reused.accessToken)).toBe(true)
+
+    const recovered = await read()
+    expect(recovered.accessToken).not.toBe(second.accessToken)
+  })
 })

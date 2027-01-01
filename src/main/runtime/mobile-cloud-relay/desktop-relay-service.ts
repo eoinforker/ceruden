@@ -10,7 +10,7 @@ import type {
 import type { RelayHostCloseReason } from '../../../shared/remote-runtime/relay/relay-host-close-reason'
 import { isBackgroundRefreshSuspended } from '../../power/system-power-lifecycle'
 import { readRelayAuthContext } from './authentication/relay-auth-context'
-import { createHostKeyRelayAuthReader } from './authentication/relay-host-key-context'
+import { resolveRelayAuthReader } from './authentication/relay-host-key-context'
 import { relayIdentityKey } from './authentication/relay-auth-identity'
 import { RelayAuthCoordinator } from './authentication/relay-auth-coordinator'
 import { RelayUnavailableError } from './authentication/relay-readiness'
@@ -69,10 +69,10 @@ export class DesktopRelayService {
       relayHostId: deriveRelayHostId(keypair.publicKey)
     })
     const regionPreference = createRelayRegionPreferenceReader(options)
+    const fallbackAuth = () => readRelayAuthContext(options.authConfig, options.userDataPath)
+    const readContext = resolveRelayAuthReader(options.hostKeyRelayOrigin, keypair, fallbackAuth)
     this.coordinator = new RelayAuthCoordinator({
-      readContext: options.hostKeyRelayOrigin
-        ? createHostKeyRelayAuthReader({ relayOrigin: options.hostKeyRelayOrigin, keypair })
-        : () => readRelayAuthContext(options.authConfig, options.userDataPath),
+      readContext,
       hasDemand: ({ identity }) => this.demandLedger.hasDemand(relayIdentityKey(identity)),
       openBroker: async ({ context, isCurrent, refreshAccessToken }) => {
         const broker = await RelaySessionBroker.connect({
@@ -84,6 +84,7 @@ export class DesktopRelayService {
           mobileSocketWiring,
           isCurrent,
           refreshAccessToken,
+          onAccessTokenRejected: readContext.invalidate,
           // A self-closed broker is neither live nor recovering, so this rebuilds it now.
           onSelfClose: () => this.ensureLive(),
           resolvePreferredRegion: regionPreference.resolvePreferredRegion,

@@ -280,15 +280,39 @@ export function RemoteMobilePairingPane({
                       <BotHostSignInBlocked hostId={hostId} host={hostName} why={signInFromHere} />
                     </div>
                   ) : null}
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      remote.changeConnectionMode('local-only')
+                      void generateOffer({ mode: 'local-only' })
+                    }}
+                  >
+                    {t('auto.components.mobile.MobileRelayMintFailureNotice.useLan', 'Use LAN')}
+                  </Button>
                 </>
               ) : relayNotEntitled ? (
-                <p>
-                  {t(
-                    'components.settings.mobile.remote.relayNotEntitled',
-                    'Ceruden Relay isn’t included with the Ceruden account {{host}} is signed in to.',
-                    h
-                  )}
-                </p>
+                <>
+                  <p>
+                    {t(
+                      'components.settings.mobile.remote.relayNotEntitled',
+                      'Ceruden Relay isn’t included with the Ceruden account {{host}} is signed in to.',
+                      h
+                    )}
+                  </p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      remote.changeConnectionMode('local-only')
+                      void generateOffer({ mode: 'local-only' })
+                    }}
+                  >
+                    {t('auto.components.mobile.MobileRelayMintFailureNotice.useLan', 'Use LAN')}
+                  </Button>
+                </>
               ) : noLanRoute ? (
                 <>
                   <p>{unavailable.guidance}</p>
@@ -307,14 +331,29 @@ export function RemoteMobilePairingPane({
               ) : (
                 <>
                   <p>{unavailable.guidance}</p>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => void generateOffer({ rotate: true })}
-                  >
-                    {t('bots.host.signIn.readAgain', 'Try again')}
-                  </Button>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => void generateOffer({ rotate: true })}
+                    >
+                      {t('bots.host.signIn.readAgain', 'Try again')}
+                    </Button>
+                    {connectionMode === 'automatic' ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          remote.changeConnectionMode('local-only')
+                          void generateOffer({ mode: 'local-only' })
+                        }}
+                      >
+                        {t('auto.components.mobile.MobileRelayMintFailureNotice.useLan', 'Use LAN')}
+                      </Button>
+                    ) : null}
+                  </div>
                 </>
               )}
             </div>

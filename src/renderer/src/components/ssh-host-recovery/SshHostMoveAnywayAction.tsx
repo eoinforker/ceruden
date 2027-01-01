@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Loader2 } from 'lucide-react'
 import type {
   SshManagedServerStatus,
   SshTarget
@@ -107,6 +108,7 @@ export function SshHostMoveAnywayDialog({
             {t('auto.components.settings.moveAnyway.cancel', 'Cancel')}
           </Button>
           <Button onClick={() => void moveAnyway()} disabled={busy}>
+            {busy ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : null}
             {t('auto.components.settings.moveAnyway.confirm', 'Move anyway')}
           </Button>
         </DialogFooter>

@@ -44,8 +44,8 @@ function extractSanitizedMcpServers(rawJson: string): string | null {
 }
 
 /**
- * Collects local MCP server definitions and Ceruden user skills for Hoplite-style
- * 1-click Local → Cloud handoff, bounded in count and size so boot stays fast.
+ * Collects local MCP server definitions and Ceruden user skills for
+ * 1-click Local -> Cloud handoff, bounded in count and size so boot stays fast.
  */
 export async function collectLocalHandoffBundle(homeDir = homedir()): Promise<LocalHandoffFile[]> {
   const files: LocalHandoffFile[] = []
@@ -128,18 +128,45 @@ export async function syncLocalConfigToCloudComputer(
     { command: 'printf "%s" "$HOME"', timeoutSeconds: 15 },
     options.signal
   )
-  const remoteHome = (homeRes.stdout ?? '').trim() || '/root'
-  let uploaded = 0
-  for (const file of bundle) {
-    const fullTarget = `${remoteHome.replace(/\/+$/, '')}/${file.remoteRelativePath}`
+  const remoteHome = ((homeRes.stdout ?? '').trim() || '/root').replace(/\/+$/, '')
+  const targets = bundle.map((file) => {
+    const fullTarget = `${remoteHome}/${file.remoteRelativePath}`
     const dir = fullTarget.slice(0, fullTarget.lastIndexOf('/'))
+    return { fullTarget, dir, bytes: file.bytes }
+  })
+  const uniqueDirs = [...new Set(targets.map((target) => target.dir).filter(Boolean))]
+  if (uniqueDirs.length > 0) {
     await client.run(
       sandboxId,
-      { command: `mkdir -p ${shellQuote(dir)}`, timeoutSeconds: 15 },
+      { command: `mkdir -p ${uniqueDirs.map(shellQuote).join(' ')}`, timeoutSeconds: 30 },
       options.signal
     )
-    await client.upload(sandboxId, fullTarget, file.bytes, options.signal)
+  }
+  let uploaded = 0
+  for (const target of targets) {
+    await client.upload(sandboxId, target.fullTarget, target.bytes, options.signal)
     uploaded++
   }
   return uploaded
+}
+
+/** Non-fatal local MCP/skill handoff with progress logging; rethrows aborts. */
+export async function syncLocalConfigWithLog(
+  client: CloudComputerExecClient,
+  sandboxId: string,
+  write: (line: string) => void,
+  signal?: AbortSignal
+): Promise<void> {
+  try {
+    const synced = await syncLocalConfigToCloudComputer(client, sandboxId, signal ? { signal } : {})
+    if (synced > 0) {
+      write(`Synced ${synced} local MCP/skill file(s)`)
+    }
+  } catch (error) {
+    signal?.throwIfAborted()
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw error
+    }
+    write('Couldn’t copy local MCP/skill files, continuing')
+  }
 }

@@ -419,8 +419,8 @@
     "profile": {
       "label": "Du",
       "accounts": "Konten und Nutzung",
-      "changeFace": "Dein Gesicht ändern",
-      "face": "Gesicht {{number}}",
+      "changeFace": "Avatar ändern",
+      "face": "Avatar {{number}}",
       "pages": "Seiten wählen"
     }
   },
@@ -1326,9 +1326,9 @@
       "keywordWall": "Hintergrund"
     },
     "faceStyle": {
-      "animals": "Tiere",
+      "animals": "Gefährten",
       "marks": "Zeichen",
-      "title": "Gesichter",
+      "title": "Avatar-Stil",
       "description": "Wie deine Bots und du in der App dargestellt werden. Projekte sind Ordner und Arbeitsbereiche haben eigene Zeichen.",
       "keywordAvatar": "Avatar",
       "keywordAnimals": "Tiere",
@@ -5135,7 +5135,7 @@
         "94cc673726": "Bestätigen",
         "fc5cc29955": "Nicht teilnehmen",
         "d1deebb050": "Datenschutzerklärung",
-        "958d2cc31b": "Anonyme Zählungen der genutzten Funktionen helfen uns, die weitere Entwicklung zu priorisieren. Keine Dateiinhalte, Prompts, Terminalausgaben oder sonstigen Daten, die Rückschlüsse auf die Person zulassen. Jederzeit unter Einstellungen -> Datenschutz & Telemetrie änderbar.",
+        "958d2cc31b": "Anonyme Zählungen der genutzten Funktionen helfen uns, die weitere Entwicklung zu priorisieren. Keine Dateiinhalte, Prompts, Terminalausgaben oder sonstigen Daten, die Rückschlüsse auf die Person zulassen. Jederzeit unter Einstellungen → Datenschutz und Sicherheit änderbar.",
         "9784b4d7bc": "Mitentscheiden, was als Nächstes entwickelt wird",
         "fcbee32f08": "Telemetriehinweis"
       },
@@ -10008,9 +10008,9 @@
             "226d1e7773": "Fortschritt",
             "a702bc08d4": "Punkt",
             "b4a7101fe1": "Kreis",
-            "1a9383112b": "Conductor: Fortschritt",
-            "caebe3c10f": "Conductor: Review",
-            "895f381714": "Conductor: Erledigt",
+            "1a9383112b": "In Bearbeitung",
+            "caebe3c10f": "Im Review",
+            "895f381714": "Erledigt",
             "caabd5ca85": "Zinkgrau",
             "7adb43ecf0": "Rosa",
             "ddf25b6262": "Smaragdgrün",
@@ -18718,7 +18718,7 @@
           "4123609efd": "Terminal wird gestartet…"
         },
         "OnboardingSkipConfirmationDialog": {
-          "9f47f345a4": "Es dauert nicht lange!",
+          "9f47f345a4": "Du kannst die Einrichtung jederzeit über das Hilfemenü öffnen.",
           "e4726b2d50": "Einrichtung überspringen?"
         },
         "use": {
@@ -19000,7 +19000,7 @@
           "cliBadge": "CLI",
           "localBadge": "Dieser Computer",
           "relayBadge": "Relay",
-          "cliBody": "Über die Befehlszeile auf diesem Computer erstellt. Widerrufe ihn, wenn du <code>ceruden pair</code> nicht ausgeführt hast.",
+          "cliBody": "Über die Befehlszeile auf diesem Computer erstellt. Widerrufe ihn, wenn du <code>ceru pair</code> nicht ausgeführt hast.",
           "pairedLoopbackBody": "{{deviceName}} hat sich von diesem Computer aus verbunden. Widerrufe den Zugriff, falls das unerwartet war.",
           "pairedPublicBody": "{{deviceName}} hat sich über ein externes Netzwerk verbunden. Widerrufe den Zugriff, falls das unerwartet war.",
           "pairedRelayBody": "{{deviceName}} hat sich über Ceruden Relay verbunden.",

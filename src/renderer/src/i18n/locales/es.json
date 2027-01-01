@@ -82,9 +82,9 @@
       "keywordWall": "fondo"
     },
     "faceStyle": {
-      "animals": "Animales",
+      "animals": "Compañeros",
       "marks": "Marcas",
-      "title": "Caras",
+      "title": "Estilo de avatar",
       "description": "Cómo se dibujan tus bots y tú en la app. Los proyectos son carpetas y los espacios de trabajo tienen sus propias marcas.",
       "keywordAvatar": "avatar",
       "keywordAnimals": "animales",
@@ -3973,7 +3973,7 @@
         "94cc673726": "Entiendo",
         "fc5cc29955": "Optar por no participar",
         "d1deebb050": "Política de privacidad",
-        "958d2cc31b": "Los recuentos anónimos de las funciones que usas nos ayudan a priorizar qué crear. Sin contenido de archivos, prompts, salida de terminal ni nada que te identifique. Puedes cambiarlo en cualquier momento en Ajustes -> Privacidad y telemetría.",
+        "958d2cc31b": "Los recuentos anónimos de las funciones que usas nos ayudan a priorizar qué crear. Sin contenido de archivos, prompts, salida de terminal ni nada que te identifique. Puedes cambiarlo en cualquier momento en Ajustes → Privacidad y seguridad.",
         "9784b4d7bc": "Ayúdanos a decidir qué crear a continuación",
         "fcbee32f08": "Aviso de telemetría"
       },
@@ -8943,9 +8943,9 @@
             "226d1e7773": "Progreso",
             "a702bc08d4": "Punto",
             "b4a7101fe1": "Círculo",
-            "1a9383112b": "Conductor Progress",
-            "caebe3c10f": "Conductor Review",
-            "895f381714": "Conductor Done",
+            "1a9383112b": "En curso",
+            "caebe3c10f": "En revisión",
+            "895f381714": "Hecho",
             "caabd5ca85": "Zinc",
             "7adb43ecf0": "Rosa",
             "ddf25b6262": "Esmeralda",
@@ -17749,7 +17749,7 @@
           "4123609efd": "Iniciando terminal..."
         },
         "OnboardingSkipConfirmationDialog": {
-          "9f47f345a4": "¡No tardará mucho!",
+          "9f47f345a4": "Puedes abrir la configuración en cualquier momento desde el menú Ayuda.",
           "e4726b2d50": "¿Saltar la incorporación?"
         },
         "use": {
@@ -18031,7 +18031,7 @@
           "cliBadge": "CLI",
           "localBadge": "Este equipo",
           "relayBadge": "Relay",
-          "cliBody": "Creado desde la línea de comandos en este equipo. Revócalo si no ejecutaste <code>ceruden pair</code>.",
+          "cliBody": "Creado desde la línea de comandos en este equipo. Revócalo si no ejecutaste <code>ceru pair</code>.",
           "pairedLoopbackBody": "{{deviceName}} se conectó desde este equipo. Revoca el acceso si no lo esperabas.",
           "pairedPublicBody": "{{deviceName}} se conectó desde una red externa. Revoca el acceso si no lo esperabas.",
           "pairedRelayBody": "{{deviceName}} se conectó a través de Ceruden Relay.",
@@ -28212,8 +28212,8 @@
     "profile": {
       "label": "Tú",
       "accounts": "Cuentas y uso",
-      "changeFace": "Cambiar tu cara",
-      "face": "Cara {{number}}",
+      "changeFace": "Cambiar avatar",
+      "face": "Avatar {{number}}",
       "pages": "Elegir páginas"
     }
   },

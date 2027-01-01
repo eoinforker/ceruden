@@ -433,8 +433,8 @@
     "profile": {
       "label": "You",
       "accounts": "Accounts and usage",
-      "changeFace": "Change your face",
-      "face": "Face {{number}}",
+      "changeFace": "Change avatar",
+      "face": "Avatar {{number}}",
       "pages": "Choose pages"
     },
     "newThread": "New thread",
@@ -3717,9 +3717,9 @@
       "keywordWall": "wall"
     },
     "faceStyle": {
-      "animals": "Animals",
+      "animals": "Companions",
       "marks": "Marks",
-      "title": "Faces",
+      "title": "Avatar style",
       "description": "How your bots and you are drawn in the app. Projects are folders and workspaces have their own marks.",
       "keywordAvatar": "avatar",
       "keywordAnimals": "animals",
@@ -5197,7 +5197,7 @@
         "94cc673726": "Got it",
         "fc5cc29955": "Opt out",
         "d1deebb050": "Privacy policy",
-        "958d2cc31b": "Anonymous counts of which features you use help us prioritize what to build. No file contents, prompts, terminal output, or anything that identifies you. Change anytime in Settings -> Privacy & Telemetry.",
+        "958d2cc31b": "Anonymous counts of which features you use help us prioritize what to build. No file contents, prompts, terminal output, or anything that identifies you. Change anytime in Settings → Privacy & security.",
         "9784b4d7bc": "Help us decide what to build next",
         "fcbee32f08": "Telemetry notice"
       },
@@ -10073,9 +10073,9 @@
             "226d1e7773": "Progress",
             "a702bc08d4": "Dot",
             "b4a7101fe1": "Circle",
-            "1a9383112b": "Conductor Progress",
-            "caebe3c10f": "Conductor Review",
-            "895f381714": "Conductor Done",
+            "1a9383112b": "In progress",
+            "caebe3c10f": "In review",
+            "895f381714": "Done",
             "caabd5ca85": "Zinc",
             "7adb43ecf0": "Rose",
             "ddf25b6262": "Emerald",
@@ -18785,7 +18785,7 @@
           "4123609efd": "Starting terminal..."
         },
         "OnboardingSkipConfirmationDialog": {
-          "9f47f345a4": "It won't take long!",
+          "9f47f345a4": "You can open setup anytime from the Help menu.",
           "e4726b2d50": "Skip onboarding?"
         },
         "use": {
@@ -19071,7 +19071,7 @@
           "cliBadge": "CLI",
           "localBadge": "This computer",
           "relayBadge": "Relay",
-          "cliBody": "Created from the command line on this computer. Revoke it if you did not run <code>ceruden pair</code>.",
+          "cliBody": "Created from the command line on this computer. Revoke it if you did not run <code>ceru pair</code>.",
           "pairedLoopbackBody": "{{deviceName}} connected from this computer. Revoke access if you did not expect this.",
           "pairedPublicBody": "{{deviceName}} connected from an external network. Revoke access if you did not expect this.",
           "pairedRelayBody": "{{deviceName}} connected via Ceruden Relay.",

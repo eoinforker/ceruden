@@ -5,13 +5,13 @@ import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { HideSidebarMenu } from '@/components/sidebar/chrome/sidebar-nav-controls'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useTranslate } from '@/i18n/use-translate'
-import { BotAvatarTileFrame } from './BotAvatarTileFrame'
-import { BOT_MASCOT_URLS } from './bot-mascots'
+import type { BotMascotId } from '../../../../shared/bot-avatar'
+import { BotMascotBitmapTile } from './BotMascotBitmapTile'
 import { appStoreActions } from '@/store/actions'
 import { useSidebarBotsCardPitch } from './sidebar-bots-card-pitch'
 
 // Three faces hint at a team of bots, the intro's fleet story in miniature.
-const FACES = [BOT_MASCOT_URLS.A1, BOT_MASCOT_URLS.E1, BOT_MASCOT_URLS.M1]
+const FACES: readonly BotMascotId[] = ['A1', 'E1', 'M1']
 
 /**
  * The Bots section before the first bot: a raised card to make one, or a quiet New bot row before then. Skip (or right-click › Hide) turns
@@ -45,11 +45,11 @@ export function SidebarBotsEmptyState({ onNewBot }: { onNewBot: () => void }): J
       {/* The title wraps beside the faces, and drops below them before it would split a word. */}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <span className="flex shrink-0 -space-x-1" aria-hidden="true">
-          {FACES.map((src) => (
-            <BotAvatarTileFrame
-              key={src}
-              src={src}
-              fallback=""
+          {FACES.map((id) => (
+            <BotMascotBitmapTile
+              key={id}
+              id={id}
+              color={null}
               className="size-5 rounded-[5px] ring-2 ring-(--bots-onboarding-card)"
             />
           ))}

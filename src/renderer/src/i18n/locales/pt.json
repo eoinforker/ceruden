@@ -986,8 +986,8 @@
     "profile": {
       "label": "Você",
       "accounts": "Contas e uso",
-      "changeFace": "Mudar seu rosto",
-      "face": "Rosto {{number}}",
+      "changeFace": "Alterar avatar",
+      "face": "Avatar {{number}}",
       "pages": "Escolher páginas"
     }
   },
@@ -2364,9 +2364,9 @@
       "keywordWall": "fundo"
     },
     "faceStyle": {
-      "animals": "Animais",
+      "animals": "Companheiros",
       "marks": "Símbolos",
-      "title": "Rostos",
+      "title": "Estilo de avatar",
       "description": "Como seus bots e você são desenhados no app. Projetos são pastas e espaços de trabalho têm seus próprios símbolos.",
       "keywordAvatar": "avatar",
       "keywordAnimals": "animais",
@@ -6308,7 +6308,7 @@
           "4123609efd": "Iniciando terminal..."
         },
         "OnboardingSkipConfirmationDialog": {
-          "9f47f345a4": "Não vai demorar!",
+          "9f47f345a4": "Você pode abrir a configuração a qualquer momento no menu Ajuda.",
           "e4726b2d50": "Pular a introdução?"
         },
         "use": {
@@ -15421,9 +15421,9 @@
             "226d1e7773": "Progresso",
             "a702bc08d4": "Ponto",
             "b4a7101fe1": "Círculo",
-            "1a9383112b": "Conductor Progress",
-            "caebe3c10f": "Conductor Review",
-            "895f381714": "Conductor Done",
+            "1a9383112b": "Em andamento",
+            "caebe3c10f": "Em revisão",
+            "895f381714": "Concluído",
             "caabd5ca85": "Zinc",
             "7adb43ecf0": "Rosa",
             "ddf25b6262": "Esmeralda",
@@ -20891,7 +20891,7 @@
           "cliBadge": "CLI",
           "localBadge": "Este computador",
           "relayBadge": "Relay",
-          "cliBody": "Criado pela linha de comando neste computador. Revogue-o se você não executou <code>ceruden pair</code>.",
+          "cliBody": "Criado pela linha de comando neste computador. Revogue-o se você não executou <code>ceru pair</code>.",
           "pairedLoopbackBody": "{{deviceName}} conectou-se a partir deste computador. Revogue o acesso se você não esperava isso.",
           "pairedPublicBody": "{{deviceName}} conectou-se de uma rede externa. Revogue o acesso se você não esperava isso.",
           "pairedRelayBody": "{{deviceName}} conectou-se via Ceruden Relay.",
@@ -23539,7 +23539,7 @@
         "94cc673726": "Entendi",
         "fc5cc29955": "Recusar",
         "d1deebb050": "Política de privacidade",
-        "958d2cc31b": "Contagens anônimas de quais recursos você usa nos ajudam a priorizar o que construir. Nenhum conteúdo de arquivo, prompt, saída de terminal, ou qualquer coisa que o identifique. Altere isso a qualquer momento em Configurações -> Privacidade e Telemetria.",
+        "958d2cc31b": "Contagens anônimas de quais recursos você usa nos ajudam a priorizar o que construir. Nenhum conteúdo de arquivo, prompt, saída de terminal, ou qualquer coisa que o identifique. Altere isso a qualquer momento em Configurações → Privacidade e segurança.",
         "9784b4d7bc": "Ajude-nos a decidir o que construir a seguir",
         "fcbee32f08": "Aviso de telemetria"
       },

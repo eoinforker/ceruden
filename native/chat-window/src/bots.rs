@@ -322,7 +322,7 @@ pub fn bot_panel(s: &State, bot: &Bot, l: &Look) -> El {
         all = all.child(part("On its list", going.into_iter().map(|one| work(one, l)), l))
     }
     if !s.room.regulars.is_empty() {
-        all = all.child(part("By itself", s.room.regulars.iter().map(|one| regular(one, l)), l))
+        all = all.child(part("Scheduled", s.room.regulars.iter().map(|one| regular(one, l)), l))
     }
     all = all.child(work_switches(s, bot, l));
     if !s.room.chats.is_empty() {

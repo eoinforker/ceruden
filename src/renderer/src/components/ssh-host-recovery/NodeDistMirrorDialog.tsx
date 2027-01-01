@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Loader2 } from 'lucide-react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { useTranslate } from '@/i18n/use-translate'
@@ -141,6 +142,7 @@ export default function NodeDistMirrorDialog(): React.JSX.Element | null {
               {t('auto.components.settings.nodeDistMirrorDialog.cancel', 'Cancel')}
             </Button>
             <Button type="submit" disabled={busy}>
+              {busy ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : null}
               {t('auto.components.settings.nodeDistMirrorDialog.save', 'Save and retry')}
             </Button>
           </DialogFooter>

@@ -120,7 +120,7 @@ export function HeroFlow({
           <div className="mp-step2-layout">
             <div className="mp-step2-copy">
               <div className="mp-eyebrow-row">
-                <div className="mp-step-num">{stepIdx + 1}</div>
+                <div className="mp-step-num">1</div>
                 <span className="mp-eyebrow">
                   {t('auto.components.mobile.MobileHero.92ddfdfa1f', 'Step 1 of 2')}
                 </span>

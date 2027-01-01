@@ -11,7 +11,7 @@ import { useBots, useCardBot } from '@/lib/bot-catalog'
 import { useSharedBotHostOf } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { cn } from '@/lib/class-names'
 import { BotAvatar, BotAvatarTile } from '../bots/BotAvatar'
-import { BOT_MASCOT_URLS } from '../bots/bot-mascots'
+import { BotMascotBitmapTile } from '../bots/BotMascotBitmapTile'
 import { botErrorMessage } from '../bots/bot-presentation'
 import { useBotOfferCard } from '../bots/use-bot-offer-card'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
@@ -31,6 +31,7 @@ const LazyNewBotDialog = lazy(() =>
 import type { Bot } from '../../../../shared/bot-types'
 import {
   botCreateOfferState,
+  templateLook,
   type BotCreateOfferRecord,
   type BotProposal
 } from '../../../../shared/bots/bot-proposal'
@@ -75,16 +76,17 @@ function useTakenOver(bot: Bot | undefined, worktrees: BotProposal['worktrees'])
 }
 
 /** A proposed bot's picture: its mascot, else its initial. Also drawn on Bot templates' suggestions. */
-export function ProposalAvatar({
-  proposal,
-  className = 'mt-0.5 size-8 rounded-lg'
-}: {
+export function ProposalAvatar(props: {
   proposal: BotProposal
   className?: string
 }): React.JSX.Element {
-  const src =
-    proposal.mascot && isBotMascotId(proposal.mascot) ? BOT_MASCOT_URLS[proposal.mascot] : null
-  return <BotAvatarTile src={src} fallback={botInitial(proposal.name)} className={className} />
+  const { proposal, className = 'mt-0.5 size-8 rounded-lg' } = props
+  const id = proposal.mascot && isBotMascotId(proposal.mascot) ? proposal.mascot : null
+  return id ? (
+    <BotMascotBitmapTile id={id} color={templateLook(proposal).color} className={className} />
+  ) : (
+    <BotAvatarTile src={null} fallback={botInitial(proposal.name)} className={className} />
+  )
 }
 
 type OfferCardProps = {
