@@ -36,7 +36,7 @@ const FOOT = absolute(between('    <footer', '  </body>'))
 const version = (file) => home.match(new RegExp(`${file.replace('.', '\\.')}\\?v=(\\d+)`))?.[1]
 const asset = (file, v = version(file)) => `/${file}${v ? `?v=${v}` : ''}`
 
-function page({ title, description, path, body, css = [], js = [], og = 'og-agents.jpg', current, foot = true, index = true }) {
+function page({ title, description, path, body, css = [], js = [], og = 'og-workspace.jpg', current, foot = true, index = true }) {
   const nav = current ? NAV.replaceAll(`<a href="${current}">`, `<a href="${current}" aria-current="page">`) : NAV
   return `<!doctype html>
 <html lang="en">
@@ -52,7 +52,7 @@ function page({ title, description, path, body, css = [], js = [], og = 'og-agen
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(description)}" />
     <meta property="og:url" content="${SITE}${path}" />
-    <meta property="og:image" content="${SITE}/assets/${og}?v=2" />
+    <meta property="og:image" content="${SITE}/assets/${og}" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
@@ -123,8 +123,8 @@ function commandList() {
   }).join('\n')
 }
 
-const WIDTHS = { 'app-sizes': 2416, 'fast-window': 2360, 'app-phone': 2360 }
-const HEIGHTS = { 'app-sizes': 787, 'fast-window': 952, 'app-phone': 952 }
+const WIDTHS = { 'app-sizes': 2416, 'fast-window': 2360, 'app-phone': 2360, 'studio-cloud-dark': 2784, 'fast-window-dark': 2360 }
+const HEIGHTS = { 'app-sizes': 787, 'fast-window': 952, 'app-phone': 952, 'studio-cloud-dark': 787, 'fast-window-dark': 952 }
 const shot = (name, sizes) => `src="/assets/screens/${name}-1440.webp" srcset="/assets/screens/${name}-1440.webp 1440w, /assets/screens/${name}.webp?v=4 ${WIDTHS[name] ?? 2880}w" sizes="${sizes}" width="1440" height="${HEIGHTS[name] ?? 900}"`
 let pictures = 0
 const marked = new Marked({
@@ -263,7 +263,7 @@ const picture = (p, s, big) => `<img src="/assets/plugins/${p.id}/${s.path.split
 const mark = (p, size) => `<img class="p-icon" src="/assets/plugins/${p.id}/icon.webp" width="${size}" height="${size}" alt="" />`
 const card = (p) => `<a class="p-card" href="/plugins/${p.id}/">${picture(p, p.cover ?? p.screenshots[0])}<span class="p-id">${mark(p, 48)}<span><b>${esc(p.name)}</b><em>${esc(p.description)}</em></span></span></a>`
 write('plugins/index.html', page({
-  title: 'Plugins | Ceruden', description: 'A short list of plugins for Ceruden, each one made or tuned by us and tested in the app.', path: '/plugins/', current: '/plugins/', css: ['plugins/plugins.css'],
+  title: 'Plugins | Ceruden', description: 'A short list of plugins for Ceruden, each one made or tuned by us and tested in the app.', path: '/plugins/', current: '/plugins/', css: ['plugins/plugins.css?v=2'],
   body: `    <main id="main" class="wrap p-list">
       <header class="p-top"><h1><span class="line"><span>Plugins worth</span></span> <span class="line"><span>installing.</span></span></h1><p>We make a few and keep the list short. Every picture here is the plugin running in Ceruden.</p></header>
 ${Object.entries(KIND).map(([k, name]) => `      <section aria-labelledby="${k}"><h2 id="${k}">${name}</h2><div class="p-grid p-${k}">${plugins.filter((p) => p.kind === k).map(card).join('\n')}</div></section>`).join('\n')}
@@ -284,7 +284,7 @@ for (const p of plugins) {
   const own = p.author?.name ?? p.author
   const next = plugins[(ORDER.indexOf(p.id) + 1) % plugins.length]
   write(`plugins/${p.id}/index.html`, page({
-    title: `${p.name} | Ceruden plugins`, description: p.description, path: `/plugins/${p.id}/`, current: '/plugins/', css: ['plugins/plugins.css'], js: ['plugins/plugins.js'],
+    title: `${p.name} | Ceruden plugins`, description: p.description, path: `/plugins/${p.id}/`, current: '/plugins/', css: ['plugins/plugins.css?v=2'], js: ['plugins/plugins.js'],
     body: `    <main id="main" class="wrap p-one">
       <a class="p-back" href="/plugins/">All plugins</a>
       <header>${mark(p, 104)}<div><h1>${esc(p.name)}</h1><p>${esc(p.description)}</p></div></header>
@@ -354,7 +354,7 @@ const QUICK_INSTALL = `<section class="get-quick" aria-label="One-line installer
         </div>
       </section>`
 if (RELEASE) { write('download.html', page({
-  title: 'Download Ceruden', description: 'Start free — no account or API key needed to try. 1-line installers and direct downloads for macOS, Windows and Linux.', path: '/download', css: ['plugins/plugins.css', 'docs/docs.css'], js: ['system.js', 'docs/docs.js'],
+  title: 'Download Ceruden', description: 'Start free — no account or API key needed to try. 1-line installers and direct downloads for macOS, Windows and Linux.', path: '/download', css: ['plugins/plugins.css?v=2', 'docs/docs.css'], js: ['system.js', 'docs/docs.js'],
   body: `    <main id="main" class="wrap get">
       <header class="p-top"><h1><span class="line"><span>Get Ceruden.</span></span></h1><p>Start free — no account or API key needed to try. Free and open source for macOS, Windows and Linux.</p>${PHONE}</header>
       ${QUICK_INSTALL}
@@ -365,11 +365,11 @@ if (RELEASE) { write('download.html', page({
         <div class="get-open"><h2>Open it the first time</h2>${SIGNED ? '' : '<p>These first builds aren’t signed with Apple or Microsoft yet, so your computer warns you once.</p>'}${render(OPEN_IT)}</div>
         <aside class="get-need"><h2>Then</h2><ul><li>Start free right away — no account or API key needed to try</li><li>Bring Claude Code, Codex, Grok, Gemini or 30+ more agents whenever you’re ready</li><li><a href="/docs/first-session">Run your first agents</a></li></ul><p><a href="${file('SHA256SUMS.txt')}">Checksums for ${RELEASE}</a></p><p><a href="/docs/install#build-it-yourself">Build it yourself</a></p></aside>
       </div>
-      <img class="get-shot" ${shot('app-agents', '(max-width: 1248px) 100vw, 1200px')} alt="Ceruden with a finished chat next to the changes it made" loading="lazy" />
+      <img class="get-shot" ${shot('studio-cloud-dark', '(max-width: 1248px) 100vw, 1200px')} alt="Ceruden dark studio workbench with workspaces, agent chats and diffs side by side" loading="lazy" />
     </main>
 `
 })) } else { write('download.html', page({
-  title: 'Download Ceruden', description: 'Ceruden is free and open source. Build it for macOS, Windows or Linux with four commands.', path: '/download', css: ['plugins/plugins.css', 'docs/docs.css'], js: ['system.js', 'docs/docs.js'],
+  title: 'Download Ceruden', description: 'Ceruden is free and open source. Build it for macOS, Windows or Linux with four commands.', path: '/download', css: ['plugins/plugins.css?v=2', 'docs/docs.css'], js: ['system.js', 'docs/docs.js'],
   body: `    <main id="main" class="wrap get">
       <header class="p-top"><h1><span class="line"><span>Get Ceruden.</span></span></h1><p>Free and open source, for macOS, Windows and Linux. Installers aren’t ready yet, so for now you build it yourself. Four commands, a few minutes.</p>${PHONE}</header>
       <div class="get-in">
@@ -378,7 +378,7 @@ ${[['Get the code', 'git clone https://github.com/eoinforker/ceruden.git'], ['Go
         </div>
         <aside class="get-need"><h2>You’ll need</h2><ul><li>git</li><li>Node 24 and pnpm 12</li><li>macOS 13.4 or later, Windows, or Linux</li><li>A coding agent, such as Claude Code or Codex</li></ul><p><a href="/docs/install">Full steps for your system</a></p><p><a href="${REPO}/releases" target="_blank" rel="noopener">Watch for installers on GitHub</a></p></aside>
       </div>
-      <img class="get-shot" ${shot('app-agents', '(max-width: 1248px) 100vw, 1200px')} alt="Ceruden with a finished chat next to the changes it made" loading="lazy" />
+      <img class="get-shot" ${shot('studio-cloud-dark', '(max-width: 1248px) 100vw, 1200px')} alt="Ceruden dark studio workbench with workspaces, agent chats and diffs side by side" loading="lazy" />
     </main>
 `
 })) }
@@ -432,18 +432,17 @@ const COMPARE = [
   ]]
 ]
 const compareTable = `<table class="vs"><caption>Compare every plan.</caption><thead><tr><th scope="col">Feature</th>${PLAN_NAMES.map((name) => `<th scope="col">${name}</th>`).join('')}</tr></thead>${COMPARE.map(([group, rows]) => `<tbody><tr class="vs-group"><th scope="colgroup" colspan="5">${group}</th></tr>${rows.map(([name, cells]) => `<tr><th scope="row">${name}</th>${cells.map((cell) => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody>`).join('')}</table>`
-const peek = (ids) => `<div class="peek">${ids.map((id) => `<img src="/assets/mascots/${id}.webp" width="512" height="512" alt="" />`).join('')}</div>`
-const planCard = ({ name, price, unit, line, points, button, friends }) => `<section class="tier tier-${name.toLowerCase()}"><div class="tier-top"><h2>${name}</h2><strong>${price}</strong><span>${unit}</span>${peek(friends)}</div><p>${line}</p><ul>${points.map((point) => `<li>${point}</li>`).join('')}</ul>${button}</section>`
+const planCard = ({ name, price, unit, line, points, button }) => `<section class="tier tier-${name.toLowerCase()}"><div class="tier-top"><h2>${name}</h2><strong>${price}</strong><span>${unit}</span></div><p>${line}</p><ul>${points.map((point) => `<li>${point}</li>`).join('')}</ul>${button}</section>`
 const joinButton = '<a class="btn btn-line" href="#founding">Join the list</a>'
 write('pricing.html', page({
-  title: 'Pricing | Ceruden', description: 'Ceruden is free on your computer and free with your own server or cloud. Ceruden Cloud will start at $15 a month, and the founding list is open.', path: '/pricing', current: '/pricing', css: ['plugins/plugins.css'],
+  title: 'Pricing | Ceruden', description: 'Ceruden is free on your computer and free with your own server or cloud. Ceruden Cloud will start at $15 a month, and the founding list is open.', path: '/pricing', current: '/pricing', css: ['plugins/plugins.css?v=2'],
   body: `    <main id="main" class="wrap cost">
       <header class="p-top"><h1><span class="line"><span>Free on your machines.</span></span> <span class="line"><span>Cloud when you want it.</span></span></h1><p>Run as many agents as your computer can handle, for nothing. Want them to keep going with your laptop shut? We’ll run the computer.</p></header>
       <div class="tiers">
-        ${planCard({ name: 'Free', price: '$0', unit: 'forever', line: 'On your computer, or your own server or cloud.', points: ['<b>No limit</b> on agents or schedules', '<b>Every</b> feature and plugin', '<b>One free cloud computer</b> with your own InstaBox account'], button: '<a class="btn btn-ink" href="/download">Get Ceruden</a>', friends: ['B1'] })}
-        ${planCard({ name: 'Cloud', price: '$15', unit: 'a month', line: 'For work that carries on overnight.', points: ['<b>No limit</b> on agents or schedules', '<b>5</b> computers at once', 'Up to <b>8 cores, 16 GB</b> each', 'Up to <b>400</b> working hours <small>With 2 cores. 200 with 4, 100 with 8.</small>'], button: joinButton, friends: ['I1'] })}
-        ${planCard({ name: 'Pro', price: '$39', unit: 'a month', line: 'For agents that work day and night.', points: ['<b>No limit</b> on agents or schedules', '<b>10</b> computers at once', 'Up to <b>8 cores, 16 GB</b> each', 'Up to <b>1,200</b> working hours <small>With 2 cores. 600 with 4, 300 with 8.</small>'], button: joinButton, friends: ['P3'] })}
-        ${planCard({ name: 'Team', price: '$45', unit: 'a person, a month', line: 'For people building together.', points: ['<b>No limit</b> on agents or schedules', '<b>10</b> computers at once each', 'Up to <b>8 cores, 16 GB</b> each', 'Up to <b>1,000</b> working hours a person, shared <small>With 2 cores. 500 with 4, 250 with 8.</small>'], button: joinButton, friends: ['N1', 'R3'] })}
+        ${planCard({ name: 'Free', price: '$0', unit: 'forever', line: 'On your computer, or your own server or cloud.', points: ['<b>No limit</b> on agents or schedules', '<b>Every</b> feature and plugin', '<b>One free cloud computer</b> with your own InstaBox account'], button: '<a class="btn btn-cream" href="/download">Get Ceruden</a>' })}
+        ${planCard({ name: 'Cloud', price: '$15', unit: 'a month', line: 'For work that carries on overnight.', points: ['<b>No limit</b> on agents or schedules', '<b>5</b> computers at once', 'Up to <b>8 cores, 16 GB</b> each', 'Up to <b>400</b> working hours <small>With 2 cores. 200 with 4, 100 with 8.</small>'], button: joinButton })}
+        ${planCard({ name: 'Pro', price: '$39', unit: 'a month', line: 'For agents that work day and night.', points: ['<b>No limit</b> on agents or schedules', '<b>10</b> computers at once', 'Up to <b>8 cores, 16 GB</b> each', 'Up to <b>1,200</b> working hours <small>With 2 cores. 600 with 4, 300 with 8.</small>'], button: joinButton })}
+        ${planCard({ name: 'Team', price: '$45', unit: 'a person, a month', line: 'For people building together.', points: ['<b>No limit</b> on agents or schedules', '<b>10</b> computers at once each', 'Up to <b>8 cores, 16 GB</b> each', 'Up to <b>1,000</b> working hours a person, shared <small>With 2 cores. 500 with 4, 250 with 8.</small>'], button: joinButton })}
       </div>
       <section class="join-band" id="founding"><div><h2>Be first into Ceruden Cloud.</h2><p>Cloud, Pro and Team aren’t open yet. Join the founding list and we’ll email you when they are. No card and no charge.</p></div><div>${listForm('/founding', 'Join the founding list', true)}<small>We’ll only email you about Ceruden Cloud. <a href="/privacy">Privacy</a></small></div></section>
       ${compareTable}
@@ -481,7 +480,7 @@ for (const [name, title, text, form] of [
   ['founding-retry', 'That didn’t go through.', 'Check the email address, wait a minute and try once more.', listForm('/founding', 'Join the founding list', true)]
 ]) {
   write(`${name}.html`, page({
-    title: `${title.replace(/\.$/, '')} | Ceruden`, description: text, path: `/${name}`, current: '', css: ['plugins/plugins.css'],
+    title: `${title.replace(/\.$/, '')} | Ceruden`, description: text, path: `/${name}`, current: '', css: ['plugins/plugins.css?v=2'],
     body: `    <main id="main" class="wrap cost list-page"><header class="p-top"><h1><span class="line"><span>${title}</span></span></h1><p>${text}</p>${form}${name === 'founding-joined' ? '<p><a href="/founding-leave">Changed your mind?</a></p>' : ''}<a class="btn btn-glass" href="/download">Get the free app</a></header></main>
 `
   }))
@@ -499,8 +498,8 @@ for (const [name, title, description] of [
   }))
 }
 write('404.html', page({
-  title: 'Page not found | Ceruden', description: 'That page is not here.', path: '/404', css: ['plugins/plugins.css'], index: false,
-  body: `    <main id="main" class="lost wrap"><img src="/assets/mascots/F1.webp" width="512" height="512" alt="" /><h1>Nothing in this den.</h1><p>The page moved, or it was never here.</p><div class="btns"><a class="btn btn-cream" href="/">Go home</a><a class="btn btn-glass" href="/docs/">Read the docs</a></div></main>
+  title: 'Page not found | Ceruden', description: 'That page is not here.', path: '/404', css: ['plugins/plugins.css?v=2'], index: false,
+  body: `    <main id="main" class="lost wrap"><div class="lost-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M24 22 L16 10 L8 26.8 V30 L32 54 L56 30 V26.8 L48 10 L40 22" stroke-width="8"/><path d="M18.8 29.6 q3.2 3 6.4 0 M38.8 29.6 q3.2 3 6.4 0" stroke-width="4"/><path class="nose" d="M28.8 40.8 H35.2 L32 45 Z" stroke-width="2.8"/></g></svg></div><h1>Page not found.</h1><p>The page moved, or it was never here.</p><div class="btns"><a class="btn btn-cream" href="/">Go home</a><a class="btn btn-glass" href="/docs/">Read the docs</a></div></main>
 `
 }))
 

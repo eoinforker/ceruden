@@ -4,20 +4,17 @@
 .b-top p { max-width: 460px; margin: 24px 0 56px; font-size: 19px; color: var(--mist); }
 .b-top p a { text-decoration: underline; text-underline-offset: 4px; }
 
-.post { position: relative; isolation: isolate; display: flex; flex-direction: column; overflow: hidden; aspect-ratio: 1 / 1.08; padding: 24px; border-radius: 24px; color: #fff; }
+.post { position: relative; isolation: isolate; display: flex; flex-direction: column; overflow: hidden; aspect-ratio: 1 / 1.08; padding: 24px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; color: #fff; }
 .post[hidden] { display: none; }
 .post-wall { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--out); }
 .post::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(170deg, var(--t) 18%, transparent 92%); opacity: 0.86; }
 .post-meta { display: flex; justify-content: space-between; font-size: 14px; font-weight: 500; }
 .post strong { max-width: 9.5em; margin-top: 20px; font: 420 clamp(32px, 3vw, 42px)/1.02 var(--serif); letter-spacing: -0.025em; text-wrap: balance; }
 .post em { max-width: 250px; margin-top: 12px; font-style: normal; font-size: 15px; line-height: 1.42; text-wrap: pretty; }
-.post-pet { position: absolute; right: 8px; bottom: -1px; width: 46%; transform: translateY(20%); transition: transform 0.6s var(--pop); }
 .post:hover .post-wall { transform: scale(1.05); }
-.post:hover .post-pet { transform: translateY(0); }
 .post-big { aspect-ratio: 2.15; padding: 34px 40px; border-radius: 32px; }
 .post-big strong { max-width: 8em; margin-top: auto; font-size: clamp(48px, 6.6vw, 92px); letter-spacing: -0.035em; line-height: 0.96; }
 .post-big em { max-width: 380px; font-size: 19px; }
-.post-big .post-pet { right: 5%; width: 36%; transform: translateY(6%); }
 .t-rose { --t: #8a2550; } .t-sky { --t: #0b6d9f; } .t-ember { --t: #a53c12; } .t-dusk { --t: #4a3bb0; }
 .t-gold { --t: #7d4c02; } .t-pine { --t: #0f6a43; } .t-night { --t: #12293c; }
 
@@ -38,7 +35,6 @@
 .a-meta { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-bottom: 24px; font-size: 16px; font-weight: 500; }
 .a-meta a { text-decoration: underline; text-underline-offset: 4px; }
 .a-sub { max-width: 440px; margin-top: 24px; font-size: 21px; line-height: 1.4; }
-.a-pet { position: absolute; right: max(3%, 50% - 580px); bottom: -2px; width: min(30%, 350px); }
 .paper { background: var(--cream); color: var(--ink); }
 .prose { width: min(680px, 100% - 48px); margin-inline: auto; padding: 88px 0 100px; font-size: 19px; line-height: 1.65; }
 .prose p, .prose ul { margin: 0 0 24px; }
@@ -64,12 +60,10 @@
   .post-big { aspect-ratio: 0.86; border-radius: 26px; }
   .post-big strong { margin-top: 26px; font-size: 56px; }
   .post-big em { max-width: 260px; font-size: 17px; }
-  .post-big .post-pet { right: 2%; width: 52%; }
   .b-all { padding-top: 56px; }
-  .a-head { padding: 124px 0 190px; }
+  .a-head { padding: 124px 0 84px; }
   .a-in, .prose { width: calc(100% - 36px); }
   .a-sub { font-size: 19px; }
-  .a-pet { right: 10px; width: 170px; }
   .prose { padding: 52px 0 70px; font-size: 18px; }
   .prose .lead { font-size: 25px; }
   .prose h2 { margin-top: 44px; font-size: 31px; }

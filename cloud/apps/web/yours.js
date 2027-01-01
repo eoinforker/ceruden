@@ -16,13 +16,13 @@ for (const button of picks) {
   })
 }
 
-// Turns over once by itself, so nobody misses that there are two sets.
+// Turns over once by itself between geometric sets, keeping companions opt-in.
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const seen = new IntersectionObserver(
     ([entry]) => {
       if (entry.isIntersecting) {
         seen.disconnect()
-        setTimeout(() => touched || pick('marks'), 1600)
+        setTimeout(() => touched || pick('shapes'), 1600)
       }
     },
     { threshold: 0.7 }

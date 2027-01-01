@@ -61,7 +61,7 @@
   document.body.append(sprite);
   const ic = (name, cls = "") => `<svg class="i ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const face = (id) => `<img src="./assets/mascots/${id}.webp" width="512" height="512" alt="" draggable="false" />`;
+  const face = (id) => `<img src="./assets/marks/${id}.webp" width="256" height="256" alt="" draggable="false" />`;
   const MARKS = { login: ["M19 8h-7a4 4 0 0 0-4 4v8a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4v-5", "M24 8h.01"], tax: ["M18 7l-8 9h12l-8 9", "M23 8h.01"], search: ["M11 25V7", "M11 17h6a4 4 0 0 0 4-4V7"], checkout: ["M16 25v-6a4 4 0 0 0-4-4h-1a4 4 0 0 1-4-4V8", "M20 14h1a4 4 0 0 0 4-4V8"] };
   const badge = (id) => `<svg class="a-mark k-${id}" viewBox="0 0 32 32" aria-hidden="true">${[25, 18.5, 12.5].map((w) => `<path d="${MARKS[id].join("")}" stroke-width="${w}"/>`).join("")}<path d="${MARKS[id][1]}" stroke-width="4"/><path d="${MARKS[id][0]}" stroke-width="4.2"/></svg>`;
   const DIR = `<svg class="a-dir" viewBox="1 3 30 27" aria-hidden="true"><path class="d-back" d="M2 8a4 4 0 0 1 4-4h5.6a4 4 0 0 1 2.9 1.2L16 6.8A4 4 0 0 0 18.9 8H26a4 4 0 0 1 4 4v12H2Z"/><rect class="d-page" x="5" y="9" width="22" height="12" rx="2"/><path class="d-front" d="M2 16a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4Z"/><text x="16" y="25" text-anchor="middle">ID</text></svg>`;
@@ -232,12 +232,12 @@
         <p class="a-repo">${DIR}idyll</p>
         <div data-spaces></div>
       </div>
-      <div class="a-foot">${ic("list")}${ic("cal")}${ic("phone")}<span class="a-gap"></span>${ic("cross")}${ic("gear")}<img class="a-me" src="./assets/mascots/M1.webp" width="512" height="512" alt="" draggable="false" /></div>
+      <div class="a-foot">${ic("list")}${ic("cal")}${ic("phone")}<span class="a-gap"></span>${ic("cross")}${ic("gear")}<img class="a-me" src="./assets/marks/M1.webp" width="256" height="256" alt="" draggable="false" /></div>
     </aside>
     <div class="a-main"><div class="a-tabs" data-tabs></div><div class="a-view" data-view></div></div>
     <div class="a-main a-side2" data-beside hidden><div class="a-tabs"><button type="button" class="is-on">${ic("diff")}<span>All changes</span></button>${ic("plus")}<span class="a-gap"></span>${ic("more")}</div><div class="a-view" data-diffs></div></div>
     <aside class="a-right" data-right></aside>
-    <div class="a-bar"><button type="button" class="a-used" data-do="usage" aria-expanded="false">Used${[["claude", 42, "2h 48m", 59, "4d 6h"], ["codex", 33, "3h 12m", 22, "3d 8h"], ["grok", 12, "4h", 64, "1d 16h"]].map(([a, d, dt, w, wt]) => `<span>${ic(a, `ag ${a}`)}<s><i data-w="${d}"></i></s><b>${d}% ${dt}</b><small>· ${w}% ${wt}</small></span>`).join("")}</button>${ic("refresh")}<span class="a-gap"></span><button type="button" class="a-cloud-pill is-cloud" data-do="cloud" aria-label="Toggle local or cloud computer"><i></i><span data-cloud-label>cloud: review-812 · 4c 8GB</span></button>${ic("activity")}<span class="a-dots"><button type="button" data-do="light" aria-label="Calm Light theme" aria-pressed="true"></button><button type="button" data-do="dark" aria-label="Studio Dark theme" aria-pressed="false"></button></span></div>
+    <div class="a-bar"><button type="button" class="a-used" data-do="usage" aria-expanded="false">Used${[["claude", 42, "2h 48m", 59, "4d 6h"], ["codex", 33, "3h 12m", 22, "3d 8h"], ["grok", 12, "4h", 64, "1d 16h"]].map(([a, d, dt, w, wt]) => `<span>${ic(a, `ag ${a}`)}<s><i data-w="${d}"></i></s><b>${d}% ${dt}</b><small>· ${w}% ${wt}</small></span>`).join("")}</button>${ic("refresh")}<span class="a-gap"></span><button type="button" class="a-cloud-pill is-cloud" data-do="cloud" aria-label="Toggle local or cloud computer"><i></i><span data-cloud-label>cloud: review-812 · 4c 8GB</span></button>${ic("activity")}<span class="a-dots"><button type="button" data-do="light" aria-label="Calm Light theme" aria-pressed="false"></button><button type="button" data-do="dark" aria-label="Studio Dark theme" aria-pressed="true"></button></span></div>
     <div class="a-usage" data-usage hidden>${[["claude", "Claude", 42, "2h", 59, "4d"], ["codex", "Codex", 33, "3h", 22, "3d"], ["grok", "Grok", 12, "4h", 64, "1d"]].map(([a, n, d, dt, w, wt]) => `<p>${ic(a, `ag ${a}`)}<b>${n}</b></p>${[["5 hours", d, dt], ["Week", w, wt]].map(([l, v, t]) => `<div><span>${l}</span><s><i data-w="${v}"></i></s><b>${v}%</b><small>resets in ${t}</small></div>`).join("")}`).join("")}</div>
     <svg class="cursor" data-cursor viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5v16.2l4.2-4.1 2.7 6.3 2.9-1.2-2.7-6.2h5.9z"/></svg>`;
 
@@ -271,7 +271,7 @@
       if (b) { applyTheme(b.dataset.themePick); }
     });
   }
-  applyTheme(app.dataset.theme || "calm-light");
+  applyTheme(app.dataset.theme || "studio-dark");
 
   const paint = (s) => esc(s)
     .replace(/(\/\/.*$)|('[^']*'|`[^`]*`)|\b(import|from|export|async|function|for|let|const|return|if|throw|new|await|null)\b|\b(\d[\d_]*)\b/g, (m, c, str, key, num) => `<span class="${c ? "c-com" : str ? "c-str" : key ? "c-key" : "c-num"}">${m}</span>`);

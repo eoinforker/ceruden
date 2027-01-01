@@ -19,11 +19,11 @@
 .logo a:hover { text-decoration-thickness: 2px; }
 .on-cream { background: var(--cream); color: var(--ink); }
 .on-sky { background: #0c76aa; color: #fff; }
-.on-dark { background: #141b21; }
-.rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 40px; color: var(--mist); }
-.rules b { display: block; font-weight: 550; color: var(--cream); }
+.on-dark { background: #141b21; border: 1px solid rgba(255, 255, 255, 0.08); }
+.rules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin-top: 40px; color: var(--mist); }
+.rules b { display: block; margin-bottom: 4px; font-weight: 550; color: var(--cream); }
 
-.maker { overflow: hidden; border-radius: 28px; background: #141b21; }
+.maker { overflow: hidden; border: 1px solid var(--line); border-radius: 28px; background: #141b21; }
 .maker-wall { position: relative; isolation: isolate; height: clamp(300px, 42vw, 520px); }
 .maker-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 18px 22px; }
 .maker-bar label { font-size: 16px; font-weight: 500; }
@@ -56,26 +56,37 @@
 .types > div + div { border-top: 1px solid #222b33; }
 .types p { color: var(--mist); }
 .types b { font-weight: 550; color: var(--cream); }
-.types .ty { font-size: clamp(40px, 8vw, 112px); line-height: 1; color: var(--cream); white-space: nowrap; }
-.types .ty-serif { font-family: var(--serif); font-weight: 420; letter-spacing: -0.035em; }
+.types .ty { min-width: 0; font-size: clamp(36px, 6.8vw, 96px); line-height: 1; color: var(--cream); white-space: nowrap; }
+.types .ty-serif { font-family: var(--serif); font-size: clamp(34px, 5.4vw, 76px); font-weight: 420; letter-spacing: -0.035em; }
 .types .ty-sans { font-family: var(--sans); font-weight: 550; letter-spacing: -0.045em; }
-.types .ty-disp { font-family: var(--display); font-size: clamp(30px, 5.6vw, 80px); color: #4fbdf0; }
+.types .ty-disp { font-family: var(--display); font-size: clamp(28px, 4.8vw, 76px); color: #4fbdf0; }
 
 .says { display: grid; gap: 42px; }
 .says-no { font-size: 18px; color: #8b97a0; text-decoration: line-through; }
 .says-yes { margin-top: 4px; font: 420 clamp(28px, 3.7vw, 48px)/1.12 var(--serif); letter-spacing: -0.02em; text-wrap: balance; }
 
-.cast { display: grid; grid-template-columns: repeat(10, 1fr); gap: 26px 8px; }
-.cast img { width: 100%; height: auto; transition: transform 0.4s var(--pop); }
-.cast img:hover { transform: translateY(-10px) scale(1.12); }
+.id-group { padding-top: 34px; border-top: 1px solid var(--line); }
+.id-group + .id-group { margin-top: 52px; }
+.id-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; margin-bottom: 10px; }
+.id-head h3 { font: 550 22px/1.2 var(--sans); letter-spacing: -0.015em; color: var(--cream); }
+.id-tag { padding: 4px 10px; border: 1px solid var(--line); border-radius: 99px; background: var(--night-2); font: 500 12px/1 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--mist); }
+.id-tag-default { border-color: rgba(23, 160, 223, 0.36); color: var(--sky); }
+.id-note { max-width: 620px; margin-bottom: 24px; font-size: 16px; color: var(--mist); text-wrap: pretty; }
+.cast { display: grid; grid-template-columns: repeat(10, 1fr); gap: 16px; }
+.cast img { width: 100%; height: auto; transition: transform 0.35s var(--out); }
+.cast-tiles img { border-radius: 24%; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.cast img:hover { transform: translateY(-6px) scale(1.06); }
+.cast-companions { gap: 22px 10px; }
 
+@media (max-width: 980px) {
+  .rules { grid-template-columns: repeat(2, 1fr); gap: 24px; }
+}
 @media (max-width: 860px) {
   .swatches { flex-direction: column; height: auto; }
   .sw { display: grid; grid-template-columns: 1fr auto; padding: 18px 20px; }
   .sw span { grid-column: 1; }
   .sw code { grid-area: 1 / 2; margin: 0; }
   .types > div { grid-template-columns: 1fr; gap: 12px; }
-  .rules { grid-template-columns: 1fr; gap: 20px; }
   .cast { grid-template-columns: repeat(5, 1fr); }
 }
 @media (max-width: 680px) {
@@ -83,6 +94,7 @@
   .logos { grid-template-columns: 1fr; gap: 14px; }
   .logo, .logo-wide { min-height: 260px; padding: 48px 20px 100px; }
   .logo figcaption { inset: auto 20px 18px; }
+  .rules { grid-template-columns: 1fr; gap: 20px; }
   .maker-bar { padding: 18px; }
   .maker-bar input { flex: 1; width: auto; }
   .tones { width: 100%; justify-content: space-between; margin: 4px 0; }

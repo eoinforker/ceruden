@@ -66,10 +66,10 @@
 .url { display: flex; align-items: center; gap: 13px; height: 46px; padding: 0 16px; background: #fdfcfa; color: #59534a; }
 .url span { flex: 1; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 9px; background: #f0ede6; color: #16140f; }
 .shop { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding: 24px; }
-.shot { position: relative; height: 344px; overflow: hidden; border-radius: 18px; background: radial-gradient(70% 60% at 50% 34%, #ffe3b8, #f5b569 75%, #e79b46); }
-.shot::before { content: ""; position: absolute; left: 12%; right: 12%; bottom: -6px; height: 40px; border-radius: 50%; background: rgba(120, 50, 0, 0.35); filter: blur(14px); }
-.shot img { position: absolute; left: 50%; bottom: -10px; width: 286px; max-width: none; translate: -50%; }
-.shot em { position: absolute; top: 14px; left: 14px; padding: 3px 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.75); font-size: 12px; font-weight: 500; }
+.shot { position: relative; display: grid; place-items: center; height: 344px; overflow: hidden; border-radius: 18px; background: radial-gradient(75% 65% at 50% 35%, #23303d, #131a21 72%, #0c1116); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.shot::before { content: ""; position: absolute; left: 16%; right: 16%; bottom: 32px; height: 28px; border-radius: 50%; background: rgba(0, 0, 0, 0.55); filter: blur(16px); }
+.shot .prod { position: relative; z-index: 1; width: 210px; height: 210px; }
+.shot em { position: absolute; top: 14px; left: 14px; padding: 3px 10px; border-radius: 99px; background: rgba(244, 240, 230, 0.14); border: 1px solid rgba(244, 240, 230, 0.18); color: #f4f0e6; font: 500 11.5px var(--mono); }
 .buy { padding-top: 10px; }
 .buy small { font-size: 12.5px; color: #7b7464; }
 .buy h4 { margin: 4px 0 8px; font: 440 34px/1 var(--serif); letter-spacing: -0.025em; }
@@ -166,7 +166,7 @@
 .tw-h { display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 16px; background: #1d1911; font-weight: 550; } .tw-h span { margin-left: auto; color: #a89f8c; }
 .tw pre { margin: 0; padding: 20px 22px; font: 500 15.5px/1.78 var(--mono); } .tw pre p { font: inherit; white-space: pre; color: #f0e9d8; } .tw pre i { color: #6cc7d6; } .tw pre b { font-weight: 600; color: #93cf9e; }
 .tw .o1, .tw .o2 { margin-bottom: 12px; color: #a89f8c; } .tw span { display: inline-block; } .tw .caret { width: 9px; height: 19px; background: #ecdfb9; vertical-align: -4px; }
-.tc { position: absolute; display: flex; align-items: center; gap: 13px; padding: 14px 18px 14px 14px; border-radius: 18px; background: #fdfcfa; box-shadow: 0 30px 50px -18px rgba(0, 25, 12, 0.7), 0 0 0 1px rgba(0, 25, 12, 0.1); font-size: 13px; color: #6b6658; } .tc strong { display: block; font-size: 15.5px; color: #16140f; } .tc > .si { width: 42px; height: 42px; padding: 11px; border-radius: 12px; background: #e3eef4; color: #0a6496; } .tc > i { width: 9px; height: 9px; margin-left: 8px; border-radius: 50%; background: #12b76a; } .tc > b { width: 42px; height: 42px; overflow: hidden; border-radius: 12px; background: #ffd9c4; } .tc > b img { width: 44px; } .tc em { margin-left: 8px; padding: 3px 11px; border-radius: 99px; background: #dff2e6; color: #1e7a49; font-weight: 600; }
+.tc { position: absolute; display: flex; align-items: center; gap: 13px; padding: 14px 18px 14px 14px; border-radius: 18px; background: #fdfcfa; box-shadow: 0 30px 50px -18px rgba(0, 25, 12, 0.7), 0 0 0 1px rgba(0, 25, 12, 0.1); font-size: 13px; color: #6b6658; } .tc strong { display: block; font-size: 15.5px; color: #16140f; } .tc > .si { width: 42px; height: 42px; padding: 11px; border-radius: 12px; background: #e3eef4; color: #0a6496; } .tc > i { width: 9px; height: 9px; margin-left: 8px; border-radius: 50%; background: #12b76a; } .tc > b { width: 42px; height: 42px; overflow: hidden; border-radius: 12px; background: #141b22; } .tc > b img { width: 100%; height: 100%; object-fit: cover; } .tc em { margin-left: 8px; padding: 3px 11px; border-radius: 99px; background: #dff2e6; color: #1e7a49; font-weight: 600; }
 .tc1 { top: 392px; left: 70px; } .tc2 { top: 418px; right: 46px; }
 .is-in .tw { animation: s-rise 0.9s var(--out); }
 .is-in .c1 span { animation: s-type 0.9s steps(35) 0.7s; } .is-in .o1 { animation: s-in 0.1s 1.8s; } .is-in .tc1 { animation: s-pop 0.6s var(--pop) 1.95s; }

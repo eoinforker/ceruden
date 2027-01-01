@@ -1,6 +1,6 @@
 # Ceruden
 
-**All your coding agents, working at once.**
+**One fast workspace for every AI agent — solo or with your team.**
 
 Ceruden is a free, open source, vendor-neutral workspace where technical and non-technical teammates work with any coding agent side by side. Each task gets its own git worktree, so agents never overwrite each other. You compare the results, review the diff and open the pull request from one window.
 
