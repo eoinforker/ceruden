@@ -36,7 +36,7 @@ const FOOT = absolute(between('    <footer', '  </body>'))
 const version = (file) => home.match(new RegExp(`${file.replace('.', '\\.')}\\?v=(\\d+)`))?.[1]
 const asset = (file, v = version(file)) => `/${file}${v ? `?v=${v}` : ''}`
 
-function page({ title, description, path, body, css = [], js = [], og = 'og-workspace.jpg', current, foot = true, index = true }) {
+function page({ title, description, path, body, css = [], js = [], og = 'og-workspace.jpg?v=2', current, foot = true, index = true }) {
   const nav = current ? NAV.replaceAll(`<a href="${current}">`, `<a href="${current}" aria-current="page">`) : NAV
   return `<!doctype html>
 <html lang="en">
@@ -46,7 +46,7 @@ function page({ title, description, path, body, css = [], js = [], og = 'og-work
     <title>${esc(title)}</title>
     <meta name="description" content="${esc(description)}" />
     ${index ? `<link rel="canonical" href="${SITE}${path}" />` : '<meta name="robots" content="noindex" />'}
-    <meta name="theme-color" content="#0b0f13" />
+    <meta name="theme-color" content="#17a0df" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Ceruden" />
     <meta property="og:title" content="${esc(title)}" />
@@ -58,7 +58,7 @@ function page({ title, description, path, body, css = [], js = [], og = 'og-work
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
     <link rel="preload" href="/assets/fonts/Newsreader-Headline.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/fonts/Geist-Latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="${asset('den.css')}" />
+    <link rel="stylesheet" href="${asset('den.css', Math.max(Number(version('den.css') ?? 0), 9))}" />
     <link rel="stylesheet" href="${asset('foot.css')}" />
 ${css.map((f) => `    <link rel="stylesheet" href="/${f}" />\n`).join('')}    <script src="${asset('base.js')}" defer></script>
 ${foot ? `    <script src="${asset('dots.js')}" defer></script>\n` : ''}${js.map((f) => `    <script src="/${f}"${f === 'system.js' ? '' : ' defer'}></script>\n`).join('')}  </head>
@@ -263,7 +263,7 @@ const picture = (p, s, big) => `<img src="/assets/plugins/${p.id}/${s.path.split
 const mark = (p, size) => `<img class="p-icon" src="/assets/plugins/${p.id}/icon.webp" width="${size}" height="${size}" alt="" />`
 const card = (p) => `<a class="p-card" href="/plugins/${p.id}/">${picture(p, p.cover ?? p.screenshots[0])}<span class="p-id">${mark(p, 48)}<span><b>${esc(p.name)}</b><em>${esc(p.description)}</em></span></span></a>`
 write('plugins/index.html', page({
-  title: 'Plugins | Ceruden', description: 'A short list of plugins for Ceruden, each one made or tuned by us and tested in the app.', path: '/plugins/', current: '/plugins/', css: ['plugins/plugins.css?v=2'],
+  title: 'Plugins | Ceruden', description: 'A short list of plugins for Ceruden, each one made or tuned by us and tested in the app.', path: '/plugins/', current: '/plugins/', css: ['plugins/plugins.css?v=3'],
   body: `    <main id="main" class="wrap p-list">
       <header class="p-top"><h1><span class="line"><span>Plugins worth</span></span> <span class="line"><span>installing.</span></span></h1><p>We make a few and keep the list short. Every picture here is the plugin running in Ceruden.</p></header>
 ${Object.entries(KIND).map(([k, name]) => `      <section aria-labelledby="${k}"><h2 id="${k}">${name}</h2><div class="p-grid p-${k}">${plugins.filter((p) => p.kind === k).map(card).join('\n')}</div></section>`).join('\n')}
@@ -284,7 +284,7 @@ for (const p of plugins) {
   const own = p.author?.name ?? p.author
   const next = plugins[(ORDER.indexOf(p.id) + 1) % plugins.length]
   write(`plugins/${p.id}/index.html`, page({
-    title: `${p.name} | Ceruden plugins`, description: p.description, path: `/plugins/${p.id}/`, current: '/plugins/', css: ['plugins/plugins.css?v=2'], js: ['plugins/plugins.js'],
+    title: `${p.name} | Ceruden plugins`, description: p.description, path: `/plugins/${p.id}/`, current: '/plugins/', css: ['plugins/plugins.css?v=3'], js: ['plugins/plugins.js'],
     body: `    <main id="main" class="wrap p-one">
       <a class="p-back" href="/plugins/">All plugins</a>
       <header>${mark(p, 104)}<div><h1>${esc(p.name)}</h1><p>${esc(p.description)}</p></div></header>
@@ -349,27 +349,27 @@ const QUICK_INSTALL = `<section class="get-quick" aria-label="One-line installer
           </div>
           <div class="tab" role="tabpanel" id="qi-p3" aria-labelledby="qi-3" hidden>
             <div class="qi-direct">${INSTALLERS.map(([, name, , f]) => `<a class="btn btn-glass btn-sm" href="${file(f)}">${name}</a>`).join('')}<a class="qi-all" href="#direct-downloads">All packages &amp; checksums ↓</a></div>
-            <p class="qi-note">Published release <code>${RELEASE}</code> — plus Linux <code>.deb</code>, <code>.rpm</code>, and <code>SHA256SUMS.txt</code> below.</p>
+            <p class="qi-note">Published release <code>${RELEASE}</code>, plus Linux <code>.deb</code>, <code>.rpm</code>, and <code>SHA256SUMS.txt</code> below.</p>
           </div>
         </div>
       </section>`
 if (RELEASE) { write('download.html', page({
-  title: 'Download Ceruden', description: 'Start free — no account or API key needed to try. 1-line installers and direct downloads for macOS, Windows and Linux.', path: '/download', css: ['plugins/plugins.css?v=2', 'docs/docs.css'], js: ['system.js', 'docs/docs.js'],
+  title: 'Download Ceruden', description: 'Start free, with no account or API key needed to try. 1-line installers and direct downloads for macOS, Windows and Linux.', path: '/download', css: ['plugins/plugins.css?v=3', 'docs/docs.css'], js: ['system.js', 'docs/docs.js'],
   body: `    <main id="main" class="wrap get">
-      <header class="p-top"><h1><span class="line"><span>Get Ceruden.</span></span></h1><p>Start free — no account or API key needed to try. Free and open source for macOS, Windows and Linux.</p>${PHONE}</header>
+      <header class="p-top"><h1><span class="line"><span>Get Ceruden.</span></span></h1><p>Start free, with no account or API key needed to try. Free and open source for macOS, Windows and Linux.</p>${PHONE}</header>
       ${QUICK_INSTALL}
       <ul class="get-files" id="direct-downloads">${INSTALLERS.map(([os, name, detail, f]) => `<li data-for="${os}"><div><b>${name}</b><span>${detail}</span></div><a class="btn btn-glass" href="${file(f)}" aria-label="Download for ${name}">Download</a></li>`).join('')}</ul>
       <p class="get-more">Not sure which Mac you have? Open <b>Apple menu → About This Mac</b>. On Linux you can also get a <a href="${file(`ceruden_${RELEASE.slice(1)}_amd64.deb`)}">.deb</a> or <a href="${file(`ceruden-${RELEASE.slice(1)}.x86_64.rpm`)}">.rpm</a>. There are no builds for Windows or Linux on ARM yet.</p>
       ${RELEASE === 'v1.4.224' ? `<p class="get-more"><b>Want something lighter?</b> The fast window is a small second app with your chats, bots, changes, files and terminals. It is a preview. Get it for ${FAST.map(([name, f]) => `<a href="${file(f)}">${name}</a>`).join(', ')}, or <a href="/docs/fast-window">see what it does</a>.</p>` : '<p class="get-more">Ceruden opens in its <a href="/docs/fast-window">fast window</a> with the full workspace one click away.</p>'}
       <div class="get-in">
         <div class="get-open"><h2>Open it the first time</h2>${SIGNED ? '' : '<p>These first builds aren’t signed with Apple or Microsoft yet, so your computer warns you once.</p>'}${render(OPEN_IT)}</div>
-        <aside class="get-need"><h2>Then</h2><ul><li>Start free right away — no account or API key needed to try</li><li>Bring Claude Code, Codex, Grok, Gemini or 30+ more agents whenever you’re ready</li><li><a href="/docs/first-session">Run your first agents</a></li></ul><p><a href="${file('SHA256SUMS.txt')}">Checksums for ${RELEASE}</a></p><p><a href="/docs/install#build-it-yourself">Build it yourself</a></p></aside>
+        <aside class="get-need"><h2>Then</h2><ul><li>Start free right away, with no account or API key needed to try</li><li>Bring Claude Code, Codex, Grok, Gemini or 30+ more agents whenever you’re ready</li><li><a href="/docs/first-session">Run your first agents</a></li></ul><p><a href="${file('SHA256SUMS.txt')}">Checksums for ${RELEASE}</a></p><p><a href="/docs/install#build-it-yourself">Build it yourself</a></p></aside>
       </div>
       <img class="get-shot" ${shot('studio-cloud-dark', '(max-width: 1248px) 100vw, 1200px')} alt="Ceruden dark studio workbench with workspaces, agent chats and diffs side by side" loading="lazy" />
     </main>
 `
 })) } else { write('download.html', page({
-  title: 'Download Ceruden', description: 'Ceruden is free and open source. Build it for macOS, Windows or Linux with four commands.', path: '/download', css: ['plugins/plugins.css?v=2', 'docs/docs.css'], js: ['system.js', 'docs/docs.js'],
+  title: 'Download Ceruden', description: 'Ceruden is free and open source. Build it for macOS, Windows or Linux with four commands.', path: '/download', css: ['plugins/plugins.css?v=3', 'docs/docs.css'], js: ['system.js', 'docs/docs.js'],
   body: `    <main id="main" class="wrap get">
       <header class="p-top"><h1><span class="line"><span>Get Ceruden.</span></span></h1><p>Free and open source, for macOS, Windows and Linux. Installers aren’t ready yet, so for now you build it yourself. Four commands, a few minutes.</p>${PHONE}</header>
       <div class="get-in">
@@ -435,7 +435,7 @@ const compareTable = `<table class="vs"><caption>Compare every plan.</caption><t
 const planCard = ({ name, price, unit, line, points, button }) => `<section class="tier tier-${name.toLowerCase()}"><div class="tier-top"><h2>${name}</h2><strong>${price}</strong><span>${unit}</span></div><p>${line}</p><ul>${points.map((point) => `<li>${point}</li>`).join('')}</ul>${button}</section>`
 const joinButton = '<a class="btn btn-line" href="#founding">Join the list</a>'
 write('pricing.html', page({
-  title: 'Pricing | Ceruden', description: 'Ceruden is free on your computer and free with your own server or cloud. Ceruden Cloud will start at $15 a month, and the founding list is open.', path: '/pricing', current: '/pricing', css: ['plugins/plugins.css?v=2'],
+  title: 'Pricing | Ceruden', description: 'Ceruden is free on your computer and free with your own server or cloud. Ceruden Cloud will start at $15 a month, and the founding list is open.', path: '/pricing', current: '/pricing', css: ['plugins/plugins.css?v=3'],
   body: `    <main id="main" class="wrap cost">
       <header class="p-top"><h1><span class="line"><span>Free on your machines.</span></span> <span class="line"><span>Cloud when you want it.</span></span></h1><p>Run as many agents as your computer can handle, for nothing. Want them to keep going with your laptop shut? We’ll run the computer.</p></header>
       <div class="tiers">
@@ -480,7 +480,7 @@ for (const [name, title, text, form] of [
   ['founding-retry', 'That didn’t go through.', 'Check the email address, wait a minute and try once more.', listForm('/founding', 'Join the founding list', true)]
 ]) {
   write(`${name}.html`, page({
-    title: `${title.replace(/\.$/, '')} | Ceruden`, description: text, path: `/${name}`, current: '', css: ['plugins/plugins.css?v=2'],
+    title: `${title.replace(/\.$/, '')} | Ceruden`, description: text, path: `/${name}`, current: '', css: ['plugins/plugins.css?v=3'],
     body: `    <main id="main" class="wrap cost list-page"><header class="p-top"><h1><span class="line"><span>${title}</span></span></h1><p>${text}</p>${form}${name === 'founding-joined' ? '<p><a href="/founding-leave">Changed your mind?</a></p>' : ''}<a class="btn btn-glass" href="/download">Get the free app</a></header></main>
 `
   }))
@@ -498,7 +498,7 @@ for (const [name, title, description] of [
   }))
 }
 write('404.html', page({
-  title: 'Page not found | Ceruden', description: 'That page is not here.', path: '/404', css: ['plugins/plugins.css?v=2'], index: false,
+  title: 'Page not found | Ceruden', description: 'That page is not here.', path: '/404', css: ['plugins/plugins.css?v=3'], index: false,
   body: `    <main id="main" class="lost wrap"><div class="lost-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M24 22 L16 10 L8 26.8 V30 L32 54 L56 30 V26.8 L48 10 L40 22" stroke-width="8"/><path d="M18.8 29.6 q3.2 3 6.4 0 M38.8 29.6 q3.2 3 6.4 0" stroke-width="4"/><path class="nose" d="M28.8 40.8 H35.2 L32 45 Z" stroke-width="2.8"/></g></svg></div><h1>Page not found.</h1><p>The page moved, or it was never here.</p><div class="btns"><a class="btn btn-cream" href="/">Go home</a><a class="btn btn-glass" href="/docs/">Read the docs</a></div></main>
 `
 }))

@@ -1,6 +1,6 @@
 # Ceruden
 
-**One fast workspace for every AI agent — solo or with your team.**
+**One fast workspace for every AI agent, solo or with your team.**
 
 Ceruden is a free, open source, vendor-neutral workspace where technical and non-technical teammates work with any coding agent side by side. Each task gets its own git worktree, so agents never overwrite each other. You compare the results, review the diff and open the pull request from one window.
 
@@ -16,10 +16,10 @@ Ceruden is a free, open source, vendor-neutral workspace where technical and non
 
 - **Any agent, your own plans, zero token markup.** Claude Code, Codex, Cursor CLI, Gemini CLI, OpenCode, GitHub Copilot CLI, Grok, Pi and more than thirty others work out of the box, plus anything else that runs in a terminal. You keep your own logins and API keys with zero vendor lock-in, and in short chats Ceruden uses no more of your plan than running Claude Code or Codex on its own ([the test](https://ceruden.com/docs/usage)).
 - **Native Rust speed.** A pure-Node engine behind Ceruden's native Rust fast window idles around 160 MB RAM and ~0.2% CPU, with instant 2,000-message chats.
-- **Simple on top, zero ceiling underneath (two-layer UX).**
-  - **Layer 1 — Fast window & browser link:** instant composer (start a chat before picking a project), Threads sorted with **Needs you** first and finished work folded into **Done**, plain-English model and effort picker, live previews and 1-click approvals — no git jargon required.
-  - **Layer 2 — Full Studio workbench (one click away):** isolated git worktrees, real PTY terminals, built-in browser and iPhone/Android emulators (click to annotate, edit React/Tailwind and **Save to code**, compare viewports), inline diff review with turn-level undo, autonomous scheduled/webhook Bots with memory, shared MCP servers, GitHub/GitLab/Linear/Jira, and cloud VMs.
-  - **Role-based team sharing:** share a bot or workspace with scoped invite links (`Viewer`, `Chats`, `Collaborator`). PMs and designers see a clean chat, preview and approval surface while engineers get full worktrees and terminals, enforced on the host with real approval gates and host-window isolation.
+- **Built for engineers, without shutting out the rest of the team.**
+  - **Fast window:** an instant composer (start a chat before picking a project), threads with **Needs you** at the top and finished work folded into **Done**, plain-English model and effort choices, live previews and one-click approvals without touching git.
+  - **Artifacts, tasks and full Studio (one click away):** test reports, diffs, previews and latency traces land in one drawer (press `⌘.` to cite any artifact in chat), alongside isolated git worktrees, real PTY terminals, built-in browser and iPhone/Android emulators (click to annotate, edit React/Tailwind and **Save to code**, compare viewports), inline diff review with turn-level undo, autonomous scheduled/webhook Bots with memory, shared MCP servers, GitHub/GitLab/Linear/Jira, and cloud VMs.
+  - **Team invites:** share a bot or workspace with scoped invite links (`Viewer`, `Chats`, `Collaborator`). PMs and designers review, chat and approve in a browser while engineers keep full worktrees and terminals, enforced on the host with instant revoke.
 - **Any machine, local or cloud.** Run locally (your laptop stays awake while agents work and resumes active agents after a restart), over SSH, on a self-hosted server (`ceru serve --install-service`), or bring your own **InstaBox** ($0 free tier), **Boat**, **exe.dev** or **Cloudflare Sandbox**. Local MCP servers and custom skills hand off to cloud workspaces automatically.
 - **Turnkey, account-free mobile relay.** Pair the mobile app in one scan for automatic Wi-Fi, Tailscale and account-free end-to-end encrypted relay (`relay.ceruden.com`) fallback.
 - **Command line.** `ceru` creates workspaces, starts agents and schedules automations.

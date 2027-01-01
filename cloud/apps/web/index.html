@@ -3,16 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Ceruden — One fast workspace for every AI agent</title>
+    <title>Ceruden: One fast workspace for every AI agent</title>
     <meta name="description" content="Solo or with your team. Native Rust fast window (~160 MB RAM) and full Studio workbench for Claude Code, Codex, Gemini CLI, OpenCode, and 35+ agents. Free &amp; MIT." />
     <link rel="canonical" href="https://ceruden.com/" />
-    <meta name="theme-color" content="#0a547c" />
+    <meta name="theme-color" content="#17a0df" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Ceruden" />
-    <meta property="og:title" content="Ceruden — One fast workspace for every AI agent" />
+    <meta property="og:title" content="Ceruden: One fast workspace for every AI agent" />
     <meta property="og:description" content="Solo or with your team. Native Rust fast window (~160 MB RAM) and full Studio workbench for Claude Code, Codex, Gemini CLI, OpenCode, and 35+ agents. Free &amp; MIT." />
     <meta property="og:url" content="https://ceruden.com/" />
-    <meta property="og:image" content="https://ceruden.com/assets/og-workspace.jpg" />
+    <meta property="og:image" content="https://ceruden.com/assets/og-workspace.jpg?v=2" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -22,11 +22,11 @@
     <link rel="preload" href="./assets/fonts/Newsreader-Headline.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./assets/fonts/Geist-Latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./assets/fonts/AniDisplay.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./den.css?v=8" />
+    <link rel="stylesheet" href="./den.css?v=9" />
     <link rel="stylesheet" href="./demo.css?v=9" />
     <link rel="stylesheet" href="./foot.css" />
-    <link rel="stylesheet" href="./tour.css?v=9" />
-    <link rel="stylesheet" href="./scenes.css?v=6" />
+    <link rel="stylesheet" href="./tour.css?v=10" />
+    <link rel="stylesheet" href="./scenes.css?v=7" />
     <link rel="stylesheet" href="./yours.css?v=2" />
     <script src="./base.js?v=2" defer></script>
     <script src="./demo.js?v=17" defer></script>
@@ -52,16 +52,16 @@
 
     <main id="main">
       <section class="hero" aria-labelledby="hero-title">
-        <div class="relief" data-relief data-tone="deep" data-protect aria-hidden="true"></div>
+        <div class="relief" data-relief data-protect aria-hidden="true"></div>
         <div class="wrap hero-copy">
           <h1 id="hero-title"><span class="line"><span>One fast workspace</span></span><span class="line"><span>for every AI agent.</span></span></h1>
-          <p>Solo or with your team. Start in a native Rust window — simple enough for PMs and designers, with full git worktrees, terminals, and 39 agents one click away.</p>
+          <p>Start in a fast Rust window that anyone on your team can use, with full git worktrees, terminals and 39 agents one click away.</p>
           <div class="btns">
             <a class="btn btn-cream" href="/download">Get it free</a>
             <a class="btn btn-glass" href="#demo">Try the live demo</a>
           </div>
-          <p class="hero-free">Start free — no account or API key needed to try.</p>
-          <p class="hero-spec">~160 MB idle RAM · Zero Chromium · 39 agents · MIT · Zero telemetry</p>
+          <p class="hero-free">Start free, with no account or API key needed to try.</p>
+          <p class="hero-spec">Native Rust (~160 MB idle RAM), 39 agents, MIT open source, zero telemetry.</p>
           <div class="hero-install" data-install>
             <div class="hi-tabs" role="tablist" aria-label="Quick install">
               <button type="button" role="tab" id="hi-0" aria-controls="hi-p0" aria-selected="true" data-os="macos linux">macOS / Linux curl</button>
@@ -101,7 +101,7 @@
             </div>
           </div>
           <div class="stand"><div class="app" id="demo-app" data-app data-theme="studio-dark" role="tabpanel" aria-label="A working demo of the Ceruden app"><img src="./assets/screens/fast-window-dark-1440.webp" width="1440" height="952" alt="The Ceruden app in Studio Dark: workspaces on the left, a chat with Claude Code in the middle, and an inline diff on the right." /></div><div class="hand" data-hand aria-hidden="true"></div></div>
-          <p class="stage-note"><span>Go on, click around — switch views, cite an artifact, toggle invite roles, or pick a theme.</span><button type="button" class="pause" data-pause hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5.5 4v8M10.5 4v8"/><path class="i-play" d="M5.5 3.5v9l7-4.5z"/></svg><span>Pause</span></button></p>
+          <p class="stage-note"><span>Click around. Switch views, cite an artifact, change invite roles, or try another theme.</span><button type="button" class="pause" data-pause hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5.5 4v8M10.5 4v8"/><path class="i-play" d="M5.5 3.5v9l7-4.5z"/></svg><span>Pause</span></button></p>
         </div>
       </section>
 
@@ -124,25 +124,21 @@
           </div>
           <div class="strip" data-steps="6200">
             <article class="leg l-sky is-on" data-step>
-              <span class="leg-num" aria-hidden="true">01</span>
               <button type="button" aria-expanded="true"><b>Ask</b></button>
               <p>Type it, or start from a GitHub or Linear issue.</p>
               <div class="leg-art" aria-hidden="true"><div class="ask"><p><span>Login hangs on slow networks. Find out why.</span></p><div><i><img src="./assets/agents/claude.svg?v=2" width="96" height="96" alt="" loading="lazy" draggable="false" /></i><i><img src="./assets/agents/codex.svg?v=2" width="96" height="96" alt="" loading="lazy" draggable="false" /></i><i><img src="./assets/agents/opencode.svg?v=2" width="96" height="96" alt="" loading="lazy" draggable="false" /></i><em></em></div></div></div>
             </article>
             <article class="leg l-ember" data-step>
-              <span class="leg-num" aria-hidden="true">02</span>
               <button type="button" aria-expanded="false"><b>Race</b></button>
               <p>Each agent works in its own copy of the repo.</p>
               <div class="leg-art" aria-hidden="true"><div class="race"><div><img src="./assets/agents/claude.svg?v=2" width="96" height="96" alt="" loading="lazy" draggable="false" /><span>Reading session.ts</span><s></s></div><div><img src="./assets/agents/codex.svg?v=2" width="96" height="96" alt="" loading="lazy" draggable="false" /><span>Running 24 tests</span><s></s></div><div><img src="./assets/agents/opencode.svg?v=2" width="96" height="96" alt="" loading="lazy" draggable="false" /><span>Writing a fix</span><s></s></div></div></div>
             </article>
             <article class="leg l-dusk" data-step>
-              <span class="leg-num" aria-hidden="true">03</span>
               <button type="button" aria-expanded="false"><b>Choose</b></button>
               <p>Compare what came back and keep the one you like.</p>
               <div class="leg-art" aria-hidden="true"><div class="pick"><div><img src="./assets/agents/codex.svg?v=2" width="96" height="96" alt="" loading="lazy" draggable="false" /><b>Adds a timeout</b><span>+18 −4</span><u>Tests pass</u></div><div><img src="./assets/agents/opencode.svg?v=2" width="96" height="96" alt="" loading="lazy" draggable="false" /><b>Rewrites the client</b><span>+212 −96</span><u>2 tests fail</u></div></div></div>
             </article>
             <article class="leg l-pine" data-step>
-              <span class="leg-num" aria-hidden="true">04</span>
               <button type="button" aria-expanded="false"><b>Merge</b></button>
               <p>Open the pull request, watch the checks and merge it here.</p>
               <div class="leg-art" aria-hidden="true"><div class="pr"><b>Add a timeout to login</b><ul><li>Tests</li><li>Lint</li><li>Build</li></ul><div class="go"><span>Merge</span><span>Merged</span></div></div></div>
@@ -212,7 +208,7 @@
             </div>
             <div class="feat-art">
               <div class="pane is-in" data-pane><div class="wall w-ember" aria-hidden="true"><div class="scene s-diff"><div class="win"><div class="tabs"><span><svg class="si " viewBox="0 0 24 24"><path d="m5 8 5 4-5 4M13 17h6"/></svg>login-timeout</span><span><img class="lg" src="./assets/agents/claude.svg?v=2" width="96" height="96" alt="" draggable="false" />Login hangs on slow…</span><span class="on"><svg class="si " viewBox="0 0 24 24"><path d="M15 6a9 9 0 0 0-9 9V3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/></svg>session.ts <em>M</em></span></div><div class="path">src/auth/session.ts<u>+12</u><s>−1</s></div><div class="src"><div class="ln "><b>8</b><code><i class="k-k">export</i> <i class="k-k">async</i> <i class="k-k">function</i> <i class="k-f">signIn</i>(email: <i class="k-t">string</i>, code: <i class="k-t">string</i>) {</code></div><div class="ln "><b>9</b><code>  <i class="k-k">for</i> (<i class="k-k">let</i> attempt = <i class="k-n">0</i>; attempt &lt; <i class="k-t">MAX_TRIES</i>; attempt += <i class="k-n">1</i>) {</code></div><div class="ln "><b>10</b><code>    <i class="k-k">const</i> res = <i class="k-k">await</i> <i class="k-f">fetch</i>(<i class="k-f">api</i>(<i class="k-s">'/session'</i>), {</code></div><div class="ln "><b>11</b><code>      method: <i class="k-s">'POST'</i>,</code></div><div class="ln ad"><b>12</b><code>      signal: <i class="k-t">AbortSignal</i>.<i class="k-f">timeout</i>(<i class="k-t">TIMEOUT_MS</i>),</code></div><div class="ln "><b>13</b><code>      body: <i class="k-t">JSON</i>.<i class="k-f">stringify</i>({ email, code })</code></div><div class="ln "><b>14</b><code>    })</code></div><div class="ln "><b>15</b><code>    <i class="k-k">if</i> (res.ok) <i class="k-k">return</i> res.<i class="k-f">json</i>()</code></div><div class="more"><div class="ln ad"><b>16</b><code>    <i class="k-k">if</i> (res.status === <i class="k-n">401</i>) {</code></div><div class="ln ad"><b>17</b><code>      <i class="k-k">throw</i> <i class="k-k">new</i> <i class="k-t">WrongCodeError</i>()</code></div><div class="ln ad"><b>18</b><code>    }</code></div></div><div class="ln ad tgt"><b>19</b><code>    <i class="k-k">await</i> <i class="k-f">backoff</i>(attempt)</code></div><div class="cm"><div class="cm-in"><p><b class="me">JL</b><span><strong>Jordan</strong>Don’t try again when the code is wrong.</span></p><p class="re"><b><img class="lg" src="./assets/agents/claude.svg?v=2" width="96" height="96" alt="" draggable="false" /></b><span><strong>Claude Code</strong>Good catch. It stops on a 401 now.</span></p><div class="cm-go"><span>Send to Claude Code</span></div></div></div><div class="ln "><b>20</b><code>  }</code></div><div class="ln "><b>21</b><code>  <i class="k-k">throw</i> <i class="k-k">new</i> <i class="k-t">Error</i>(<i class="k-s">'Could not sign in'</i>)</code></div><div class="ln "><b>22</b><code>}</code></div></div></div><svg class="cur" viewBox="0 0 24 24"><path d="M5 2.5v16.2l4.2-4.1 2.7 6.3 2.9-1.2-2.7-6.2h5.9z"/></svg></div></div></div>
-              <div class="pane" data-pane><div class="wall w-sky" aria-hidden="true"><div class="scene s-point"><div class="win"><div class="url"><svg class="si " viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg><svg class="si dim" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg><svg class="si " viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg><span><svg class="si " viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg>localhost:3000/checkout</span></div><div class="shop"><div class="shot"><svg class="prod" viewBox="0 0 200 200" fill="none" aria-hidden="true"><rect x="20" y="34" width="160" height="132" rx="22" fill="#18222b" stroke="#314150" stroke-width="2"/><rect x="34" y="48" width="40" height="40" rx="10" fill="#23303d" stroke="#3d5061" stroke-width="1.5"/><rect x="80" y="48" width="40" height="40" rx="10" fill="#23303d" stroke="#3d5061" stroke-width="1.5"/><rect x="126" y="48" width="40" height="40" rx="10" fill="#17a0df" stroke="#5cc7f4" stroke-width="1.5"/><rect x="34" y="94" width="40" height="40" rx="10" fill="#23303d" stroke="#3d5061" stroke-width="1.5"/><rect x="80" y="94" width="40" height="40" rx="10" fill="#e2703a" stroke="#f29a70" stroke-width="1.5"/><rect x="126" y="94" width="40" height="40" rx="10" fill="#23303d" stroke="#3d5061" stroke-width="1.5"/><rect x="34" y="142" width="132" height="12" rx="6" fill="#2b3a48"/><circle cx="146" cy="68" r="5" fill="#f4f0e6"/><circle cx="100" cy="114" r="5" fill="#f4f0e6"/></svg><em>01 / 04</em></div><div class="buy"><small>Idyll Hardware</small><h4>Keycap Set 01</h4><p>Double-shot PBT. ISO &amp; ANSI.</p><dl><div><dt>Finish</dt><dd><i></i><i></i><i></i></dd></div><div><dt>Total</dt><dd>€84.00</dd></div></dl><div class="pay"><span>Continue to payment</span><span>Pay €84.00</span></div><small class="ship">Free shipping. 30-day returns.</small></div></div></div><div class="sel"><b>1</b><em>button "Continue to payment" 262×46</em></div><div class="pop"><div class="pop-h"><code>button</code> Continue to payment</div><div class="pop-t"><span>Make this green and say Pay €84.00</span></div><div class="pop-f"><span>Cancel</span><b>Add</b></div></div><div class="bar"><span>Grab</span><b>Annotate</b><span>Draw</span></div><svg class="cur" viewBox="0 0 24 24"><path d="M5 2.5v16.2l4.2-4.1 2.7 6.3 2.9-1.2-2.7-6.2h5.9z"/></svg></div></div></div>
+              <div class="pane" data-pane><div class="wall w-sky" aria-hidden="true"><div class="scene s-point"><div class="win"><div class="url"><svg class="si " viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg><svg class="si dim" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg><svg class="si " viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg><span><svg class="si " viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg>localhost:3000/checkout</span></div><div class="shop"><div class="shot"><svg class="prod" viewBox="0 0 200 200" fill="none" aria-hidden="true"><rect x="20" y="34" width="160" height="132" rx="22" fill="#18222b" stroke="#314150" stroke-width="2"/><rect x="34" y="48" width="40" height="40" rx="10" fill="#23303d" stroke="#3d5061" stroke-width="1.5"/><rect x="80" y="48" width="40" height="40" rx="10" fill="#23303d" stroke="#3d5061" stroke-width="1.5"/><rect x="126" y="48" width="40" height="40" rx="10" fill="#17a0df" stroke="#5cc7f4" stroke-width="1.5"/><rect x="34" y="94" width="40" height="40" rx="10" fill="#23303d" stroke="#3d5061" stroke-width="1.5"/><rect x="80" y="94" width="40" height="40" rx="10" fill="#e2703a" stroke="#f29a70" stroke-width="1.5"/><rect x="126" y="94" width="40" height="40" rx="10" fill="#23303d" stroke="#3d5061" stroke-width="1.5"/><rect x="34" y="142" width="132" height="12" rx="6" fill="#2b3a48"/><circle cx="146" cy="68" r="5" fill="#f4f0e6"/><circle cx="100" cy="114" r="5" fill="#f4f0e6"/></svg></div><div class="buy"><small>Idyll Hardware</small><h4>Keycap Set</h4><p>Double-shot PBT. ISO &amp; ANSI.</p><dl><div><dt>Finish</dt><dd><i></i><i></i><i></i></dd></div><div><dt>Total</dt><dd>€84.00</dd></div></dl><div class="pay"><span>Continue to payment</span><span>Pay €84.00</span></div><small class="ship">Free shipping. 30-day returns.</small></div></div></div><div class="sel"><b>1</b><em>button "Continue to payment" 262×46</em></div><div class="pop"><div class="pop-h"><code>button</code> Continue to payment</div><div class="pop-t"><span>Make this green and say Pay €84.00</span></div><div class="pop-f"><span>Cancel</span><b>Add</b></div></div><div class="bar"><span>Grab</span><b>Annotate</b><span>Draw</span></div><svg class="cur" viewBox="0 0 24 24"><path d="M5 2.5v16.2l4.2-4.1 2.7 6.3 2.9-1.2-2.7-6.2h5.9z"/></svg></div></div></div>
               <div class="pane" data-pane><div class="wall w-rose" aria-hidden="true"><div class="scene s-design"><div class="dz"><img src="./assets/screens/design-board.webp" width="1720" height="1132" alt="" loading="lazy" draggable="false" /><img src="./assets/screens/design-wall.webp" width="1720" height="1132" alt="" loading="lazy" draggable="false" /></div></div></div></div>
             </div>
           </div>
@@ -237,30 +233,30 @@
       <section class="layers" id="layers" aria-labelledby="layers-title">
         <div class="wrap">
           <div class="head" data-in>
-            <h2 id="layers-title">Simple for the whole team. Zero ceiling for engineers.</h2>
-            <p>Non-technical teammates get a clean place to ask, preview and approve — with no git jargon. Engineers get full worktrees, terminals and bots one click away.</p>
+            <h2 id="layers-title">Built for engineers, without shutting out the rest of the team.</h2>
+            <p>PMs and designers get a calm place to ask, preview and approve without touching git. Engineers keep full worktrees, terminals and bots one click away.</p>
           </div>
           <div class="layer-grid" data-in>
             <article class="layer-card">
               <div class="layer-shot is-fast"><img src="./assets/screens/fast-window-dark-1440.webp" srcset="./assets/screens/fast-window-dark-1440.webp 1440w, ./assets/screens/fast-window-dark.webp 2360w" sizes="(max-width: 860px) 100vw, 380px" width="1440" height="952" alt="Ceruden native Rust fast window in Studio Dark showing a chat thread alongside an inline session.ts diff." loading="lazy" /></div>
-              <small>Layer 1 · Native Rust fast window</small>
+              <small>Fast window</small>
               <h3>Open it and just talk.</h3>
-              <p>Instant composer, Threads with <strong>Needs you</strong> first, plain-English model and effort picker, live previews and 1-click approvals. Built in native Rust on a pure-Node engine (~160 MB idle RAM, ~0.2% idle CPU, instant 2,000-message chats).</p>
+              <p>An instant composer, threads with <strong>Needs you</strong> at the top, plain-English model and effort choices, live previews and one-click approvals. Built in native Rust on a pure-Node engine (~160 MB idle RAM, ~0.2% idle CPU, instant 2,000-message chats).</p>
             </article>
             <article class="layer-card">
               <div class="layer-shot"><img src="./assets/screens/artifacts-tasks-dark-1440.webp" srcset="./assets/screens/artifacts-tasks-dark-1440.webp 1440w, ./assets/screens/artifacts-tasks-dark.webp 2784w" sizes="(max-width: 860px) 100vw, 380px" width="1440" height="787" alt="Ceruden Visual Artifacts and Tasks drawer in Studio Dark with one-click Cite buttons for test reports, diffs, previews and latency traces." loading="lazy" /></div>
-              <small>Visual Artifacts · Cite ⌘. · Full Studio</small>
-              <h3>See every output. Cite in one click.</h3>
-              <p>Test reports, diffs, previews and latency traces land in one drawer — cite any artifact with <code>⌘.</code>, or switch one click into full Studio with isolated git worktrees, PTY terminals, browser and mobile emulators.</p>
+              <small>Artifacts and tasks</small>
+              <h3>Keep every diff, test and preview together.</h3>
+              <p>Test reports, diffs, previews and latency traces land in one drawer. Press <code>⌘.</code> to cite any artifact in chat, or switch into full Studio with isolated git worktrees, terminals, browser and mobile emulators.</p>
             </article>
             <article class="layer-card">
               <div class="layer-shot"><img src="./assets/screens/team-invites-dark-1440.webp" srcset="./assets/screens/team-invites-dark-1440.webp 1440w, ./assets/screens/team-invites-dark.webp 2784w" sizes="(max-width: 860px) 100vw, 380px" width="1440" height="787" alt="Ceruden account-free team invite links in Studio Dark showing Viewer, Chats and Collaborator role cards and host-enforced permissions." loading="lazy" /></div>
-              <small>Teams · Account-free invite links</small>
-              <h3>The right surface for every role.</h3>
-              <p>Share a bot or workspace as <code>Viewer</code>, <code>Chats</code> or <code>Collaborator</code>. PMs and designers review, chat and approve cleanly in their browser while engineers keep full worktrees and terminals — host-enforced with instant revoke.</p>
+              <small>Team invites</small>
+              <h3>Give each teammate the right view.</h3>
+              <p>Share a bot or workspace as <code>Viewer</code>, <code>Chats</code> or <code>Collaborator</code>. PMs and designers review, chat and approve in a browser while engineers keep full worktrees and terminals, enforced on the host with instant revoke.</p>
             </article>
           </div>
-          <p class="layers-more" data-in><a href="/docs/why-ceruden">See how the two layers and team roles work</a></p>
+          <p class="layers-more" data-in><a href="/docs/why-ceruden">See how the fast window, Studio and team roles work</a></p>
         </div>
       </section>
 
@@ -352,14 +348,14 @@
       <section class="end" id="get" aria-labelledby="end-title">
         <div class="wrap">
           <div class="end-in" data-in>
-            <div class="relief" data-relief data-tone="deep" aria-hidden="true"></div>
+            <div class="relief" data-relief aria-hidden="true"></div>
             <svg class="end-mark" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M24 22 L16 10 L8 26.8 V30 L32 54 L56 30 V26.8 L48 10 L40 22" stroke-width="8"/><path d="M18.8 29.6 q3.2 3 6.4 0 M38.8 29.6 q3.2 3 6.4 0" stroke-width="4"/><path class="nose" d="M28.8 40.8 H35.2 L32 45 Z" stroke-width="2.8"/></g></svg>
-            <h2 id="end-title">Start fast. Keep full control.</h2>
+            <h2 id="end-title">Try Ceruden on your own machine.</h2>
             <div class="btns">
               <a class="btn btn-cream" href="/download">Get it free</a>
               <a class="btn btn-glass" href="https://github.com/eoinforker/ceruden" target="_blank" rel="noopener">View on GitHub</a>
             </div>
-            <p class="end-meta">Free &amp; MIT · macOS, Windows, Linux</p>
+            <p class="end-meta">Free and open source for Mac, Windows and Linux.</p>
           </div>
         </div>
       </section>
@@ -368,7 +364,7 @@
     <footer class="foot">
       <div class="wrap">
         <div class="foot-in">
-          <div class="foot-id"><a class="brand" href="#top" aria-label="Ceruden home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M24 22 L16 10 L8 26.8 V30 L32 54 L56 30 V26.8 L48 10 L40 22" stroke-width="8"/><path d="M18.8 29.6 q3.2 3 6.4 0 M38.8 29.6 q3.2 3 6.4 0" stroke-width="4"/><path class="nose" d="M28.8 40.8 H35.2 L32 45 Z" stroke-width="2.8"/></g></svg><span>ceruden</span></a><p>One fast workspace for every AI agent — solo or with your team.</p></div>
+          <div class="foot-id"><a class="brand" href="#top" aria-label="Ceruden home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M24 22 L16 10 L8 26.8 V30 L32 54 L56 30 V26.8 L48 10 L40 22" stroke-width="8"/><path d="M18.8 29.6 q3.2 3 6.4 0 M38.8 29.6 q3.2 3 6.4 0" stroke-width="4"/><path class="nose" d="M28.8 40.8 H35.2 L32 45 Z" stroke-width="2.8"/></g></svg><span>ceruden</span></a><p>One fast workspace for every AI agent, solo or with your team.</p></div>
           <nav class="foot-nav" aria-label="Footer">
             <div><b>Product</b><a href="#run">Agents</a><a href="#den">Bots</a><a href="#work">Features</a><a href="/plugins/">Plugins</a><a href="/pricing">Pricing</a><a href="/download">Download</a></div>
             <div><b>Learn</b><a href="/docs/">Docs</a><a href="/docs/why-ceruden">Why Ceruden</a><a href="/docs/faq">FAQ</a><a href="/docs/first-session">First session</a><a href="/docs/commands">Command line</a><a href="/blog/">Blog</a></div>

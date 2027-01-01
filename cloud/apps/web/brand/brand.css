@@ -18,7 +18,7 @@
 .logo a { padding: 4px 0; text-decoration: underline; text-underline-offset: 4px; }
 .logo a:hover { text-decoration-thickness: 2px; }
 .on-cream { background: var(--cream); color: var(--ink); }
-.on-sky { background: #0c76aa; color: #fff; }
+.on-sky { background: linear-gradient(160deg, #1cb0f2 0%, #17a0df 48%, #0d7fc0 100%); color: #fff; }
 .on-dark { background: #141b21; border: 1px solid rgba(255, 255, 255, 0.08); }
 .rules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin-top: 40px; color: var(--mist); }
 .rules b { display: block; margin-bottom: 4px; font-weight: 550; color: var(--cream); }
@@ -44,8 +44,8 @@
 .sw code { margin-top: 10px; font-size: 15px; }
 .sw-night { background: #0b0f13; box-shadow: inset 0 0 0 1px #2a343d; }
 .sw-cream { background: #f4f0e6; color: #14181b; }
-.sw-sky { flex: 2.1; background: #17a0df; color: #06141d; }
-.sw-sky:hover, .sw-sky:focus-visible { flex: 2.6; }
+.sw-sky { flex: 2.2; background: #17a0df; color: #06141d; box-shadow: 0 0 0 1px rgba(23, 160, 223, 0.55); }
+.sw-sky:hover, .sw-sky:focus-visible { flex: 2.7; }
 .sw-deep { background: #0a547c; }
 .sw-ember { background: #e2703a; color: #1d0c04; }
 .sw-leaf { background: #2f9e63; color: #04170d; }
