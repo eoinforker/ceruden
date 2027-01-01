@@ -398,12 +398,12 @@
     if (inviteRole === "viewer") {
       surface = `<div class="inv-pmsg"><strong>Live thread preview</strong>${esc(info.msg)}</div><div class="inv-pfoot"><span>Viewing as <b>Viewer</b> · Read-only (no send, approve, or terminal)</span></div>`;
     } else if (inviteRole === "chats") {
-      surface = `<div class="inv-pmsg"><strong>Bug triage · Ready for approval</strong>${esc(info.msg)}</div><div class="inv-pfoot"><span>Clean browser chat — zero git or terminal jargon</span><button type="button" class="a-gate-btn" data-do="inv-approve">${inviteApproved ? "Approved ✓" : "Approve & deploy"}</button></div>`;
+      surface = `<div class="inv-pmsg"><strong>Bug triage · Ready for approval</strong>${esc(info.msg)}</div><div class="inv-pfoot"><span>Clean browser chat: zero git or terminal jargon</span><button type="button" class="a-gate-btn" data-do="inv-approve">${inviteApproved ? "Approved ✓" : "Approve & deploy"}</button></div>`;
     } else {
-      surface = `<div class="inv-pmsg"><strong>Shared worktree · safari-tap</strong>${esc(info.msg)}</div><div class="inv-pcode">$ pnpm test checkout — 18 passed (1.4s)<br/>+ onPointerUp={handleCheckoutTap} // Safari fix</div><div class="inv-pfoot"><span>Full Collaborator access · isolated worktree &amp; PTY terminal</span></div>`;
+      surface = `<div class="inv-pmsg"><strong>Shared worktree · safari-tap</strong>${esc(info.msg)}</div><div class="inv-pcode">$ pnpm test checkout: 18 passed (1.4s)<br/>+ onPointerUp={handleCheckoutTap} // Safari fix</div><div class="inv-pfoot"><span>Full Collaborator access · isolated worktree &amp; PTY terminal</span></div>`;
     }
     return `<div class="a-invite">
-      <div class="inv-head"><div><h4>Share workspace with one link</h4><p>Teammates open it straight in their browser — no signup or install required.</p></div><div class="inv-badges"><span>No account required</span><span>Host-window isolated</span><span>Instant revoke</span></div></div>
+      <div class="inv-head"><div><h4>Share workspace with one link</h4><p>Teammates open it straight in their browser, with no signup or install required.</p></div><div class="inv-badges"><span>No account required</span><span>Host-window isolated</span><span>Instant revoke</span></div></div>
       <div class="inv-roles" role="group" aria-label="Invite role">${Object.entries(ROLE_INFO).map(([k, v]) => `<button type="button" class="inv-role" data-role="${k}" aria-pressed="${inviteRole === k}"><b>${v.name}</b><span>${v.desc}</span></button>`).join("")}</div>
       <div class="inv-link"><code>${url}</code><button type="button" class="inv-copy" data-do="copy-invite">Copy invite link</button></div>
       <div class="inv-preview">
@@ -451,7 +451,7 @@
     if (mode === "fast") {
       const needTotal = Object.values(status).filter((s) => s === "need").length;
       return put("[data-right]", `<div class="r-tabs"><b>${ic("home")}Fast Window</b></div>
-        <div class="r-fast-card"><b>Zero-subscription launch</b><p>Start free — no account or API key needed to try. Bring Claude Code, Codex, Grok or 35+ harnesses anytime.</p></div>
+        <div class="r-fast-card"><b>Zero-subscription launch</b><p>Start free: no account or API key needed to try. Bring Claude Code, Codex, Grok or 35+ harnesses anytime.</p></div>
         <div class="r-fast-card"><b>Needs You first (${needTotal})</b><p>Agents pause at real approval gates and bubble straight to the top of Threads. Idle footprint: ~160 MB RAM.</p></div>
         <button type="button" class="r-switch-studio" data-mode="studio">Open Full Studio →</button>`);
     }
