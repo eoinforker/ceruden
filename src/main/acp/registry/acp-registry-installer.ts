@@ -1,6 +1,5 @@
-import { execFile } from 'node:child_process'
+import { runProcess } from '@ceruden/process-host'
 import { rm } from 'node:fs/promises'
-import { promisify } from 'node:util'
 import { resolveExecutableCommandAsync } from '../../../shared/shell/command-resolution/node-cli-command-async-resolution'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import {
@@ -27,7 +26,6 @@ import {
 
 export { readInstalledAcpRegistryAgents } from './acp-registry-installed-store'
 
-const execFileAsync = promisify(execFile)
 const RUNNER_CHECK_TIMEOUT_MS = 8_000
 
 export type AcpRegistrySettingsStore = {
@@ -48,10 +46,10 @@ async function checkPackageRunnerAvailable(
   if (!resolved) {
     return false
   }
-  await execFileAsync(resolved, ['--version'], {
-    shell: false,
-    timeout: RUNNER_CHECK_TIMEOUT_MS,
-    windowsHide: true
+  await runProcess({
+    program: resolved,
+    args: ['--version'],
+    timeoutMs: RUNNER_CHECK_TIMEOUT_MS
   }).catch(() => undefined)
   return true
 }

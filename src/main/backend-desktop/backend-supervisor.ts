@@ -1,9 +1,9 @@
 import { app, ipcMain, type IpcMainEvent, type UtilityProcess, type WebContents } from 'electron'
 import type { BackendPortRpc } from '../../shared/backend/backend-port-rpc'
 import {
+  BACKEND_PORT_RELEASE,
   BACKEND_PORT_REQUEST,
   BACKEND_STALL_REPORT,
-  SessionSpendSchema,
   type AutomationUsageClient,
   type BackendConnectionState,
   type BackendSupervisorRole
@@ -21,6 +21,7 @@ import {
 import { BackendDocumentPortBroker } from './backend-document-port-broker'
 import {
   backendRoleMessages,
+  createAutomationUsageClient,
   createConnectionStateTracker,
   type BackendSupervisorOptions
 } from './backend-supervisor-state'
@@ -58,6 +59,12 @@ export class BackendSupervisor {
     }
   }
 
+  private readonly onPortRelease = (event: IpcMainEvent): void => {
+    if (this.desiredRunning && backendDocumentRole(event.sender) !== null) {
+      this.documents.retireContents(event.sender.id)
+    }
+  }
+
   constructor(
     private readonly store: UsageWorktreeSource | null,
     private readonly options?: BackendSupervisorOptions
@@ -66,8 +73,9 @@ export class BackendSupervisor {
       throw new Error('Backend paths were not captured during preflight.')
     }
     this.role = options?.role ?? (CERUDEN_DESKTOP_CORE_OWNER_IS_BACKEND ? 'runtime' : 'usage')
+    const runtime = this.role === 'runtime'
     this.documents = new BackendDocumentPortBroker({
-      tracksTerminalWindows: this.role === 'runtime',
+      tracksTerminalWindows: runtime,
       isDesiredRunning: () => this.desiredRunning,
       onActivity: () => this.idleStop.clear(),
       onDocumentRetired: (id, reason) => {
@@ -80,27 +88,25 @@ export class BackendSupervisor {
       }),
       getCurrentChild: () => this.child,
       getIncarnation: () => this.incarnation,
-      listBroadcastTargets:
-        this.role === 'runtime'
-          ? (options?.listTrustedWindows ?? (() => listBackendWindows(true)))
-          : undefined
+      listBroadcastTargets: runtime
+        ? (options?.listTrustedWindows ?? (() => listBackendWindows(true)))
+        : undefined
     })
     this.connectionTracker = createConnectionStateTracker(
       this.role,
       () => this.desiredRunning,
       (connected, unavailable) => this.documents.notifyConnectionChanged(connected, unavailable),
-      this.role === 'runtime'
-        ? (options?.listTrustedWindows ?? (() => listBackendWindows(false)))
-        : undefined
+      runtime ? (options?.listTrustedWindows ?? (() => listBackendWindows(false))) : undefined
     )
     app.on('render-process-gone', this.retireRenderer)
-    if (this.role === 'runtime') {
-      ipcMain.on?.(BACKEND_STALL_REPORT, this.onStallReport)
-    }
+    ipcMain.on?.(
+      runtime ? BACKEND_STALL_REPORT : BACKEND_PORT_RELEASE,
+      runtime ? this.onStallReport : this.onPortRelease
+    )
     ipcMain.handle(BACKEND_PORT_REQUEST, (event, token: unknown, purpose: unknown = 'demand') =>
       this.documents.handlePortRequest(event, token, purpose)
     )
-    if (this.role === 'runtime') {
+    if (runtime) {
       void this.ensureReady(false).catch(() => {})
     }
   }
@@ -111,15 +117,7 @@ export class BackendSupervisor {
   restart = (): Promise<void> => this.ensureReady(true)
 
   automationClient(provider: 'claudeUsage' | 'codexUsage'): AutomationUsageClient {
-    return {
-      getAutomationRunUsage: async (input) =>
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The private usage service returns its typed automation result for this provider method.
-        (await this.callControl(`${provider}:getAutomationRunUsage`, input)) as Awaited<
-          ReturnType<AutomationUsageClient['getAutomationRunUsage']>
-        >,
-      getSessionSpend: async (input) =>
-        SessionSpendSchema.parse(await this.callControl(`${provider}:getSessionSpend`, input))
-    }
+    return createAutomationUsageClient(provider, this.callControl)
   }
 
   /** Forwards a runtime call without resetting crash backoff or bypassing the give-up cap. */
@@ -196,9 +194,11 @@ export class BackendSupervisor {
       const child = this.child
       this.connectionTracker.dispose()
       this.documents.retireAll()
-      if (this.role === 'runtime') {
-        ipcMain.off?.(BACKEND_STALL_REPORT, this.onStallReport)
-      }
+      const runtime = this.role === 'runtime'
+      ipcMain.off?.(
+        runtime ? BACKEND_STALL_REPORT : BACKEND_PORT_RELEASE,
+        runtime ? this.onStallReport : this.onPortRelease
+      )
       ipcMain.removeHandler(BACKEND_PORT_REQUEST)
       await stopBackendUtilityChild({
         child,

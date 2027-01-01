@@ -16,7 +16,10 @@ import { applyClaudeEnvPatch } from '../../../claude-accounts/runtime-auth/envir
 import { resolveClaudeCommandAsync } from '../../../codex-cli/command'
 import { withoutInheritedClaudeConfigDir } from './claude-config-dir-pin'
 import { stripInheritedAgentSessionEnv } from '../../../../shared/agent-launch/startup/parent-agent-session-env'
-import { overlayEnvironmentVariables } from '../../../../shared/shell/launch/environment-overlay'
+import {
+  overlayEnvironmentVariables,
+  readEnvironmentVariable
+} from '../../../../shared/shell/launch/environment-overlay'
 
 function cloneDefinedEnv(env: NodeJS.ProcessEnv | Record<string, string>): Record<string, string> {
   const next: Record<string, string> = {}
@@ -124,11 +127,31 @@ export async function claudeChildEnvAsync(
     : env
 }
 
+/** Default structured JSON-stream env flags, preserving explicit user overrides. */
+export function claudeStructuredLaunchBaseEnv(
+  base: Record<string, string>,
+  sessionStateEnv: string,
+  platform: NodeJS.Platform = process.platform
+): Record<string, string> {
+  return {
+    ...base,
+    // The turn translator relies on Claude's authoritative idle frame when no result arrives.
+    [sessionStateEnv]: '1',
+    CLAUDE_CODE_ENABLE_BG_SHELL_PRESSURE_REAP:
+      readEnvironmentVariable(base, 'CLAUDE_CODE_ENABLE_BG_SHELL_PRESSURE_REAP', platform) ?? '1',
+    // Structured JSON-stream chats do not read terminal titles or need Turn-1 side traffic.
+    CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC:
+      readEnvironmentVariable(base, 'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', platform) ?? '1',
+    CLAUDE_CODE_DISABLE_TERMINAL_TITLE:
+      readEnvironmentVariable(base, 'CLAUDE_CODE_DISABLE_TERMINAL_TITLE', platform) ?? '1'
+  }
+}
+
 /** Async counterpart to claudeProbeEnv, keeping runtime PATH pairing off the main thread. */
 export async function claudeProbeEnvAsync(
   sources: ClaudeChildEnvSources
 ): Promise<Record<string, string>> {
-  return withCerudenClaudeChatEntrypoint(
+  const probeEnv = withCerudenClaudeChatEntrypoint(
     applyClaudeEnvPatch(
       await claudeChildEnvAsync(sources),
       {},
@@ -136,4 +159,13 @@ export async function claudeProbeEnvAsync(
     ),
     process.platform
   )
+  return {
+    ...probeEnv,
+    CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC:
+      readEnvironmentVariable(
+        probeEnv,
+        'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC',
+        process.platform
+      ) ?? '1'
+  }
 }

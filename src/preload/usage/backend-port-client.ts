@@ -4,13 +4,11 @@ import {
   type BackendStreamFrame
 } from '../../shared/backend/backend-terminal-port-contract'
 import { ipcRenderer } from 'electron'
-import {
-  BackendPortRpcCore as BackendPortRpc,
-  type BackendPort
-} from '../../shared/backend/backend-port-rpc-core'
+import { BackendPortRpcCore as BackendPortRpc } from '../../shared/backend/backend-port-rpc-core'
 import {
   BACKEND_CONNECTION_CHANGED,
   BACKEND_DOCUMENT_RPC_LIMITS,
+  BACKEND_PORT_RELEASE,
   BACKEND_STALL_REPORT,
   type BackendConnectionPurpose,
   type BackendConnectionStatus,
@@ -18,6 +16,7 @@ import {
 } from '../../shared/backend/backend-service-constants'
 import { CERUDEN_DESKTOP_CORE_OWNER_IS_BACKEND } from '../../shared/backend/desktop-core-owner-switch'
 import { acquireBackendPort } from '../backend/acquire-backend-port'
+import { adaptRendererPort, createUsagePortIdleRelease } from './usage-port-idle-release'
 
 let connection: BackendPortRpc | undefined
 let transport: ReturnType<typeof demuxBackendPort> | undefined
@@ -37,23 +36,23 @@ let connecting:
 const connectionListeners = new Set<BackendConnectionListener>()
 let connected: boolean | undefined
 let unavailable = false
-
-function adaptRendererPort(port: MessagePort): BackendPort {
-  return {
-    postMessage: (message) => port.postMessage(message),
-    onMessage(listener) {
-      const receive = (event: MessageEvent): void => listener(event.data)
-      port.addEventListener('message', receive)
-      port.start()
-      return () => port.removeEventListener('message', receive)
-    },
-    onClose(listener) {
-      port.addEventListener('close', listener)
-      return () => port.removeEventListener('close', listener)
-    },
-    close: () => port.close()
+let activeUsageCalls = 0
+const usageIdleRelease = createUsagePortIdleRelease({
+  canRelease: () =>
+    Boolean(connection) &&
+    !connecting &&
+    activeUsageCalls === 0 &&
+    connectionListeners.size === 0 &&
+    streamListeners.size === 0,
+  release: () => {
+    const stale = connection
+    if (stale) {
+      connection = transport = connected = undefined
+      stale.close()
+      ipcRenderer.send(BACKEND_PORT_RELEASE)
+    }
   }
-}
+})
 
 function publishConnection(next: boolean): void {
   if (next) {
@@ -64,6 +63,7 @@ function publishConnection(next: boolean): void {
   }
   connected = next
   if (!next) {
+    usageIdleRelease.clear()
     const previous = connection
     connection = undefined
     transport = undefined
@@ -161,6 +161,7 @@ function runAttempt(
 }
 
 function connect(purpose: BackendConnectionPurpose = 'demand'): Promise<BackendPortRpc> {
+  usageIdleRelease.clear()
   if (connection) {
     return Promise.resolve(connection)
   }
@@ -292,15 +293,26 @@ export function beginStream(): () => void {
 
 export const backendUsageTransport = {
   onConnectionChanged(listener: BackendConnectionListener): () => void {
+    usageIdleRelease.clear()
     connectionListeners.add(listener)
     listener(connected ?? false, { initial: true, unavailable })
     return () => {
       connectionListeners.delete(listener)
+      usageIdleRelease.schedule()
     }
   },
   invoke: async (
     method: string,
     params?: unknown,
     purpose?: BackendConnectionPurpose
-  ): Promise<unknown> => (await connect(purpose)).call(method, params)
+  ): Promise<unknown> => {
+    usageIdleRelease.clear()
+    activeUsageCalls += 1
+    try {
+      return await (await connect(purpose)).call(method, params)
+    } finally {
+      activeUsageCalls -= 1
+      usageIdleRelease.schedule()
+    }
+  }
 }

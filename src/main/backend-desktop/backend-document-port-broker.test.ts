@@ -726,3 +726,61 @@ it('refuses disconnected input and old delivery reports and probes only outstand
     vi.useRealTimers()
   }
 })
+
+it('releases idle usage ports after listeners close and reconnects on demand in usage-only mode', async () => {
+  vi.resetModules()
+  vi.useFakeTimers()
+  const pairs: ReturnType<typeof createMockPortPair>[] = []
+  const ipc = Object.assign(new EventEmitter(), { send: vi.fn() })
+  vi.doMock('electron', () => ({ ipcRenderer: ipc }))
+  vi.doMock('../../shared/backend/desktop-core-owner-switch', () => ({
+    CERUDEN_DESKTOP_CORE_OWNER_IS_BACKEND: false
+  }))
+  vi.doMock('../../preload/backend/acquire-backend-port', () => ({
+    acquireBackendPort: async () => {
+      const pair = createMockPortPair()
+      pairs.push(pair)
+      const incarnation = `inc-${pairs.length}`
+      const peers = new BackendDocumentPeers(incarnation, async (_binding, method) => method)
+      peers.admit(
+        {
+          type: 'client',
+          incarnation,
+          document: {
+            id: crypto.randomUUID(),
+            role: 'main',
+            webContentsId: 1,
+            windowKey: 'main',
+            trust: 'full'
+          }
+        },
+        pair.backendSide.toBackendPort()
+      )
+      return { port: pair.rendererSide, incarnation }
+    }
+  }))
+  try {
+    const { backendUsageTransport } = await import('../../preload/usage/backend-port-client')
+    const off = backendUsageTransport.onConnectionChanged(() => {})
+    await expect(backendUsageTransport.invoke('claudeUsage:getSummary')).resolves.toBe(
+      'claudeUsage:getSummary'
+    )
+    await vi.advanceTimersByTimeAsync(5_000)
+    expect(ipc.send).not.toHaveBeenCalled()
+    expect(pairs).toHaveLength(1)
+
+    // Closing the last usage view releases the port after the idle grace so main can stop the utility process.
+    off()
+    await vi.advanceTimersByTimeAsync(1_000)
+    expect(ipc.send).toHaveBeenCalledWith('backend:release')
+
+    // Reopening usage transparently acquires a fresh port on demand.
+    await expect(backendUsageTransport.invoke('claudeUsage:getSummary')).resolves.toBe(
+      'claudeUsage:getSummary'
+    )
+    expect(pairs).toHaveLength(2)
+  } finally {
+    pairs.forEach((pair) => pair.backendSide.close())
+    vi.useRealTimers()
+  }
+})

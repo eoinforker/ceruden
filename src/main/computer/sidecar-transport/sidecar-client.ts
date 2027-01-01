@@ -37,31 +37,31 @@ export async function callComputerSidecarCapabilities(): Promise<ComputerProvide
 export async function callComputerSidecarLaunchApp(
   params: unknown
 ): Promise<ComputerLaunchAppResult> {
-  assertComputerUseParamsAllowed(params)
+  await assertComputerUseParamsAllowed(params)
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the sidecar returns the provider's launchApp result unchanged, like its sibling calls.
   const result = (await getComputerSidecar().call('launchApp', params)) as ComputerLaunchAppResult
-  assertComputerUseLaunchAllowed(result)
+  await assertComputerUseLaunchAllowed(result)
   return result
 }
 
 export async function callComputerSidecarListWindows(
   params: unknown
 ): Promise<ComputerListWindowsResult> {
-  assertComputerUseParamsAllowed(params)
+  await assertComputerUseParamsAllowed(params)
   const result = (await getComputerSidecar().call(
     'listWindows',
     params
   )) as ComputerListWindowsResult
-  assertComputerUseWindowsAllowed(result)
+  await assertComputerUseWindowsAllowed(result)
   return result
 }
 
 export async function callComputerSidecarSnapshot(
   params: unknown
 ): Promise<ComputerSnapshotResult> {
-  assertComputerUseParamsAllowed(params)
+  await assertComputerUseParamsAllowed(params)
   const result = (await getComputerSidecar().call('getAppState', params)) as ComputerSnapshotResult
-  assertComputerUseSnapshotAllowed(result)
+  await assertComputerUseSnapshotAllowed(result)
   return result
 }
 
@@ -72,7 +72,7 @@ export async function callComputerSidecarAction(
   >,
   params: unknown
 ): Promise<ComputerActionResult> {
-  assertComputerUseParamsAllowed(params)
+  await assertComputerUseParamsAllowed(params)
   const validation = validateComputerSidecarPasteText(method, params)
   if (validation) {
     await validation
@@ -82,7 +82,7 @@ export async function callComputerSidecarAction(
       (await getComputerSidecar().call(method, params)) as ComputerActionResult
     )
   )
-  assertComputerUseSnapshotAllowed(result)
+  await assertComputerUseSnapshotAllowed(result)
   return result
 }
 

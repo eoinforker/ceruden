@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { appStoreActions } from '@/store/actions'
@@ -17,6 +17,14 @@ import { useOnboardingSettingsGate } from './use-onboarding-settings-gate'
 import { useReadyAgents } from './use-ready-agents'
 
 const DETECTION_FALLBACK_TIMEOUT_MS = 4000
+
+async function runWithFinalizer(work: () => Promise<void>, onFinally: () => void): Promise<void> {
+  try {
+    await work()
+  } finally {
+    onFinally()
+  }
+}
 
 /**
  * Fresh first-run gate:
@@ -66,18 +74,21 @@ export function OnboardingFreshFirstRun({
       }
       busyRef.current = true
       setBusy(true)
-      try {
-        if (!settings?.defaultTuiAgent) {
-          void appStoreActions.updateSettings({ defaultTuiAgent: pickedAgent })
+      await runWithFinalizer(
+        async () => {
+          if (!settings?.defaultTuiAgent) {
+            void appStoreActions.updateSettings({ defaultTuiAgent: pickedAgent })
+          }
+          const closed = await closeWith('completed', 4, 'workspace', undefined, true)
+          if (closed) {
+            clearUntouchedStarterWorkspaceOnDismiss()
+          }
+        },
+        () => {
+          busyRef.current = false
+          setBusy(false)
         }
-        const closed = await closeWith('completed', 4, 'workspace', undefined, true)
-        if (closed) {
-          clearUntouchedStarterWorkspaceOnDismiss()
-        }
-      } finally {
-        busyRef.current = false
-        setBusy(false)
-      }
+      )
     },
     [closeWith, settings?.defaultTuiAgent]
   )
@@ -89,25 +100,28 @@ export function OnboardingFreshFirstRun({
       }
       busyRef.current = true
       setBusy(true)
-      try {
-        try {
-          await appStoreActions.updateSettingsOrThrow({
-            ...agentSurfaceSettingsUpdate(settings, 'chat'),
-            defaultTuiAgent: pickedAgent
-          })
-        } catch {
-          notifyProgressSaveFailure()
-          return
+      await runWithFinalizer(
+        async () => {
+          try {
+            await appStoreActions.updateSettingsOrThrow({
+              ...agentSurfaceSettingsUpdate(settings, 'chat'),
+              defaultTuiAgent: pickedAgent
+            })
+          } catch {
+            notifyProgressSaveFailure()
+            return
+          }
+          appStoreActions.setContextualToursAutoEligible(false)
+          if (!(await closeWith('completed', 4, 'workspace', undefined, true))) {
+            return
+          }
+          await startOnboardingAgent(pickedAgent, null)
+        },
+        () => {
+          busyRef.current = false
+          setBusy(false)
         }
-        appStoreActions.setContextualToursAutoEligible(false)
-        if (!(await closeWith('completed', 4, 'workspace', undefined, true))) {
-          return
-        }
-        await startOnboardingAgent(pickedAgent, null)
-      } finally {
-        busyRef.current = false
-        setBusy(false)
-      }
+      )
     },
     [closeWith, settings]
   )
@@ -119,13 +133,18 @@ export function OnboardingFreshFirstRun({
     }
   })
 
-  const freeStarter = {
-    ...rawFreeStarter,
-    start: () => {
-      freeStarterFlowRef.current = true
-      rawFreeStarter.start()
-    }
-  }
+  const startFreeStarter = useCallback(() => {
+    freeStarterFlowRef.current = true
+    rawFreeStarter.start()
+  }, [rawFreeStarter])
+
+  const freeStarter = useMemo(
+    () => ({
+      ...rawFreeStarter,
+      start: startFreeStarter
+    }),
+    [rawFreeStarter, startFreeStarter]
+  )
 
   // Pro fast path: once detection finds >=1 ready coding agent on a fresh profile, skip the wizard automatically.
   const triggerProFastPath = useEffectEvent((detectedAgent: TuiAgent) => {
@@ -136,7 +155,7 @@ export function OnboardingFreshFirstRun({
       waitingForSettings ||
       autoSkippedRef.current ||
       freeStarterFlowRef.current ||
-      freeStarter.status === 'setting_up' ||
+      rawFreeStarter.status === 'setting_up' ||
       !agent ||
       readyAgents.length === 0
     ) {
@@ -144,7 +163,7 @@ export function OnboardingFreshFirstRun({
     }
     autoSkippedRef.current = true
     triggerProFastPath(agent)
-  }, [agent, freeStarter.status, readyAgents.length, waitingForSettings])
+  }, [agent, rawFreeStarter.status, readyAgents.length, waitingForSettings])
 
   const dismissZeroAgent = useCallback(
     async (advancedVia: 'button' | 'keyboard'): Promise<void> => {
@@ -153,22 +172,25 @@ export function OnboardingFreshFirstRun({
       }
       busyRef.current = true
       setBusy(true)
-      try {
-        const durationMs =
-          startedAtRef.current > 0 ? Math.max(0, Date.now() - startedAtRef.current) : 0
-        if (
-          !(await closeWith('dismissed', 1, undefined, {
-            durationMs,
-            advancedVia
-          }))
-        ) {
-          return
+      await runWithFinalizer(
+        async () => {
+          const durationMs =
+            startedAtRef.current > 0 ? Math.max(0, Date.now() - startedAtRef.current) : 0
+          if (
+            !(await closeWith('dismissed', 1, undefined, {
+              durationMs,
+              advancedVia
+            }))
+          ) {
+            return
+          }
+          clearUntouchedStarterWorkspaceOnDismiss()
+        },
+        () => {
+          busyRef.current = false
+          setBusy(false)
         }
-        clearUntouchedStarterWorkspaceOnDismiss()
-      } finally {
-        busyRef.current = false
-        setBusy(false)
-      }
+      )
     },
     [canNavigate, closeWith]
   )
@@ -179,23 +201,26 @@ export function OnboardingFreshFirstRun({
     }
     busyRef.current = true
     setBusy(true)
-    try {
-      const durationMs =
-        startedAtRef.current > 0 ? Math.max(0, Date.now() - startedAtRef.current) : 0
-      if (
-        !(await closeWith('dismissed', 1, undefined, {
-          durationMs,
-          advancedVia: 'button'
-        }))
-      ) {
-        return
+    await runWithFinalizer(
+      async () => {
+        const durationMs =
+          startedAtRef.current > 0 ? Math.max(0, Date.now() - startedAtRef.current) : 0
+        if (
+          !(await closeWith('dismissed', 1, undefined, {
+            durationMs,
+            advancedVia: 'button'
+          }))
+        ) {
+          return
+        }
+        appStoreActions.openSettingsTarget({ pane: 'accounts', repoId: null })
+        appStoreActions.openSettingsPage()
+      },
+      () => {
+        busyRef.current = false
+        setBusy(false)
       }
-      appStoreActions.openSettingsTarget({ pane: 'accounts', repoId: null })
-      appStoreActions.openSettingsPage()
-    } finally {
-      busyRef.current = false
-      setBusy(false)
-    }
+    )
   }, [canNavigate, closeWith])
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
@@ -217,7 +242,7 @@ export function OnboardingFreshFirstRun({
   if (
     waitingForSettings ||
     (detecting && !detectionTimedOut) ||
-    (readyAgents.length > 0 && freeStarter.status !== 'setting_up')
+    (readyAgents.length > 0 && rawFreeStarter.status !== 'setting_up')
   ) {
     return <OnboardingLanguageLoading />
   }

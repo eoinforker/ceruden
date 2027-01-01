@@ -1,4 +1,4 @@
-import type { RefObject } from 'react'
+import { memo, useMemo, type RefObject } from 'react'
 import { BotServerOutageCard } from '@/components/bots/BotServerOutageCard'
 import { structuredAgentSessionDraftScopeKey } from '@/components/native-chat/drafts/native-chat-draft-scope'
 import { NativeChatComposer } from '../../composer/NativeChatComposer'
@@ -12,7 +12,7 @@ type ComposerProps = Parameters<typeof NativeChatComposer>[0]
 
 /** Bottom of a structured chat's dock: standalone joined card (when no joinable surface is shown),
  *  bot server outage recovery, agent install slot, and the chat composer. */
-export function NativeChatStructuredDockFooter({
+export const NativeChatStructuredDockFooter = memo(function NativeChatStructuredDockFooter({
   pane,
   paneKey,
   composerRef,
@@ -43,7 +43,21 @@ export function NativeChatStructuredDockFooter({
   notices: ComposerProps['notices']
   messages: NonNullable<ComposerProps['recallSource']>['messages']
 }): React.JSX.Element {
-  const warmAgent = useStructuredAgentSessionWarm(pane.target, pane.sessionId)
+  const canWarm =
+    composerShown &&
+    !botServerDown &&
+    !hostOutage &&
+    install.slot.kind === 'none' &&
+    !install.signIn &&
+    transport?.sessionPending !== true &&
+    transport?.sendBlockedReason === undefined
+  const eagerWarm =
+    canWarm && pane.isVisible && pane.agent === 'claude' && transport?.unstartedAgent === 'claude'
+  const warmAgent = useStructuredAgentSessionWarm(pane.target, pane.sessionId, {
+    ready: canWarm,
+    eager: eagerWarm
+  })
+  const recallSource = useMemo(() => ({ messages, withoutImageMarkers: true }), [messages])
   return (
     <>
       <NativeChatDockStandaloneJoinedCardSlot />
@@ -65,10 +79,10 @@ export function NativeChatStructuredDockFooter({
             steerHead={steerHead}
             structuredTransport={transport}
             notices={notices}
-            recallSource={{ messages, withoutImageMarkers: true }}
+            recallSource={recallSource}
           />
         </div>
       ) : null}
     </>
   )
-}
+})

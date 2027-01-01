@@ -2,6 +2,7 @@ import type { AutomationRunUsage } from '../automations/history/automation-run'
 import { defaultBackendRpcChannel, type BackendChannelLimits } from './backend-port-rpc-limits'
 
 export const BACKEND_PORT_REQUEST = 'backend:connect'
+export const BACKEND_PORT_RELEASE = 'backend:release'
 export const BACKEND_PORT_DELIVERY = 'backend:port'
 export const BACKEND_CONNECTION_CHANGED = 'backend:connectionChanged'
 export const BACKEND_STALL_REPORT = 'backend:stallReport'

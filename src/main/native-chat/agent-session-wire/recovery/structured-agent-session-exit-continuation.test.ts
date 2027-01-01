@@ -13,20 +13,26 @@ import {
 import { createQueuedMessageTestRig } from '../host/testing/structured-agent-session-queued-message-rig.test-fixture'
 import { eventually } from '../host/testing/structured-agent-session-queued-message-rig-provider.test-fixture'
 import { createStructuredAgentSessionLogger } from '../host/structured-agent-session-logger'
-import { StructuredAgentSessionExitContinuation } from './structured-agent-session-exit-continuation'
+import { agentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
+import {
+  StructuredAgentSessionExitContinuation,
+  isExitCutTurn
+} from './structured-agent-session-exit-continuation'
 
 const PAUSE = 500
 let enabled = true
+let heldElsewhere = false
 let rig: Awaited<ReturnType<typeof createQueuedMessageTestRig>>
 let continuation: StructuredAgentSessionExitContinuation
 let clock = NOW
 
 beforeEach(async () => {
   enabled = true
+  heldElsewhere = false
   continuation = new StructuredAgentSessionExitContinuation({
     host: () => rig.host,
     enabled: () => enabled,
-    heldElsewhere: () => false,
+    heldElsewhere: () => heldElsewhere,
     logger: createStructuredAgentSessionLogger(),
     now: () => clock,
     delayMs: PAUSE
@@ -134,10 +140,71 @@ it('leaves an agent the person stopped', async () => {
   expect(continued()).toEqual([])
 })
 
-it('does nothing when switched off before the restart', async () => {
+it('does nothing when switched off or held elsewhere before the restart', async () => {
   await startTurn(await rig.workingSend(), 'one')
   await die()
   enabled = false
   await settled()
   expect(continued()).toEqual([])
+
+  enabled = true
+  heldElsewhere = true
+  await startTurn(await rig.workingSend(), 'two')
+  await die()
+  await settled()
+  expect(continued()).toEqual([])
+})
+
+it('only classifies proven mid-turn unexpected provider exits as exit-cut turns', () => {
+  const baseDeath = {
+    generation: 'gen-1',
+    fence: 1,
+    rootGone: true,
+    cause: 'exit' as const,
+    reason: 'SIGKILL',
+    duringStartup: false,
+    endedAt: { epoch: 'e1', sequence: 1 }
+  }
+  expect(
+    isExitCutTurn({
+      kind: 'turn',
+      outcome: 'interruption',
+      death: { ...baseDeath, failure: agentSessionFailureFact('providerExited') }
+    })
+  ).toBe(true)
+  expect(
+    isExitCutTurn({
+      kind: 'turn',
+      outcome: 'interruption',
+      death: { ...baseDeath, outcomeLost: true }
+    })
+  ).toBe(false)
+  expect(
+    isExitCutTurn({
+      kind: 'turn',
+      outcome: 'interruption',
+      death: { ...baseDeath, duringStartup: true }
+    })
+  ).toBe(false)
+  expect(
+    isExitCutTurn({
+      kind: 'turn',
+      outcome: 'interruption',
+      death: { ...baseDeath, failure: agentSessionFailureFact('notSignedIn') }
+    })
+  ).toBe(false)
+  expect(
+    isExitCutTurn({
+      kind: 'turn',
+      outcome: 'interruption',
+      death: { ...baseDeath, cause: 'user-stop' }
+    })
+  ).toBe(false)
+  expect(
+    isExitCutTurn({
+      kind: 'turn',
+      outcome: 'failure',
+      death: baseDeath
+    })
+  ).toBe(false)
 })

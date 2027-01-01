@@ -210,3 +210,58 @@ it('clears stale Claude needs-auth cache entries for bot-own MCP servers unless 
   await forgetClaudeNeedsAuth(accountHome, ['unrelated'])
   expect(JSON.parse(readFileSync(cacheFile, 'utf8'))).toEqual({ keep: { timestamp: 2 } })
 })
+
+it('defaults nonessential traffic and terminal title off on structured launches while respecting user overrides', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'claude-turn1-env-'))
+  roots.push(root)
+  const accountHome = join(root, 'claude-home')
+  const repo = join(root, 'repo')
+  const record = {
+    ...agentSessionRecordFixture(),
+    provider: 'claude',
+    providerHandleChain: [],
+    accountHome: { variable: 'CLAUDE_CONFIG_DIR', path: accountHome }
+  }
+  const resolveWithEnv = (launchEnv: Record<string, string>) =>
+    claudeStructuredLaunchPart({
+      resolveLaunchArgs: () => [],
+      resolveCommand: () => ({ command: '/usr/bin/claude', prefixArgs: [] }),
+      resolveAuthPolicy: () => ({ account: 'system', env: {} }),
+      hasTranscript: async () => false
+    })(
+      {
+        record,
+        launchDirectory: async () => repo,
+        baseEnvironment: async () => ({}),
+        launchEnv: () => launchEnv,
+        environment: async () => launchEnv,
+        visuals: async () => null,
+        instructions: async () => null,
+        toolServers: async () => SessionMcpTools.none,
+        linkedSkills: async () => NO_LINKED_SKILLS,
+        ownSkills: async () => [],
+        linkedSkillsRefused: () => {},
+        commandSettings: () => ({}),
+        readOnly: null,
+        toolFree: false
+      },
+      {
+        sessionId: record.sessionId,
+        workspaceId: record.location.workspaceId,
+        hostId: record.location.executionHostId,
+        agent: 'claude',
+        providerHandle: null
+      }
+    )
+
+  const defaults = await resolveWithEnv({})
+  expect(defaults.env.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC).toBe('1')
+  expect(defaults.env.CLAUDE_CODE_DISABLE_TERMINAL_TITLE).toBe('1')
+
+  const overridden = await resolveWithEnv({
+    CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '0',
+    CLAUDE_CODE_DISABLE_TERMINAL_TITLE: '0'
+  })
+  expect(overridden.env.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC).toBe('0')
+  expect(overridden.env.CLAUDE_CODE_DISABLE_TERMINAL_TITLE).toBe('0')
+})

@@ -8,6 +8,7 @@ import {
 } from '../../../../shared/agent-session/lifecycle/stopping/agent-session-exit-continuation'
 import { RESTART_CONTINUATION_ROW_PREFIX } from '../../../../shared/agent-session/lifecycle/stopping/agent-session-stop-row-identity'
 import { structuredAgentSessionMessageSendMutation } from '../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
+import { readAgentJournalTurn } from '../../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { StructuredAgentSessionHost } from '../host/structured-agent-session-host'
 import type { StructuredAgentSessionLogger } from '../host/structured-agent-session-logger'
@@ -20,6 +21,8 @@ import { isUsageLimitChatOpen } from './structured-agent-session-usage-limit-dis
 /** Tries before the next message from anyone else. */
 export const EXIT_CONTINUATION_LIMIT = 2
 const EXIT_CONTINUATION_DELAY_MS = 1_500
+const EXIT_SETTLE_WAIT_MS = 5_000
+const EXIT_SETTLE_POLL_MS = 150
 
 type ExitContinuationHost = Pick<
   StructuredAgentSessionHost,
@@ -53,6 +56,7 @@ export function isExitCutTurn(
 
 export class StructuredAgentSessionExitContinuation {
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>()
+  private readonly generations = new Map<string, number>()
   private readonly tries = new Map<string, number>()
 
   constructor(private readonly deps: ExitContinuationDeps) {}
@@ -62,11 +66,13 @@ export class StructuredAgentSessionExitContinuation {
       return
     }
     const { sessionId, id } = failure
+    const generation = (this.generations.get(sessionId) ?? 0) + 1
+    this.generations.set(sessionId, generation)
     clearTimeout(this.timers.get(sessionId))
     // The delay lets a stop or a message sent as the agent died win.
     const timer = setTimeout(() => {
       this.timers.delete(sessionId)
-      void this.continueTurn(sessionId, id).catch(() =>
+      void this.continueTurn(sessionId, id, generation).catch(() =>
         this.deps.logger.warn('restarting an agent that exited mid-turn failed', {
           scope: 'exit-continuation',
           sessionId
@@ -82,13 +88,39 @@ export class StructuredAgentSessionExitContinuation {
       clearTimeout(timer)
     }
     this.timers.clear()
+    this.generations.clear()
   }
 
-  private async continueTurn(sessionId: string, turnItemId: string): Promise<void> {
+  private async continueTurn(
+    sessionId: string,
+    turnItemId: string,
+    generation: number
+  ): Promise<void> {
+    const current = () => this.generations.get(sessionId) === generation
     const host = this.deps.host()
-    const record = host?.deps.store.getRecord(sessionId)
+    if (!host || !current()) {
+      return
+    }
+    // Wait for dead-generation leftover settlement so the interrupted turn is no longer running.
+    const settleDeadline = Date.now() + EXIT_SETTLE_WAIT_MS
+    while (current()) {
+      const reads = await host.journalReads(sessionId)
+      const turn = (await reads.itemDetail(turnItemId))?.body
+      if (!turn || readAgentJournalTurn(turn)?.state !== 'running') {
+        break
+      }
+      const remaining = settleDeadline - Date.now()
+      if (remaining <= 0) {
+        break
+      }
+      await new Promise((resolve) => {
+        const poll = setTimeout(resolve, Math.min(EXIT_SETTLE_POLL_MS, remaining))
+        poll.unref?.()
+      })
+    }
+    const record = host.deps.store.getRecord(sessionId)
     if (
-      !host ||
+      !current() ||
       !record ||
       !this.deps.enabled() ||
       this.deps.heldElsewhere(record) ||
@@ -97,7 +129,7 @@ export class StructuredAgentSessionExitContinuation {
       return
     }
     const prompt = (await (await host.journalReads(sessionId)).promptItem('last'))?.body
-    if (prompt?.kind !== 'message' || prompt.from) {
+    if (!current() || prompt?.kind !== 'message' || prompt.from) {
       // Another agent sent this work and hears of the failure itself.
       return
     }
@@ -112,13 +144,22 @@ export class StructuredAgentSessionExitContinuation {
       return
     }
     const claim = await connectorClaimFor(sessionId, { turnId: turnItemId, kind: 'restart' })
+    const freshRecord = host.deps.store.getRecord(sessionId)
+    if (
+      !current() ||
+      !freshRecord ||
+      !this.deps.enabled() ||
+      this.deps.heldElsewhere(freshRecord)
+    ) {
+      return
+    }
     const sent = await host.send(
       { callerKey: STRUCTURED_AGENT_SESSION_RESTART_CONTINUATION_CALLER },
       {
         ...structuredAgentSessionMessageSendMutation({
           sessionId,
           clientOperationId: this.operationId(sessionId, turnItemId),
-          expectedRuntimeFence: record.lease.runtimeFence,
+          expectedRuntimeFence: freshRecord.lease.runtimeFence,
           body: {
             kind: 'message',
             role: 'user',

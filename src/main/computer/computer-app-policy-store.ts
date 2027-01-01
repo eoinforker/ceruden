@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getAppEnvironment, hasAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import type {
@@ -40,12 +40,9 @@ function readObjectField(target: object, key: string): unknown {
   return Object.getOwnPropertyDescriptor(target, key)?.value
 }
 
-function readAllowedAppsFromFile(filePath: string): string[] {
-  if (!existsSync(filePath)) {
-    return []
-  }
+async function readAllowedAppsFromFile(filePath: string): Promise<string[]> {
   try {
-    const parsed: unknown = JSON.parse(readFileSync(filePath, 'utf8'))
+    const parsed: unknown = JSON.parse(await readFile(filePath, 'utf8'))
     if (!parsed || typeof parsed !== 'object') {
       return []
     }
@@ -59,7 +56,7 @@ function readAllowedAppsFromFile(filePath: string): string[] {
   }
 }
 
-export function readComputerUseAppPolicy(): ComputerUseAppPolicy {
+export async function readComputerUseAppPolicy(): Promise<ComputerUseAppPolicy> {
   if (policyOverride) {
     return policyOverride
   }
@@ -71,7 +68,7 @@ export function readComputerUseAppPolicy(): ComputerUseAppPolicy {
   if (!filePath) {
     return {}
   }
-  const fromFile = readAllowedAppsFromFile(filePath)
+  const fromFile = await readAllowedAppsFromFile(filePath)
   return fromFile.length > 0 ? { allowedApps: fromFile } : {}
 }
 
@@ -101,17 +98,20 @@ function extractTargetFromComputerParams(params: unknown): ComputerUseAppTarget 
   return { app, bundleId, windowTitle, captureScope, isLocked: rawIsLocked === true }
 }
 
-export function assertComputerUseParamsAllowed(
+export async function assertComputerUseParamsAllowed(
   params: unknown,
-  policy: ComputerUseAppPolicy = readComputerUseAppPolicy()
-): void {
-  assertComputerUseTargetAllowed(extractTargetFromComputerParams(params), policy)
+  policy?: ComputerUseAppPolicy
+): Promise<void> {
+  assertComputerUseTargetAllowed(
+    extractTargetFromComputerParams(params),
+    policy ?? (await readComputerUseAppPolicy())
+  )
 }
 
-export function assertComputerUseSnapshotAllowed(
+export async function assertComputerUseSnapshotAllowed(
   result: ComputerSnapshotResult | ComputerActionResult,
-  policy: ComputerUseAppPolicy = readComputerUseAppPolicy()
-): void {
+  policy?: ComputerUseAppPolicy
+): Promise<void> {
   assertComputerUseTargetAllowed(
     {
       name: result.snapshot.app.name,
@@ -119,35 +119,36 @@ export function assertComputerUseSnapshotAllowed(
       windowTitle: result.snapshot.window.title,
       captureScope: 'window'
     },
-    policy
+    policy ?? (await readComputerUseAppPolicy())
   )
 }
 
-export function assertComputerUseLaunchAllowed(
+export async function assertComputerUseLaunchAllowed(
   result: ComputerLaunchAppResult,
-  policy: ComputerUseAppPolicy = readComputerUseAppPolicy()
-): void {
+  policy?: ComputerUseAppPolicy
+): Promise<void> {
   assertComputerUseTargetAllowed(
     {
       name: result.app.name,
       bundleId: result.app.bundleId,
       captureScope: 'window'
     },
-    policy
+    policy ?? (await readComputerUseAppPolicy())
   )
 }
 
-export function assertComputerUseWindowsAllowed(
+export async function assertComputerUseWindowsAllowed(
   result: ComputerListWindowsResult,
-  policy: ComputerUseAppPolicy = readComputerUseAppPolicy()
-): void {
+  policy?: ComputerUseAppPolicy
+): Promise<void> {
+  const resolvedPolicy = policy ?? (await readComputerUseAppPolicy())
   assertComputerUseTargetAllowed(
     {
       name: result.app.name,
       bundleId: result.app.bundleId,
       captureScope: 'window'
     },
-    policy
+    resolvedPolicy
   )
   for (const win of result.windows) {
     assertComputerUseTargetAllowed(
@@ -157,7 +158,7 @@ export function assertComputerUseWindowsAllowed(
         windowTitle: win.title,
         captureScope: 'window'
       },
-      policy
+      resolvedPolicy
     )
   }
 }

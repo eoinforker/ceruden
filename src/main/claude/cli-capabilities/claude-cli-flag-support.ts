@@ -1,6 +1,12 @@
-import { realpath, stat } from 'node:fs/promises'
 import { defaultClaudeConfigDir } from '../structured/launch/claude-config-dir-pin'
 import { claudeVersionReaches, probeClaudeCliVersion } from './claude-hook-event-versions'
+import {
+  claudeBinaryKey,
+  createClaudeCliVersionDiskCache,
+  defaultClaudeVersionCachePath
+} from './claude-cli-version-cache'
+
+export { claudeBinaryKey }
 
 export type ClaudeCliFlag = { readonly option: string; readonly firstVersion: string }
 
@@ -145,16 +151,6 @@ export type ClaudeCliFlagSupport = {
   hasManagedSideloadRefusal: (configDir: string) => boolean
 }
 
-// Key by resolved file, mtime and cwd to handle self-updates and project-specific shims.
-async function claudeBinaryKey(command: string, cwd: string): Promise<string | null> {
-  try {
-    const target = await realpath(command)
-    return `${target}\n${(await stat(target)).mtimeMs}\n${cwd}`
-  } catch {
-    return null
-  }
-}
-
 async function within<T>(pending: Promise<T>, ms: number): Promise<T | undefined> {
   let timer: ReturnType<typeof setTimeout> | undefined
   const expired = new Promise<undefined>((resolve) => {
@@ -181,11 +177,13 @@ export function createClaudeCliFlagSupport(
     budgetMs: number
     now: () => number
     managedRefusalTtlMs?: number
+    cachePath?: () => string | null
   } = {
     probe: probeClaudeCliVersion,
     keyOf: claudeBinaryKey,
     budgetMs: CLAUDE_CLI_FLAG_PROBE_BUDGET_MS,
-    now: () => performance.now()
+    now: () => performance.now(),
+    cachePath: defaultClaudeVersionCachePath
   }
 ): ClaudeCliFlagSupport {
   const managedRefusalTtlMs = deps.managedRefusalTtlMs ?? CLAUDE_MANAGED_REFUSAL_TTL_MS
@@ -195,6 +193,7 @@ export function createClaudeCliFlagSupport(
   }
   const known = new Map<string, BinaryFacts>()
   const probing = new Map<string, { settled: Promise<void>; startedAt: number }>()
+  const diskCache = createClaudeCliVersionDiskCache(deps.cachePath)
   const touch = (key: string): BinaryFacts => {
     const facts = known.get(key) ?? {
       refused: new Set<string>(),
@@ -210,10 +209,26 @@ export function createClaudeCliFlagSupport(
     }
     return facts
   }
+  const ensureCacheLoaded = (): Promise<void> =>
+    diskCache.loadOnce((key, version) => {
+      if (known.get(key)?.version === undefined) {
+        touch(key).version = version
+      }
+    })
   // Failed probes stay retryable; cache only versions and explicit flag rejections.
   const settle = (key: string, version: string | null): void => {
     if (version !== null) {
-      touch(key).version = version
+      const facts = touch(key)
+      if (facts.version !== version) {
+        facts.version = version
+        const versions = new Map<string, string>()
+        for (const [entryKey, entryFacts] of known) {
+          if (entryFacts.version !== undefined) {
+            versions.set(entryKey, entryFacts.version)
+          }
+        }
+        diskCache.save(versions)
+      }
     }
   }
   const versionOf = (key: string): string | undefined =>
@@ -270,9 +285,10 @@ export function createClaudeCliFlagSupport(
 
   return {
     check: async (flag, launch, budgetMs = deps.budgetMs, startProbe = true) => {
-      // Include binary lookup in the launch's wait budget.
+      // Include binary lookup and disk cache hydration in the launch's wait budget.
       const deadline = deps.now() + budgetMs
-      const key = await within(keyOf(launch), budgetMs)
+      const resolved = await within(Promise.all([ensureCacheLoaded(), keyOf(launch)]), budgetMs)
+      const key = resolved?.[1]
       if (key === undefined || key === null) {
         return 'unknown'
       }
@@ -288,8 +304,8 @@ export function createClaudeCliFlagSupport(
       return answer(key, flag, launch)
     },
     prewarm: (launch) => {
-      void keyOf(launch).then(
-        (key) => {
+      void Promise.all([ensureCacheLoaded(), keyOf(launch)]).then(
+        ([, key]) => {
           if (key !== null && versionOf(key) === undefined && !probing.has(key)) {
             probe(key, launch)
           }

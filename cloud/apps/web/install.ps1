@@ -241,7 +241,7 @@
 
         Write-Host ''
         Write-Step "Ceruden $version installed."
-        Write-Host 'Start free — no account or API key needed to try.'
+        Write-Host 'Start free, no account or API key needed to try.'
         Write-Host 'First launch note: if Windows SmartScreen warns about an unrecognized preview build, click "More info" -> "Run anyway".'
     } finally {
         if (Test-Path -Path $tempDir) {

@@ -1,6 +1,7 @@
 import { homedir } from 'node:os'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import type { AgentSessionRecordStore } from '../../runtime/agent-session/records/agent-session-record-store'
+import { loadClaudeAgentSdk } from '../claude-agent-sdk-loader'
 import type { ClaudeCliFlagSupport } from './claude-cli-flag-support'
 import {
   claudeProbeEnvAsync,
@@ -18,6 +19,8 @@ export async function prewarmClaudeCliFlags(
   }
 ): Promise<void> {
   try {
+    // Load the SDK bundle in parallel so the first Claude chat does not pay cold import time.
+    void loadClaudeAgentSdk().catch(() => {})
     const sources = await resolveClaudeChildEnvSources(deps)
     const folders = new Set([homedir()])
     for (const sessionId of deps.store.listVisibleSessionIds()) {

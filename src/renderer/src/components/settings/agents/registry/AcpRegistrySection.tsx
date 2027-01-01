@@ -1,22 +1,18 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Loader2, RefreshCw, Search, WifiOff, X } from 'lucide-react'
-import { toast } from 'sonner'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { appStoreActions } from '@/store/actions'
-import type {
-  AcpRegistryCatalogSnapshot,
-  AcpRegistryDistributionKind
-} from '../../../../../../shared/acp/acp-registry-types'
+import type { AcpRegistryDistributionKind } from '../../../../../../shared/acp/acp-registry-types'
 import { filterAcpRegistryItems } from '../../../../../../shared/acp/acp-registry-catalog'
 import { SettingsBadge, SettingsSegmentedControl } from '../../form-controls/SettingsFormControls'
 import type { SettingsHostScope } from '../../host-scope/settings-host-scope'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { ACP_REGISTRY_SECTION_ID } from './acp-registry-search'
 import { AcpRegistryAgentRow } from './AcpRegistryAgentRow'
+import { useAcpRegistrySection } from './use-acp-registry-section'
 
 type DistributionFilter = AcpRegistryDistributionKind | 'all'
 const DISTRIBUTION_FILTER_KINDS: readonly AcpRegistryDistributionKind[] = ['npx', 'uvx', 'binary']
@@ -30,62 +26,22 @@ export function AcpRegistrySection({
   const api = typeof window !== 'undefined' ? window.api?.acpRegistry : undefined
   const isLocal = hostScope.target.kind === 'local' && !isPairedWebClientWindow()
 
-  const [snapshot, setSnapshot] = useState<AcpRegistryCatalogSnapshot | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [refreshing, setRefreshing] = useState(false)
-  const [loadError, setLoadError] = useState<string | null>(null)
+  const {
+    snapshot,
+    loading,
+    refreshing,
+    loadError,
+    installingId,
+    removingId,
+    loadCatalog,
+    refreshHostState,
+    handleInstall,
+    handleRemove
+  } = useAcpRegistrySection({ api, isLocal })
   const [query, setQuery] = useState('')
   const [distribution, setDistribution] = useState<DistributionFilter>('all')
   const [installedOnly, setInstalledOnly] = useState(false)
   const [expandedIds, setExpandedIds] = useState<Readonly<Record<string, boolean>>>({})
-  const [installingId, setInstallingId] = useState<string | null>(null)
-  const [removingId, setRemovingId] = useState<string | null>(null)
-  const mountedRef = useRef(true)
-
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-
-  const loadCatalog = useCallback(
-    async (forceRefresh: boolean): Promise<void> => {
-      if (!api || !isLocal) {
-        return
-      }
-      if (forceRefresh) {
-        setRefreshing(true)
-      } else {
-        setLoading(true)
-      }
-      setLoadError(null)
-      try {
-        const next = forceRefresh ? await api.refresh() : await api.list()
-        if (mountedRef.current) {
-          setSnapshot(next)
-        }
-      } catch (error) {
-        if (mountedRef.current) {
-          setLoadError(
-            error instanceof Error && error.message.trim()
-              ? error.message
-              : t('settings.agents.acpRegistry.loadFailed', 'Could not load the ACP Registry.')
-          )
-        }
-      } finally {
-        if (mountedRef.current) {
-          setLoading(false)
-          setRefreshing(false)
-        }
-      }
-    },
-    [api, isLocal, t]
-  )
-
-  useEffect(() => {
-    void loadCatalog(false)
-  }, [loadCatalog])
 
   const filteredItems = useMemo(
     () =>
@@ -101,91 +57,6 @@ export function AcpRegistrySection({
         ? snapshot.items.filter((item) => item.installed || item.detectedInCeruden).length
         : 0,
     [snapshot]
-  )
-
-  const refreshHostState = useCallback(
-    () =>
-      Promise.allSettled([
-        appStoreActions.fetchSettings({ deferOwnerWorktreeVisibilityDefaults: true }),
-        appStoreActions.refreshDetectedAgents(undefined, { userInitiated: true }),
-        loadCatalog(false)
-      ]),
-    [loadCatalog]
-  )
-
-  const handleInstall = useCallback(
-    async (id: string, distributionKind?: AcpRegistryDistributionKind): Promise<void> => {
-      if (!api) {
-        return
-      }
-      setInstallingId(id)
-      try {
-        const result = await api.install({ id, distributionKind, preparePackage: true })
-        if (!result.ok) {
-          toast.error(
-            result.error ??
-              t(
-                'settings.agents.acpRegistry.installFailed',
-                'Could not add agent from ACP Registry.'
-              )
-          )
-          return
-        }
-        toast.success(
-          t('settings.agents.acpRegistry.installSuccess', 'Added {{agent}} to Ceruden.', {
-            agent: result.record?.name ?? id
-          })
-        )
-        if (result.warnings?.[0]) {
-          toast.info(result.warnings[0])
-        }
-        await refreshHostState()
-      } catch (error) {
-        toast.error(
-          error instanceof Error && error.message.trim()
-            ? error.message
-            : t(
-                'settings.agents.acpRegistry.installFailed',
-                'Could not add agent from ACP Registry.'
-              )
-        )
-      } finally {
-        if (mountedRef.current) {
-          setInstallingId(null)
-        }
-      }
-    },
-    [api, refreshHostState, t]
-  )
-
-  const handleRemove = useCallback(
-    async (id: string): Promise<void> => {
-      if (!api) {
-        return
-      }
-      setRemovingId(id)
-      try {
-        const result = await api.remove(id)
-        if (!result.ok) {
-          toast.error(
-            result.error ??
-              t('settings.agents.acpRegistry.removeFailed', 'Could not remove agent from Ceruden.')
-          )
-          return
-        }
-        toast.success(t('settings.agents.acpRegistry.removeSuccess', 'Removed agent from Ceruden.'))
-        await refreshHostState()
-      } catch {
-        toast.error(
-          t('settings.agents.acpRegistry.removeFailed', 'Could not remove agent from Ceruden.')
-        )
-      } finally {
-        if (mountedRef.current) {
-          setRemovingId(null)
-        }
-      }
-    },
-    [api, refreshHostState, t]
   )
 
   if (!api || !isLocal) {

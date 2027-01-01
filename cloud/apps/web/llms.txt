@@ -1,6 +1,6 @@
 # Ceruden
 
-> Free, open source, vendor-neutral workspace for running 35+ coding agents side by side (Claude Code, Codex, Grok, Gemini, OpenCode, Pi and more — zero token markup). Pairs a native Rust fast window (~160 MB idle RAM, ~0.2% idle CPU) with a full Studio workbench one click away, scoped team sharing (Viewer, Chats, Collaborator), autonomous bots, multi-provider cloud computers (InstaBox, Boat, exe.dev, Cloudflare), zero telemetry by default, and an account-free encrypted phone relay.
+> Free, open source, vendor-neutral workspace for running 35+ coding agents side by side (Claude Code, Codex, Grok, Gemini, OpenCode, Pi and more, with zero token markup). Pairs a native Rust fast window (~160 MB idle RAM, ~0.2% idle CPU) with a full Studio workbench one click away, scoped team sharing (Viewer, Chats, Collaborator), autonomous bots, multi-provider cloud computers (InstaBox, Boat, exe.dev, Cloudflare), zero telemetry by default, and an account-free encrypted phone relay.
 
 ## Pages
 

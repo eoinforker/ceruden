@@ -68,6 +68,8 @@ import {
   NativeChatWorkerChipHost,
   NativeChatWorkerChipSlot
 } from './tools/tasks/dock/worker-chip-slot'
+import { useMemo } from 'react'
+import { useNativeChatStructuredDockProps } from './pane/dock/use-native-chat-structured-dock-props'
 import {
   NativeChatWorkerApprovalTimeline,
   nativeChatWorkerApprovalParty
@@ -81,7 +83,10 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const { hostExecution, paneKey, composerRef, questionAnswerInputRef, focusComposer, controller } =
     useNativeChatStructuredSessionController(props, provisionalLaunch)
   const activeAgent = hostExecution.agent ?? props.agent
-  const activeProps = activeAgent === props.agent ? props : { ...props, agent: activeAgent }
+  const activeProps = useMemo(
+    () => (activeAgent === props.agent ? props : { ...props, agent: activeAgent }),
+    [activeAgent, props]
+  )
   useRecheckNativeChatFileLinksWhenTurnEnds(controller.isWorking)
   const { optionPickerRequest, setOptionPickerRequest, transcriptResetCount } =
     useNativeChatSessionSwapState(props.sessionId, controller.epoch, controller.contextClear.clears)
@@ -240,6 +245,12 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     hostNotice: botServerDown ? null : hostNotice,
     kickoffSignIn: bot.signInOwed
   })
+  const dockProps = useNativeChatStructuredDockProps({
+    install,
+    stopControls: bot.stopControls.composer,
+    notices,
+    messages: session.messages
+  })
   const usageProviderProps = {
     recovery: controller,
     pane: activeProps,
@@ -380,19 +391,10 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                 }}
               />
               <NativeChatStructuredDockFooter
-                pane={activeProps}
-                paneKey={paneKey}
-                composerRef={composerRef}
-                composerShown={composerShown}
-                botServerDown={botServerDown}
-                hostOutage={hostOutage}
-                install={install}
+                {...{ pane: activeProps, paneKey, composerRef, composerShown, botServerDown }}
+                {...{ hostOutage, transport, ...dockProps }}
                 setupFailedInCard={viewState.kind === 'ready' && bot.setupFailed}
-                composerStopControls={bot.stopControls.composer}
                 steerHead={bot.stopControls.stopping ? undefined : submits.queuedMessages.steerHead}
-                transport={transport}
-                notices={notices}
-                messages={session.messages}
               />
             </NativeChatUsageLimitActionsProvider>
           </NativeChatSubagentSheetLayer>

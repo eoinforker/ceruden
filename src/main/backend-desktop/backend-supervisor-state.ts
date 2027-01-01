@@ -2,6 +2,8 @@ import { app, type BrowserWindow, type WebContents } from 'electron'
 import type { BackendChannelLimits } from '../../shared/backend/backend-port-rpc'
 import {
   BACKEND_CONNECTION_CHANGED,
+  SessionSpendSchema,
+  type AutomationUsageClient,
   type BackendConnectionState,
   type BackendSupervisorRole
 } from '../../shared/backend/backend-service-contract'
@@ -30,6 +32,21 @@ export function backendRoleMessages(role: BackendSupervisorRole) {
     disconnected: `${n} disconnected. Try again after it reconnects.`,
     startFailed: `${n} could not start. Try ${a}.`,
     unavailableTimeout: `${n} is still unavailable. Try ${a}.`
+  }
+}
+
+export function createAutomationUsageClient(
+  provider: 'claudeUsage' | 'codexUsage',
+  callControl: (method: string, params: unknown) => Promise<unknown>
+): AutomationUsageClient {
+  return {
+    getAutomationRunUsage: async (input) =>
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The private usage service returns its typed automation result for this provider method.
+      (await callControl(`${provider}:getAutomationRunUsage`, input)) as Awaited<
+        ReturnType<AutomationUsageClient['getAutomationRunUsage']>
+      >,
+    getSessionSpend: async (input) =>
+      SessionSpendSchema.parse(await callControl(`${provider}:getSessionSpend`, input))
   }
 }
 

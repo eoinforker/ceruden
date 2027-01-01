@@ -361,7 +361,7 @@ install_macos_dmg() {
 
   log ""
   info "Ceruden ${VERSION} installed at ${app_dest}"
-  log "Start free — no account or API key needed to try."
+  log "Start free, no account or API key needed to try."
 
   # Only print the macOS unsigned-preview Gatekeeper hint when the bundle is not notarized.
   if command -v spctl >/dev/null 2>&1; then
@@ -404,7 +404,7 @@ install_linux_deb() {
 
   log ""
   info "Ceruden ${VERSION} installed via .deb package."
-  log "Start free — no account or API key needed to try."
+  log "Start free, no account or API key needed to try."
 }
 
 install_linux_appimage() {
@@ -415,7 +415,7 @@ install_linux_appimage() {
 
   log ""
   info "Ceruden ${VERSION} installed to ${dest}"
-  log "Start free — no account or API key needed to try."
+  log "Start free, no account or API key needed to try."
   log "Tip: prefer a system .deb package? Re-run with CERUDEN_LINUX_FORMAT=deb."
 
   case ":${PATH}:" in

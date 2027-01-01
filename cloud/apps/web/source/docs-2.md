@@ -298,9 +298,9 @@ When a bot asks for approval, whoever asked it for the work can approve. Some ag
 
 When you share a bot or workspace with teammates using an invite link, choose the narrowest role they need:
 
-- **Viewer:** strictly read-only access to chats, diffs, live previews and terminals — prompts, approvals, file edits and binary PTY input/resize are blocked on the host.
+- **Viewer:** strictly read-only access to chats, diffs, live previews and terminals. Prompts, approvals, file edits and binary PTY input/resize are blocked on the host.
 - **Chats:** clean chat, live preview and approval surface for PMs, designers and founders, confined to the shared bot's home folder without raw terminals or git worktrees.
-- **Collaborator:** shared workspaces, diffs and live terminals on the host — grant this role only to trusted teammates working alongside you.
+- **Collaborator:** shared workspaces, diffs and live terminals on the host. Grant this role only to trusted teammates working alongside you.
 
 Role rules, real approval gates and host-window focus isolation are enforced on the host so shared teammates cannot steer your desktop window. Revoking a member or invite cuts off access immediately. See [Role-based team sharing](why-ceruden#role-based-team-sharing).
 
@@ -433,7 +433,7 @@ Ceruden's native Rust fast window runs on a pure-Node engine, opens at once (~16
 
 ## How it works
 
-Ceruden opens directly in the fast window so everyday chats stay instant — even in 2,000-message threads — without needing git jargon up front. Your projects, chats, bots, changes, files, terminals and themes are all there right away, and your agent starts warming up as soon as you begin typing your first message.
+Ceruden opens directly in the fast window so everyday chats stay instant, even in 2,000-message threads, without needing git jargon up front. Your projects, chats, bots, changes, files, terminals and themes are all there right away, and your agent starts warming up as soon as you begin typing your first message.
 
 - Press the arrows in the bottom-right corner at any time to open the full workbench; your agents keep working.
 - Want the full window every time? Turn on **Always open the full window** in Settings.

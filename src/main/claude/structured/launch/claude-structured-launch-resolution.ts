@@ -20,6 +20,7 @@ import type { ClaudeStructuredAuthPolicy } from '../../../claude-accounts/runtim
 import {
   claudeChildEnvAsync,
   claudeProbeEnvAsync,
+  claudeStructuredLaunchBaseEnv,
   resolveClaudeChildEnvSources,
   type ClaudeChildEnvSources,
   type ClaudeEnvDeps
@@ -155,10 +156,11 @@ export function claudeStructuredLaunchPart(
       resolveAuthPolicy: deps.resolveAuthPolicy
     }
     const sources = await resolveClaudeChildEnvSources(envDeps)
-    const followDesktopSelection =
-      !keptAccountHome && (await followsDesktopClaudeSelection(sources.overlay))
+    const [followDesktopSelection, probeEnv] = await Promise.all([
+      keptAccountHome ? Promise.resolve(false) : followsDesktopClaudeSelection(sources.overlay),
+      claudeProbeEnvAsync(sources)
+    ])
     // Overlap the version probe with remaining launch preparation.
-    const probeEnv = await claudeProbeEnvAsync(sources)
     const probeLaunch = {
       command: sources.command,
       prefixArgs: sources.prefixArgs,
@@ -170,28 +172,6 @@ export function claudeStructuredLaunchPart(
         followDesktopSelection
       )
     }
-    const launchFlags = resolveClaudeLaunchFlags(
-      { ...deps, prepareVisuals: basis.visuals },
-      record.sessionId,
-      probeLaunch
-    )
-    const launchArgs = await deps.resolveLaunchArgs()
-    const flags = await launchFlags
-    const { thinkingDisplayArgs, visuals, promptSuggestions, refused } = flags
-    noteClaudeMcpConfigRefused(refused.mcpConfig)
-    // Refused, Ceruden's servers go nowhere this launch, so no list edit is this chat's.
-    noteSessionIgnoresHostMcp(basis.record.sessionId, refused.mcpConfig)
-    const linked = await basis.linkedSkills()
-    const discovery = claudeDiscoveryOptions({
-      configuredArgs: launchArgs,
-      ...(deps.attachmentDirectory ? { attachmentDirectory: deps.attachmentDirectory } : {}),
-      visuals: visuals && {
-        pluginDir: visuals.pluginDir,
-        scratchDirectory: visuals.visuals.folder
-      },
-      linkedRoot: linked.root
-    })
-    const permission = claudeStructuredPermissionOptions(basis.permissionMode ?? 'ask')
     // --resume fails without a transcript; --session-id collides with an existing one.
     const leafUuid = head && continuesChain ? claudeProviderHandleLeafUuid(head) : null
     const { hasTranscript } = deps
@@ -213,12 +193,35 @@ export function claudeStructuredLaunchPart(
         claudeConfigDir,
         ephemeral: basis.readOnly !== null
       }))
-    // Fixed homes can be checked before the final account-routing recheck.
-    const resumedWithoutRouter =
-      router || followDesktopSelection ? undefined : await resumes(accountHome.path)
+    // Overlap flag checks with independent launch args, linked skills, transcript check and tool servers.
+    const [launchArgs, flags, linked, resumedWithoutRouter, tools] = await Promise.all([
+      Promise.resolve(deps.resolveLaunchArgs()),
+      resolveClaudeLaunchFlags(
+        { ...deps, prepareVisuals: basis.visuals },
+        record.sessionId,
+        probeLaunch
+      ),
+      basis.linkedSkills(),
+      // Fixed homes can be checked before the final account-routing recheck.
+      router || followDesktopSelection ? Promise.resolve(undefined) : resumes(accountHome.path),
+      // Claude's agent runs under the terminal daemon wherever it can.
+      basis.toolServers(true)
+    ])
+    const { thinkingDisplayArgs, visuals, promptSuggestions, refused } = flags
+    noteClaudeMcpConfigRefused(refused.mcpConfig)
+    // Refused, Ceruden's servers go nowhere this launch, so no list edit is this chat's.
+    noteSessionIgnoresHostMcp(basis.record.sessionId, refused.mcpConfig)
+    const discovery = claudeDiscoveryOptions({
+      configuredArgs: launchArgs,
+      ...(deps.attachmentDirectory ? { attachmentDirectory: deps.attachmentDirectory } : {}),
+      visuals: visuals && {
+        pluginDir: visuals.pluginDir,
+        scratchDirectory: visuals.visuals.folder
+      },
+      linkedRoot: linked.root
+    })
+    const permission = claudeStructuredPermissionOptions(basis.permissionMode ?? 'ask')
     // Resolve auth after awaited launch preparation; account routing is rechecked below.
-    // Claude's agent runs under the terminal daemon wherever it can.
-    const tools = await basis.toolServers(true)
     const {
       command,
       prefixArgs,
@@ -227,13 +230,10 @@ export function claudeStructuredLaunchPart(
       envDeps,
       (base) =>
         withNativeChatVisualsEnv(
-          {
-            ...withClaudeArtifactChoice(base, sources.overlay, deps.artifactTool?.() ?? false),
-            // The turn translator relies on Claude's authoritative idle frame when no result arrives.
-            [CLAUDE_SESSION_STATE_EVENTS_ENV]: '1',
-            CLAUDE_CODE_ENABLE_BG_SHELL_PRESSURE_REAP:
-              base.CLAUDE_CODE_ENABLE_BG_SHELL_PRESSURE_REAP ?? '1'
-          },
+          claudeStructuredLaunchBaseEnv(
+            withClaudeArtifactChoice(base, sources.overlay, deps.artifactTool?.() ?? false),
+            CLAUDE_SESSION_STATE_EVENTS_ENV
+          ),
           visuals?.visuals ?? null
         ),
       sources,
@@ -248,8 +248,12 @@ export function claudeStructuredLaunchPart(
     const launchHome = accountRecipe.home
     // Read the config of the account directory the spawn pins, as session acquisition does.
     const launchEnv = { ...baseEnv, ...claudeConfigDirEnvPatch(launchHome, { env: baseEnv }) }
-    const chromeArgs = await claudeInChromeDefaultArgs(launchEnv, [...prefixArgs, ...launchArgs])
-    const resumesTranscript = resumedWithoutRouter ?? (await resumes(launchHome))
+    const [chromeArgs, resumesTranscript] = await Promise.all([
+      claudeInChromeDefaultArgs(launchEnv, [...prefixArgs, ...launchArgs]),
+      resumedWithoutRouter !== undefined
+        ? Promise.resolve(resumedWithoutRouter)
+        : resumes(launchHome)
+    ])
     if (fork?.throughEntryId && !resumesTranscript) {
       // Fork sources must pass the same account-history check as resumes.
       await claudeLaunchResumesTranscript({

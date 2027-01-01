@@ -35,7 +35,7 @@ You bring the agents you already pay for: Claude Code, Codex, Cursor, Gemini and
 | Host | The computer the work runs on: this one, or another you connected. |
 
 === why-ceruden | Why Ceruden
-One fast, vendor-neutral workspace where technical and non-technical teammates work with any coding agent — on your machine or in the cloud.
+One fast, vendor-neutral workspace where technical and non-technical teammates work with any coding agent, on your machine or in the cloud.
 
 Most AI coding tools force a choice: stay locked inside one model vendor's app, live in a heavy desktop wrapper that slows down after a few chats, or hand non-technical teammates a terminal full of git jargon. Ceruden is built so you don't have to pick.
 
@@ -55,7 +55,7 @@ Ceruden splits the surface into two layers on top of the same engine.
 
 ### Layer 1: Fast window and browser link
 
-Open Ceruden and you land in the [fast window](fast-window) — no git setup required before you type.
+Open Ceruden and you land in the [fast window](fast-window), with no git setup required before you type.
 
 - **Instant composer:** start a thread before picking a repository, then move it into a project whenever you're ready.
 - **Threads sorted by what needs you:** **Needs you** sits at the top, active runs stay visible, and finished work folds into **Done**.
@@ -79,7 +79,7 @@ You don't need separate tools for product, design and engineering. Share a bot o
 
 | Role | What they see and do | Best for |
 | --- | --- | --- |
-| **Viewer** | Strictly read-only access to chats, diffs, live previews and terminals — prompts, approvals, file edits and binary PTY input/resize are blocked on the host. | Stakeholders, leadership and observers |
+| **Viewer** | Strictly read-only access to chats, diffs, live previews and terminals. Prompts, approvals, file edits and binary PTY input/resize are blocked on the host. | Stakeholders, leadership and observers |
 | **Chats** | Clean chat, live preview and 1-click approval surface confined to the shared bot's home folder, without raw terminals or git worktrees. | PMs, designers and founders |
 | **Collaborator** | Shared workspaces, git worktrees, diffs and live terminals on the host for trusted teammates. | Trusted engineers building alongside you |
 
@@ -103,7 +103,7 @@ No. You bring your existing Claude, ChatGPT/Codex, Grok, Gemini, Cursor or API k
 
 ### How does Ceruden stay fast and lightweight?
 
-Ceruden pairs a native Rust [fast window](fast-window) with a pure-Node headless engine (~160 MB idle RAM, ~0.2% idle CPU, instant 2,000-message chats). The full Studio workbench — with isolated git worktrees, PTY terminals, embedded browser and emulators — opens on demand one click away.
+Ceruden pairs a native Rust [fast window](fast-window) with a pure-Node headless engine (~160 MB idle RAM, ~0.2% idle CPU, instant 2,000-message chats). The full Studio workbench (with isolated git worktrees, PTY terminals, embedded browser and emulators) opens on demand one click away.
 
 ### Can non-technical teammates use Ceruden alongside engineers?
 
@@ -115,7 +115,7 @@ No. Ceruden sends zero usage telemetry by default. Crash diagnostics are strictl
 
 ### Can I start on my laptop and add cloud computers later?
 
-Yes. Everything in the desktop app is free and MIT licensed on your own hardware. Whenever you want agents to run overnight with your laptop shut, you can add an SSH host, run `ceru serve`, or connect your own InstaBox ($0 free tier), Boat, exe.dev or Cloudflare Sandbox account — or join the [Ceruden Cloud founding list](/pricing).
+Yes. Everything in the desktop app is free and MIT licensed on your own hardware. Whenever you want agents to run overnight with your laptop shut, you can add an SSH host, run `ceru serve`, or connect your own InstaBox ($0 free tier), Boat, exe.dev or Cloudflare Sandbox account, or join the [Ceruden Cloud founding list](/pricing).
 
 ### What happens if I stop using Ceruden?
 
@@ -123,7 +123,7 @@ Nothing is locked in. Every workspace is a standard git worktree on an ordinary 
 
 === install | Install
 @released
-Ceruden runs on macOS, Windows and Linux. Start free — no account or API key needed to try. Install in one line below, or grab a direct package from the [download page](/download).
+Ceruden runs on macOS, Windows and Linux. Start free, no account or API key needed to try. Install in one line below, or grab a direct package from the [download page](/download).
 
 @tabs
 -- macOS / Linux

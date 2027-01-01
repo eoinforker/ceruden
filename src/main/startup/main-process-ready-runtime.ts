@@ -267,8 +267,16 @@ export async function initializeReadyRuntimeServices(): Promise<void> {
     awaitLocalPtyProviderStartup: () => state.localPtyProviderStartupReady,
     registerCleanup: (cleanup) => app.once('will-quit', cleanup)
   })
-  // Start Bun AOT boot telemetry, pruning, update pre-staging, and self-heal on both desktop and serve.
-  await startBunAotRuntimeLifecycle(store)
+  // Start Bun AOT boot telemetry, pruning, update pre-staging, and self-heal after first window on desktop.
+  if (isServer()) {
+    await startBunAotRuntimeLifecycle(store)
+  } else {
+    runAfterFirstWindowShown(() => {
+      void startBunAotRuntimeLifecycle(store).catch((error: unknown) =>
+        console.warn('[bun-aot] Could not start Bun AOT runtime lifecycle:', error)
+      )
+    }, WORKTREE_TRASH_SWEEP_FALLBACK_MS)
+  }
   // Offer a restart once the bundle on disk stops matching this process, before a lazy chunk fails.
   startInstalledBundleReplacedWatch(WORKTREE_TRASH_SWEEP_FALLBACK_MS)
 }

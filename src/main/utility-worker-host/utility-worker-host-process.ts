@@ -39,7 +39,7 @@ export type Host = {
   idleExitShortened: boolean
 }
 
-const HOST_IDLE_EXIT_MS = 5_000
+const HOST_IDLE_EXIT_MS = 3_000
 const HOST_HIGH_MEMORY_IDLE_BYTES = 128 * 2 ** 20
 const HOST_HIGH_MEMORY_IDLE_EXIT_MS = 2_000
 

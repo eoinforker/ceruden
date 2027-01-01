@@ -66,21 +66,21 @@ async function dispatch(method: string, params: Record<string, unknown>): Promis
       return await provider.listApps()
     }
     case 'launchApp': {
-      assertComputerUseParamsAllowed(params)
+      await assertComputerUseParamsAllowed(params)
       const launched = await provider.launchApp(params)
-      assertComputerUseLaunchAllowed(launched)
+      await assertComputerUseLaunchAllowed(launched)
       return launched
     }
     case 'listWindows': {
-      assertComputerUseParamsAllowed(params)
+      await assertComputerUseParamsAllowed(params)
       const windows = await provider.listWindows(params)
-      assertComputerUseWindowsAllowed(windows)
+      await assertComputerUseWindowsAllowed(windows)
       return windows
     }
     case 'getAppState': {
-      assertComputerUseParamsAllowed(params)
+      await assertComputerUseParamsAllowed(params)
       const snapshot = await provider.snapshot(params)
-      assertComputerUseSnapshotAllowed(snapshot)
+      await assertComputerUseSnapshotAllowed(snapshot)
       return treeBaselines.apply(params, snapshot)
     }
     case 'click':
@@ -91,13 +91,13 @@ async function dispatch(method: string, params: Record<string, unknown>): Promis
     case 'hotkey':
     case 'pasteText':
     case 'setValue': {
-      assertComputerUseParamsAllowed(params)
+      await assertComputerUseParamsAllowed(params)
       const result = await provider.action(method, params)
-      assertComputerUseSnapshotAllowed(result)
+      await assertComputerUseSnapshotAllowed(result)
       return treeBaselines.apply(params, result)
     }
     case 'typeText': {
-      assertComputerUseParamsAllowed(params)
+      await assertComputerUseParamsAllowed(params)
       if (params.elementIndex !== undefined) {
         const unsupported = computerTypeTextTargetUnsupportedMessage(await provider.capabilities())
         if (unsupported) {
@@ -105,7 +105,7 @@ async function dispatch(method: string, params: Record<string, unknown>): Promis
         }
       }
       const result = await provider.action('typeText', params)
-      assertComputerUseSnapshotAllowed(result)
+      await assertComputerUseSnapshotAllowed(result)
       return treeBaselines.apply(params, result)
     }
     default:

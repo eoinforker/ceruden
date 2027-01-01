@@ -207,7 +207,9 @@ describe('computer-use sensitive apps security boundary', () => {
         screenshot: null,
         screenshotStatus: { state: 'skipped', reason: 'no_screenshot_flag' }
       }
-      expect(() => assertComputerUseSnapshotAllowed(sensitiveSnapshot)).toThrow(/always protected/)
+      await expect(assertComputerUseSnapshotAllowed(sensitiveSnapshot)).rejects.toThrow(
+        /always protected/
+      )
       expect(() => assertComputerUseTargetAllowed({ app: 'Bitwarden' })).toThrow(
         /app_blocked|always protected/
       )

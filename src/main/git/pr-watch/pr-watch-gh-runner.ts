@@ -1,9 +1,6 @@
-import { execFile } from 'node:child_process'
-import { promisify } from 'node:util'
+import { runProcess } from '@ceruden/process-host'
 import type { PrWatchTarget } from '../../../shared/git/pr-watch-types'
 import { parseGhPrViewJson, type PrWatchSnapshot } from './pr-watch-diff'
-
-const execFileAsync = promisify(execFile)
 
 const GH_VIEW_TIMEOUT_MS = 20_000
 const GH_VIEW_MAX_BUFFER_BYTES = 2 * 1024 * 1024
@@ -19,17 +16,31 @@ export async function defaultRunGhPrView(
   target: PrWatchTarget,
   signal: AbortSignal
 ): Promise<PrWatchSnapshot> {
+  if (signal.aborted) {
+    throw new DOMException('The operation was aborted.', 'AbortError')
+  }
   const args = ['pr', 'view', String(target.prNumber), '--json', GH_VIEW_JSON_FIELDS]
   if (target.repoSlug && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(target.repoSlug)) {
     args.push('--repo', target.repoSlug)
   }
-  const { stdout } = await execFileAsync('gh', args, {
+  const result = await runProcess({
+    program: 'gh',
+    args,
     cwd: target.repoPath || undefined,
-    shell: false,
-    timeout: GH_VIEW_TIMEOUT_MS,
-    maxBuffer: GH_VIEW_MAX_BUFFER_BYTES,
-    windowsHide: true,
+    timeoutMs: GH_VIEW_TIMEOUT_MS,
+    maxOutputBytes: GH_VIEW_MAX_BUFFER_BYTES,
     signal
   })
-  return parseGhPrViewJson(typeof stdout === 'string' ? stdout : String(stdout))
+  if (signal.aborted) {
+    throw new DOMException('The operation was aborted.', 'AbortError')
+  }
+  if (result.timedOut) {
+    throw new Error('gh pr view timed out')
+  }
+  if (result.code !== 0) {
+    throw new Error(
+      result.stderr.trim() || `gh pr view exited with code ${result.code ?? 'unknown'}`
+    )
+  }
+  return parseGhPrViewJson(result.stdout)
 }

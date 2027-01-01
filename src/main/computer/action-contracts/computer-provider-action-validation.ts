@@ -25,7 +25,7 @@ export async function validateComputerProviderActionParams(
   platform: NodeJS.Platform = process.platform
 ): Promise<string> {
   const app = requireNonEmptyString(params, 'app')
-  assertComputerUseParamsAllowed(params)
+  await assertComputerUseParamsAllowed(params)
   validateWindowTarget(params)
   switch (method) {
     case 'click':
