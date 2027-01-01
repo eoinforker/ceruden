@@ -23,11 +23,12 @@
     <link rel="preload" href="./assets/fonts/Geist-Latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./assets/fonts/AniDisplay.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./demo.css?v=9" />
-    <link rel="stylesheet" href="./home.css?v=1" />
+    <link rel="stylesheet" href="./home.css?v=2" />
     <script src="./base.js?v=2" defer></script>
     <script src="./demo.js?v=18" defer></script>
+    <script src="./den.js?v=4" defer></script>
     <script src="./yours.js?v=2" defer></script>
-    <script src="./home.js?v=1" defer></script>
+    <script src="./home.js?v=2" defer></script>
   </head>
   <body id="top">
     <a class="skip" href="#main">Skip to content</a>
@@ -52,7 +53,7 @@
         </nav>
         <div class="nav-end">
           <a class="nav-gh" href="https://github.com/eoinforker/ceruden" target="_blank" rel="noopener">GitHub</a>
-          <a class="btn btn-ink btn-sm" href="/download">Download</a>
+          <a class="btn btn-cream btn-sm" href="/download">Download</a>
           <button type="button" class="menu" aria-expanded="false" aria-controls="sheet" aria-label="Open menu" data-menu>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg>
           </button>
@@ -70,38 +71,34 @@
 
     <main id="main">
       <section class="hero" aria-labelledby="hero-title">
+        <div class="relief" data-relief data-protect aria-hidden="true"></div>
         <div class="wrap hero-copy">
-          <p class="hero-pill"><span class="hero-dot" aria-hidden="true"></span>Free and open source for macOS, Windows and Linux</p>
           <h1 id="hero-title">One fast workspace for every AI agent.</h1>
           <p class="hero-sub">Native Rust speed (~160 MB RAM), 39 agents, and free link sharing for your whole team.</p>
-          <div class="btns">
-            <a class="btn btn-ink" href="/download">Download free</a>
-            <a class="btn btn-white" href="https://github.com/eoinforker/ceruden" target="_blank" rel="noopener">Star on GitHub</a>
-          </div>
-          <div class="cli-strip">
-            <span class="cli-code"><span class="cli-prompt" aria-hidden="true">$</span><code>curl -fsSL https://ceruden.com/install.sh | bash</code></span>
-            <button type="button" class="cli-copy" data-copy-home aria-label="Copy install command">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5" /><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15" /></svg>
-              <span>Copy</span>
-            </button>
+          <div class="hero-actions">
+            <a class="btn btn-cream" href="/download">Download free</a>
+            <div class="cli-pill">
+              <span class="cli-code"><span class="cli-prompt" aria-hidden="true">$</span><code>curl -fsSL https://ceruden.com/install.sh | bash</code></span>
+              <button type="button" class="cli-copy" data-copy-home aria-label="Copy install command">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5" /><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15" /></svg>
+                <span>Copy</span>
+              </button>
+            </div>
           </div>
         </div>
 
         <div class="stage-wrap" id="demo">
-          <div class="plinth">
-            <div class="relief" data-relief aria-hidden="true"></div>
-            <div class="plinth-bar">
-              <div class="tour" role="tablist" aria-label="Interactive workspace views" data-tour>
-                <button type="button" role="tab" id="tour-0" aria-controls="demo-app" aria-selected="true">Fast Window<i></i></button>
-                <button type="button" role="tab" id="tour-1" aria-controls="demo-app" aria-selected="false" tabindex="-1">Artifacts<i></i></button>
-                <button type="button" role="tab" id="tour-2" aria-controls="demo-app" aria-selected="false" tabindex="-1">Team Invite<i></i></button>
-                <button type="button" role="tab" id="tour-3" aria-controls="demo-app" aria-selected="false" tabindex="-1">Full Studio<i></i></button>
-              </div>
+          <div class="tour-bar">
+            <div class="tour" role="tablist" aria-label="Interactive workspace views" data-tour>
+              <button type="button" role="tab" id="tour-0" aria-controls="demo-app" aria-selected="true">Fast Window<i></i></button>
+              <button type="button" role="tab" id="tour-1" aria-controls="demo-app" aria-selected="false" tabindex="-1">Artifacts<i></i></button>
+              <button type="button" role="tab" id="tour-2" aria-controls="demo-app" aria-selected="false" tabindex="-1">Team Invite<i></i></button>
+              <button type="button" role="tab" id="tour-3" aria-controls="demo-app" aria-selected="false" tabindex="-1">Full Studio<i></i></button>
             </div>
-            <div class="stand">
-              <div class="app" id="demo-app" data-app data-theme="studio-dark" role="tabpanel" aria-label="A working demo of the Ceruden app">
-                <img src="./assets/screens/fast-window-dark-1440.webp" width="1440" height="952" alt="The Ceruden app in Studio Dark showing threads on the left, a chat with Claude Code in the middle, and an inline diff on the right." />
-              </div>
+          </div>
+          <div class="stand">
+            <div class="app" id="demo-app" data-app data-theme="studio-dark" role="tabpanel" aria-label="A working demo of the Ceruden app">
+              <img src="./assets/screens/fast-window-dark-1440.webp" width="1440" height="952" alt="The Ceruden app in Studio Dark showing threads on the left, a chat with Claude Code in the middle, and an inline diff on the right." />
             </div>
           </div>
           <p class="stage-note">
@@ -116,7 +113,7 @@
 
       <section class="agents" id="agents" aria-label="Supported agents">
         <div class="wrap">
-          <p class="agents-eyebrow">Works with 39 agents on the plans you already pay for, or start free with no account.</p>
+          <p class="agents-eyebrow">Bring the 39 agents you already pay for, or start free with no account.</p>
         </div>
         <div class="marquee">
           <div class="marquee-track">
@@ -206,194 +203,134 @@
         </div>
       </section>
 
-      <section class="pillars" id="pillars" aria-labelledby="pillars-title">
+      <section class="showcase" id="showcase" aria-labelledby="showcase-title">
         <div class="wrap">
           <div class="section-head">
-            <h2 id="pillars-title">Built for engineers, calm for the rest of the team.</h2>
-            <p>Start in an instant native window, keep every artifact in one drawer, and share links with zero seat fees.</p>
+            <h2 id="showcase-title">Fast on your machine. Calm for the whole team.</h2>
+            <p>Start in an instant Rust window, keep every artifact in one drawer, and hand teammates a link with zero seat fees.</p>
           </div>
-          <div class="pillar-grid">
-            <article class="pillar-card">
-              <div class="pillar-shot">
-                <div class="pillar-frame">
-                  <img src="./assets/screens/fast-window-dark-1440.webp" srcset="./assets/screens/fast-window-dark-1440.webp 1440w, ./assets/screens/fast-window-dark.webp 2360w" sizes="(max-width: 760px) 100vw, 380px" width="1440" height="952" alt="Ceruden native Rust fast window in Studio Dark showing a chat thread alongside an inline diff." loading="lazy" />
-                </div>
+
+          <div class="bento">
+            <article class="panel panel-cerulean">
+              <div class="relief" data-relief aria-hidden="true"></div>
+              <div class="panel-copy">
+                <span class="panel-tag">Fast Rust window</span>
+                <h3>Built in Rust so it opens fast.</h3>
+                <p>Daily chats and approvals at ~160 MB of RAM with zero Chromium processes, and the full Studio workbench one click away.</p>
               </div>
-              <div class="pillar-body">
-                <span class="card-label">Fast Rust window</span>
-                <h3>Open it and just talk.</h3>
-                <p>Starts instantly at ~160 MB idle RAM with zero Chromium processes, and opens the full Studio workbench one click away.</p>
+              <div class="panel-visual">
+                <div class="shot-frame shot-fast">
+                  <img src="./assets/screens/fast-window-dark-1440.webp" srcset="./assets/screens/fast-window-dark-1440.webp 1440w, ./assets/screens/fast-window-dark.webp 2360w" sizes="(max-width: 900px) 100vw, 720px" width="1440" height="952" alt="Ceruden native Rust fast window in Studio Dark showing a Claude Code thread alongside an inline diff." loading="lazy" />
+                </div>
               </div>
             </article>
 
-            <article class="pillar-card">
-              <div class="pillar-shot">
-                <div class="pillar-frame">
-                  <img src="./assets/screens/artifacts-tasks-dark-1440.webp" srcset="./assets/screens/artifacts-tasks-dark-1440.webp 1440w, ./assets/screens/artifacts-tasks-dark.webp 2784w" sizes="(max-width: 760px) 100vw, 380px" width="1440" height="787" alt="Ceruden Artifacts and Tasks drawer in Studio Dark showing test reports, diffs, previews and Cite controls." loading="lazy" />
-                </div>
+            <article class="panel panel-cream">
+              <div class="panel-copy">
+                <span class="panel-tag">Artifacts and Cite</span>
+                <h3>Every test, diff and preview in one drawer.</h3>
+                <p>Press <kbd>⌘.</kbd> to point an agent at any file, trace or screenshot without copy-pasting.</p>
               </div>
-              <div class="pillar-body">
-                <span class="card-label">Artifacts and Cite</span>
-                <h3>Keep every diff and preview in one drawer.</h3>
-                <p>Test reports, diffs, traces and live previews land together. Press <kbd>⌘.</kbd> to cite any artifact in chat.</p>
+              <div class="panel-visual">
+                <div class="shot-frame shot-drawer">
+                  <img src="./assets/screens/artifacts-tasks-dark-1440.webp" srcset="./assets/screens/artifacts-tasks-dark-1440.webp 1440w, ./assets/screens/artifacts-tasks-dark.webp 2784w" sizes="(max-width: 900px) 100vw, 560px" width="1440" height="787" alt="Ceruden Artifacts and Tasks drawer in Studio Dark showing test reports, diffs, live previews and Cite buttons." loading="lazy" />
+                </div>
               </div>
             </article>
 
-            <article class="pillar-card">
-              <div class="pillar-shot">
-                <div class="pillar-frame">
-                  <img src="./assets/screens/team-invites-dark-1440.webp" srcset="./assets/screens/team-invites-dark-1440.webp 1440w, ./assets/screens/team-invites-dark.webp 2784w" sizes="(max-width: 760px) 100vw, 380px" width="1440" height="787" alt="Ceruden account-free team invite links in Studio Dark showing Viewer, Chats and Collaborator permissions." loading="lazy" />
-                </div>
+            <article class="panel panel-slate">
+              <div class="panel-copy">
+                <span class="panel-tag">Account-free sharing</span>
+                <h3>Share a workspace with one link.</h3>
+                <p>Expiring Viewer, Chats and Collaborator links enforced on the host. Zero signup or seat fees for teammates.</p>
               </div>
-              <div class="pillar-body">
-                <span class="card-label">Account-free sharing</span>
-                <h3>Give every teammate the right view.</h3>
-                <p>Share expiring Viewer, Chats or Collaborator links enforced on the host. PMs and designers review in a browser with no signup or seat fees.</p>
+              <div class="panel-visual">
+                <div class="shot-frame shot-invite">
+                  <img src="./assets/screens/team-invites-dark-1440.webp" srcset="./assets/screens/team-invites-dark-1440.webp 1440w, ./assets/screens/team-invites-dark.webp 2784w" sizes="(max-width: 900px) 100vw, 560px" width="1440" height="787" alt="Ceruden account-free team invite links in Studio Dark showing Viewer, Chats and Collaborator roles." loading="lazy" />
+                </div>
               </div>
             </article>
           </div>
         </div>
       </section>
 
-      <section class="workflows" id="workflows" aria-labelledby="workflows-title">
+      <section class="run" id="tracks" aria-labelledby="run-title">
         <div class="wrap">
           <div class="section-head">
-            <h2 id="workflows-title">Run agents in parallel, trigger them from your tools, approve from anywhere.</h2>
-            <p>Isolated git worktrees, official MIT plugins and an encrypted phone relay keep work moving without collisions.</p>
+            <h2 id="run-title">Four agents in parallel. One pull request.</h2>
+            <p>Each agent works in its own isolated git worktree, triggered from your tools and ready to review without collisions.</p>
           </div>
-          <div class="wf-grid">
-            <article class="wf-card">
-              <div class="wf-stage" aria-hidden="true">
-                <div class="wt-row">
-                  <img src="./assets/agents/claude.svg?v=2" width="20" height="20" alt="" loading="lazy" />
-                  <div class="wt-meta">
-                    <strong>Claude Code</strong>
-                    <code>wt/login-timeout</code>
-                  </div>
-                  <div class="wt-stat">
-                    <span class="wt-diff"><span class="add">+18</span><span class="del">-4</span></span>
-                    <span class="wt-badge is-pass">Tests pass</span>
-                  </div>
-                </div>
-                <div class="wt-row">
-                  <img src="./assets/agents/codex.svg?v=2" width="20" height="20" alt="" loading="lazy" />
-                  <div class="wt-meta">
-                    <strong>Codex</strong>
-                    <code>wt/login-retry</code>
-                  </div>
-                  <div class="wt-stat">
-                    <span class="wt-diff"><span class="add">+24</span><span class="del">-9</span></span>
-                    <span class="wt-badge is-run">Running</span>
-                  </div>
-                </div>
-                <div class="wt-row">
-                  <img src="./assets/agents/opencode.svg?v=2" width="20" height="20" alt="" loading="lazy" />
-                  <div class="wt-meta">
-                    <strong>OpenCode</strong>
-                    <code>wt/login-abort</code>
-                  </div>
-                  <div class="wt-stat">
-                    <span class="wt-diff"><span class="add">+14</span><span class="del">-2</span></span>
-                    <span class="wt-badge is-pass">Tests pass</span>
-                  </div>
-                </div>
-              </div>
-              <div class="wf-body">
-                <span class="card-label">Isolated git worktrees</span>
-                <h3>Compare solutions side by side.</h3>
-                <p>Each agent works in its own branch and directory. Compare diffs side by side and merge the cleanest one without file collisions.</p>
-              </div>
-            </article>
 
-            <article class="wf-card">
-              <div class="wf-stage" aria-hidden="true">
-                <div class="trig-row">
-                  <span class="trig-dot d-sky"></span>
-                  <span class="trig-src">GitHub PR #412</span>
-                  <span class="trig-act">CI auto-fix</span>
-                </div>
-                <div class="trig-row">
-                  <span class="trig-dot d-pine"></span>
-                  <span class="trig-src">Linear ENG-89</span>
-                  <span class="trig-act">New worktree</span>
-                </div>
-                <div class="trig-row">
-                  <span class="trig-dot d-rose"></span>
-                  <span class="trig-src">Sentry</span>
-                  <span class="trig-act">Safari checkout error</span>
-                </div>
-                <div class="trig-row">
-                  <span class="trig-dot d-amber"></span>
-                  <span class="trig-src">Slack #eng</span>
-                  <span class="trig-act">@ceruden</span>
-                </div>
+          <div class="tracks-shell">
+            <div class="tracks is-done" data-tracks>
+              <svg aria-hidden="true"></svg>
+              <div class="stop stop-ask">
+                <small>You</small>
+                <b>“Launch the new checkout”</b>
               </div>
-              <div class="wf-body">
-                <span class="card-label">GitHub, Linear, Sentry and Slack</span>
-                <h3>Spin up fixes from your tools.</h3>
-                <p>Official MIT plugins watch your tools and spin up a fix branch automatically.</p>
-                <a class="wf-link" href="/plugins/">Explore official plugins →</a>
+              <div class="stop stop-pr">
+                <small>For you</small>
+                <b>One pull request</b>
+                <span>14 files, all checks passed</span>
               </div>
-            </article>
+              <button type="button" class="again" data-again hidden>Play again</button>
+            </div>
+          </div>
 
-            <article class="wf-card">
-              <div class="wf-stage" aria-hidden="true">
-                <div class="phone-card">
-                  <div class="phone-head">
-                    <img src="./assets/agents/claude.svg?v=2" width="18" height="18" alt="" loading="lazy" />
-                    <strong>login-timeout</strong>
-                    <span>Needs you</span>
-                  </div>
-                  <code class="phone-cmd">git push origin login-timeout</code>
-                  <div class="phone-actions">
-                    <span class="phone-btn is-deny">Deny</span>
-                    <span class="phone-btn is-allow">Allow</span>
-                  </div>
-                </div>
-                <div class="host-strip">
-                  <span class="host-pill"><i></i>This Mac</span>
-                  <span class="host-pill"><i></i>SSH</span>
-                  <span class="host-pill is-cloud"><i></i>Boat</span>
-                  <span class="host-pill is-cloud"><i></i>Cloudflare</span>
-                </div>
-              </div>
-              <div class="wf-body">
-                <span class="card-label">Phone relay and cloud boxes</span>
-                <h3>Approve from anywhere.</h3>
-                <p>Approve changes from your phone over LAN, Tailscale or an E2EE relay, and manage local and cloud machines in one sidebar.</p>
-              </div>
-            </article>
+          <div class="triggers" aria-label="Official trigger plugins">
+            <a class="trig-card" href="/plugins/">
+              <span class="trig-top"><span class="trig-dot dot-sky" aria-hidden="true"></span><strong>GitHub PR auto-fix</strong></span>
+              <p>Watches red CI checks and review comments</p>
+            </a>
+            <a class="trig-card" href="/plugins/">
+              <span class="trig-top"><span class="trig-dot dot-pine" aria-hidden="true"></span><strong>Linear to worktree</strong></span>
+              <p>Turns assigned issues into isolated branches</p>
+            </a>
+            <a class="trig-card" href="/plugins/">
+              <span class="trig-top"><span class="trig-dot dot-rose" aria-hidden="true"></span><strong>Sentry triage</strong></span>
+              <p>Reproduces live errors and drafts fixes</p>
+            </a>
+            <a class="trig-card" href="/plugins/">
+              <span class="trig-top"><span class="trig-dot dot-ember" aria-hidden="true"></span><strong>Slack bridge</strong></span>
+              <p>Mention @ceruden in Slack, get diffs back</p>
+            </a>
+          </div>
+
+          <div class="relay-strip">
+            <p>Approve from your phone over LAN, Tailscale or E2EE relay. Run locally, over SSH, or on Boat, InstaBox, exe.dev and Cloudflare.</p>
+            <a class="relay-link" href="/plugins/">Explore official plugins →</a>
           </div>
         </div>
       </section>
 
-      <section class="proof" id="proof" aria-labelledby="proof-title">
+      <section class="proof-band" id="proof" aria-labelledby="proof-title">
         <div class="wrap">
-          <div class="section-head">
+          <div class="proof-head">
             <h2 id="proof-title">Local-first speed, zero lock-in.</h2>
-            <p>MIT licensed, private by default, and shaped to fit how your team works.</p>
+            <p>MIT licensed, private by default, and built to stay out of your way.</p>
           </div>
+
           <div class="proof-grid">
-            <article class="proof-card">
+            <article class="proof-col">
               <p class="proof-stat">~160 MB</p>
               <p class="proof-label">Native Rust idle RAM</p>
-              <p class="proof-desc">A pure-Node engine behind a native Rust fast window with zero Chromium overhead until you open full Studio.</p>
+              <p class="proof-desc">A pure-Node engine behind a native Rust fast window with zero Chromium overhead until you open Studio.</p>
             </article>
-            <article class="proof-card">
+            <article class="proof-col">
               <p class="proof-stat">$0</p>
-              <p class="proof-label">Per seat forever, MIT licensed</p>
-              <p class="proof-desc">Bring your own agent logins and API keys with zero token markup, plus free accountless invite links for teammates.</p>
+              <p class="proof-label">Per seat forever, MIT open source</p>
+              <p class="proof-desc">Bring your own agent logins and API keys with zero token markup, plus free invite links for teammates.</p>
             </article>
-            <article class="proof-card">
+            <article class="proof-col">
               <p class="proof-stat">0</p>
-              <p class="proof-label">Telemetry by default, local-first</p>
+              <p class="proof-label">Telemetry by default</p>
               <p class="proof-desc">Repos, chats and terminals stay on your machine or chosen host, paired with an account-free E2EE mobile relay.</p>
             </article>
           </div>
 
-          <div class="yours-bar" data-yours data-style="marks">
+          <div class="yours-bar" id="yours" data-yours data-style="marks">
             <div class="yours-copy">
-              <h3>Pick how your workspace looks.</h3>
+              <h3>Make it yours.</h3>
               <p>Give every task and bot a geometric mark, an abstract shape, or opt into illustrated companions.</p>
               <div class="yours-pick" role="group" aria-label="Avatar style">
                 <button type="button" data-face="marks" aria-pressed="true">Marks</button>
