@@ -1,9 +1,9 @@
 cask "ceruden" do
   arch arm: "arm64", intel: "x64"
 
-  version "1.4.227"
-  sha256 arm:   "db636900c67084ac7fe0be4481855088aa24f4611548058b029febe132366b96",
-         intel: "8c068502ceb49bc207bc1f788d30fa1738be16b502f20be9b732c6d7ab788f94"
+  version "1.4.228"
+  sha256 arm:   "f6316f97f6f62025d00707b5122cd13843f65ec209916a32839a4b346e79dacd",
+         intel: "ba65ef1b45dec933c5afec60418b5d36252cd0f4d6deb8b056a78218d11fffdc"
 
   url "https://github.com/eoinforker/ceruden/releases/download/v#{version}/ceruden-macos-#{arch}.dmg"
   name "Ceruden"
