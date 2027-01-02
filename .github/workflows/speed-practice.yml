@@ -1,6 +1,6 @@
 name: Speed practice
 
-# Runs a public speed suite for coding apps against the newest release build, as a rehearsal: its figures are never published.
+# Runs a public speed suite for coding apps against the full app built from this commit, as a rehearsal: its figures are never published.
 on:
   push:
     branches-ignore: [main]
@@ -18,10 +18,40 @@ permissions:
   contents: read
 
 jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      CERUDEN_MAC_RELEASE: '1'
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      NODE_OPTIONS: --max-old-space-size=4096
+      PERIENT_ALLOW_UNSIGNED: '1'
+      PERIENT_MAC_RELEASE: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install-node-dependencies
+      - uses: ./.github/actions/install-mobile-dependencies
+      - name: Build and pack the full app
+        run: |
+          pnpm run build:release
+          node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=electron
+          pnpm exec electron-builder --config config/electron-builder.config.cjs --mac zip --arm64 --publish never
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ceruden-full-mac
+          path: dist/ceruden-macos-arm64.zip
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+
   practice:
+    needs: build
     runs-on: macos-15
     timeout-minutes: 40
     env:
+      OWN_BUILD_RUN: ${{ github.run_id }}
       # The suite answers in the model's place, so this only has to look like a key.
       ANTHROPIC_API_KEY: sk-ant-api03-placeholder
       ADEMARK_RUN_USER: runner
@@ -44,7 +74,7 @@ jobs:
           bash config/scripts/performance/speed-practice/install-tools.sh "$RUNNER_TEMP/tools"
           launchctl setenv ANTHROPIC_API_KEY "$ANTHROPIC_API_KEY"
 
-      - name: Add the newest release build to the suite
+      - name: Add this build to the suite
         timeout-minutes: 8
         env:
           GH_TOKEN: ${{ github.token }}
@@ -67,8 +97,11 @@ jobs:
 
   # Proves the script people run on their own Mac.
   own-mac:
+    needs: build
     runs-on: macos-15
     timeout-minutes: 60
+    env:
+      OWN_BUILD_RUN: ${{ github.run_id }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -78,7 +111,7 @@ jobs:
         with:
           node-version: 24
 
-      - name: Ready the Mac and install the newest release build
+      - name: Ready the Mac and install this build
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
