@@ -181,8 +181,8 @@
     },
     chats: {
       name: "Chats",
-      desc: "Clean chat, live previews & 1-click approvals. Zero git or terminal clutter.",
-      badge: "PM & Design surface",
+      desc: "Chat, previews and approvals. No git or terminals.",
+      badge: "Chats",
       msg: "Bug triage is ready to ship the Safari checkout fix (+4 −1, 18 tests green). Approve right here without opening a terminal.",
     },
     collaborator: {
@@ -398,7 +398,7 @@
     if (inviteRole === "viewer") {
       surface = `<div class="inv-pmsg"><strong>Live thread preview</strong>${esc(info.msg)}</div><div class="inv-pfoot"><span>Viewing as <b>Viewer</b> · Read-only (no send, approve, or terminal)</span></div>`;
     } else if (inviteRole === "chats") {
-      surface = `<div class="inv-pmsg"><strong>Bug triage · Ready for approval</strong>${esc(info.msg)}</div><div class="inv-pfoot"><span>Clean browser chat: zero git or terminal jargon</span><button type="button" class="a-gate-btn" data-do="inv-approve">${inviteApproved ? "Approved ✓" : "Approve & deploy"}</button></div>`;
+      surface = `<div class="inv-pmsg"><strong>Bug triage · Ready for approval</strong>${esc(info.msg)}</div><div class="inv-pfoot"><span>Chat in the browser</span><button type="button" class="a-gate-btn" data-do="inv-approve">${inviteApproved ? "Approved ✓" : "Approve & deploy"}</button></div>`;
     } else {
       surface = `<div class="inv-pmsg"><strong>Shared worktree · safari-tap</strong>${esc(info.msg)}</div><div class="inv-pcode">$ pnpm test checkout: 18 passed (1.4s)<br/>+ onPointerUp={handleCheckoutTap} // Safari fix</div><div class="inv-pfoot"><span>Full Collaborator access · isolated worktree &amp; PTY terminal</span></div>`;
     }
@@ -445,15 +445,15 @@
 
     if (mode === "invite") {
       const list = invites.map((x) => `<div class="r-inv-row"><div><b>${esc(x.label)}</b><small>${x.role} · ${x.active ? "Active link" : "Revoked"}</small></div>${x.active ? `<button type="button" class="r-revoke" data-revoke="${x.id}">Revoke</button>` : ""}</div>`).join("");
-      return put("[data-right]", `<div class="r-tabs"><b>${ic("share")}Active links</b></div>${list}<div class="r-fast-card"><b>Host-enforced roles</b><p>Permissions are enforced on the host daemon, not hidden in the UI. Revoking cuts off access immediately.</p></div>`);
+      return put("[data-right]", `<div class="r-tabs"><b>${ic("share")}Active links</b></div>${list}<div class="r-fast-card"><b>Host-enforced roles</b><p>Your computer checks every request. Revoke a link and access ends at once.</p></div>`);
     }
 
     if (mode === "fast") {
       const needTotal = Object.values(status).filter((s) => s === "need").length;
       return put("[data-right]", `<div class="r-tabs"><b>${ic("home")}Workspace</b></div>
-        <div class="r-fast-card"><b>Zero-subscription launch</b><p>Start free: no account or API key needed to try. Link Claude Code, Codex, Antigravity, Gemini, OpenCode, Grok or 41 more in 1 click.</p></div>
-        <div class="r-fast-card"><b>Needs You first (${needTotal})</b><p>Agents pause at real approval gates and bubble straight to the top of Threads. One unified window, zero mode switching.</p></div>
-        <button type="button" class="r-switch-studio" data-mode="studio">Inspect diffs &amp; terminals →</button>`);
+        <div class="r-fast-card"><b>Start free</b><p>Try it with no account, or sign in to Claude Code, Codex and 45 more.</p></div>
+        <div class="r-fast-card"><b>Needs you (${needTotal})</b><p>Agents waiting on you go to the top.</p></div>
+        <button type="button" class="r-switch-studio" data-mode="studio">Open diffs and terminals</button>`);
     }
 
     // Workbench mode

@@ -1,12 +1,12 @@
 # Ceruden
 
-> Free, open source, vendor-neutral workspace for running 35+ coding agents side by side (Claude Code, Codex, Grok, Gemini, OpenCode, Pi and more, with zero token markup). Pairs a native Rust fast window (~160 MB idle RAM, ~0.2% idle CPU) with a full Studio workbench one click away, scoped team sharing (Viewer, Chats, Collaborator), autonomous bots, multi-provider cloud computers (InstaBox, Boat, exe.dev, Cloudflare), zero telemetry by default, and an account-free encrypted phone relay.
+> Free, open source desktop app for running 47 coding agents side by side (Claude Code, Codex, Grok, Gemini, OpenCode, Pi and more) on your own plans with no markup. Includes diffs, terminals, a browser, bots, a phone app, team sharing by link and optional cloud computers.
 
 ## Pages
 
 - [Overview](https://ceruden.com/index.md): what Ceruden does, in Markdown
 - [Home](https://ceruden.com/): live demo of the app
-- [Why Ceruden](https://ceruden.com/docs/why-ceruden): vendor-neutral speed, two-layer progressive UX for whole teams, and role-based team sharing
+- [Why Ceruden](https://ceruden.com/docs/why-ceruden): what it does differently and how team sharing works
 - [FAQ](https://ceruden.com/docs/faq): common questions on pricing, privacy, team sharing, and cloud computers
 - [Plugins](https://ceruden.com/plugins/): panels, themes, icons and languages
 - [Docs](https://ceruden.com/docs/): how to install and use it

@@ -12,7 +12,7 @@ const pluginFolder = (id) => BUILT_IN.includes(id) ? `launch/eoinforker.${id}` :
 const SITE = 'https://ceruden.com'
 const REPO = 'https://github.com/eoinforker/ceruden'
 // Set to the published tag, such as 'v1.4.214', to turn the download page and install guide over to installers.
-const RELEASE = 'v1.4.232'
+const RELEASE = 'v1.4.231'
 const SIGNED = false
 const esc = (s) =>
   String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
@@ -263,7 +263,7 @@ const picture = (p, s, big) => `<img src="/assets/plugins/${p.id}/${s.path.split
 const mark = (p, size) => `<img class="p-icon" src="/assets/plugins/${p.id}/icon.webp" width="${size}" height="${size}" alt="" />`
 const card = (p) => `<a class="p-card" href="/plugins/${p.id}/">${picture(p, p.cover ?? p.screenshots[0])}<span class="p-id">${mark(p, 48)}<span><b>${esc(p.name)}</b><em>${esc(p.description)}</em></span></span></a>`
 write('plugins/index.html', page({
-  title: 'Plugins | Ceruden', description: 'A short list of plugins for Ceruden, each one made or tuned by us and tested in the app.', path: '/plugins/', current: '/plugins/', css: ['plugins/plugins.css?v=3'],
+  title: 'Plugins | Ceruden', description: 'A short list of plugins for Ceruden, each one made or tuned by us and tested in the app.', path: '/plugins/', current: '/plugins/', css: ['plugins/plugins.css?v=4'],
   body: `    <main id="main" class="wrap p-list">
       <header class="p-top"><h1><span class="line"><span>Plugins worth</span></span> <span class="line"><span>installing.</span></span></h1><p>We make a few and keep the list short. Every picture here is the plugin running in Ceruden.</p></header>
 ${Object.entries(KIND).map(([k, name]) => `      <section aria-labelledby="${k}"><h2 id="${k}">${name}</h2><div class="p-grid p-${k}">${plugins.filter((p) => p.kind === k).map(card).join('\n')}</div></section>`).join('\n')}
@@ -284,7 +284,7 @@ for (const p of plugins) {
   const own = p.author?.name ?? p.author
   const next = plugins[(ORDER.indexOf(p.id) + 1) % plugins.length]
   write(`plugins/${p.id}/index.html`, page({
-    title: `${p.name} | Ceruden plugins`, description: p.description, path: `/plugins/${p.id}/`, current: '/plugins/', css: ['plugins/plugins.css?v=3'], js: ['plugins/plugins.js'],
+    title: `${p.name} | Ceruden plugins`, description: p.description, path: `/plugins/${p.id}/`, current: '/plugins/', css: ['plugins/plugins.css?v=4'], js: ['plugins/plugins.js'],
     body: `    <main id="main" class="wrap p-one">
       <a class="p-back" href="/plugins/">All plugins</a>
       <header>${mark(p, 104)}<div><h1>${esc(p.name)}</h1><p>${esc(p.description)}</p></div></header>
@@ -354,22 +354,22 @@ const QUICK_INSTALL = `<section class="get-quick" aria-label="One-line installer
         </div>
       </section>`
 if (RELEASE) { write('download.html', page({
-  title: 'Download Ceruden', description: 'Start free, with no account or API key needed to try. 1-line installers and direct downloads for macOS, Windows and Linux.', path: '/download', css: ['plugins/plugins.css?v=3', 'docs/docs.css'], js: ['system.js', 'docs/docs.js'],
+  title: 'Download Ceruden', description: 'Start free, with no account or API key needed to try. One-line installers and direct downloads for macOS, Windows and Linux.', path: '/download', css: ['plugins/plugins.css?v=4', 'docs/docs.css'], js: ['system.js', 'docs/docs.js'],
   body: `    <main id="main" class="wrap get">
       <header class="p-top"><h1><span class="line"><span>Get Ceruden.</span></span></h1><p>Start free, with no account or API key needed to try. Free and open source for macOS, Windows and Linux.</p>${PHONE}</header>
       ${QUICK_INSTALL}
       <ul class="get-files" id="direct-downloads">${INSTALLERS.map(([os, name, detail, f]) => `<li data-for="${os}"><div><b>${name}</b><span>${detail}</span></div><a class="btn btn-glass" href="${file(f)}" aria-label="Download for ${name}">Download</a></li>`).join('')}</ul>
       <p class="get-more">Not sure which Mac you have? Open <b>Apple menu → About This Mac</b>. On Linux you can also get a <a href="${file(`ceruden_${RELEASE.slice(1)}_amd64.deb`)}">.deb</a> or <a href="${file(`ceruden-${RELEASE.slice(1)}.x86_64.rpm`)}">.rpm</a>. There are no builds for Windows or Linux on ARM yet.</p>
-      <p class="get-more">Everything ships in one fast desktop app: chats, diffs, terminals, built-in browser, Visual Artifacts, parallel git worktrees and plugins, with zero ghost processes left running after quit.</p>
+      <p class="get-more">One download has everything: chats, diffs, terminals, a browser and plugins.</p>
       <div class="get-in">
         <div class="get-open"><h2>Open it the first time</h2>${SIGNED ? '' : '<p>These first builds aren’t signed with Apple or Microsoft yet, so your computer warns you once.</p>'}${render(OPEN_IT)}</div>
-        <aside class="get-need"><h2>Then</h2><ul><li>Start free right away, with no account or API key needed to try</li><li>Connect Claude Code, Codex, Antigravity, Gemini, OpenCode, Grok or 41 more agents in 1 click whenever you’re ready</li><li><a href="/docs/first-session">Run your first agents</a></li></ul><p><a href="${file('SHA256SUMS.txt')}">Checksums for ${RELEASE}</a></p><p><a href="/docs/install#build-it-yourself">Build it yourself</a></p></aside>
+        <aside class="get-need"><h2>Then</h2><ul><li>Start free right away, with no account or API key needed to try</li><li>Connect Claude Code, Codex or 45 more agents when you’re ready</li><li><a href="/docs/first-session">Run your first agents</a></li></ul><p><a href="${file('SHA256SUMS.txt')}">Checksums for ${RELEASE}</a></p><p><a href="/docs/install#build-it-yourself">Build it yourself</a></p></aside>
       </div>
       <img class="get-shot" ${shot('studio-cloud-dark', '(max-width: 1248px) 100vw, 1200px')} alt="Ceruden dark studio workbench with workspaces, agent chats and diffs side by side" loading="lazy" />
     </main>
 `
 })) } else { write('download.html', page({
-  title: 'Download Ceruden', description: 'Ceruden is free and open source. Build it for macOS, Windows or Linux with four commands.', path: '/download', css: ['plugins/plugins.css?v=3', 'docs/docs.css'], js: ['system.js', 'docs/docs.js'],
+  title: 'Download Ceruden', description: 'Ceruden is free and open source. Build it for macOS, Windows or Linux with four commands.', path: '/download', css: ['plugins/plugins.css?v=4', 'docs/docs.css'], js: ['system.js', 'docs/docs.js'],
   body: `    <main id="main" class="wrap get">
       <header class="p-top"><h1><span class="line"><span>Get Ceruden.</span></span></h1><p>Free and open source, for macOS, Windows and Linux. Installers aren’t ready yet, so for now you build it yourself. Four commands, a few minutes.</p>${PHONE}</header>
       <div class="get-in">
@@ -435,7 +435,7 @@ const compareTable = `<table class="vs"><caption>Compare every plan.</caption><t
 const planCard = ({ name, price, unit, line, points, button }) => `<section class="tier tier-${name.toLowerCase()}"><div class="tier-top"><h2>${name}</h2><strong>${price}</strong><span>${unit}</span></div><p>${line}</p><ul>${points.map((point) => `<li>${point}</li>`).join('')}</ul>${button}</section>`
 const joinButton = '<a class="btn btn-line" href="#founding">Join the list</a>'
 write('pricing.html', page({
-  title: 'Pricing | Ceruden', description: 'Ceruden is free on your computer and free with your own server or cloud. Ceruden Cloud will start at $15 a month, and the founding list is open.', path: '/pricing', current: '/pricing', css: ['plugins/plugins.css?v=3'],
+  title: 'Pricing | Ceruden', description: 'Ceruden is free on your computer and free with your own server or cloud. Ceruden Cloud will start at $15 a month, and the founding list is open.', path: '/pricing', current: '/pricing', css: ['plugins/plugins.css?v=4'],
   body: `    <main id="main" class="wrap cost">
       <header class="p-top"><h1><span class="line"><span>Free on your machines.</span></span> <span class="line"><span>Cloud when you want it.</span></span></h1><p>Run as many agents as your computer can handle, for nothing. Want them to keep going with your laptop shut? We’ll run the computer.</p></header>
       <div class="tiers">
@@ -460,8 +460,8 @@ write('pricing.html', page({
       <section class="asks"><h2>Fair questions.</h2>
         <div><h3>What do I still pay for?</h3><p>Your agents. Claude Code, Codex and the rest use the plan or key you already have. We don’t resell them or add a fee.</p></div>
         <div><h3>Will Ceruden use up my plan faster?</h3><p>Not in short chats. We sent the same messages to Claude Code and Codex with and without Ceruden, and it sent less each time. <a href="/docs/usage#uses-no-more-of-your-plan">See the figures</a></p></div>
-        <div><h3>Can non-technical teammates join without a heavy setup?</h3><p>Yes. Share a bot or workspace with a scoped invite link (Viewer, Chats or Collaborator). PMs and designers get a clean chat, preview and approval view while engineers keep full worktrees and terminals. <a href="/docs/why-ceruden#role-based-team-sharing">How team roles work</a></p></div>
-        <div><h3>How does Ceruden stay fast as workspaces grow?</h3><p>Everything runs in one fast desktop window with lazy panels, clean agent process lifecycle, zero turn-1 token tax, and zero ghost processes left running after quit. <a href="/docs/faq">Read the FAQ</a></p></div>
+        <div><h3>Can teammates join without setting anything up?</h3><p>Yes. Send them a link and choose whether they can watch, chat or edit. It opens in their browser. <a href="/docs/why-ceruden#role-based-team-sharing">How team roles work</a></p></div>
+        <div><h3>How does Ceruden stay fast as workspaces grow?</h3><p>Panels load when you open them, and agents stop when you quit. <a href="/docs/faq">Read the FAQ</a></p></div>
         <div><h3>How many agents can I run at once?</h3><p>As many as the computer can handle. Several agents can share one cloud computer, each in its own copy of the project.</p></div>
         <div><h3>What counts as a working hour?</h3><p>An hour with a 4-core, 8 GB computer switched on. A 2-core, 4 GB one counts half and an 8-core, 16 GB one counts double, so pick the size each job needs.</p></div>
         <div><h3>Do I lose my work when it sleeps?</h3><p>No. Your files stay on the computer, and it wakes when you open the workspace. If you cancel, we keep them for 30 days so you can take them with you.</p></div>
@@ -480,7 +480,7 @@ for (const [name, title, text, form] of [
   ['founding-retry', 'That didn’t go through.', 'Check the email address, wait a minute and try once more.', listForm('/founding', 'Join the founding list', true)]
 ]) {
   write(`${name}.html`, page({
-    title: `${title.replace(/\.$/, '')} | Ceruden`, description: text, path: `/${name}`, current: '', css: ['plugins/plugins.css?v=3'],
+    title: `${title.replace(/\.$/, '')} | Ceruden`, description: text, path: `/${name}`, current: '', css: ['plugins/plugins.css?v=4'],
     body: `    <main id="main" class="wrap cost list-page"><header class="p-top"><h1><span class="line"><span>${title}</span></span></h1><p>${text}</p>${form}${name === 'founding-joined' ? '<p><a href="/founding-leave">Changed your mind?</a></p>' : ''}<a class="btn btn-glass" href="/download">Get the free app</a></header></main>
 `
   }))
@@ -498,7 +498,7 @@ for (const [name, title, description] of [
   }))
 }
 write('404.html', page({
-  title: 'Page not found | Ceruden', description: 'That page is not here.', path: '/404', css: ['plugins/plugins.css?v=3'], index: false,
+  title: 'Page not found | Ceruden', description: 'That page is not here.', path: '/404', css: ['plugins/plugins.css?v=4'], index: false,
   body: `    <main id="main" class="lost wrap"><div class="lost-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M24 22 L16 10 L8 26.8 V30 L32 54 L56 30 V26.8 L48 10 L40 22" stroke-width="8"/><path d="M18.8 29.6 q3.2 3 6.4 0 M38.8 29.6 q3.2 3 6.4 0" stroke-width="4"/><path class="nose" d="M28.8 40.8 H35.2 L32 45 Z" stroke-width="2.8"/></g></svg></div><h1>Page not found.</h1><p>The page moved, or it was never here.</p><div class="btns"><a class="btn btn-cream" href="/">Go home</a><a class="btn btn-glass" href="/docs/">Read the docs</a></div></main>
 `
 }))

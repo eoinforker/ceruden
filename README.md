@@ -9,10 +9,10 @@
   <img src="https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-0A547C?style=flat" alt="Supported platforms: macOS, Windows and Linux" />
 </p>
 
-<h2 align="center">One fast workspace for every AI agent — solo or with your team.</h2>
+<h2 align="center">Every coding agent. One fast app.</h2>
 
 <p align="center">
-  Run Claude Code, Codex, Grok, Gemini, OpenCode, Pi and 33 more side by side on your own subscriptions — with a native Rust fast window, visual Artifacts, role-based team invite links, phone access and optional cloud computers.
+  Run Claude Code, Codex and 45 more side by side, on the plans you already pay for. Pick up on your phone when you leave your desk.
 </p>
 
 <p align="center">
@@ -49,68 +49,22 @@ irm https://ceruden.com/install.ps1 | iex
 brew tap eoinforker/ceruden https://github.com/eoinforker/ceruden && brew install --cask ceruden
 ```
 
-No paid plan yet? Pick **Start free (no account)** on first launch to try Ceruden immediately with a free no-account model — or sign in with the Claude, Codex, Grok, Gemini, Cursor or OpenCode logins you already have.
+No plan yet? Pick **Start free (no account)** the first time you open it.
 
----
+## Run agents side by side
 
-## Simple on launch. Zero ceiling when you need power.
-
-Most agent apps force an awkward trade-off: either a wall of git worktrees and terminals that overwhelms non-technical teammates, or a bare chat inbox that slows senior engineers down. Ceruden splits the two cleanly in one app:
-
-- **Native Rust fast window (default):** Opens straight to typing with a pure-Node headless engine behind it — **zero Chromium processes running** (~160 MB idle RAM, ~0.2% idle CPU, ~46 ms to open a 2,000-message chat). Start a chat with or without a project, see **Threads** waiting on you first, pick model + effort, review diffs, and message your bots.
-- **Full Studio workbench (1 click away):** Click **Open full Ceruden** (or turn on **Always open the full window** in Settings) for isolated git worktrees, real PTY terminals, built-in browser + mobile emulator, visual Artifacts, Bot Studio, plugins and cloud computers.
-
-## Visual Artifacts, Tasks & Cite chips
-
-Open the right-hand **Tasks | Artifacts** drawer to review work in plain English instead of digging through terminal scrollback:
-
-- **Tasks** groups active threads and bot work by human checkpoint: **Needs You → To Verify → In Progress → Queued → Done**.
-- **Artifacts** renders charts, mockups, HTML/SVG previews, markdown and diffs as sandboxed visual cards with search and 1-click copy link.
-- **Cite (`⌘.`):** Click **Cite** on any artifact, task or review option to drop a structured chip into the composer — approve three outputs and queue two follow-ups in one sentence.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/artifacts-tasks-dark.webp" />
-    <img src="docs/assets/readme/artifacts-tasks.webp" alt="Ceruden right-hand Tasks and Artifacts gallery drawer with a cited artifact chip in the composer" width="100%" />
-  </picture>
-</p>
-
-## Work together — without a cloud account
-
-Share any bot or workspace with teammates using expiring, revocable invite links routed over direct LAN, Tailscale or the live encrypted `ceruden-relay`. Teammates join straight from a **browser** (zero install) or their Ceruden app with **three fail-closed roles enforced at RPC admission**:
-
-- **Viewer:** strictly read-only — watch chats, diffs, previews and live terminals, with prompts, approvals and binary PTY input/resize blocked on the host.
-- **Chats:** isolated chats, previews and 1-click approvals with their own Home tab list, confined to the shared bot's home folder.
-- **Collaborator:** for trusted teammates working alongside you on the host — shared workspaces, worker worktrees, diffs, live terminals and approval gates, with host-window focus isolation so they never steer your desktop window.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/team-invites-dark.webp" />
-    <img src="docs/assets/readme/team-invites.webp" alt="Ceruden account-free role-based team invite modal with Viewer, Chats, and Collaborator roles and browser join view" width="100%" />
-  </picture>
-</p>
-
-## Run agents side by side — locally or in the cloud
-
-Every task gets its own git worktree, so agents work on the same repo in parallel without overwriting each other. Hand one bug to three agents and keep the best fix, or split a release across a crew. Add SSH boxes, `ceru serve` machines, or turnkey cloud computers (**Boat**, **exe.dev**, **InstaBox**, **Cloudflare**) in the same sidebar so work keeps running when your laptop sleeps.
+Every task gets its own git worktree, so agents never overwrite each other. Give one bug to three agents and keep the best fix. Add SSH machines or a cloud computer and work carries on while your laptop sleeps.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/studio-cloud-dark.webp" />
-    <img src="docs/assets/readme/studio-cloud.webp" alt="Ceruden Full Studio with parallel worktrees, inline diff review, terminal, and cloud computer indicator" width="100%" />
+    <img src="docs/assets/readme/studio-cloud.webp" alt="Parallel worktrees, a diff, a terminal and a cloud computer in Ceruden" width="100%" />
   </picture>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/agents-dark.webp" />
-    <img src="docs/assets/readme/agents.webp" alt="Ceruden with a finished Claude Code chat next to the changes it made, and every task in the sidebar" width="100%" />
-  </picture>
-</p>
+## Read every line
 
-## Review diffs & point at your real app
-
-Leave comments on any line of a diff and send them back to the agent together, then stage, commit and open a PR for **GitHub**, **GitLab**, **Linear** or **Jira**. Or open your app inside the built-in browser, click the broken element (or record yourself with **Show and tell**), and hand the agent the exact component, file and line.
+Comment on any line of a diff, send it back to the agent, then commit or open the pull request. Works with GitHub, GitLab, Linear and Jira. Every turn that edits files has an **Undo** button.
 
 <p align="center">
   <picture>
@@ -119,57 +73,47 @@ Leave comments on any line of a diff and send them back to the agent together, t
   </picture>
 </p>
 
-<p align="center">
-  <picture>
-    <img src="docs/assets/readme/annotate.webp" alt="A checkout page in the Ceruden browser with a button selected and a note asking for it to be green" width="100%" />
-  </picture>
-</p>
+## Point at it
 
-## Bots, Phone Companion & Design Board
-
-- **Autonomous Bots:** Give a bot a name, memory, rules and schedule — or message it from Telegram or your phone. It can work directly or delegate to workers.
-- **Phone & Browser Companion:** Approve steps, inspect diffs, steer agents or open a terminal from anywhere over LAN, Tailscale or end-to-end encrypted `ceruden-relay` ([setup guide](https://ceruden.com/docs/phone)).
-- **Design Board:** Type a headline, press space to deal new layouts, lock what works, borrow page colors and hand the winner to an agent to build.
-- **Undo a turn:** Every turn that edits files has an **Undo** button that rolls back both the chat and the files cleanly.
+Open your app in the built-in browser, click what looks wrong and say what should change. The agent gets the exact component, file and line.
 
 <p align="center">
-  <picture>
-    <img src="docs/assets/readme/bots.webp" alt="A bot called Bug triage reporting three new bugs and asking whether to ship a fix" width="100%" />
-  </picture>
+  <img src="docs/assets/readme/annotate.webp" alt="A checkout page in the Ceruden browser with a button selected and a note asking for it to be green" width="100%" />
 </p>
+
+## Carry on from your phone
+
+Approve a step, read a diff or answer a question at home or away. Messages are encrypted end to end. The iPhone and Android app is [built from source](https://ceruden.com/docs/phone) for now.
 
 <p align="center">
   <img src="docs/assets/readme/phone.webp" alt="Three phone screens: bots and a paired computer, a finished fix with the files it changed, and a bot reporting three new bugs" width="820" />
 </p>
 
-<p align="center">
-  <img src="docs/assets/readme/design.webp" alt="Twelve layouts of the same words on the Design board" width="800" />
-</p>
+## Bots that work while you don't
 
-<details>
-<summary><b>Make it yours — companions, themes &amp; icons</b></summary>
+Give a bot a name, a memory and a schedule. Message it from the app, your phone or Telegram.
 
 <p align="center">
-  <img src="docs/assets/readme-features/ceruden-den-companions.png" alt="The twenty Ceruden companions as animals" width="720" />
+  <img src="docs/assets/readme/bots.webp" alt="A bot called Bug triage reporting three new bugs and asking whether to ship a fix" width="100%" />
 </p>
 
-<p align="center">
-  <img src="docs/assets/readme/make-it-yours.webp" alt="A new chat in Ceruden with every workspace and bot shown as a mark" width="100%" />
-</p>
+## Share with a link
 
-<p align="center">
-  <img src="docs/assets/readme/app-icons.webp" alt="The Sky, Deep and Night app icons" width="320" />
-</p>
+Send a teammate a link that expires. It opens in their browser and nobody needs an account.
 
-</details>
+| Role             | What they can do                                  |
+| ---------------- | ------------------------------------------------- |
+| **Viewer**       | Watch chats, diffs, previews and terminals        |
+| **Chats**        | Chat with a shared bot and approve its work       |
+| **Collaborator** | Work in your workspaces, with terminals and diffs |
 
----
+Your computer checks every request, and you can revoke a link at any time.
 
-## Privacy by default
+## Your plan, your code
 
-- Your repos, chats, terminals and credentials stay on your computer.
-- **Zero usage telemetry on launch:** no analytics or usage stats are sent by default (the app checks GitHub for newer releases and seeds the official plugin catalog, and asks your signed-in agent providers for remaining plan usage; see [Privacy](https://ceruden.com/privacy)). Local crash reports are scrubbed of paths, tokens and prompts into a bounded 20-file local ring buffer, with one-click **Copy diagnostics** and strictly opt-in upload (off by default, respects `DO_NOT_TRACK`).
-- Agents talk directly to the AI providers you choose, on the plans you already pay for — zero token markup.
+- **No markup.** Agents talk straight to the providers you already pay.
+- **No surprise requests.** Suggested prompts, which cost an extra request each, are off by default.
+- **No tracking by default.** Chats, files and keys stay on your computer. See [Privacy](https://ceruden.com/privacy).
 
 ## Direct Downloads & Build From Source
 
@@ -182,7 +126,7 @@ Leave comments on any line of a diff and send them back to the agent together, t
 
 First preview builds are unsigned while Apple/Microsoft signing is finalized ([how to open](https://ceruden.com/download)).
 
-To run from source (Node.js 24, pnpm 12; `pnpm dev` launches the full Electron workbench, while packaged releases open the native Rust fast window):
+To run from source you need Node.js 24 and pnpm 12:
 
 ```bash
 git clone https://github.com/eoinforker/ceruden.git
