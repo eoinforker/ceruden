@@ -8,6 +8,7 @@ import { ProfileStateSqliteAuthority } from '../profile-state-sqlite-authority'
 import { openProfileStateDatabase } from '../database/profile-state-database'
 import { readProfileStateSnapshot } from '../documents/profile-state-documents'
 import { ProfileStateWriteWorkerClient } from './profile-state-writer-worker-client'
+import { startProfileStateWriterEarly } from './profile-state-writer-thread'
 import { ProfileStateIdleWriterStop } from './profile-state-idle-writer-stop'
 import { profileStateWriterFailureOutcome } from './profile-state-writer-errors'
 import { ProfileStateWorkerAuthority } from '../profile-state-worker-authority'
@@ -84,6 +85,27 @@ function script(root: string, source: string): string {
 }
 
 describe('persistent profile state write worker', () => {
+  it('hands the profile to a thread started early, once', async () => {
+    const f = fixture()
+    startProfileStateWriterEarly(workerPath)
+    const first = clientFor(f.initialization)
+    await first.ready
+    await first.writeSerializedDomains([{ domain: 'settings', payload: '{"theme":"light"}' }])
+    const revision = first.acknowledgedRevision
+    await first.close()
+    const second = clientFor({ ...f.initialization, revision })
+    await second.ready
+    expect(readState(f.path, f.profileId)).toMatchObject({ settings: { theme: 'light' } })
+  })
+
+  it('spawns its own thread when the early one died', async () => {
+    const f = fixture()
+    const dead = script(f.root, 'process.exit(3)')
+    await new Promise((exited) => startProfileStateWriterEarly(dead)?.once('exit', exited))
+    copyFileSync(workerPath, dead)
+    await clientFor(f.initialization, dead).ready
+  })
+
   it('commits full, selective, automation and byte payloads and releases the database', async () => {
     const f = fixture()
     const client = clientFor(f.initialization)

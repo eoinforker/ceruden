@@ -4,6 +4,9 @@ import { isProfileStateAutomationRunsPatch } from '../automation-runs/profile-st
 import { isRecord } from '../documents/profile-state-document-validation'
 import type { ProfileStateDomainPatch } from '../documents/profile-state-domain-patches'
 
+/** Worker data of a thread started before the profile is known; its first message names the profile. */
+export const AWAIT_PROFILE_STATE_INITIALIZATION = 'await-initialization'
+
 export type ProfileStateWriterInitialization = {
   databasePath: string
   profileId: string

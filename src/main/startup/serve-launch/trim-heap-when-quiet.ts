@@ -20,6 +20,7 @@ let lastTrimAt = 0
 let lastTrimmedHeapTotal = 0
 let cachedGc: LastResortGc | null = null
 let pendingIdleTrim: ReturnType<typeof setTimeout> | null = null
+let isWaitingForQuiet = false
 
 function resolveLastResortGc(): LastResortGc {
   if (cachedGc) {
@@ -58,22 +59,32 @@ function collectEverything(): void {
 }
 
 /** Collecting pauses main for about a tenth of a second, so it waits for a quiet moment. */
-function trimWhenQuiet(shouldSkip: () => boolean, since = process.cpuUsage()): void {
+function trimWhenQuiet(shouldSkip: () => boolean, isInUse?: () => boolean): void {
+  if (isWaitingForQuiet) {
+    return
+  }
+  isWaitingForQuiet = true
+  const since = process.cpuUsage()
   setTimeout(() => {
-    if (shouldSkip() || hasAnyLiveSpareAgentChild()) {
+    isWaitingForQuiet = false
+    // With a window open, chats keep their agents for hours; waiting for the last to go would never trim.
+    if (shouldSkip() || (!isInUse && hasAnyLiveSpareAgentChild())) {
       return
     }
     const { user, system } = process.cpuUsage(since)
-    if ((user + system) / 1000 > BUSY_RETRY_MS * QUIET_CPU_SHARE) {
-      trimWhenQuiet(shouldSkip)
+    if ((user + system) / 1000 > BUSY_RETRY_MS * QUIET_CPU_SHARE || isInUse?.()) {
+      trimWhenQuiet(shouldSkip, isInUse)
       return
     }
     collectEverything()
   }, BUSY_RETRY_MS).unref()
 }
 
-/** Coalesced quiet-time heap compaction after idle agents retire behind the fast window. */
-export function scheduleIdleHeapTrim(shouldSkip: () => boolean = () => false): void {
+/** Coalesced quiet-time heap compaction; `isInUse` puts it off while someone is using an open window. */
+export function scheduleIdleHeapTrim(
+  shouldSkip: () => boolean = () => false,
+  isInUse?: () => boolean
+): void {
   if (pendingIdleTrim || shouldSkip()) {
     return
   }
@@ -81,7 +92,7 @@ export function scheduleIdleHeapTrim(shouldSkip: () => boolean = () => false): v
   pendingIdleTrim = setTimeout(() => {
     pendingIdleTrim = null
     if (!shouldSkip()) {
-      trimWhenQuiet(shouldSkip)
+      trimWhenQuiet(shouldSkip, isInUse)
     }
   }, waitMs)
   pendingIdleTrim.unref?.()
@@ -89,10 +100,11 @@ export function scheduleIdleHeapTrim(shouldSkip: () => boolean = () => false): v
 
 export function trimHeapAfterStart(
   shouldSkip: () => boolean = () => false,
-  trimAfterMs: readonly number[] = TRIM_AFTER_MS
+  trimAfterMs: readonly number[] = TRIM_AFTER_MS,
+  isInUse?: () => boolean
 ): void {
-  setSpareAgentsAllIdleHook(() => scheduleIdleHeapTrim(shouldSkip))
+  setSpareAgentsAllIdleHook(() => scheduleIdleHeapTrim(shouldSkip, isInUse))
   for (const ms of trimAfterMs) {
-    setTimeout(() => trimWhenQuiet(shouldSkip), Math.max(0, ms - BUSY_RETRY_MS)).unref()
+    setTimeout(() => trimWhenQuiet(shouldSkip, isInUse), Math.max(0, ms - BUSY_RETRY_MS)).unref()
   }
 }

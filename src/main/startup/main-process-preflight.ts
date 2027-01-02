@@ -67,6 +67,8 @@ import { configureSessionParseCachePersistence } from '../ai-vault/parse-cache/s
 import '../ceruden-profiles/profile-index-store'
 // oxfmt-ignore
 import { getProfileUserDataPath, initCerudenProfilePaths } from '../ceruden-profiles/profile-storage-paths'
+import { startProfileStateWriterEarly } from '../persistence/profile-state/writer/profile-state-writer-thread'
+import { resolveProfileStateWriterWorkerPath } from '../persistence/profile-state/writer/profile-state-writer-worker-path'
 import { initStatsPath } from '../stats/collector'
 import { registerDocPreviewSchemePrivileges } from '../browser/document-preview/doc-preview-scheme-privileges'
 import { PRIVILEGED_CUSTOM_SCHEMES } from './chromium-policy/privileged-custom-schemes'
@@ -272,6 +274,9 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
     return false
   }
   claimDesktopProfileAdmission(getCanonicalUserDataPath())
+  if (!state.isServeMode) {
+    startProfileStateWriterEarly(resolveProfileStateWriterWorkerPath())
+  }
   // Renderer and worker defaults must be fixed before any session exists.
   initializeBrowserProcessUserAgent(
     initializeBrowserIdentityModeStore(getCanonicalUserDataPath()).appliedMode

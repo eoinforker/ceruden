@@ -27,6 +27,7 @@ import { resolvePtyHolderWindow } from '../ipc/pty/delivery/pty-window-holder'
 import { noteGpuProcessGone } from '../diagnostics/gpu-process-activity'
 import { isNativeUpdateInstallUnderWay } from '../updater/updater-service-slot'
 import { initializeMainProcessObservers, startUsageBackend } from './main-process-observers'
+import { trimMemoryBetweenUses } from './serve-launch/trim-memory-after-start'
 import { runAfterFirstWindowShown } from './main-window/first-window-deferral'
 import {
   composeDesktopCore,
@@ -271,6 +272,7 @@ export async function initializeReadyRuntimeServices(): Promise<void> {
   if (isServer()) {
     await startBunAotRuntimeLifecycle(store)
   } else {
+    runWhenFullWindowOpens(trimMemoryBetweenUses)
     runAfterFirstWindowShown(() => {
       void startBunAotRuntimeLifecycle(store).catch((error: unknown) =>
         console.warn('[bun-aot] Could not start Bun AOT runtime lifecycle:', error)
