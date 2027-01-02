@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { ArrowLeft, ArrowUpRight, Copy, ExternalLink, Plus, Quote, Sparkles } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreEntry, useAppStoreKey } from '@/store/use-app-store-keys'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { appStoreActions } from '@/store/actions'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
@@ -27,7 +28,7 @@ import {
 
 function findWorktreePathInStore(worktreeId: string): string | undefined {
   const state = useAppStore.getState()
-  for (const list of Object.values(state.worktreesByRepo)) {
+  for (const list of Object.values(selectWorktreesByRepo(state))) {
     const match = list.find((wt) => wt.id === worktreeId)
     if (match?.path) {
       return match.path
