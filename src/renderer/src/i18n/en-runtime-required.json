@@ -3806,33 +3806,13 @@
       }
     },
     "pages": {
-      "agents": "Agents",
+      "aiAgents": "AI & agents",
       "appearance": "Appearance",
-      "automations": "Automations",
-      "bots": "Bots",
-      "browserComputerUse": "Browser & computer use",
-      "chatVoice": "Chat & voice",
+      "botsAutomations": "Bots & automations",
+      "connectionsAdvanced": "Connections & advanced",
       "general": "General",
-      "gitReview": "Git & review",
-      "groups": {
-        "agents": "Agents",
-        "app": "App",
-        "connections": "Connections",
-        "workspace": "Workspace"
-      },
-      "integrations": "Integrations",
-      "keyboardShortcuts": "Keyboard shortcuts",
-      "mobile": "Mobile",
-      "notifications": "Notifications",
-      "orchestration": "Orchestration",
       "plugins": "Plugins",
-      "privacySecurity": "Privacy & security",
-      "remoteHosts": "Remote hosts",
-      "sharing": "Sharing",
-      "skillsMcp": "Skills & MCP",
-      "terminal": "Terminal",
-      "usageAccounts": "Usage & accounts",
-      "workspacesInput": "Workspaces & input"
+      "workspaceGit": "Workspace & Git"
     },
     "project": {
       "header": {
@@ -4171,6 +4151,10 @@
       "updatesNeedAttention_other": "{{count}} updates need attention",
       "wslUpdatesDeferred_one": "{{count}} update deferred",
       "wslUpdatesDeferred_other": "{{count}} updates deferred"
+    },
+    "ports": {
+      "activeCount_one": "{{count}} port",
+      "activeCount_other": "{{count}} ports"
     }
   },
   "tabHoverCard": {

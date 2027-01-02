@@ -1,4 +1,6 @@
 import type { useTranslate } from '@/i18n/use-translate'
+import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
+import { AI_VAULT_AGENT_LABELS } from '../../../../shared/ai-vault/contracts/ai-vault-types'
 
 export type OnboardingSetupAgentId =
   | 'claude'
@@ -47,10 +49,9 @@ export const ONBOARDING_SETUP_AGENTS: readonly OnboardingAgentEntry[] = [
   }
 ]
 
-export function setupAgentLabel(
-  id: OnboardingSetupAgentId,
-  t: ReturnType<typeof useTranslate>
-): string {
+const AI_VAULT_LABEL_MAP = new Map<string, string>(Object.entries(AI_VAULT_AGENT_LABELS))
+
+export function setupAgentLabel(id: TuiAgent, t: ReturnType<typeof useTranslate>): string {
   switch (id) {
     case 'claude':
       return t('components.onboarding.helper.agentName.claude', 'Claude Code')
@@ -64,5 +65,7 @@ export function setupAgentLabel(
       return t('components.onboarding.helper.agentName.grok', 'Grok')
     case 'opencode':
       return t('components.onboarding.helper.agentName.opencode', 'OpenCode')
+    default:
+      return AI_VAULT_LABEL_MAP.get(id) ?? id
   }
 }

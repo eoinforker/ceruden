@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { applyThemePreference } from '@/app-shell/appearance/atmosphere'
 import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { appStoreActions } from '@/store/actions'
@@ -7,12 +8,15 @@ import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent
 import type { OnboardingState } from '../../../../shared/onboarding/onboarding-state-types'
 import { agentSurfaceSettingsUpdate } from './agent-surface-settings'
 import { OnboardingFirstRunZeroAgent } from './OnboardingFirstRunZeroAgent'
+import type { OnboardingThemeChoice } from './OnboardingGuidedSteps'
 import { OnboardingLanguageLoading } from './OnboardingLanguageLoading'
 import { startOnboardingAgent } from './onboarding-start'
+import { useFoundProjects } from './use-found-projects'
 import { useFreeStarterSetup } from './use-free-starter-setup'
 import { clearUntouchedStarterWorkspaceOnDismiss } from './use-onboarding-flow'
 import { notifyProgressSaveFailure, useCloseWith } from './use-onboarding-flow-persistence'
 import { useOnboardingLanguageOffer } from './use-onboarding-language-offer'
+import { useOnboardingProject } from './use-onboarding-project'
 import { useOnboardingSettingsGate } from './use-onboarding-settings-gate'
 import { useReadyAgents } from './use-ready-agents'
 
@@ -27,9 +31,10 @@ async function runWithFinalizer(work: () => Promise<void>, onFinally: () => void
 }
 
 /**
- * Fresh first-run gate:
- * - Pro fast path: if >=1 coding agent is already detected, mark onboarding complete and drop straight to Landing.
- * - 0-agent first run: show one calm screen with Start free, Ask your own agent, Install/connect, and Skip for now.
+ * Guided 3-step first-run onboarding:
+ * 1. Connect AI (auto-detects installed CLIs, offers 1-click free starter or inline install/accounts).
+ * 2. Pick a project folder or skip to quick chat.
+ * 3. Choose Charcoal Night / Sunlit Daylight / Match System and launch.
  */
 export function OnboardingFreshFirstRun({
   onboarding,
@@ -45,15 +50,20 @@ export function OnboardingFreshFirstRun({
   const [languagePickerOpen, setLanguagePickerOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [detectionTimedOut, setDetectionTimedOut] = useState(false)
+  const [pickedAgent, setPickedAgent] = useState<TuiAgent | null>(null)
+  const [themeChoice, setThemeChoice] = useState<OnboardingThemeChoice>(
+    settings?.theme === 'light' || settings?.theme === 'dark' ? settings.theme : 'system'
+  )
   const startedAtRef = useRef(0)
-  const autoSkippedRef = useRef(false)
-  const freeStarterFlowRef = useRef(false)
   const busyRef = useRef(false)
   const closeWith = useCloseWith({ onOnboardingChange })
   const { agent, readyAgents, detecting, refreshAllAgents } = useReadyAgents({
     wakeWslDistro: true,
     autoRefresh: true
   })
+  const foundProjects = useFoundProjects()
+  const projectPicker = useOnboardingProject(() => {})
+  const effectiveAgent = pickedAgent ?? agent
 
   useEffect(() => {
     startedAtRef.current = Date.now()
@@ -67,8 +77,8 @@ export function OnboardingFreshFirstRun({
     return () => window.clearTimeout(timer)
   }, [detecting])
 
-  const completeAndDropToLanding = useCallback(
-    async (pickedAgent: TuiAgent): Promise<void> => {
+  const completeSetup = useCallback(
+    async (chosenAgent: TuiAgent | null): Promise<void> => {
       if (busyRef.current) {
         return
       }
@@ -76,9 +86,10 @@ export function OnboardingFreshFirstRun({
       setBusy(true)
       await runWithFinalizer(
         async () => {
-          if (!settings?.defaultTuiAgent) {
-            void appStoreActions.updateSettings({ defaultTuiAgent: pickedAgent })
+          if (chosenAgent) {
+            void appStoreActions.updateSettings({ defaultTuiAgent: chosenAgent })
           }
+          appStoreActions.setContextualToursAutoEligible(false)
           const closed = await closeWith('completed', 4, 'workspace', undefined, true)
           if (closed) {
             clearUntouchedStarterWorkspaceOnDismiss()
@@ -90,11 +101,11 @@ export function OnboardingFreshFirstRun({
         }
       )
     },
-    [closeWith, settings?.defaultTuiAgent]
+    [closeWith]
   )
 
   const completeAndStartChat = useCallback(
-    async (pickedAgent: TuiAgent): Promise<void> => {
+    async (chosenAgent: TuiAgent): Promise<void> => {
       if (busyRef.current) {
         return
       }
@@ -105,7 +116,7 @@ export function OnboardingFreshFirstRun({
           try {
             await appStoreActions.updateSettingsOrThrow({
               ...agentSurfaceSettingsUpdate(settings, 'chat'),
-              defaultTuiAgent: pickedAgent
+              defaultTuiAgent: chosenAgent
             })
           } catch {
             notifyProgressSaveFailure()
@@ -115,7 +126,7 @@ export function OnboardingFreshFirstRun({
           if (!(await closeWith('completed', 4, 'workspace', undefined, true))) {
             return
           }
-          await startOnboardingAgent(pickedAgent, null)
+          await startOnboardingAgent(chosenAgent, projectPicker.project)
         },
         () => {
           busyRef.current = false
@@ -123,7 +134,7 @@ export function OnboardingFreshFirstRun({
         }
       )
     },
-    [closeWith, settings]
+    [closeWith, projectPicker.project, settings]
   )
 
   const rawFreeStarter = useFreeStarterSetup({
@@ -133,39 +144,9 @@ export function OnboardingFreshFirstRun({
     }
   })
 
-  const startFreeStarter = useCallback(() => {
-    freeStarterFlowRef.current = true
-    rawFreeStarter.start()
-  }, [rawFreeStarter])
+  const freeStarter = useMemo(() => rawFreeStarter, [rawFreeStarter])
 
-  const freeStarter = useMemo(
-    () => ({
-      ...rawFreeStarter,
-      start: startFreeStarter
-    }),
-    [rawFreeStarter, startFreeStarter]
-  )
-
-  // Pro fast path: once detection finds >=1 ready coding agent on a fresh profile, skip the wizard automatically.
-  const triggerProFastPath = useEffectEvent((detectedAgent: TuiAgent) => {
-    void completeAndDropToLanding(detectedAgent)
-  })
-  useEffect(() => {
-    if (
-      waitingForSettings ||
-      autoSkippedRef.current ||
-      freeStarterFlowRef.current ||
-      rawFreeStarter.status === 'setting_up' ||
-      !agent ||
-      readyAgents.length === 0
-    ) {
-      return
-    }
-    autoSkippedRef.current = true
-    triggerProFastPath(agent)
-  }, [agent, rawFreeStarter.status, readyAgents.length, waitingForSettings])
-
-  const dismissZeroAgent = useCallback(
+  const dismissOnboarding = useCallback(
     async (advancedVia: 'button' | 'keyboard'): Promise<void> => {
       if (!canNavigate() || busyRef.current) {
         return
@@ -223,13 +204,18 @@ export function OnboardingFreshFirstRun({
     )
   }, [canNavigate, closeWith])
 
+  const handleSelectTheme = useCallback((choice: OnboardingThemeChoice): void => {
+    setThemeChoice(choice)
+    applyThemePreference(choice, appStoreActions.updateSettings)
+  }, [])
+
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (dialogOpen || languagePickerOpen || isImeOwnedKeyboardEvent(event)) {
       return
     }
     if (event.key === 'Escape') {
       event.preventDefault()
-      void dismissZeroAgent('keyboard')
+      void dismissOnboarding('keyboard')
     }
   })
   useEffect(() => {
@@ -238,12 +224,7 @@ export function OnboardingFreshFirstRun({
     return () => removeAppKeyListener('keydown', listener)
   }, [])
 
-  // Hold a calm blank screen while preflight detection resolves or the pro fast path completes.
-  if (
-    waitingForSettings ||
-    (detecting && !detectionTimedOut) ||
-    (readyAgents.length > 0 && rawFreeStarter.status !== 'setting_up')
-  ) {
+  if (waitingForSettings || (detecting && !detectionTimedOut)) {
     return <OnboardingLanguageLoading />
   }
 
@@ -255,11 +236,24 @@ export function OnboardingFreshFirstRun({
       onLanguagePickerOpenChange={setLanguagePickerOpen}
       freeStarter={freeStarter}
       detectedAgents={readyAgents}
+      selectedAgent={effectiveAgent}
+      onPickAgent={setPickedAgent}
+      foundProjects={foundProjects}
+      existingProjects={projectPicker.projects}
+      selectedProject={projectPicker.project}
+      addingProject={projectPicker.adding}
+      onPickFoundProject={(found) => void projectPicker.pickFound(found)}
+      onPickExistingProject={(repo) => projectPicker.pick(repo)}
+      onOpenFolder={() => void projectPicker.openFolder()}
+      onAddOtherProject={projectPicker.addOther}
+      themeChoice={themeChoice}
+      onSelectTheme={handleSelectTheme}
       busy={busy}
-      onSelectInstalledAgent={(picked) => void completeAndDropToLanding(picked)}
+      onSelectInstalledAgent={(picked) => setPickedAgent(picked)}
       onCheckAgain={() => void refreshAllAgents()}
       onOpenAccountsSettings={() => void openAccountsSettings()}
-      onSkip={() => void dismissZeroAgent('button')}
+      onFinish={() => void completeSetup(effectiveAgent)}
+      onSkip={() => void dismissOnboarding('button')}
     />
   )
 }

@@ -740,14 +740,14 @@
 .dark
   [data-workspace-shell-content][data-ceruden-split-sheet='true'][data-shell-card-below-header]
   :is([data-tab-group-strip-id][data-shell-top-strip], [data-creation-tab-strip]) {
-  --foreground: #f4f0e6;
-  --muted-foreground: #a7b2ba;
+  --foreground: #edf1f7;
+  --muted-foreground: #9aa4b2;
   --tab-bar: initial;
   --tab-active-base: var(--shell-frame);
-  --tab-active: color-mix(in srgb, #f4f0e6 13%, var(--shell-frame));
-  --tab-active-foreground: #fffaf0;
-  --tab-inactive-foreground: #a7b2ba;
-  color: #f4f0e6;
+  --tab-active: color-mix(in srgb, #edf1f7 13%, var(--shell-frame));
+  --tab-active-foreground: #ffffff;
+  --tab-inactive-foreground: #9aa4b2;
+  color: #edf1f7;
 }
 
 /* Compact atmosphere swatch dots for AtmosphereSwitcher (zero raw colors in TSX). */
@@ -757,8 +757,8 @@
 }
 
 .ceruden-swatch-night {
-  background: #131b20;
-  border: 1px solid #67c6ff;
+  background: #13161c;
+  border: 1px solid #38bdf8;
 }
 
 .ceruden-swatch-hazel {

@@ -76,6 +76,13 @@ export function getTopActivityBarLayout<T extends TopActivityItem>(
   }
   const compactIds = new Set<ActiveRightSidebarTab>()
   if (!availableWidth || !Number.isFinite(availableWidth)) {
+    if (items.length > 4) {
+      for (const item of items) {
+        if (item.labeledTab && item.id !== activeId) {
+          compactIds.add(item.id)
+        }
+      }
+    }
     return { visibleItems: [...items], overflowItems: [], compactIds }
   }
   const moreWidth = reserveMore ? TOP_ACTIVITY_MORE_BUTTON_WIDTH : 0

@@ -56,7 +56,7 @@ const INITIAL_LIGHT_BACKGROUNDS: Readonly<Record<string, string>> = {
   'plugin:perient.perient-themes/herdr-paper': '#f6f6f6'
 }
 const INITIAL_DARK_BACKGROUNDS: Readonly<Record<string, string>> = {
-  'plugin:perient.perient-themes/perient-night': '#0b0f13',
+  'plugin:perient.perient-themes/perient-night': '#0e1014',
   'plugin:perient.perient-themes/perient-hazel': '#14110b',
   'plugin:perient.perient-themes/perient-north': '#081015',
   'plugin:perient.perient-themes/perient-wisteria': '#151529',
@@ -80,7 +80,7 @@ export function resolveInitialWindowAppearance(
 ): { dark: boolean; backgroundColor: string } {
   const dark =
     settings?.theme === 'dark' ? true : settings?.theme === 'light' ? false : systemPrefersDark
-  const fallback = dark ? '#0b0f13' : '#f6f3ec'
+  const fallback = dark ? '#0e1014' : '#f6f3ec'
   const selected = dark ? settings?.pluginAppThemeDark : settings?.pluginAppThemeLight
   const palette = dark ? INITIAL_DARK_BACKGROUNDS : INITIAL_LIGHT_BACKGROUNDS
   const backgroundColor =

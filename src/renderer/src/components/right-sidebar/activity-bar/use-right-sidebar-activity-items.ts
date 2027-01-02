@@ -173,7 +173,7 @@ export function useRightSidebarActivityItems({
         builtInTabNames(builtInItems, t)
       ).map((item) => ({
         ...item,
-        labeledTab: isBot
+        labeledTab: true
       }))
     ]
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- translate() reads the UI language implicitly.

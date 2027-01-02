@@ -41,33 +41,9 @@
   },
   "settings": {
     "pages": {
-      "groups": {
-        "agents": "智能体",
-        "connections": "连接",
-        "workspace": "工作区",
-        "app": "应用"
-      },
       "general": "通用",
       "plugins": "插件",
-      "agents": "智能体",
-      "chatVoice": "聊天与语音",
-      "bots": "机器人",
-      "orchestration": "编排",
-      "automations": "自动化",
-      "browserComputerUse": "浏览器与电脑操控",
-      "skillsMcp": "技能与 MCP",
-      "remoteHosts": "远程主机",
-      "mobile": "移动端",
-      "integrations": "集成",
-      "sharing": "共享",
-      "workspacesInput": "工作区与输入",
-      "terminal": "终端",
-      "gitReview": "Git 与代码审查",
-      "appearance": "外观",
-      "notifications": "通知",
-      "keyboardShortcuts": "键盘快捷键",
-      "privacySecurity": "隐私与安全",
-      "usageAccounts": "用量与账户"
+      "appearance": "外观"
     },
     "chat": {
       "permissionsAgentsLink": "设置 → 智能体",
@@ -16585,7 +16561,6 @@
             "441733b630": "端口",
             "83a10e3c44": "检查项",
             "0314901467": "源代码控制",
-            "8bc2bbc3a0": "资源管理器",
             "9fffaf17c1": "切换右侧边栏 ({{value0}})",
             "aiVaultSessionHistory": "智能体",
             "folderWorkspaces": "已附加的工作树",

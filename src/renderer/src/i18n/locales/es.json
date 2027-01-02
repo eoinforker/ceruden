@@ -41,33 +41,9 @@
   },
   "settings": {
     "pages": {
-      "groups": {
-        "agents": "Agentes",
-        "connections": "Conexiones",
-        "workspace": "Espacio de trabajo",
-        "app": "Aplicación"
-      },
       "general": "General",
       "plugins": "Plugins",
-      "agents": "Agentes",
-      "chatVoice": "Chat y voz",
-      "bots": "Bots",
-      "orchestration": "Orquestación",
-      "automations": "Automatizaciones",
-      "browserComputerUse": "Navegador y control del equipo",
-      "skillsMcp": "Habilidades y MCP",
-      "remoteHosts": "Hosts remotos",
-      "mobile": "Móvil",
-      "integrations": "Integraciones",
-      "sharing": "Contenido compartido",
-      "workspacesInput": "Espacios de trabajo y entrada",
-      "terminal": "Terminal",
-      "gitReview": "Git y revisión",
-      "appearance": "Apariencia",
-      "notifications": "Notificaciones",
-      "keyboardShortcuts": "Atajos de teclado",
-      "privacySecurity": "Privacidad y seguridad",
-      "usageAccounts": "Uso y cuentas"
+      "appearance": "Apariencia"
     },
     "cli": {
       "installDescription": {
@@ -16962,7 +16938,6 @@
             "441733b630": "Puertos",
             "83a10e3c44": "Checks",
             "0314901467": "Control de código fuente",
-            "8bc2bbc3a0": "Explorador",
             "9fffaf17c1": "Alternar barra lateral derecha ({{value0}})",
             "aiVaultSessionHistory": "Agentes",
             "folderWorkspaces": "Worktrees adjuntos",

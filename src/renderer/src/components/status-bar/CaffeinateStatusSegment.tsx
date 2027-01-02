@@ -125,11 +125,13 @@ export function CaffeinateStatusSegment(): React.JSX.Element | null {
             <button
               type="button"
               {...STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS}
-              className="inline-flex cursor-pointer items-center rounded px-1 py-0.5 text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground"
+              className="inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground"
               aria-label={ariaLabel}
             >
-              {/* Icon only: the mode and whether it is keeping awake are in the tooltip and menu. */}
               <Coffee className={`size-3 ${active ? 'text-foreground' : ''}`} />
+              <span className={active ? 'text-foreground' : ''}>
+                {t('statusBar.caffeinate.shortLabel', 'Awake')}
+              </span>
             </button>
           </DropdownMenuTrigger>
         </TooltipTrigger>

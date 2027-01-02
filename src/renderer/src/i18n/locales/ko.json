@@ -41,33 +41,9 @@
   },
   "settings": {
     "pages": {
-      "groups": {
-        "agents": "에이전트",
-        "connections": "연결",
-        "workspace": "워크스페이스",
-        "app": "앱"
-      },
       "general": "일반",
       "plugins": "플러그인",
-      "agents": "에이전트",
-      "chatVoice": "채팅 및 음성",
-      "bots": "봇",
-      "orchestration": "오케스트레이션",
-      "automations": "자동화",
-      "browserComputerUse": "브라우저 및 컴퓨터 제어",
-      "skillsMcp": "스킬 및 MCP",
-      "remoteHosts": "원격 호스트",
-      "mobile": "모바일",
-      "integrations": "연동",
-      "sharing": "공유",
-      "workspacesInput": "워크스페이스 및 입력",
-      "terminal": "터미널",
-      "gitReview": "Git 및 리뷰",
-      "appearance": "모양",
-      "notifications": "알림",
-      "keyboardShortcuts": "키보드 단축키",
-      "privacySecurity": "개인정보 및 보안",
-      "usageAccounts": "사용량 및 계정"
+      "appearance": "모양"
     },
     "cli": {
       "installDescription": {
@@ -16688,7 +16664,6 @@
             "441733b630": "포트",
             "83a10e3c44": "체크",
             "0314901467": "소스 제어",
-            "8bc2bbc3a0": "탐색기",
             "9fffaf17c1": "오른쪽 사이드바 표시/숨기기({{value0}})",
             "aiVaultSessionHistory": "에이전트",
             "folderWorkspaces": "연결된 워크트리",

@@ -1,16 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, ChevronDown, ChevronRight, Copy, Download, Sparkles } from 'lucide-react'
+import { ChevronDown, ChevronRight, Download } from 'lucide-react'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
+import type { Repo } from '../../../../shared/repository/repo-types'
 import { CerudenMark } from '../studio/CerudenMark'
+import type { FoundProject } from './found-projects'
 import { ONBOARDING_SETUP_AGENTS, setupAgentLabel } from './onboarding-agent-setup-catalog'
 import { OnboardingAgentSetupPanel } from './OnboardingAgentSetupPanel'
+import {
+  OnboardingLookStep,
+  OnboardingProjectStep,
+  OnboardingStepIndicator,
+  type OnboardingThemeChoice
+} from './OnboardingGuidedSteps'
 import { OnboardingLanguageSwitcher } from './OnboardingLanguageSwitcher'
+import {
+  OnboardingDetectedAgentsCard,
+  OnboardingZeroAgentStarterCards
+} from './OnboardingStepOneCards'
 import type { FreeStarterController } from './use-free-starter-setup'
 import type { OnboardingLanguageOffer } from './use-onboarding-language-offer'
 
@@ -55,10 +65,23 @@ export function OnboardingFirstRunZeroAgent({
   onLanguagePickerOpenChange,
   freeStarter,
   detectedAgents,
+  selectedAgent,
+  onPickAgent,
+  foundProjects,
+  existingProjects,
+  selectedProject,
+  addingProject,
+  onPickFoundProject,
+  onPickExistingProject,
+  onOpenFolder,
+  onAddOtherProject,
+  themeChoice,
+  onSelectTheme,
   busy,
   onSelectInstalledAgent,
   onCheckAgain,
   onOpenAccountsSettings,
+  onFinish,
   onSkip
 }: {
   dialogOpen: boolean
@@ -67,17 +90,32 @@ export function OnboardingFirstRunZeroAgent({
   onLanguagePickerOpenChange: (open: boolean) => void
   freeStarter: FreeStarterController
   detectedAgents: readonly TuiAgent[]
+  selectedAgent: TuiAgent | null
+  onPickAgent: (agent: TuiAgent) => void
+  foundProjects: readonly FoundProject[] | null
+  existingProjects: readonly Repo[]
+  selectedProject: Repo | null
+  addingProject: boolean
+  onPickFoundProject: (project: FoundProject) => void
+  onPickExistingProject: (repo: Repo) => void
+  onOpenFolder: () => void
+  onAddOtherProject: () => void
+  themeChoice: OnboardingThemeChoice
+  onSelectTheme: (choice: OnboardingThemeChoice) => void
   busy: boolean
   onSelectInstalledAgent: (agent: TuiAgent) => void
   onCheckAgain: () => void
   onOpenAccountsSettings: () => void
+  onFinish: () => void
   onSkip: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const [step, setStep] = useState<1 | 2 | 3>(1)
   const [copied, setCopied] = useState(false)
   const [installOpen, setInstallOpen] = useState(false)
   const copiedTimerRef = useRef<number | null>(null)
   const settingUpFree = freeStarter.status === 'setting_up'
+  const hasDetectedAgents = detectedAgents.length > 0
 
   useEffect(() => {
     return () => {
@@ -123,225 +161,172 @@ export function OnboardingFirstRunZeroAgent({
           className="absolute inset-x-0 top-0 h-8"
           style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
         />
-        <header className="flex shrink-0 items-center justify-between gap-3 px-10 pt-11 pb-2">
+        <header className="flex shrink-0 items-center justify-between gap-3 px-10 pt-10 pb-2">
           <CerudenMark className="size-6" />
-          <OnboardingLanguageSwitcher
-            offer={languageOffer}
-            open={languagePickerOpen}
-            onOpenChange={onLanguagePickerOpenChange}
-          />
+          <OnboardingStepIndicator step={step} onSelectStep={setStep} />
+          <div className="flex items-center gap-2">
+            <OnboardingLanguageSwitcher
+              offer={languageOffer}
+              open={languagePickerOpen}
+              onOpenChange={onLanguagePickerOpenChange}
+            />
+            <Button type="button" variant="ghost-muted" size="xs" disabled={busy} onClick={onSkip}>
+              {t('components.onboarding.zeroAgent.skipForNow', 'Skip for now')}
+            </Button>
+          </div>
         </header>
 
         <div className="scrollbar-sleek flex min-h-0 flex-1 flex-col overflow-y-auto">
-          <div className="mx-auto my-auto flex w-full max-w-lg shrink-0 flex-col gap-6 px-6 py-8">
-            <div className="flex flex-col items-center gap-3 text-center">
-              <div
-                className="flex items-center justify-center gap-2"
-                aria-label={t(
-                  'components.onboarding.zeroAgent.supportedAgents',
-                  'Supported agents'
-                )}
-              >
-                {ONBOARDING_SETUP_AGENTS.map((entry) => (
-                  <span
-                    key={entry.id}
-                    title={setupAgentLabel(entry.id, t)}
-                    className="flex size-9 items-center justify-center rounded-lg border border-border bg-card shadow-xs"
+          <div className="mx-auto my-auto flex w-full max-w-xl shrink-0 flex-col gap-6 px-6 py-8">
+            {step === 1 ? (
+              <>
+                <div className="flex flex-col items-center gap-3 text-center">
+                  <div
+                    className="flex items-center justify-center gap-2"
+                    aria-label={t(
+                      'components.onboarding.zeroAgent.supportedAgents',
+                      'Supported agents'
+                    )}
                   >
-                    <AgentIcon agent={entry.id} size={18} />
-                  </span>
-                ))}
-              </div>
-              <div className="space-y-1.5">
-                <h1
-                  ref={focusOnMount}
-                  tabIndex={-1}
-                  className="text-3xl font-semibold tracking-tight text-balance outline-none"
-                >
-                  {t('components.onboarding.zeroAgent.title', "Let's get you an agent")}
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                  {t(
-                    'components.onboarding.zeroAgent.subtitle',
-                    'Pick the fastest way to start working in Ceruden.'
-                  )}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-3">
-              {/* Card 1: 1-click free starter */}
-              <div className="rounded-xl border border-border bg-card p-4 shadow-xs transition-colors hover:border-muted-foreground/35">
-                {settingUpFree ? (
-                  <div role="status" className="space-y-1.5">
-                    <div className="flex items-center gap-2 text-sm font-medium text-card-foreground">
-                      <LoadingSpinner className="size-4 shrink-0" />
-                      <span>
-                        {t(
-                          'components.onboarding.helper.freeStarterSettingUp',
-                          'Setting up your free AI agent (no account needed)…'
-                        )}
+                    {ONBOARDING_SETUP_AGENTS.map((entry) => (
+                      <span
+                        key={entry.id}
+                        title={setupAgentLabel(entry.id, t)}
+                        className="flex size-9 items-center justify-center rounded-lg border border-border bg-card shadow-xs"
+                      >
+                        <AgentIcon agent={entry.id} size={18} />
                       </span>
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      {t(
-                        'components.onboarding.helper.freeStarterProgressHint',
-                        'Downloading once (about 15 to 30 seconds). No account or API key required.'
-                      )}
+                    ))}
+                  </div>
+                  <div className="space-y-1.5">
+                    <h1
+                      ref={focusOnMount}
+                      tabIndex={-1}
+                      className="text-3xl font-semibold tracking-tight text-balance outline-none"
+                    >
+                      {hasDetectedAgents
+                        ? t('components.onboarding.guided.welcomeTitle', 'Welcome to Ceruden')
+                        : t('components.onboarding.zeroAgent.title', "Let's get you an agent")}
+                    </h1>
+                    <p className="text-sm text-muted-foreground">
+                      {hasDetectedAgents
+                        ? t(
+                            'components.onboarding.guided.readyAgentsSubtitle',
+                            'Pick your default AI agent below, or connect another provider anytime.'
+                          )
+                        : t(
+                            'components.onboarding.zeroAgent.subtitle',
+                            'Pick the fastest way to start working in Ceruden.'
+                          )}
                     </p>
                   </div>
-                ) : (
-                  <div className="flex items-start gap-3">
-                    <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/50 text-foreground">
-                      <Sparkles className="size-4" />
-                    </span>
-                    <div className="min-w-0 flex-1 space-y-2.5">
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
+                </div>
+
+                <div className="flex flex-col gap-3">
+                  {hasDetectedAgents ? (
+                    <OnboardingDetectedAgentsCard
+                      detectedAgents={detectedAgents}
+                      selectedAgent={selectedAgent}
+                      busy={busy}
+                      onPickAgent={onPickAgent}
+                      onOpenAccountsSettings={onOpenAccountsSettings}
+                      onContinue={() => setStep(2)}
+                    />
+                  ) : (
+                    <OnboardingZeroAgentStarterCards
+                      freeStarter={freeStarter}
+                      settingUpFree={settingUpFree}
+                      busy={busy}
+                      copied={copied}
+                      onCopyPrompt={handleCopyPrompt}
+                    />
+                  )}
+
+                  {/* Install or connect another agent */}
+                  <div className="rounded-xl border border-border bg-card shadow-xs transition-colors hover:border-muted-foreground/35">
+                    <button
+                      type="button"
+                      disabled={busy || settingUpFree}
+                      aria-expanded={installOpen}
+                      onClick={() => setInstallOpen((open) => !open)}
+                      className={cn(
+                        'group flex w-full items-start gap-3 rounded-xl p-4 text-left transition-colors',
+                        'hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                        'disabled:pointer-events-none disabled:opacity-50 cursor-pointer'
+                      )}
+                    >
+                      <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/50 text-muted-foreground transition-colors group-hover:text-foreground">
+                        <Download className="size-4" />
+                      </span>
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex items-center justify-between gap-2">
                           <span className="text-sm font-semibold text-card-foreground">
-                            {t(
-                              'components.onboarding.helper.startFreeNoAccount',
-                              'Start free (no account)'
-                            )}
+                            {hasDetectedAgents
+                              ? t(
+                                  'components.onboarding.guided.installAnotherTitle',
+                                  'Install or connect another agent'
+                                )
+                              : t(
+                                  'components.onboarding.zeroAgent.installTitle',
+                                  'Install or connect an agent'
+                                )}
                           </span>
-                          <Badge variant="secondary">
-                            {t('components.onboarding.zeroAgent.recommended', 'Recommended')}
-                          </Badge>
+                          {installOpen ? (
+                            <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
+                          ) : (
+                            <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                          )}
                         </div>
                         <p className="text-xs leading-relaxed text-muted-foreground">
                           {t(
-                            'components.onboarding.zeroAgent.freeDetail',
-                            'Set up a ready-to-chat agent in one click. No account or API key needed.'
+                            'components.onboarding.zeroAgent.installDetail',
+                            'Install Claude Code, Codex, Antigravity, Gemini, Grok, or OpenCode inside Ceruden, or connect an account.'
                           )}
                         </p>
                       </div>
-                      {freeStarter.error ? (
-                        <p role="alert" className="text-xs text-destructive">
-                          {freeStarter.error}
-                        </p>
-                      ) : null}
-                      <div>
-                        <Button type="button" size="sm" disabled={busy} onClick={freeStarter.start}>
-                          {freeStarter.status === 'error'
-                            ? t('components.onboarding.helper.freeStarterRetry', 'Try again')
-                            : t(
-                                'components.onboarding.helper.startFreeNoAccount',
-                                'Start free (no account)'
-                              )}
-                        </Button>
+                    </button>
+                    {installOpen ? (
+                      <div className="border-t border-border/60 px-4 pt-3 pb-4">
+                        <OnboardingAgentSetupPanel
+                          hideFreeStarter
+                          hideLead
+                          activeAgent={selectedAgent}
+                          detectedAgents={detectedAgents}
+                          onSelectAgent={(picked) => {
+                            onSelectInstalledAgent(picked)
+                            setStep(2)
+                          }}
+                          onCheckAgain={onCheckAgain}
+                          onOpenAccountsSettings={onOpenAccountsSettings}
+                        />
                       </div>
-                    </div>
+                    ) : null}
                   </div>
-                )}
-              </div>
-
-              {/* Card 2: Ask your own agent */}
-              <button
-                type="button"
-                disabled={busy || settingUpFree}
-                onClick={handleCopyPrompt}
-                className={cn(
-                  'group flex w-full items-start gap-3 rounded-xl border border-border bg-card p-4 text-left shadow-xs transition-colors',
-                  'hover:border-muted-foreground/35 hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  'disabled:pointer-events-none disabled:opacity-50 cursor-pointer'
-                )}
-              >
-                <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/50 text-muted-foreground transition-colors group-hover:text-foreground">
-                  {copied ? (
-                    <Check className="size-4 text-foreground" />
-                  ) : (
-                    <Copy className="size-4" />
-                  )}
-                </span>
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-card-foreground">
-                      {t('components.onboarding.zeroAgent.askOwnTitle', 'Ask your own agent')}
-                    </span>
-                    <span
-                      role="status"
-                      className={cn(
-                        'w-16 text-right text-xs font-medium transition-opacity',
-                        copied ? 'text-foreground opacity-100' : 'text-muted-foreground opacity-0'
-                      )}
-                    >
-                      {copied ? t('components.onboarding.zeroAgent.copied', 'Copied') : ''}
-                    </span>
-                  </div>
-                  <p className="text-xs leading-relaxed text-muted-foreground">
-                    {t(
-                      'components.onboarding.zeroAgent.askOwnDetail',
-                      'Copy a plain-English setup prompt to paste into Claude, ChatGPT, or any AI you already use.'
-                    )}
-                  </p>
                 </div>
-              </button>
-
-              {/* Card 3: Install or connect an agent */}
-              <div className="rounded-xl border border-border bg-card shadow-xs transition-colors hover:border-muted-foreground/35">
-                <button
-                  type="button"
-                  disabled={busy || settingUpFree}
-                  aria-expanded={installOpen}
-                  onClick={() => setInstallOpen((open) => !open)}
-                  className={cn(
-                    'group flex w-full items-start gap-3 rounded-xl p-4 text-left transition-colors',
-                    'hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    'disabled:pointer-events-none disabled:opacity-50 cursor-pointer'
-                  )}
-                >
-                  <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/50 text-muted-foreground transition-colors group-hover:text-foreground">
-                    <Download className="size-4" />
-                  </span>
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-card-foreground">
-                        {t(
-                          'components.onboarding.zeroAgent.installTitle',
-                          'Install or connect an agent'
-                        )}
-                      </span>
-                      {installOpen ? (
-                        <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
-                      ) : (
-                        <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-                      )}
-                    </div>
-                    <p className="text-xs leading-relaxed text-muted-foreground">
-                      {t(
-                        'components.onboarding.zeroAgent.installDetail',
-                        'Install Claude Code, Codex, Antigravity, Gemini, Grok, or OpenCode inside Ceruden, or connect an account.'
-                      )}
-                    </p>
-                  </div>
-                </button>
-                {installOpen ? (
-                  <div className="border-t border-border/60 px-4 pt-3 pb-4">
-                    <OnboardingAgentSetupPanel
-                      hideFreeStarter
-                      hideLead
-                      activeAgent={null}
-                      detectedAgents={detectedAgents}
-                      onSelectAgent={onSelectInstalledAgent}
-                      onCheckAgain={onCheckAgain}
-                      onOpenAccountsSettings={onOpenAccountsSettings}
-                    />
-                  </div>
-                ) : null}
-              </div>
-            </div>
-
-            <div className="flex justify-center pt-1">
-              <Button
-                type="button"
-                variant="ghost-muted"
-                size="sm"
-                disabled={busy}
-                onClick={onSkip}
-              >
-                {t('components.onboarding.zeroAgent.skipForNow', 'Skip for now')}
-              </Button>
-            </div>
+              </>
+            ) : step === 2 ? (
+              <OnboardingProjectStep
+                foundProjects={foundProjects}
+                existingProjects={existingProjects}
+                selectedProject={selectedProject}
+                adding={addingProject}
+                busy={busy}
+                onPickFound={onPickFoundProject}
+                onPickExisting={onPickExistingProject}
+                onOpenFolder={onOpenFolder}
+                onAddOther={onAddOtherProject}
+                onBack={() => setStep(1)}
+                onNext={() => setStep(3)}
+              />
+            ) : (
+              <OnboardingLookStep
+                themeChoice={themeChoice}
+                busy={busy}
+                onSelectTheme={onSelectTheme}
+                onBack={() => setStep(2)}
+                onFinish={onFinish}
+              />
+            )}
           </div>
         </div>
       </section>

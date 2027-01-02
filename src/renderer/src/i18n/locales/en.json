@@ -449,6 +449,11 @@
     "emptyState": {
       "prompt": "Start a chat or add a project to get going.",
       "newChat": "New chat"
+    },
+    "nav": {
+      "newChat": "New chat",
+      "automations": "Automations",
+      "plugins": "Plugins"
     }
   },
   "app": {
@@ -3756,33 +3761,13 @@
       }
     },
     "pages": {
-      "groups": {
-        "agents": "Agents",
-        "connections": "Connections",
-        "workspace": "Workspace",
-        "app": "App"
-      },
       "general": "General",
       "plugins": "Plugins",
-      "agents": "Agents",
-      "chatVoice": "Chat & voice",
-      "bots": "Bots",
-      "orchestration": "Orchestration",
-      "automations": "Automations",
-      "browserComputerUse": "Browser & computer use",
-      "skillsMcp": "Skills & MCP",
-      "remoteHosts": "Remote hosts",
-      "mobile": "Mobile",
-      "integrations": "Integrations",
-      "sharing": "Sharing",
-      "workspacesInput": "Workspaces & input",
-      "terminal": "Terminal",
-      "gitReview": "Git & review",
       "appearance": "Appearance",
-      "notifications": "Notifications",
-      "keyboardShortcuts": "Keyboard shortcuts",
-      "privacySecurity": "Privacy & security",
-      "usageAccounts": "Usage & accounts"
+      "aiAgents": "AI & agents",
+      "botsAutomations": "Bots & automations",
+      "workspaceGit": "Workspace & Git",
+      "connectionsAdvanced": "Connections & advanced"
     },
     "cli": {
       "installDescription": {
@@ -18021,7 +18006,6 @@
             "441733b630": "Ports",
             "83a10e3c44": "Checks",
             "0314901467": "Source Control",
-            "8bc2bbc3a0": "Explorer",
             "9fffaf17c1": "Toggle right sidebar ({{value0}})",
             "aiVaultSessionHistory": "Agents",
             "folderWorkspaces": "Attached worktrees",
@@ -23234,6 +23218,38 @@
         "installTitle": "Install or connect an agent",
         "installDetail": "Install Claude Code, Codex, Antigravity, Gemini, Grok, or OpenCode inside Ceruden, or connect an account.",
         "skipForNow": "Skip for now"
+      },
+      "guided": {
+        "welcomeTitle": "Welcome to Ceruden",
+        "readyAgentsSubtitle": "Pick your default AI agent below, or connect another provider anytime.",
+        "readyOnMac": "Ready on this computer",
+        "detectedCount": "{{count}} detected",
+        "manageAccounts": "Connect accounts in Settings",
+        "continue": "Continue",
+        "installAnotherTitle": "Install or connect another agent",
+        "stepConnectAi": "Connect AI",
+        "stepOpenProject": "Project",
+        "stepPickLook": "Appearance",
+        "stepsAria": "Setup steps",
+        "projectTitle": "Pick a folder to work in",
+        "projectSubtitle": "Choose any git repo or plain folder on your computer, or skip to start a quick chat.",
+        "openFolderTitle": "Open a folder",
+        "openFolderDetail": "Works with both git repositories and plain project folders.",
+        "cloneRepoTitle": "Clone from GitHub or create new",
+        "cloneRepoDetail": "Pull down a repository URL or start a fresh local workspace.",
+        "addedProjects": "Ready in Ceruden",
+        "recentOnMac": "Recent folders found on this computer",
+        "back": "Back",
+        "skipProject": "Just chat for now",
+        "themeDark": "Charcoal Night",
+        "themeDarkDetail": "Crisp dark canvas with Cerulean accents",
+        "themeLight": "Sunlit Daylight",
+        "themeLightDetail": "Warm paper canvas for bright rooms",
+        "themeSystem": "Match System",
+        "themeSystemDetail": "Follows macOS light and dark mode",
+        "lookTitle": "Choose your look",
+        "lookSubtitle": "You can switch themes or add community themes anytime from the bottom bar or Settings.",
+        "startWorking": "Start working"
       }
     },
     "jiraIssueAssigneeField": {
@@ -36096,6 +36112,19 @@
       "blockedUntilReset": "Blocked until the {{window}} limit resets in {{duration}}",
       "blockedUntilResetUnknown": "Blocked until the {{window}} limit resets",
       "cursorModelsPool": "Cursor Models"
+    },
+    "caffeinate": {
+      "shortLabel": "Awake"
+    },
+    "floatingTerminal": {
+      "shortLabel": "Terminal"
+    },
+    "ports": {
+      "activeCount_one": "{{count}} port",
+      "activeCount_other": "{{count}} ports"
+    },
+    "resources": {
+      "shortLabel": "Activity"
     }
   },
   "files": {

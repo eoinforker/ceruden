@@ -161,7 +161,12 @@ export const PortsStatusSegment = React.memo(function PortsStatusSegment(): Reac
                 <Plug className="-mx-0.5 size-3 text-muted-foreground" />
               )}
               <span className="text-[11px] font-medium tabular-nums text-muted-foreground">
-                {workspacePortCount}
+                {workspacePortCount > 0
+                  ? t('statusBar.ports.activeCount', '{{count}} ports', {
+                      count: workspacePortCount,
+                      defaultValue_one: '{{count}} port'
+                    })
+                  : t('auto.components.status.bar.PortsStatusSegment.c22ea609fd', 'Ports')}
               </span>
             </button>
           </PopoverTrigger>

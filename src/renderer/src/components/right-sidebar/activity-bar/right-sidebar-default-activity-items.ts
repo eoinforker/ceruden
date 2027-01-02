@@ -43,12 +43,10 @@ export function getDefaultRightSidebarActivityItems({
     {
       id: 'explorer',
       icon: Files,
-      title: isBot
-        ? t('bots.files.tab', 'Files')
-        : t('auto.components.right.sidebar.index.8bc2bbc3a0', 'Explorer'),
+      title: t('bots.files.tab', 'Files'),
       shortcut: explorerShortcut === 'Unassigned' ? '' : explorerShortcut,
       onBotPage: true,
-      labeledTab: isBot
+      labeledTab: true
     },
     {
       id: 'bot-activity',
@@ -108,54 +106,62 @@ export function getDefaultRightSidebarActivityItems({
       id: 'vault',
       icon: AgentSessionHistoryIcon,
       title: t('auto.components.right.sidebar.index.aiVaultSessionHistory', 'Agents'),
-      shortcut: ''
+      shortcut: '',
+      labeledTab: true
     },
     {
       id: 'workspaces',
       icon: Workflow,
       title: t('auto.components.right.sidebar.index.folderWorkspaces', 'Attached worktrees'),
       shortcut: '',
-      folderOnly: true
+      folderOnly: true,
+      labeledTab: true
     },
     {
       id: 'pr-checks',
       icon: ListChecks,
       title: t('auto.components.right.sidebar.index.parentPrChecks', 'PR Checks'),
       shortcut: '',
-      folderOnly: true
+      folderOnly: true,
+      labeledTab: true
     },
     {
       id: 'source-control',
       icon: GitBranch,
       title: t('auto.components.right.sidebar.index.0314901467', 'Source Control'),
       shortcut: sourceControlShortcut === 'Unassigned' ? '' : sourceControlShortcut,
-      gitOnly: true
+      gitOnly: true,
+      labeledTab: true
     },
     {
       id: 'checks',
       icon: ListChecks,
       title: t('auto.components.right.sidebar.index.83a10e3c44', 'Checks'),
       shortcut: checksShortcut === 'Unassigned' ? '' : checksShortcut,
-      gitOnly: true
+      gitOnly: true,
+      labeledTab: true
     },
     {
       id: 'ports',
       icon: Plug,
       title: t('auto.components.right.sidebar.index.441733b630', 'Ports'),
       shortcut: portsShortcut === 'Unassigned' ? '' : portsShortcut,
-      remoteHostOnly: true
+      remoteHostOnly: true,
+      labeledTab: true
     },
     {
       id: 'memory',
       icon: BookMarked,
       title: t('projectMemory.title', 'Project memory'),
-      shortcut: ''
+      shortcut: '',
+      labeledTab: true
     },
     {
       id: 'tasks-artifacts',
       icon: LayoutGrid,
       title: t('rightSidebar.tasksArtifacts.title', 'Tasks & Artifacts'),
-      shortcut: ''
+      shortcut: '',
+      labeledTab: true
     }
   ]
 }

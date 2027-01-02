@@ -41,33 +41,9 @@
   },
   "settings": {
     "pages": {
-      "groups": {
-        "agents": "Agent",
-        "connections": "接続",
-        "workspace": "ワークスペース",
-        "app": "アプリ"
-      },
       "general": "一般",
       "plugins": "プラグイン",
-      "agents": "Agent",
-      "chatVoice": "チャットと音声",
-      "bots": "ボット",
-      "orchestration": "オーケストレーション",
-      "automations": "オートメーション",
-      "browserComputerUse": "ブラウザとコンピュータ操作",
-      "skillsMcp": "スキルと MCP",
-      "remoteHosts": "リモートホスト",
-      "mobile": "モバイル",
-      "integrations": "連携",
-      "sharing": "共有",
-      "workspacesInput": "ワークスペースと入力",
-      "terminal": "ターミナル",
-      "gitReview": "Git とレビュー",
-      "appearance": "外観",
-      "notifications": "通知",
-      "keyboardShortcuts": "キーボードショートカット",
-      "privacySecurity": "プライバシーとセキュリティ",
-      "usageAccounts": "使用状況とアカウント"
+      "appearance": "外観"
     },
     "cli": {
       "installDescription": {
@@ -16688,7 +16664,6 @@
             "441733b630": "ポート",
             "83a10e3c44": "チェック",
             "0314901467": "ソース管理",
-            "8bc2bbc3a0": "エクスプローラー",
             "9fffaf17c1": "右サイドバーを切り替えます ({{value0}})",
             "aiVaultSessionHistory": "Agent",
             "folderWorkspaces": "添付ワークツリー",

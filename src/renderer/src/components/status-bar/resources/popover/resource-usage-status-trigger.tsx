@@ -63,7 +63,9 @@ export function renderResourceUsageStatusTrigger(
             ) : null}
             <Activity className={cn('size-3', commitToneClass ?? 'text-muted-foreground')} />
             <span className="text-[11px] tabular-nums text-muted-foreground empty:hidden">
-              {triggerSessionCount}
+              {triggerSessionCount === null || (triggerSessionCount === 0 && orphanCount === 0)
+                ? t('statusBar.resources.shortLabel', 'Activity')
+                : triggerSessionCount}
               {orphanCount > 0 && (
                 <span className="ml-0.5 text-status-warning-text">({orphanCount})</span>
               )}

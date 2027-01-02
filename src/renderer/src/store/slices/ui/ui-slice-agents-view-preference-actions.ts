@@ -45,7 +45,7 @@ export function createAgentsViewPreferenceActions(set: UISliceSet): Partial<UISl
       set({ agentsCompactMode: v })
       window.api.ui.set({ agentsCompactMode: v }).catch(console.error)
     },
-    agentsShowSearch: true,
+    agentsShowSearch: false,
     setAgentsShowSearch: (v) => {
       set({ agentsShowSearch: v })
       window.api.ui.set({ agentsShowSearch: v }).catch(console.error)

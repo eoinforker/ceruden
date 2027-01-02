@@ -1380,33 +1380,9 @@
   },
   "settings": {
     "pages": {
-      "groups": {
-        "agents": "Агенты",
-        "connections": "Подключения",
-        "workspace": "Рабочее пространство",
-        "app": "Приложение"
-      },
       "general": "Основные",
       "plugins": "Плагины",
-      "agents": "Агенты",
-      "chatVoice": "Чат и голос",
-      "bots": "Боты",
-      "orchestration": "Оркестрация",
-      "automations": "Автоматизации",
-      "browserComputerUse": "Браузер и управление компьютером",
-      "skillsMcp": "Навыки и MCP",
-      "remoteHosts": "Удалённые серверы",
-      "mobile": "Мобильные устройства",
-      "integrations": "Интеграции",
-      "sharing": "Общий доступ",
-      "workspacesInput": "Рабочие пространства и ввод",
-      "terminal": "Терминал",
-      "gitReview": "Git и проверка кода",
-      "appearance": "Оформление",
-      "notifications": "Уведомления",
-      "keyboardShortcuts": "Сочетания клавиш",
-      "privacySecurity": "Конфиденциальность и безопасность",
-      "usageAccounts": "Использование и учётные записи"
+      "appearance": "Оформление"
     },
     "cli": {
       "installDescription": {
@@ -18529,7 +18505,6 @@
             "441733b630": "Порты",
             "83a10e3c44": "Проверки",
             "0314901467": "Управление версиями",
-            "8bc2bbc3a0": "Проводник",
             "9fffaf17c1": "Показать или скрыть правую панель ({{value0}})",
             "aiVaultSessionHistory": "Агенты",
             "folderWorkspaces": "Прикреплённые рабочие деревья",

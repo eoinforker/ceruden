@@ -1105,33 +1105,9 @@
   },
   "settings": {
     "pages": {
-      "groups": {
-        "agents": "代理程式",
-        "connections": "連線",
-        "workspace": "工作區",
-        "app": "應用程式"
-      },
       "general": "一般",
       "plugins": "外掛",
-      "agents": "代理程式",
-      "chatVoice": "聊天與語音",
-      "bots": "機器人",
-      "orchestration": "編排",
-      "automations": "自動化",
-      "browserComputerUse": "瀏覽器與電腦操控",
-      "skillsMcp": "技能與 MCP",
-      "remoteHosts": "遠端主機",
-      "mobile": "行動裝置",
-      "integrations": "整合",
-      "sharing": "分享",
-      "workspacesInput": "工作區與輸入",
-      "terminal": "終端機",
-      "gitReview": "Git 與審查",
-      "appearance": "外觀",
-      "notifications": "通知",
-      "keyboardShortcuts": "鍵盤快速鍵",
-      "privacySecurity": "隱私權與安全性",
-      "usageAccounts": "用量與帳戶"
+      "appearance": "外觀"
     },
     "chat": {
       "permissionsAgentsLink": "設定 → 代理程式",
@@ -17665,7 +17641,6 @@
             "441733b630": "連接埠",
             "83a10e3c44": "檢查項",
             "0314901467": "原始碼控制",
-            "8bc2bbc3a0": "檔案總管",
             "9fffaf17c1": "切換右側邊欄 ({{value0}})",
             "aiVaultSessionHistory": "代理程式",
             "folderWorkspaces": "已附加的工作樹",

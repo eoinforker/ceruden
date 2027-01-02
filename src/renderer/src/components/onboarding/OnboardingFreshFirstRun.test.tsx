@@ -44,6 +44,10 @@ vi.mock('./use-onboarding-language-offer', () => ({
   useOnboardingLanguageOffer: () => null
 }))
 
+vi.mock('./use-found-projects', () => ({
+  useFoundProjects: () => []
+}))
+
 vi.mock('./onboarding-start', () => ({
   startOnboardingAgent: (...args: unknown[]) => mockStartOnboardingAgent(...args)
 }))
@@ -101,7 +105,7 @@ afterEach(() => {
 })
 
 describe('OnboardingFreshFirstRun', () => {
-  it('auto-completes onboarding on fresh launch when >=1 ready coding agent is detected', async () => {
+  it('guides fresh users through Connect AI, Project, and Appearance steps when an agent is detected', async () => {
     const onOnboardingChange = vi.fn()
     mockUseReadyAgents.mockReturnValue({
       agent: 'claude',
@@ -118,6 +122,16 @@ describe('OnboardingFreshFirstRun', () => {
       />
     )
 
+    expect(screen.getByRole('heading', { name: 'Welcome to Ceruden' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }))
+    expect(screen.getByRole('heading', { name: 'Pick a folder to work in' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Just chat for now' }))
+    expect(screen.getByRole('heading', { name: 'Choose your look' })).toBeTruthy()
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Start working/i }))
+    })
+
     await waitFor(() => {
       expect(mockOnboardingUpdate).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -126,7 +140,6 @@ describe('OnboardingFreshFirstRun', () => {
       )
     })
     expect(onOnboardingChange).toHaveBeenCalledTimes(1)
-    expect(screen.queryByText("Let's get you an agent")).toBeNull()
   })
 
   it('shows the single 0-agent first-run screen with 3 cards, clipboard copy, installer expansion, and Skip for now', async () => {

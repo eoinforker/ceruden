@@ -1105,33 +1105,9 @@
   },
   "settings": {
     "pages": {
-      "groups": {
-        "agents": "Ajanlar",
-        "connections": "Bağlantılar",
-        "workspace": "Çalışma alanı",
-        "app": "Uygulama"
-      },
       "general": "Genel",
       "plugins": "Eklentiler",
-      "agents": "Ajanlar",
-      "chatVoice": "Sohbet ve ses",
-      "bots": "Botlar",
-      "orchestration": "Orkestrasyon",
-      "automations": "Otomasyonlar",
-      "browserComputerUse": "Tarayıcı ve bilgisayar kontrolü",
-      "skillsMcp": "Beceriler ve MCP",
-      "remoteHosts": "Uzak ana makineler",
-      "mobile": "Mobil",
-      "integrations": "Entegrasyonlar",
-      "sharing": "Paylaşım",
-      "workspacesInput": "Çalışma alanları ve giriş",
-      "terminal": "Terminal",
-      "gitReview": "Git ve inceleme",
-      "appearance": "Görünüm",
-      "notifications": "Bildirimler",
-      "keyboardShortcuts": "Klavye kısayolları",
-      "privacySecurity": "Gizlilik ve güvenlik",
-      "usageAccounts": "Kullanım ve hesaplar"
+      "appearance": "Görünüm"
     },
     "chat": {
       "permissionsAgentsLink": "Ayarlar → Ajanlar",
@@ -17663,7 +17639,6 @@
             "441733b630": "Portlar",
             "83a10e3c44": "Kontroller",
             "0314901467": "Kaynak Kontrolü",
-            "8bc2bbc3a0": "Gezgin",
             "9fffaf17c1": "Sağ kenar çubuğunu aç/kapat ({{value0}})",
             "aiVaultSessionHistory": "Ajanlar",
             "folderWorkspaces": "Eklenmiş worktree'ler",

@@ -5,7 +5,6 @@ import {
   applyThemePreference,
   isAtmosphereId,
   ATMOSPHERES,
-  QUICK_ATMOSPHERES,
   resolveAtmosphere,
   useSplitSheet,
   type AtmosphereId,
@@ -34,9 +33,6 @@ import { useAppStoreFields } from '@/store/use-app-store-keys'
 
 const LIGHT_ATMOSPHERES = ATMOSPHERES.filter((option) => option.base === 'light')
 const DARK_ATMOSPHERES = ATMOSPHERES.filter((option) => option.base === 'dark')
-
-const TRIGGER_BUTTON_CLASS =
-  'ceruden-atmosphere-trigger inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 function atmosphereLabel(id: AtmosphereId, t: Translate): string {
   switch (id) {
@@ -107,15 +103,20 @@ export function AtmosphereSwitcher(): React.JSX.Element {
     pluginAppThemeDark: appearance.pluginAppThemeDark,
     splitSheet
   })
-  const extendedActive =
-    active !== null && !QUICK_ATMOSPHERES.some((item) => item.id === active) ? active : null
   const isSystemTheme = appearance.theme === 'system'
-  const moreLabel = t('perient.atmosphere.moreLabel', 'More atmospheres')
-  const moreAccessibleLabel = extendedActive
-    ? t('perient.atmosphere.moreActiveLabel', '{{name}} · More atmospheres', {
-        name: atmosphereLabel(extendedActive, t)
-      })
-    : moreLabel
+  const currentAtmosphereId: AtmosphereId = active ?? (dark ? 'night' : 'daylight')
+  const currentLabel = active
+    ? atmosphereLabel(active, t)
+    : isSystemTheme
+      ? t('perient.atmosphere.matchSystem', 'Match system')
+      : atmosphereLabel(currentAtmosphereId, t)
+  const moreAccessibleLabel = t(
+    'perient.atmosphere.moreActiveLabel',
+    '{{name}} · More atmospheres',
+    {
+      name: currentLabel
+    }
+  )
 
   const handleSelect = (id: AtmosphereId): void => {
     const terminalSettings: AtmosphereTerminalContext | null =
@@ -146,39 +147,8 @@ export function AtmosphereSwitcher(): React.JSX.Element {
       role="group"
       aria-label={t('perient.atmosphere.groupLabel', 'Workspace atmosphere')}
       data-ceruden-atmosphere-switcher=""
-      className="ceruden-atmosphere-bar inline-flex h-6 shrink-0 items-center rounded-full bg-transparent px-0.5 text-muted-foreground"
+      className="inline-flex h-6 shrink-0 items-center bg-transparent text-muted-foreground"
     >
-      {QUICK_ATMOSPHERES.map((atmosphere) => {
-        const label = atmosphereLabel(atmosphere.id, t)
-        const isActive = active === atmosphere.id
-        return (
-          <Tooltip key={atmosphere.id}>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                aria-label={label}
-                aria-pressed={isActive}
-                data-ceruden-atmosphere={atmosphere.id}
-                data-active={isActive ? 'true' : undefined}
-                onClick={() => handleSelect(atmosphere.id)}
-                className={TRIGGER_BUTTON_CLASS}
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'ceruden-atmosphere-swatch-dot block size-2.5 rounded-full',
-                    swatchClass(atmosphere.id)
-                  )}
-                />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="top" sideOffset={6}>
-              {label}
-            </TooltipContent>
-          </Tooltip>
-        )
-      })}
-
       <DropdownMenu modal={false}>
         <Tooltip>
           <TooltipTrigger asChild>
@@ -187,25 +157,23 @@ export function AtmosphereSwitcher(): React.JSX.Element {
                 type="button"
                 aria-label={moreAccessibleLabel}
                 data-ceruden-atmosphere-more=""
-                data-active={extendedActive ? 'true' : undefined}
-                className={TRIGGER_BUTTON_CLASS}
+                data-ceruden-atmosphere={currentAtmosphereId}
+                className="ceruden-atmosphere-trigger inline-flex h-5 shrink-0 cursor-pointer items-center gap-1.5 rounded px-1.5 text-[11px] font-medium text-muted-foreground hover:bg-accent/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                {extendedActive ? (
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      'ceruden-atmosphere-swatch-dot block size-2.5 rounded-full',
-                      swatchClass(extendedActive)
-                    )}
-                  />
-                ) : (
-                  <ChevronUp className="size-3" aria-hidden="true" />
-                )}
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'ceruden-atmosphere-swatch-dot block size-2 rounded-full',
+                    swatchClass(currentAtmosphereId)
+                  )}
+                />
+                <span>{currentLabel}</span>
+                <ChevronUp className="size-3 opacity-70" aria-hidden="true" />
               </button>
             </DropdownMenuTrigger>
           </TooltipTrigger>
           <TooltipContent side="top" sideOffset={6}>
-            {moreAccessibleLabel}
+            {t('perient.atmosphere.moreLabel', 'More atmospheres')}
           </TooltipContent>
         </Tooltip>
 

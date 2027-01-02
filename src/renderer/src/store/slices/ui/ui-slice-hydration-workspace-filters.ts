@@ -79,7 +79,7 @@ export function hydrateWorkspaceFilters(
     agentsHideCliCreatedWorkspaces: ui.agentsHideCliCreatedWorkspaces === true,
     agentsShowChildAgents: ui.agentsShowChildAgents === true,
     agentsCompactMode: ui.agentsCompactMode !== false,
-    agentsShowSearch: ui.agentsShowSearch !== false,
+    agentsShowSearch: ui.agentsShowSearch === true,
     agentsReadFilter: normalizeThreadReadFilter(ui.agentsReadFilter),
     agentsGroupBy: normalizeActivityGroupBy(ui.agentsGroupBy),
     activityInboxStatusFilter: normalizeActivityInboxStatusFilter(ui.activityInboxStatusFilter)
