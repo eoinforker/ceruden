@@ -47,6 +47,8 @@ config.watchFolders = Array.from(new Set([...(config.watchFolders ?? []), shared
 // React Compiler also compiles those shared files, whose `react/compiler-runtime` import must reach mobile's React.
 config.resolver.extraNodeModules = {
   ...config.resolver.extraNodeModules,
+  // Dev builds rewrite process.env.EXPO_PUBLIC_* in shared files to an `expo/virtual/env` import.
+  expo: path.join(projectRoot, 'node_modules', 'expo'),
   react: path.join(projectRoot, 'node_modules', 'react'),
   'react-native': path.join(projectRoot, 'node_modules', 'react-native')
 }
