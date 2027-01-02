@@ -41,7 +41,7 @@ export type NativeChatGlobalSettings = {
   nativeChatMarkNewMessages?: boolean
   /** Markdown styled as it is typed in the chat composer; the text sent is unchanged. Absent means on. */
   nativeChatComposerMarkdown?: boolean
-  /** The agent's suggested next prompt in an empty composer. Absent means on. */
+  /** The agent's suggested next prompt in an empty composer. Absent means off: each one is an extra model request. */
   nativeChatPromptSuggestions?: boolean
   /** The computer, folder, branch and sign-in row under the composer; off for new profiles, on for older ones. */
   nativeChatComposerDetails?: boolean
@@ -211,9 +211,9 @@ export function resetNativeChatAppearanceSettings(
   )
 }
 
-/** Only explicit OFF stops this client asking for, and showing, suggested next prompts. */
+/** Only explicit ON asks for suggested next prompts: each one spends the person's plan. */
 export function nativeChatShowsPromptSuggestions(
   settings: { readonly nativeChatPromptSuggestions?: unknown } | null | undefined
 ): boolean {
-  return settings?.nativeChatPromptSuggestions !== false
+  return settings?.nativeChatPromptSuggestions === true
 }
