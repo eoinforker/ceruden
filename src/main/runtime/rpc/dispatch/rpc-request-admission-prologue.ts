@@ -158,7 +158,7 @@ export function admitRpcRequest<M extends RpcMethod | RpcStreamingMethod>(
         ? Promise.resolve({ refusal })
         : inviteSelfCredential
           ? Promise.resolve(admitted)
-          : callerScope.workspaceTier || callerScope.role === 'viewer'
+          : callerScope.role === 'viewer' || callerScope.workspaceTier
             ? admitTeammateCall(context, callerScope, admitted)
             : admitBotShareCall(runtime, callerScope, method.share, admitted.params).then(
                 (answer) => ('refusal' in answer ? answer : { ...admitted, params: answer.params })

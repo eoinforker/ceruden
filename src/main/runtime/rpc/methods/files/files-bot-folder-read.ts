@@ -2,14 +2,38 @@
 // call (bot-share-folder.ts); these check again once a read has run, and end a watch whose folder moved
 // or was replaced, so nothing swapped in between admission and the read reaches the teammate.
 import { SHARE_BY_BOT_FOLDER } from '../../../../../shared/bots/bot-share-rpc-methods'
+import { ChatImageRead } from '../../../../../shared/rpc-contract/filesystem/files-params'
 import {
   confineBotShareFolderRead,
   folderIdentity
 } from '../../../../bots/team-share/bot-share-folder'
 import { folderConfinedTeammateOf } from '../../../../bots/team-share/teammate-workspace-view'
-import type { RpcContext } from '../../core'
+import { defineMethod, notShared, type RpcContext } from '../../core'
+import { remoteFileContentBudget } from './files-remote-content-budget'
 
 export const BOT_FOLDER_READ = { permission: 'workspace', share: SHARE_BY_BOT_FOLDER } as const
+
+export function projectFolderLinkOptions(context: RpcContext): {
+  allowProjectFolderLinks: boolean
+} {
+  return { allowProjectFolderLinks: folderConfinedTeammateOf(context) === null }
+}
+
+export const FILE_READ_CHAT_IMAGE_METHOD = defineMethod({
+  name: 'files.readChatImage',
+  ...notShared('workspace'),
+  params: ChatImageRead,
+  handler: async (params, context) => {
+    if (folderConfinedTeammateOf(context) !== null) {
+      throw new Error('path_not_found')
+    }
+    return context.runtime.readChatImagePreview(
+      params.worktree,
+      params.path,
+      remoteFileContentBudget(context.clientKind, context.requestId)
+    )
+  }
+})
 
 type FolderReadParams = { worktree: string; relativePath?: string }
 

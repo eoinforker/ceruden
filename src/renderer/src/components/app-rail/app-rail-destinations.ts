@@ -1,29 +1,23 @@
 import { appStoreActions } from '@/store/actions'
 import type { AppState } from '@/store/types'
 import { useAppStore } from '@/store/index'
-import {
-  shouldShowArtifactsButton,
-  shouldShowAutomationsButton,
-  shouldShowMobileButton,
-  shouldShowSkillsButton
-} from '@/components/sidebar/chrome/SidebarNav'
 import { navigateFromRail } from './app-rail-navigation'
 import { shouldShowPluginsRailPage } from './plugins-rail-page-visibility'
 import { APP_RAIL_DESTINATION_IDS, type AppRailDestinationId } from './app-rail-layout'
 
 export { APP_RAIL_DESTINATION_IDS, type AppRailDestinationId } from './app-rail-layout'
 
-// The same visibility preferences the list rows read.
+// Kept inlined rather than importing SidebarNav to avoid a circular dependency with SidebarNav.tsx.
 const DESTINATION_VISIBLE: Record<
   AppRailDestinationId,
   (settings: AppState['settings']) => boolean
 > = {
   tasks: (settings) => settings?.showTasksButton !== false,
-  automations: shouldShowAutomationsButton,
-  artifacts: shouldShowArtifactsButton,
-  skills: shouldShowSkillsButton,
+  automations: (settings) => settings?.showAutomationsButton !== false,
+  artifacts: (settings) => settings?.showArtifactsButton === true,
+  skills: (settings) => settings?.showSkillsButton === true,
   plugins: shouldShowPluginsRailPage,
-  mobile: shouldShowMobileButton
+  mobile: (settings) => settings?.showMobileButton === true
 }
 
 // The settings Settings' "Show … button" switches write, so Customize persists through the same path.

@@ -13,6 +13,43 @@ import {
   type StoredTeamInviteMember
 } from './team-invite-store-schema'
 
+const WINDOWS_RENAME_RETRY_DELAYS_MS = [50, 100, 150, 200, 250] as const
+
+function isRetryableWindowsRenameError(error: unknown): boolean {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined
+  return code === 'EPERM' || code === 'EACCES' || code === 'EBUSY'
+}
+
+export async function renameWithWindowsRetry(
+  sourcePath: string,
+  targetPath: string,
+  options?: {
+    renameFn?: (from: string, to: string) => Promise<void>
+    platform?: NodeJS.Platform
+    retryDelaysMs?: readonly number[]
+  }
+): Promise<void> {
+  const renameFn = options?.renameFn ?? rename
+  const platform = options?.platform ?? process.platform
+  const delays = options?.retryDelaysMs ?? WINDOWS_RENAME_RETRY_DELAYS_MS
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      await renameFn(sourcePath, targetPath)
+      return
+    } catch (error) {
+      if (
+        platform !== 'win32' ||
+        !isRetryableWindowsRenameError(error) ||
+        attempt >= delays.length
+      ) {
+        throw error
+      }
+      await new Promise<void>((resolve) => setTimeout(resolve, delays[attempt]))
+    }
+  }
+}
+
 export type LoadedTeamInviteState = {
   invites: StoredTeamInvite[]
   members: StoredTeamInviteMember[]
@@ -76,7 +113,7 @@ export async function loadTeamInviteStoreFileAsync(
     if (!state.unreadable) {
       const quarantinePath = `${path}.corrupt-${now()}`
       try {
-        await rename(path, quarantinePath)
+        await renameWithWindowsRetry(path, quarantinePath)
       } catch {
         state.unreadable = true
       }
@@ -114,7 +151,7 @@ export async function writeTeamInviteStoreFileAsync(
     await chmod(tempPath, 0o600).catch(() => undefined)
   }
   try {
-    await rename(tempPath, path)
+    await renameWithWindowsRetry(tempPath, path)
   } catch (error) {
     await unlink(tempPath).catch(() => undefined)
     throw error

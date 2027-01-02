@@ -163,7 +163,11 @@ export function OnboardingFirstRunZeroAgent({
         />
         <header className="flex shrink-0 items-center justify-between gap-3 px-10 pt-10 pb-2">
           <CerudenMark className="size-6" />
-          <OnboardingStepIndicator step={step} onSelectStep={setStep} />
+          <OnboardingStepIndicator
+            step={step}
+            disabled={busy || settingUpFree}
+            onSelectStep={setStep}
+          />
           <div className="flex items-center gap-2">
             <OnboardingLanguageSwitcher
               offer={languageOffer}

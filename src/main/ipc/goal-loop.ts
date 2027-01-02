@@ -67,6 +67,7 @@ export function registerGoalLoopHandleChannels(ipc: IpcHandleRegistrar): void {
         | {
             sessionId?: unknown
             criteria?: unknown
+            verifyCommand?: unknown
             maxIterations?: unknown
             sendInitial?: unknown
           }
@@ -77,12 +78,17 @@ export function registerGoalLoopHandleChannels(ipc: IpcHandleRegistrar): void {
       if (!sessionId || !criteria) {
         return null
       }
+      const verifyCommand = asNonEmptyString(args?.verifyCommand) ?? undefined
       const maxIterations =
         typeof args?.maxIterations === 'number' && Number.isFinite(args.maxIterations)
           ? args.maxIterations
           : undefined
       const sendInitial = typeof args?.sendInitial === 'boolean' ? args.sendInitial : undefined
-      return getGoalLoopCoordinator().start(sessionId, criteria, { maxIterations, sendInitial })
+      return getGoalLoopCoordinator().start(sessionId, criteria, {
+        verifyCommand,
+        maxIterations,
+        sendInitial
+      })
     }
   )
 

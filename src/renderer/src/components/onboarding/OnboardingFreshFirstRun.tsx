@@ -2,9 +2,13 @@ import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } fro
 import { applyThemePreference } from '@/app-shell/appearance/atmosphere'
 import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
+import { activateAndRevealWorkspaceWithOutcome } from '@/lib/workspace/activation/worktree-activation'
+import { useAppStore } from '@/store'
 import { appStoreActions } from '@/store/actions'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
+import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { OnboardingState } from '../../../../shared/onboarding/onboarding-state-types'
 import { agentSurfaceSettingsUpdate } from './agent-surface-settings'
 import { OnboardingFirstRunZeroAgent } from './OnboardingFirstRunZeroAgent'
@@ -92,7 +96,27 @@ export function OnboardingFreshFirstRun({
           appStoreActions.setContextualToursAutoEligible(false)
           const closed = await closeWith('completed', 4, 'workspace', undefined, true)
           if (closed) {
-            clearUntouchedStarterWorkspaceOnDismiss()
+            if (projectPicker.project) {
+              const host = getRepoExecutionHostId(projectPicker.project)
+              await appStoreActions.fetchWorktrees(
+                projectPicker.project.id,
+                host ? { executionHostId: host } : undefined
+              )
+              const state = useAppStore.getState()
+              const worktrees = (
+                selectWorktreesByRepo(state)[projectPicker.project.id] ?? []
+              ).filter((worktree) => !worktree.hostId || worktree.hostId === host)
+              const worktreeId =
+                (worktrees.find((worktree) => worktree.isMainWorktree) ?? worktrees[0])?.id ?? null
+              if (worktreeId) {
+                activateAndRevealWorkspaceWithOutcome(worktreeId, {
+                  executionHostId: host,
+                  sidebarRevealBehavior: 'auto'
+                })
+              }
+            } else {
+              clearUntouchedStarterWorkspaceOnDismiss()
+            }
           }
         },
         () => {
@@ -101,7 +125,7 @@ export function OnboardingFreshFirstRun({
         }
       )
     },
-    [closeWith]
+    [closeWith, projectPicker.project]
   )
 
   const completeAndStartChat = useCallback(
@@ -252,7 +276,9 @@ export function OnboardingFreshFirstRun({
       onSelectInstalledAgent={(picked) => setPickedAgent(picked)}
       onCheckAgain={() => void refreshAllAgents()}
       onOpenAccountsSettings={() => void openAccountsSettings()}
-      onFinish={() => void completeSetup(effectiveAgent)}
+      onFinish={() =>
+        void (effectiveAgent ? completeAndStartChat(effectiveAgent) : completeSetup(null))
+      }
       onSkip={() => void dismissOnboarding('button')}
     />
   )

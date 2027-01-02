@@ -1,56 +1,52 @@
-import { useMemo, useState } from 'react'
-import { ArrowLeft, Copy, ExternalLink, Layers, ListTodo, Quote } from 'lucide-react'
+import { useId, useMemo, useRef, useState } from 'react'
+import { Layers, ListTodo } from 'lucide-react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { Button } from '@/components/ui/button'
-import { useWebTeamInviteReadOnly } from '@/web/pairing/web-team-invite-session'
-import { addNativeChatCitation } from '@/components/native-chat/composer/cite/native-chat-cite-store'
 import { useCerudenDesktopTriageStore } from '@/components/ceruden-triage/ceruden-desktop-triage-store'
 import { useBotForWorkspace } from '@/components/bots/bot-workspace'
 import { useBotItems } from '@/components/bots/items/use-bot-items'
 import { openBotItem } from '@/components/bots/items/bot-item-open'
-import { useArtifactPagination } from '@/components/artifacts/useArtifactPagination'
-import { useGeneratedArtifacts } from '@/components/artifacts/generated-artifact-store'
-import {
-  copyArtifactLink,
-  openArtifactInBrowser
-} from '@/components/artifacts/artifact-link-actions'
-import { ArtifactPreview } from '@/components/artifacts/ArtifactPreview'
-import { VisualArtifactsGallery } from '@/components/artifacts/VisualArtifactsGallery'
-import {
-  mergeVisualArtifacts,
-  visualArtifactKindLabel,
-  type VisualArtifactItem
-} from '@/components/artifacts/visual-artifact-model'
+import { useLiveDashboardSnapshot } from '@/components/dashboard/snapshot/useLiveDashboardSnapshot'
+import type { VisualArtifactItem } from '@/components/artifacts/visual-artifact-model'
+import { DrawerArtifactsTab } from './DrawerArtifactsTab'
 import { TasksCheckpointPanel } from './TasksCheckpointPanel'
 import {
   botItemToPipelineTask,
   triageThreadToPipelineTask,
   type PipelineTaskItem
 } from './task-checkpoint-pipeline'
+import {
+  parseDirtyCountsSignature,
+  projectDashboardSnapshotToPipelineTasks,
+  serializeDirtyCountsByWorktree
+} from './live-workspace-tasks'
 
 export type TasksArtifactsDrawerTab = 'tasks' | 'artifacts'
 
-function DrawerTasksTab({
-  overrideItems
-}: {
-  readonly overrideItems?: readonly PipelineTaskItem[]
-}): React.JSX.Element {
+function startNewChatTask(): void {
+  appStoreActions.setActiveView('terminal')
+  appStoreActions.setActiveWorktree(null)
+}
+
+function LiveDrawerTasksTab(): React.JSX.Element {
   const t = useTranslate()
   const activeWorktreeId = useAppStoreKey('activeWorktreeId')
+  const dirtySignature = useAppStoreKey('gitStatusByWorktree', serializeDirtyCountsByWorktree)
+  const snapshot = useLiveDashboardSnapshot()
   const bot = useBotForWorkspace(activeWorktreeId)
-  const botItems = useBotItems(overrideItems ? null : bot)
+  const botItems = useBotItems(bot)
   const triageThreads = useCerudenDesktopTriageStore((state) => state.threads)
   const selectTriageThread = useCerudenDesktopTriageStore((state) => state.selectThread)
   const defaultProjectName = t('rightSidebar.tasksArtifacts.workspaceProject', 'Workspace')
 
+  const dirtyCounts = useMemo(() => parseDirtyCountsSignature(dirtySignature), [dirtySignature])
+
   const items = useMemo<readonly PipelineTaskItem[]>(() => {
-    if (overrideItems) {
-      return overrideItems
-    }
-    const list: PipelineTaskItem[] = []
+    const list: PipelineTaskItem[] = [
+      ...projectDashboardSnapshotToPipelineTasks(snapshot, dirtyCounts)
+    ]
     if (bot && botItems.read?.items) {
       for (const item of botItems.read.items) {
         list.push(
@@ -68,147 +64,28 @@ function DrawerTasksTab({
       )
     }
     return list
-  }, [bot, botItems.read, defaultProjectName, overrideItems, selectTriageThread, triageThreads])
+  }, [
+    bot,
+    botItems.read,
+    defaultProjectName,
+    dirtyCounts,
+    selectTriageThread,
+    snapshot,
+    triageThreads
+  ])
 
-  return <TasksCheckpointPanel items={items} />
+  return <TasksCheckpointPanel items={items} onStartTask={startNewChatTask} />
 }
 
-function DrawerArtifactInlinePreview({
-  item,
-  onBack
+function DrawerTasksTab({
+  overrideItems
 }: {
-  readonly item: VisualArtifactItem
-  readonly onBack: () => void
+  readonly overrideItems?: readonly PipelineTaskItem[]
 }): React.JSX.Element {
-  const t = useTranslate()
-  const readOnly = useWebTeamInviteReadOnly()
-  const kindLabel = visualArtifactKindLabel(item.kind, t)
-  const hasRichPreview = Boolean(
-    item.inlineHtml || item.inlineSvg || (item.shareUrl && !item.previewText && !item.thumbnailUrl)
-  )
-
-  return (
-    <div data-drawer-artifact-preview={item.slug} className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center justify-between gap-2 border-b border-border/70 px-3 py-2">
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        >
-          <ArrowLeft aria-hidden className="size-3.5" />
-          <span>{t('rightSidebar.tasksArtifacts.backToGallery', 'Gallery')}</span>
-        </button>
-
-        <div className="flex items-center gap-1">
-          {!readOnly ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="xs"
-              onClick={() =>
-                addNativeChatCitation({
-                  id: `artifact:${item.slug}`,
-                  kind: 'artifact',
-                  title: item.title,
-                  subtitle: kindLabel,
-                  url: item.shareUrl,
-                  excerpt: item.previewText,
-                  sourceId: item.slug
-                })
-              }
-            >
-              <Quote />
-              <span>{t('components.native-chat.cite.button', 'Cite')}</span>
-            </Button>
-          ) : null}
-          {item.shareUrl ? (
-            <>
-              <Button
-                type="button"
-                variant="outline"
-                size="xs"
-                onClick={() => void copyArtifactLink(item.shareUrl ?? '')}
-              >
-                <Copy />
-                <span>{t('auto.components.artifacts.copyLink', 'Copy link')}</span>
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                aria-label={t('auto.components.artifacts.openInBrowser', 'Open in browser')}
-                onClick={() => openArtifactInBrowser(item.shareUrl ?? '')}
-              >
-                <ExternalLink />
-              </Button>
-            </>
-          ) : null}
-        </div>
-      </div>
-
-      <div className="border-b border-border/50 px-3 py-1.5">
-        <p className="truncate text-xs font-semibold text-foreground">{item.title}</p>
-      </div>
-
-      {hasRichPreview ? (
-        <ArtifactPreview
-          shareUrl={item.shareUrl}
-          inlineHtml={item.inlineHtml}
-          inlineSvg={item.inlineSvg}
-          artifactTitle={item.title}
-        />
-      ) : (
-        <div className="scrollbar-sleek min-h-0 flex-1 overflow-auto p-3">
-          {item.thumbnailUrl ? (
-            <img
-              src={item.thumbnailUrl}
-              alt={item.title}
-              className="mx-auto max-h-96 rounded-lg border border-border object-contain"
-            />
-          ) : (
-            <pre className="whitespace-pre-wrap break-words rounded-lg border border-border bg-muted/40 p-3 font-mono text-xs text-foreground">
-              {item.previewText ?? item.title}
-            </pre>
-          )}
-        </div>
-      )}
-    </div>
-  )
-}
-
-function DrawerArtifactsTab({
-  overrideItems,
-  nowMs
-}: {
-  readonly overrideItems?: readonly VisualArtifactItem[]
-  readonly nowMs?: number
-}): React.JSX.Element {
-  const authStatus = useAppStoreKey('cerudenProfileAuthStatus')
-  const refreshAuth = appStoreActions.refreshCurrentCerudenProfileAuth
-  const generated = useGeneratedArtifacts()
-  const pagination = useArtifactPagination(overrideItems ? null : authStatus, refreshAuth)
-  const [previewItem, setPreviewItem] = useState<VisualArtifactItem | null>(null)
-
-  const items = useMemo(
-    () => overrideItems ?? mergeVisualArtifacts(generated, pagination.artifacts),
-    [generated, overrideItems, pagination.artifacts]
-  )
-
-  if (previewItem) {
-    return <DrawerArtifactInlinePreview item={previewItem} onBack={() => setPreviewItem(null)} />
+  if (overrideItems) {
+    return <TasksCheckpointPanel items={overrideItems} onStartTask={startNewChatTask} />
   }
-
-  return (
-    <VisualArtifactsGallery
-      items={items}
-      nowMs={nowMs}
-      loading={!overrideItems && pagination.loading}
-      hasMore={!overrideItems && Boolean(pagination.nextCursor)}
-      loadingMore={!overrideItems && pagination.loadingMore}
-      onLoadMore={overrideItems ? undefined : () => void pagination.loadMoreArtifacts()}
-      onOpen={setPreviewItem}
-    />
-  )
+  return <LiveDrawerTasksTab />
 }
 
 export type TasksArtifactsDrawerPanelProps = {
@@ -229,9 +106,43 @@ export default function TasksArtifactsDrawerPanel({
 }: TasksArtifactsDrawerPanelProps): React.JSX.Element | null {
   const t = useTranslate()
   const [activeTab, setActiveTab] = useState<TasksArtifactsDrawerTab>(initialTab)
+  const idPrefix = useId()
+  const tasksTabRef = useRef<HTMLButtonElement>(null)
+  const artifactsTabRef = useRef<HTMLButtonElement>(null)
 
   if (!isVisible) {
     return null
+  }
+
+  const tasksTabId = `${idPrefix}-tasks-tab`
+  const artifactsTabId = `${idPrefix}-artifacts-tab`
+  const tasksPanelId = `${idPrefix}-tasks-panel`
+  const artifactsPanelId = `${idPrefix}-artifacts-panel`
+
+  const activateTab = (next: TasksArtifactsDrawerTab): void => {
+    setActiveTab(next)
+    if (next === 'tasks') {
+      tasksTabRef.current?.focus()
+    } else {
+      artifactsTabRef.current?.focus()
+    }
+  }
+
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>): void => {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault()
+      activateTab(activeTab === 'tasks' ? 'artifacts' : 'tasks')
+      return
+    }
+    if (event.key === 'Home') {
+      event.preventDefault()
+      activateTab('tasks')
+      return
+    }
+    if (event.key === 'End') {
+      event.preventDefault()
+      activateTab('artifacts')
+    }
   }
 
   return (
@@ -246,10 +157,15 @@ export default function TasksArtifactsDrawerPanel({
           className="grid grid-cols-2 gap-1 rounded-lg border border-border/70 bg-muted/65 p-0.5"
         >
           <button
+            ref={tasksTabRef}
+            id={tasksTabId}
             type="button"
             role="tab"
+            tabIndex={activeTab === 'tasks' ? 0 : -1}
             aria-selected={activeTab === 'tasks'}
+            aria-controls={tasksPanelId}
             onClick={() => setActiveTab('tasks')}
+            onKeyDown={handleTabKeyDown}
             className={cn(
               'inline-flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-md text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
               activeTab === 'tasks'
@@ -262,10 +178,15 @@ export default function TasksArtifactsDrawerPanel({
           </button>
 
           <button
+            ref={artifactsTabRef}
+            id={artifactsTabId}
             type="button"
             role="tab"
+            tabIndex={activeTab === 'artifacts' ? 0 : -1}
             aria-selected={activeTab === 'artifacts'}
+            aria-controls={artifactsPanelId}
             onClick={() => setActiveTab('artifacts')}
+            onKeyDown={handleTabKeyDown}
             className={cn(
               'inline-flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-md text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
               activeTab === 'artifacts'
@@ -279,11 +200,20 @@ export default function TasksArtifactsDrawerPanel({
         </div>
       </div>
 
-      <div role="tabpanel" className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div
+        role="tabpanel"
+        id={activeTab === 'tasks' ? tasksPanelId : artifactsPanelId}
+        aria-labelledby={activeTab === 'tasks' ? tasksTabId : artifactsTabId}
+        className="flex min-h-0 flex-1 flex-col overflow-hidden"
+      >
         {activeTab === 'tasks' ? (
           <DrawerTasksTab overrideItems={tasks} />
         ) : (
-          <DrawerArtifactsTab overrideItems={artifacts} nowMs={nowMs} />
+          <DrawerArtifactsTab
+            overrideItems={artifacts}
+            nowMs={nowMs}
+            onStartChat={startNewChatTask}
+          />
         )}
       </div>
     </div>

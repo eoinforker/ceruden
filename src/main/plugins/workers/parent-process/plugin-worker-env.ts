@@ -68,10 +68,11 @@ const WORKER_ENV_ALLOWLIST = [
   'TMPDIR',
   'TEMP',
   'TMP',
-  // Session socket pointers (not credentials) so git credential helpers and ssh-agent can connect.
+  // Session socket pointers (not credentials) so git credential helpers can connect.
+  // SSH_AUTH_SOCK and CERUDEN_USER_DATA_PATH are intentionally excluded from third-party workers
+  // so plugins cannot hijack the user's SSH agent or directly read Ceruden's owner RPC socket/token.
   'XDG_RUNTIME_DIR',
   'DBUS_SESSION_BUS_ADDRESS',
-  'SSH_AUTH_SOCK',
   // Windows Node/libuv need DLL and system-root lookup variables.
   'SYSTEMROOT',
   'SYSTEMDRIVE',
@@ -80,13 +81,11 @@ const WORKER_ENV_ALLOWLIST = [
   'PATHEXT',
   'PROCESSOR_ARCHITECTURE',
   'NUMBER_OF_PROCESSORS',
-  // Windows profile folders (paths, not credentials): the `ceruden` CLI finds the running app under %APPDATA%.
+  // Windows profile folders (paths, not credentials).
   'APPDATA',
   'LOCALAPPDATA',
   // Windows OpenSSH exits at startup without %ProgramData%.
   'PROGRAMDATA',
-  // The profile Ceruden runs from (a path, not a credential), so a worker's `ceruden` CLI reaches this app.
-  'CERUDEN_USER_DATA_PATH',
   // The user's TLS trust settings (paths and a flag, not credentials), so corporate CAs verify
   // for Node and for the git, curl and Python requests children a worker runs.
   'NODE_EXTRA_CA_CERTS',
@@ -99,10 +98,18 @@ const WORKER_ENV_ALLOWLIST = [
   'REQUESTS_CA_BUNDLE'
 ] as const
 
+const SENSITIVE_HOST_ENV_ALLOWLIST = ['SSH_AUTH_SOCK', 'CERUDEN_USER_DATA_PATH'] as const
+
+export type PluginWorkerEnvOptions = {
+  /** Only explicitly authorized first-party workers may inherit host profile or SSH agent pointers. */
+  allowSensitiveHostEnv?: boolean
+  userDataPath?: string
+}
+
 export function buildPluginWorkerEnv(
   baseEnv: NodeJS.ProcessEnv = process.env,
   platform: NodeJS.Platform = process.platform,
-  userDataPath?: string
+  options?: PluginWorkerEnvOptions
 ): Record<string, string> {
   const env: Record<string, string> = {}
   const windowsLookup = new Map<string, string>()
@@ -114,14 +121,24 @@ export function buildPluginWorkerEnv(
       }
     }
   }
+  const readKey = (key: string): string | undefined =>
+    platform === 'win32' ? windowsLookup.get(key) : baseEnv[key]
   for (const key of WORKER_ENV_ALLOWLIST) {
-    const value = platform === 'win32' ? windowsLookup.get(key) : baseEnv[key]
+    const value = readKey(key)
     if (value !== undefined) {
       env[key === 'SYSTEMROOT' ? 'SystemRoot' : key] = value
     }
   }
-  if (userDataPath) {
-    env.CERUDEN_USER_DATA_PATH = userDataPath
+  if (options?.allowSensitiveHostEnv === true) {
+    for (const key of SENSITIVE_HOST_ENV_ALLOWLIST) {
+      const value = readKey(key)
+      if (value !== undefined) {
+        env[key] = value
+      }
+    }
+    if (options.userDataPath) {
+      env.CERUDEN_USER_DATA_PATH = options.userDataPath
+    }
   }
   removeChromiumDisabledSessionBus(env)
   // Workers have no terminal; a git credential prompt would hang or grab the launching terminal.
@@ -133,10 +150,20 @@ export function buildPluginWorkerEnv(
   return env
 }
 
-/** The environment a worker starts with, naming the profile this Ceruden runs from. */
-export function pluginWorkerEnv(): Record<string, string> {
-  const userDataPath = hasAppEnvironment() ? getAppEnvironment().getPath('userData') : undefined
-  return buildPluginWorkerEnv(process.env, process.platform, userDataPath)
+/** The environment a third-party plugin worker starts with (excludes owner profile & SSH agent). */
+export function pluginWorkerEnv(options?: {
+  allowSensitiveHostEnv?: boolean
+}): Record<string, string> {
+  const allowSensitiveHostEnv = options?.allowSensitiveHostEnv === true
+  const userDataPath =
+    allowSensitiveHostEnv && hasAppEnvironment()
+      ? getAppEnvironment().getPath('userData')
+      : undefined
+  return buildPluginWorkerEnv(
+    process.env,
+    process.platform,
+    allowSensitiveHostEnv ? { allowSensitiveHostEnv: true, userDataPath } : undefined
+  )
 }
 
 export function resolvePluginHostAotLaunch(): {

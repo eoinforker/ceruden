@@ -3,7 +3,12 @@
 // a `filtered` list answers is kept to the agent's workspaces (design §3.6: scoped is what the host
 // lists, not what it refuses). The shared agent itself, its views and the caller's own connection
 // keep the share guard every teammate has, so the tier only ever adds to what a teammate may do.
-import type { RpcContext, RpcMethod, RpcStreamingMethod } from '../../runtime/rpc/core'
+import {
+  isStreamingMethod,
+  type RpcContext,
+  type RpcMethod,
+  type RpcStreamingMethod
+} from '../../runtime/rpc/core'
 import type { BotShareCallerScope } from '../../runtime/rpc/callers/rpc-caller-scope'
 import {
   TEAMMATE_ACCOUNT_WIDE,
@@ -20,6 +25,14 @@ import {
   admitBotShareCall,
   type BotShareRefusal
 } from '../../runtime/rpc/dispatch/bot-share-call-admission'
+import { getAgentSessionAttachmentStore } from '../../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
+import type { AgentWorkspaceSet } from '../../runtime/workspaces/process-listing/agent-workspace-set'
+import { readTeammateWorkspaceSet } from './agent-workspace-tracker'
+import {
+  refuseViewerFilteredListParams,
+  refuseViewerScopedTarget,
+  viewerReachesSession
+} from './teammate-workspace-view'
 import { withTeammateLists } from './teammate-workspace-lists'
 import { withWireWorkspaces } from './teammate-wire-workspaces'
 import { withTeammateForwards } from './teammate-emulator-forwards'
@@ -38,6 +51,89 @@ const NamedWorkspace = lazyZodSchema(() =>
       .catch(undefined)
   })
 )
+
+const VIEWER_FILTERED_STREAM_METHODS = new Set([
+  'layout.subscribe',
+  'runtime.clientEvents.subscribe'
+])
+const VIEWER_CATALOG_METHODS = new Set([
+  'agentSession.agents',
+  'agentSession.subscribeAvailability',
+  'agentSession.modelCatalog',
+  'preflight.agentModels',
+  'preflight.installedAgents'
+])
+
+function withViewerFilteredStreamScope<M extends RpcMethod | RpcStreamingMethod>(
+  method: M,
+  scope: BotShareCallerScope
+): M {
+  if (!isStreamingMethod(method)) {
+    return method
+  }
+  const filteredScope: BotShareCallerScope = { ...scope, workspaceTier: true }
+  const handler: RpcStreamingMethod['handler'] = (params, ctx, emit) =>
+    method.handler(params, { ...ctx, callerScope: filteredScope }, emit)
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: streaming handler wrapper preserves method contract.
+  return { ...method, handler } as M
+}
+
+async function admitViewerCall<A extends Admitted>(
+  context: RpcContext,
+  scope: BotShareCallerScope,
+  admitted: A
+): Promise<A | { refusal: BotShareRefusal }> {
+  const { method, params } = admitted
+  const name = method.name
+  if (!isTeammateViewerMethodAllowed(name) || writesNamedTabList(name)) {
+    return { refusal: 'method_not_found' }
+  }
+  let cachedSet: Promise<AgentWorkspaceSet> | undefined
+  const getSet = (): Promise<AgentWorkspaceSet> =>
+    (cachedSet ??= readTeammateWorkspaceSet(context.runtime, scope))
+  const allow = () => ({ ...admitted, method: withWireWorkspaces(method) })
+
+  if (method.share !== 'not-shared') {
+    if (method.share.kind === 'chat') {
+      return (await viewerReachesSession(context, scope, method.share.sessionId(params), getSet))
+        ? allow()
+        : { refusal: 'session_not_found' }
+    }
+    if (method.share.kind === 'attachment') {
+      const path = method.share.path(params)
+      await context.runtime.ensureStructuredAgentSessionHost?.().catch(() => undefined)
+      const claimed = path
+        ? ((await getAgentSessionAttachmentStore()?.claimingSessions(path)) ?? [])
+        : []
+      for (const sessionId of claimed) {
+        if (await viewerReachesSession(context, scope, sessionId, getSet)) {
+          return allow()
+        }
+      }
+      return { refusal: 'session_not_found' }
+    }
+    const answer = await admitBotShareCall(context.runtime, scope, method.share, params)
+    return 'refusal' in answer
+      ? answer
+      : { ...admitted, method: withWireWorkspaces(method), params: answer.params }
+  }
+
+  if (VIEWER_FILTERED_STREAM_METHODS.has(name)) {
+    return { ...admitted, method: withWireWorkspaces(withViewerFilteredStreamScope(method, scope)) }
+  }
+  const kind = teammateMethodClass(name)
+  if (kind === 'filtered') {
+    const listRefusal = await refuseViewerFilteredListParams(params, getSet)
+    return listRefusal
+      ? { refusal: listRefusal }
+      : { ...admitted, method: withWireWorkspaces(withTeammateLists(method)) }
+  }
+  if (kind === 'own' || VIEWER_CATALOG_METHODS.has(name)) {
+    return allow()
+  }
+  const targetRefusal = await refuseViewerScopedTarget(context, scope, name, params, getSet)
+  return targetRefusal ? { refusal: targetRefusal } : allow()
+}
 
 /** The workspace a call names: `worktree`, or a launch `target`'s. A target that makes a new
  *  workspace names it too (`new`); `none` leaves the host's window to pick one. */
@@ -141,14 +237,10 @@ export async function admitTeammateCall<A extends Admitted>(
   scope: BotShareCallerScope,
   admitted: A
 ): Promise<A | { refusal: BotShareRefusal }> {
-  const { method, params } = admitted
-  // Defense in depth: read-only viewers are refused fail-closed even if called directly.
-  if (
-    scope.role === 'viewer' &&
-    (!isTeammateViewerMethodAllowed(method.name) || writesNamedTabList(method.name))
-  ) {
-    return { refusal: 'method_not_found' }
+  if (scope.role === 'viewer') {
+    return admitViewerCall(context, scope, admitted)
   }
+  const { method, params } = admitted
   // The shared agent itself, its views, and the caller's own connection: as for any teammate.
   if (method.share !== 'not-shared' && ['bot', 'scoped', 'self'].includes(method.share.kind)) {
     const answer = await admitBotShareCall(context.runtime, scope, method.share, params)

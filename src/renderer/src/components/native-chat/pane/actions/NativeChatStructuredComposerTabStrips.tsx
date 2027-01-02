@@ -38,7 +38,10 @@ export function NativeChatStructuredComposerTrayStack(props: {
           focusComposer={props.focusComposer}
         />
       )}
-      <NativeChatQueuedMessageList {...props.queue} />
+      <NativeChatQueuedMessageList
+        {...props.queue}
+        collapsedByDefault={props.queue.collapsedByDefault ?? props.hideTabStrips}
+      />
     </NativeChatComposerTrayStack>
   )
 }

@@ -5,8 +5,11 @@ import { getDefaultSettings } from '../../../../shared/ceruden-profiles/constant
 import { getDefaultOnboardingState } from '../../../../shared/onboarding/onboarding-defaults'
 import type { OnboardingState } from '../../../../shared/onboarding/onboarding-state-types'
 import { useAppStore } from '@/store'
+import type { Repo } from '../../../../shared/repository/repo-types'
+import type { FoundProject } from './found-projects'
 import { ASK_YOUR_OWN_AGENT_PROMPT } from './OnboardingFirstRunZeroAgent'
 import { OnboardingFreshFirstRun } from './OnboardingFreshFirstRun'
+import { normalizeOnboardingProjectPath } from './OnboardingGuidedSteps'
 import {
   clearOnboardingManualReopen,
   isFreshFirstRunOnboarding,
@@ -15,6 +18,8 @@ import {
 
 const mockUseReadyAgents = vi.fn()
 const mockFreeStarterStart = vi.fn()
+const mockFreeStarterStatus: { current: 'idle' | 'setting_up' | 'error' } = { current: 'idle' }
+const mockFoundProjects = vi.fn<() => FoundProject[]>(() => [])
 const mockOnboardingUpdate = vi.fn()
 const mockStartOnboardingAgent = vi.fn()
 
@@ -34,7 +39,7 @@ vi.mock('./use-ready-agents', () => ({
 
 vi.mock('./use-free-starter-setup', () => ({
   useFreeStarterSetup: () => ({
-    status: 'idle',
+    status: mockFreeStarterStatus.current,
     error: null,
     start: mockFreeStarterStart
   })
@@ -45,7 +50,7 @@ vi.mock('./use-onboarding-language-offer', () => ({
 }))
 
 vi.mock('./use-found-projects', () => ({
-  useFoundProjects: () => []
+  useFoundProjects: () => mockFoundProjects()
 }))
 
 vi.mock('./onboarding-start', () => ({
@@ -67,6 +72,9 @@ beforeEach(() => {
   clearOnboardingManualReopen()
   mockUseReadyAgents.mockReset()
   mockFreeStarterStart.mockReset()
+  mockFreeStarterStatus.current = 'idle'
+  mockFoundProjects.mockReset()
+  mockFoundProjects.mockReturnValue([])
   mockOnboardingUpdate.mockReset()
   mockStartOnboardingAgent.mockReset()
   mockOnboardingUpdate.mockImplementation(async (patch: Partial<OnboardingState>) => ({
@@ -105,7 +113,32 @@ afterEach(() => {
 })
 
 describe('OnboardingFreshFirstRun', () => {
-  it('guides fresh users through Connect AI, Project, and Appearance steps when an agent is detected', async () => {
+  it('guides fresh users through Connect AI, Project (deduped), and Appearance, launching the picked project on Finish', async () => {
+    const existingRepo: Repo = {
+      id: 'repo-acme',
+      path: '/Users/sam/acme-web',
+      displayName: 'acme-web',
+      badgeColor: '#0a6496',
+      addedAt: 1
+    }
+    useAppStore.setState({ repos: [existingRepo] })
+    mockFoundProjects.mockReturnValue([
+      {
+        path: '/Users/sam/acme-web/',
+        name: 'acme-web',
+        agents: ['claude'],
+        chats: [{ id: '1', title: 'Fix build', agent: 'claude', at: 100 }],
+        lastTitle: 'Fix build'
+      },
+      {
+        path: '/Users/sam/other-repo',
+        name: 'other-repo',
+        agents: ['claude'],
+        chats: [{ id: '2', title: 'Add tests', agent: 'claude', at: 90 }],
+        lastTitle: 'Add tests'
+      }
+    ])
+
     const onOnboardingChange = vi.fn()
     mockUseReadyAgents.mockReturnValue({
       agent: 'claude',
@@ -125,8 +158,15 @@ describe('OnboardingFreshFirstRun', () => {
     expect(screen.getByRole('heading', { name: 'Welcome to Ceruden' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }))
     expect(screen.getByRole('heading', { name: 'Pick a folder to work in' })).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Just chat for now' }))
+    // Duplicate found project matching existing repo path (with trailing slash) is deduplicated.
+    expect(screen.getAllByRole('button', { name: /acme-web/i })).toHaveLength(1)
+    expect(screen.getByRole('button', { name: /other-repo/i })).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: /acme-web/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }))
     expect(screen.getByRole('heading', { name: 'Choose your look' })).toBeTruthy()
+    expect(screen.getByText('Follows your system light and dark mode')).toBeTruthy()
+    expect(document.body.textContent).not.toContain('macOS')
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /Start working/i }))
@@ -139,10 +179,18 @@ describe('OnboardingFreshFirstRun', () => {
         })
       )
     })
+    expect(mockStartOnboardingAgent).toHaveBeenCalledWith('claude', existingRepo)
     expect(onOnboardingChange).toHaveBeenCalledTimes(1)
   })
 
-  it('shows the single 0-agent first-run screen with 3 cards, clipboard copy, installer expansion, and Skip for now', async () => {
+  it('normalizes Windows and POSIX project paths consistently for deduplication', () => {
+    expect(normalizeOnboardingProjectPath('C:\\Users\\Sam\\Acme-Web\\')).toBe(
+      normalizeOnboardingProjectPath('c:/users/sam/acme-web')
+    )
+    expect(normalizeOnboardingProjectPath('/Users/sam/acme-web///')).toBe('/Users/sam/acme-web')
+  })
+
+  it('shows the single 0-agent first-run screen with distinct card title and CTA, clipboard copy, installer expansion, and Skip for now', async () => {
     const writeText = vi.fn(async () => {})
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
@@ -167,9 +215,9 @@ describe('OnboardingFreshFirstRun', () => {
 
     expect(screen.getByRole('heading', { name: "Let's get you an agent" })).toBeTruthy()
     expect(screen.getByText('Recommended')).toBeTruthy()
-    expect(document.body.textContent).not.toContain('—')
+    expect(screen.getByText('Instant free agent')).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Start free (no account)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Start free — no account' }))
     expect(mockFreeStarterStart).toHaveBeenCalledTimes(1)
 
     await act(async () => {

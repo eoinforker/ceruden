@@ -17,11 +17,41 @@ import type { Repo } from '../../../../shared/repository/repo-types'
 
 export type OnboardingThemeChoice = 'dark' | 'light' | 'system'
 
+export function normalizeOnboardingProjectPath(rawPath: string): string {
+  const win =
+    /^[a-zA-Z]:[\\/]/.test(rawPath) ||
+    rawPath.startsWith('\\\\') ||
+    (typeof navigator !== 'undefined' && navigator.userAgent.includes('Windows'))
+  const unified = win ? rawPath.replaceAll('\\', '/') : rawPath
+  const trimmed = unified.length > 1 ? unified.replace(/\/+$/, '') : unified
+  const normalized = win && /^[a-zA-Z]:$/.test(trimmed) ? `${trimmed}/` : trimmed
+  return win ? normalized.toLowerCase() : normalized
+}
+
+function dedupeFoundProjects(
+  foundProjects: readonly FoundProject[] | null,
+  existingProjects: readonly Repo[]
+): FoundProject[] {
+  const seen = new Set(existingProjects.map((repo) => normalizeOnboardingProjectPath(repo.path)))
+  return (foundProjects ?? [])
+    .filter((project) => {
+      const key = normalizeOnboardingProjectPath(project.path)
+      if (seen.has(key)) {
+        return false
+      }
+      seen.add(key)
+      return true
+    })
+    .slice(0, 4)
+}
+
 export function OnboardingStepIndicator({
   step,
+  disabled = false,
   onSelectStep
 }: {
   step: 1 | 2 | 3
+  disabled?: boolean
   onSelectStep: (next: 1 | 2 | 3) => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -44,10 +74,11 @@ export function OnboardingStepIndicator({
             {idx > 0 ? <span className="h-px w-5 bg-border" aria-hidden="true" /> : null}
             <button
               type="button"
+              disabled={disabled}
               onClick={() => onSelectStep(item.id)}
               aria-current={active ? 'step' : undefined}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer',
+                'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer disabled:pointer-events-none disabled:opacity-50',
                 active
                   ? 'bg-foreground text-background'
                   : done
@@ -91,7 +122,7 @@ export function OnboardingProjectStep({
   onNext: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const detectedToShow = (foundProjects ?? []).slice(0, 4)
+  const detectedToShow = dedupeFoundProjects(foundProjects, existingProjects)
 
   return (
     <div className="flex flex-col gap-5">
@@ -108,51 +139,59 @@ export function OnboardingProjectStep({
       </div>
 
       <div className="flex flex-col gap-2.5">
-        <button
-          type="button"
-          disabled={adding || busy}
-          onClick={onOpenFolder}
-          className="group flex w-full items-center gap-3 rounded-xl border border-border bg-card p-4 text-left shadow-xs transition-colors hover:border-muted-foreground/40 hover:bg-accent/40 disabled:opacity-50 cursor-pointer"
-        >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/60 text-foreground">
-            {adding ? <LoadingSpinner className="size-4" /> : <FolderPlus className="size-4" />}
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="text-sm font-semibold text-card-foreground">
-              {t('components.onboarding.guided.openFolderTitle', 'Open a folder')}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {t(
-                'components.onboarding.guided.openFolderDetail',
-                'Works with both git repositories and plain project folders.'
+        {[
+          {
+            key: 'open',
+            onClick: onOpenFolder,
+            icon: adding ? (
+              <LoadingSpinner className="size-4" />
+            ) : (
+              <FolderPlus className="size-4" />
+            ),
+            iconTone: 'text-foreground',
+            title: t('components.onboarding.guided.openFolderTitle', 'Open a folder'),
+            detail: t(
+              'components.onboarding.guided.openFolderDetail',
+              'Works with both git repositories and plain project folders.'
+            )
+          },
+          {
+            key: 'clone',
+            onClick: onAddOther,
+            icon: <GitBranchPlus className="size-4" />,
+            iconTone: 'text-muted-foreground group-hover:text-foreground',
+            title: t(
+              'components.onboarding.guided.cloneRepoTitle',
+              'Clone from GitHub or create new'
+            ),
+            detail: t(
+              'components.onboarding.guided.cloneRepoDetail',
+              'Pull down a repository URL or start a fresh local workspace.'
+            )
+          }
+        ].map((card) => (
+          <button
+            key={card.key}
+            type="button"
+            disabled={adding || busy}
+            onClick={card.onClick}
+            className="group flex w-full items-center gap-3 rounded-xl border border-border bg-card p-4 text-left shadow-xs transition-colors hover:border-muted-foreground/40 hover:bg-accent/40 disabled:opacity-50 cursor-pointer"
+          >
+            <span
+              className={cn(
+                'flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/60',
+                card.iconTone
               )}
-            </p>
-          </div>
-          <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-        </button>
-
-        <button
-          type="button"
-          disabled={adding || busy}
-          onClick={onAddOther}
-          className="group flex w-full items-center gap-3 rounded-xl border border-border bg-card p-4 text-left shadow-xs transition-colors hover:border-muted-foreground/40 hover:bg-accent/40 disabled:opacity-50 cursor-pointer"
-        >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/60 text-muted-foreground group-hover:text-foreground">
-            <GitBranchPlus className="size-4" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="text-sm font-semibold text-card-foreground">
-              {t('components.onboarding.guided.cloneRepoTitle', 'Clone from GitHub or create new')}
+            >
+              {card.icon}
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="text-sm font-semibold text-card-foreground">{card.title}</div>
+              <p className="text-xs text-muted-foreground">{card.detail}</p>
             </div>
-            <p className="text-xs text-muted-foreground">
-              {t(
-                'components.onboarding.guided.cloneRepoDetail',
-                'Pull down a repository URL or start a fresh local workspace.'
-              )}
-            </p>
-          </div>
-          <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-        </button>
+            <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+          </button>
+        ))}
 
         {existingProjects.length > 0 ? (
           <div className="space-y-1.5 pt-1">
@@ -233,56 +272,80 @@ export function OnboardingProjectStep({
   )
 }
 
-export function OnboardingLookStep({
-  themeChoice,
-  busy,
-  onSelectTheme,
-  onBack,
-  onFinish
-}: {
+function ThemeSwatchPreview({ choice }: { choice: OnboardingThemeChoice }): React.JSX.Element {
+  if (choice === 'system') {
+    return (
+      <div
+        aria-hidden="true"
+        className="grid h-14 w-full grid-cols-2 overflow-hidden rounded-lg border border-border"
+      >
+        <div className="flex items-end border-r border-border bg-[#ffffff] p-2">
+          <span className="h-2 w-6 rounded-sm bg-[#0a6496]" />
+        </div>
+        <div className="flex items-end bg-[#0e1014] p-2">
+          <span className="h-2 w-6 rounded-sm bg-[#38bdf8]" />
+        </div>
+      </div>
+    )
+  }
+  const dark = choice === 'dark'
+  const frame = dark ? 'border-[#262b35] bg-[#0e1014]' : 'border-[#e3dfd6] bg-[#ffffff]'
+  const rail = dark ? 'border-white/10 bg-[#13161c]' : 'border-[#ece8df] bg-[#f3f1ec]'
+  const accent = dark ? 'bg-[#38bdf8]' : 'bg-[#0a6496]'
+  const muted = dark ? 'bg-white/15' : 'bg-[#16140f]/12'
+  return (
+    <div
+      aria-hidden="true"
+      className={cn('flex h-14 w-full overflow-hidden rounded-lg border', frame)}
+    >
+      <div className={cn('flex w-1/4 flex-col gap-1 border-r p-2', rail)}>
+        <span className={cn('h-1.5 rounded-full opacity-80', accent)} />
+        <span className={cn('h-1.5 w-2/3 rounded-full', muted)} />
+      </div>
+      <div className="flex flex-1 items-end gap-1.5 p-2">
+        <span className={cn('h-2 w-8 rounded-sm', accent)} />
+        <span className={cn('h-2 w-6 rounded-sm', muted)} />
+      </div>
+    </div>
+  )
+}
+
+export function OnboardingLookStep(props: {
   themeChoice: OnboardingThemeChoice
   busy: boolean
   onSelectTheme: (choice: OnboardingThemeChoice) => void
   onBack: () => void
   onFinish: () => void
 }): React.JSX.Element {
+  const { themeChoice, busy, onSelectTheme, onBack, onFinish } = props
   const t = useTranslate()
-  const options: readonly {
-    id: OnboardingThemeChoice
-    label: string
-    detail: string
-    icon: typeof Moon
-    swatch: string
-  }[] = [
+  const options = [
     {
-      id: 'dark',
+      id: 'dark' as const,
       label: t('components.onboarding.guided.themeDark', 'Charcoal Night'),
       detail: t(
         'components.onboarding.guided.themeDarkDetail',
         'Crisp dark canvas with Cerulean accents'
       ),
-      icon: Moon,
-      swatch: 'bg-[#0f1115] border-[#262b35]'
+      icon: Moon
     },
     {
-      id: 'light',
+      id: 'light' as const,
       label: t('components.onboarding.guided.themeLight', 'Sunlit Daylight'),
       detail: t(
         'components.onboarding.guided.themeLightDetail',
         'Warm paper canvas for bright rooms'
       ),
-      icon: Sun,
-      swatch: 'bg-[#f6f3ec] border-[#dfd8ca]'
+      icon: Sun
     },
     {
-      id: 'system',
+      id: 'system' as const,
       label: t('components.onboarding.guided.themeSystem', 'Match System'),
       detail: t(
         'components.onboarding.guided.themeSystemDetail',
-        'Follows macOS light and dark mode'
+        'Follows your system light and dark mode'
       ),
-      icon: Monitor,
-      swatch: 'bg-gradient-to-r from-[#f6f3ec] via-[#f6f3ec] to-[#0f1115] border-border'
+      icon: Monitor
     }
   ]
 
@@ -317,13 +380,13 @@ export function OnboardingLookStep({
                   : 'border-border bg-card hover:border-muted-foreground/40 hover:bg-accent/30'
               )}
             >
-              <div className={cn('h-14 w-full rounded-lg border', option.swatch)} />
+              <ThemeSwatchPreview choice={option.id} />
               <div className="space-y-0.5">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                   <Icon className="size-3.5" />
                   <span>{option.label}</span>
                 </div>
-                <p className="text-[11px] leading-snug text-muted-foreground">{option.detail}</p>
+                <p className="text-2xs leading-snug text-muted-foreground">{option.detail}</p>
               </div>
             </button>
           )

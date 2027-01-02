@@ -1,5 +1,5 @@
 import { BarChart3, Code2, FileDiff, FileText, Image as ImageIcon, Shapes } from 'lucide-react'
-import { buildInlineGenUiSrcDoc } from './InlineGenUiCard'
+import { buildInlineGenUiSrcDoc, readActiveCerudenTokens } from './InlineGenUiCard'
 import type { VisualArtifactItem } from './visual-artifact-model'
 
 const DEFAULT_CHART_BARS: readonly number[] = [38, 62, 48, 84, 72, 92]
@@ -34,7 +34,7 @@ function ChartThumbnail({ values }: { values?: readonly number[] }): React.JSX.E
   return (
     <div
       data-artifact-thumbnail="chart"
-      className="flex h-full w-full flex-col justify-end gap-1 bg-muted/35 p-3"
+      className="flex h-full w-full flex-col justify-end gap-1 bg-muted/35 px-3 pt-7 pb-2.5"
     >
       <div className="flex h-full items-end gap-1.5">
         {bars.map((bar) => (
@@ -49,11 +49,11 @@ function ChartThumbnail({ values }: { values?: readonly number[] }): React.JSX.E
 }
 
 function DiffThumbnail({ previewText }: { previewText?: string }): React.JSX.Element {
-  const lines = extractPreviewLines(previewText, 4)
+  const lines = extractPreviewLines(previewText, 3)
   return (
     <div
       data-artifact-thumbnail="diff"
-      className="flex h-full w-full flex-col justify-center gap-1 bg-muted/35 px-2.5 py-2 font-mono text-3xs leading-tight"
+      className="flex h-full w-full flex-col justify-start gap-1 bg-muted/35 px-2.5 pt-7 pb-2 font-mono text-3xs leading-tight"
     >
       {lines.length > 0 ? (
         lines.map((entry) => {
@@ -87,11 +87,11 @@ function DiffThumbnail({ previewText }: { previewText?: string }): React.JSX.Ele
 }
 
 function MarkdownThumbnail({ previewText }: { previewText?: string }): React.JSX.Element {
-  const lines = extractPreviewLines(previewText, 4)
+  const lines = extractPreviewLines(previewText, 3)
   return (
     <div
       data-artifact-thumbnail="markdown"
-      className="flex h-full w-full flex-col justify-center gap-1 bg-background/90 px-3 py-2 text-3xs text-muted-foreground"
+      className="flex h-full w-full flex-col justify-start gap-1 bg-background/90 px-2.5 pt-7 pb-2 text-3xs text-muted-foreground"
     >
       {lines.length > 0 ? (
         lines.map((entry, pos) => (
@@ -118,11 +118,13 @@ function MarkdownThumbnail({ previewText }: { previewText?: string }): React.JSX
 
 function HtmlOrSvgThumbnail({ item }: { item: VisualArtifactItem }): React.JSX.Element {
   if (item.inlineHtml || item.inlineSvg) {
+    const { tokens, colorScheme } = readActiveCerudenTokens()
     const srcDoc = buildInlineGenUiSrcDoc({
       html: item.inlineHtml,
       svg: item.inlineSvg,
       title: item.title,
-      tokens: {}
+      tokens,
+      colorScheme
     })
     return (
       <iframe

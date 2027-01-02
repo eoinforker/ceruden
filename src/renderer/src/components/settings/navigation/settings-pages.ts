@@ -6,6 +6,13 @@ import { isBotsSettingsSection } from '../bots/bot-settings-section-ids'
 // Sidebar pages group the existing sections; each section keeps its own id, visibility and deep links.
 export type SettingsPageGroupId = 'top' | 'agents' | 'connections' | 'workspace' | 'app' | 'pinned'
 
+type SettingsPageJumpGroupDefinition = {
+  id: string
+  titleKey: string
+  titleDefault: string
+  members: readonly string[]
+}
+
 type SettingsPageDefinition = {
   id: string
   group: SettingsPageGroupId
@@ -13,6 +20,8 @@ type SettingsPageDefinition = {
   titleDefault: string
   /** Existing section ids, in navigation order. The first visible one leads the page. */
   members: readonly string[]
+  /** Optional grouped jump anchors for long multi-section pages. */
+  jumpGroups?: readonly SettingsPageJumpGroupDefinition[]
 }
 
 export const SETTINGS_PAGE_GROUPS: readonly {
@@ -103,6 +112,44 @@ export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
       'advanced',
       'experimental',
       'dev'
+    ],
+    jumpGroups: [
+      {
+        id: 'remote-ssh',
+        titleKey: 'settings.pages.jump.remoteSsh',
+        titleDefault: 'Remote & SSH',
+        members: ['servers', 'ssh']
+      },
+      {
+        id: 'integrations',
+        titleKey: 'settings.pages.jump.integrations',
+        titleDefault: 'Integrations',
+        members: ['integrations', 'tasks', 'linear']
+      },
+      {
+        id: 'mobile-sharing',
+        titleKey: 'settings.pages.jump.mobileSharing',
+        titleDefault: 'Mobile & sharing',
+        members: ['mobile', 'mobile-emulator', 'artifacts', 'shared-links']
+      },
+      {
+        id: 'account',
+        titleKey: 'settings.pages.jump.account',
+        titleDefault: 'Account',
+        members: ['ceruden-account', 'stats']
+      },
+      {
+        id: 'privacy',
+        titleKey: 'settings.pages.jump.privacy',
+        titleDefault: 'Privacy',
+        members: ['privacy', 'developer-permissions', 'session-history']
+      },
+      {
+        id: 'advanced',
+        titleKey: 'settings.pages.jump.advanced',
+        titleDefault: 'Advanced',
+        members: ['advanced', 'experimental', 'dev']
+      }
     ]
   }
 ]
@@ -113,6 +160,15 @@ const PAGE_BY_MEMBER = new Map<string, SettingsPageDefinition>(
 
 export function getSettingsPageDefinition(sectionId: string): SettingsPageDefinition | undefined {
   return PAGE_BY_MEMBER.get(sectionId)
+}
+
+export type SettingsPageJumpAnchor = {
+  id: string
+  title: string
+  /** First visible section in this group to scroll to. */
+  targetSectionId: string
+  /** Every visible section id covered by this anchor (for scroll-spy highlighting). */
+  sectionIds: readonly string[]
 }
 
 export type SettingsPageRow = {
@@ -126,6 +182,8 @@ export type SettingsPageRow = {
   members: readonly SettingsNavSection[]
   /** Per-bot pages, opened from the Bots page; they highlight the Bots row instead of listing under it. */
   children: readonly SettingsNavSection[]
+  /** Section-jump pills for multi-section pages. */
+  jumpAnchors: readonly SettingsPageJumpAnchor[]
 }
 
 export type SettingsPageNavGroup = {
@@ -148,6 +206,39 @@ function pickInstallStatus(
     }
   }
   return sections.length === 1 ? sections[0].installStatus : undefined
+}
+
+function buildJumpAnchors(
+  page: SettingsPageDefinition,
+  members: readonly SettingsNavSection[],
+  t: Translate
+): readonly SettingsPageJumpAnchor[] {
+  if (members.length <= 1) {
+    return []
+  }
+  const visibleIds = new Set(members.map((section) => section.id))
+  if (page.jumpGroups && page.jumpGroups.length > 0) {
+    return page.jumpGroups.flatMap((group) => {
+      const groupMembers = group.members.filter((id) => visibleIds.has(id))
+      if (groupMembers.length === 0) {
+        return []
+      }
+      return [
+        {
+          id: group.id,
+          title: t(group.titleKey, group.titleDefault),
+          targetSectionId: groupMembers[0],
+          sectionIds: groupMembers
+        }
+      ]
+    })
+  }
+  return members.map((section) => ({
+    id: section.id,
+    title: section.title,
+    targetSectionId: section.id,
+    sectionIds: [section.id]
+  }))
 }
 
 export function buildSettingsPageRows(
@@ -180,7 +271,8 @@ export function buildSettingsPageRows(
         badge: members.length === 1 ? lead.badge : undefined,
         installStatus: pickInstallStatus(members),
         members,
-        children: page.id === 'bots' ? botSections : []
+        children: page.id === 'bots' ? botSections : [],
+        jumpAnchors: buildJumpAnchors(page, members, t)
       }
     ]
   })

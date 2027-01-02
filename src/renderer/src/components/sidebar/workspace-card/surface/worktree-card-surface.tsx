@@ -1,6 +1,6 @@
 import React from 'react'
-import { LoaderCircle } from 'lucide-react'
 
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { cn } from '@/lib/class-names'
 import { WINDOW_MARKER_ROW_SURFACE_CLASS_NAME } from '@/components/window-ownership/WindowMarkerBadge'
 import WorktreeContextMenu from '../../workspace-actions/context-menu/WorktreeContextMenu'
@@ -88,7 +88,10 @@ export function WorktreeCardSurface({ card }: { card: WorktreeCardController }):
     <div
       className={cn(
         WORKTREE_CARD_SURFACE_CLASS_NAME,
-        'flex flex-col',
+        'group/worktree-card flex flex-col',
+        // Hide redundant stacked agent summary icons once worker/subagent rows are expanded beneath the card.
+        '[&_[data-worktree-agent-mark-stack][aria-expanded=true]]:hidden group-hover/worktree-card:[&_[data-worktree-agent-mark-stack][aria-expanded=true]]:inline-flex group-focus-within/worktree-card:[&_[data-worktree-agent-mark-stack][aria-expanded=true]]:inline-flex [&_[data-worktree-agent-mark-stack][aria-expanded=true]>span]:hidden',
+        Boolean(lineageChildren) && '[&_[data-worktree-card-line-agent]]:hidden',
         // A bot's line is as tall as its chat's row.
         titleOnlyCard
           ? card.compactLine
@@ -143,9 +146,11 @@ export function WorktreeCardSurface({ card }: { card: WorktreeCardController }):
     >
       {isDeleting && (
         <div className="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-background/50 backdrop-blur-[1px]">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-background px-3 py-1 text-[11px] font-medium text-foreground shadow-sm border border-border/50">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-background px-3 py-1 text-2xs font-medium text-foreground shadow-sm border border-border/50">
             {!isQueuedForDeletion ? (
-              <LoaderCircle className="size-3.5 animate-spin text-muted-foreground" />
+              <span className="inline-flex text-muted-foreground">
+                <LoadingSpinner className="size-3.5" />
+              </span>
             ) : null}
             {deleteLabel}
           </div>

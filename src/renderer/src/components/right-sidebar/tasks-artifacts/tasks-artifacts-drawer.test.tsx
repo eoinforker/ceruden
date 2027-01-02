@@ -9,6 +9,8 @@ import {
   resetNativeChatCitationsForTests
 } from '@/components/native-chat/composer/cite/native-chat-cite-store'
 import type { VisualArtifactItem } from '@/components/artifacts/visual-artifact-model'
+import { buildLocalWorkspaceArtifacts } from '@/components/artifacts/generated-artifact-store'
+import type { DashboardSnapshot } from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
 import TasksArtifactsDrawerPanel from './TasksArtifactsDrawerPanel'
 import {
   TASK_CHECKPOINT_ORDER,
@@ -17,6 +19,11 @@ import {
   triageThreadToPipelineTask,
   type PipelineTaskItem
 } from './task-checkpoint-pipeline'
+import {
+  parseDirtyCountsSignature,
+  projectDashboardSnapshotToPipelineTasks,
+  serializeDirtyCountsByWorktree
+} from './live-workspace-tasks'
 
 const FIXED_NOW_MS = Date.parse('2026-12-30T07:00:00Z')
 
@@ -176,6 +183,163 @@ describe('task-checkpoint-pipeline mapping & grouping', () => {
     expect(groups[3].items.map((item) => item.title)).toEqual(['Backlog item'])
     expect(groups[4].items.map((item) => item.title)).toEqual(['Shipped'])
   })
+
+  it('projects live dashboard agents and dirty workspaces into human checkpoints', () => {
+    const dirtySig = serializeDirtyCountsByWorktree({
+      'wt-verify': [{ path: 'a.ts', status: 'modified', area: 'unstaged' }],
+      'wt-orphan': [
+        { path: 'b.ts', status: 'added', area: 'staged' },
+        { path: 'c.ts', status: 'modified', area: 'unstaged' }
+      ],
+      'wt-clean': []
+    })
+    const dirtyMap = parseDirtyCountsSignature(dirtySig)
+    expect(dirtyMap.get('wt-verify')).toBe(1)
+    expect(dirtyMap.get('wt-orphan')).toBe(2)
+    expect(dirtyMap.has('wt-clean')).toBe(false)
+
+    const snapshot: DashboardSnapshot = {
+      generatedAt: FIXED_NOW_MS,
+      cards: [
+        {
+          paneKey: 'p-attn',
+          ptyId: null,
+          agentType: 'claude',
+          bucket: 'attention',
+          dotState: 'waiting',
+          task: 'Needs approval',
+          repoId: 'r1',
+          worktreeId: 'wt-attn',
+          tabId: 't1',
+          leafId: null,
+          repoName: 'ceruden',
+          worktreeName: 'feat/auth',
+          startedAt: FIXED_NOW_MS - 5_000,
+          finishedAt: null,
+          stateChangedAt: FIXED_NOW_MS - 2_000,
+          unseen: true,
+          askSummary: 'Approve write to .env'
+        },
+        {
+          paneKey: 'p-verify',
+          ptyId: null,
+          agentType: 'codex',
+          bucket: 'done',
+          dotState: 'done',
+          task: 'Refactor diff header',
+          repoId: 'r1',
+          worktreeId: 'wt-verify',
+          tabId: 't2',
+          leafId: null,
+          repoName: 'ceruden',
+          worktreeName: 'fix/diff',
+          startedAt: FIXED_NOW_MS - 10_000,
+          finishedAt: FIXED_NOW_MS - 4_000,
+          stateChangedAt: FIXED_NOW_MS - 4_000,
+          unseen: true
+        },
+        {
+          paneKey: 'p-work',
+          ptyId: null,
+          agentType: 'claude',
+          bucket: 'working',
+          dotState: 'working',
+          task: 'Running tests',
+          repoId: 'r1',
+          worktreeId: 'wt-work',
+          tabId: 't3',
+          leafId: null,
+          repoName: 'ceruden',
+          worktreeName: 'feat/live',
+          startedAt: FIXED_NOW_MS - 8_000,
+          finishedAt: null,
+          stateChangedAt: FIXED_NOW_MS - 8_000,
+          unseen: false
+        },
+        {
+          paneKey: 'p-done',
+          ptyId: null,
+          agentType: 'gemini',
+          bucket: 'done',
+          dotState: 'done',
+          task: 'Fix version constraint',
+          repoId: 'r1',
+          worktreeId: 'wt-clean',
+          tabId: 't4',
+          leafId: null,
+          repoName: 'ceruden',
+          worktreeName: 'main',
+          startedAt: FIXED_NOW_MS - 20_000,
+          finishedAt: FIXED_NOW_MS - 15_000,
+          stateChangedAt: FIXED_NOW_MS - 15_000,
+          unseen: false
+        }
+      ],
+      workspaces: [
+        {
+          repoId: 'r1',
+          worktreeId: 'wt-orphan',
+          repoName: 'ceruden',
+          worktreeName: 'docs/polish',
+          hostKind: 'local',
+          executionHostId: 'local',
+          workspaceKind: 'worktree'
+        }
+      ]
+    }
+
+    const projected = projectDashboardSnapshotToPipelineTasks(snapshot, dirtyMap)
+    const byId = new Map(projected.map((item) => [item.id, item]))
+    expect(byId.get('agent:p-attn')?.checkpoint).toBe('needs_you')
+    expect(byId.get('agent:p-verify')?.checkpoint).toBe('to_verify')
+    expect(byId.get('agent:p-work')?.checkpoint).toBe('in_progress')
+    expect(byId.get('agent:p-done')?.checkpoint).toBe('done')
+    expect(byId.get('workspace-diff:wt-orphan')?.checkpoint).toBe('to_verify')
+  })
+
+  it('projects local working-tree diffs and previewable open files as local artifacts', () => {
+    const localEntries = buildLocalWorkspaceArtifacts({
+      activeWorktreeId: 'wt-1',
+      activeWorkspaceName: 'feat/drawer',
+      activeGitEntries: [
+        { path: 'src/app.tsx', status: 'modified', area: 'unstaged' },
+        { path: 'docs/guide.md', status: 'added', area: 'staged' }
+      ],
+      openFiles: [
+        {
+          id: 'file-md',
+          filePath: '/repo/docs/guide.md',
+          relativePath: 'docs/guide.md',
+          worktreeId: 'wt-1',
+          language: 'markdown',
+          isDirty: false,
+          mode: 'markdown-preview'
+        },
+        {
+          id: 'file-ts',
+          filePath: '/repo/src/index.ts',
+          relativePath: 'src/index.ts',
+          worktreeId: 'wt-1',
+          language: 'typescript',
+          isDirty: false,
+          mode: 'edit'
+        }
+      ],
+      nowIso: '2026-12-30T07:00:00Z'
+    })
+
+    expect(localEntries.map((entry) => entry.item.kind)).toEqual(['diff', 'markdown'])
+    expect(localEntries[0].action).toEqual({
+      kind: 'open-diff',
+      worktreeId: 'wt-1',
+      worktreePath: undefined
+    })
+    expect(localEntries[1].action).toEqual({
+      kind: 'open-file',
+      fileId: 'file-md',
+      worktreeId: 'wt-1'
+    })
+  })
 })
 
 describe('TasksArtifactsDrawerPanel', () => {
@@ -200,6 +364,27 @@ describe('TasksArtifactsDrawerPanel', () => {
       el.getAttribute('data-checkpoint-section')
     )
     expect(sections).toEqual(['needs_you', 'to_verify', 'in_progress', 'queued', 'done'])
+
+    // Grouped cards omit redundant per-card checkpoint pills
+    expect(container.querySelector('[data-task-status-pill]')).toBeNull()
+
+    // WAI-ARIA tablist wiring & keyboard navigation
+    const tasksTab = screen.getByRole('tab', { name: 'Tasks' })
+    const artifactsTab = screen.getByRole('tab', { name: 'Artifacts' })
+    const panel = screen.getByRole('tabpanel')
+    expect(tasksTab.getAttribute('aria-controls')).toBe(panel.id)
+    expect(panel.getAttribute('aria-labelledby')).toBe(tasksTab.id)
+
+    fireEvent.keyDown(tasksTab, { key: 'ArrowRight' })
+    expect(artifactsTab.getAttribute('aria-selected')).toBe('true')
+    fireEvent.keyDown(artifactsTab, { key: 'Home' })
+    expect(tasksTab.getAttribute('aria-selected')).toBe('true')
+
+    // Filtering to zero results offers an interactive Clear filter button
+    const searchInput = screen.getByRole('searchbox', { name: 'Filter tasks' })
+    fireEvent.change(searchInput, { target: { value: 'nonexistent-xyz' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filter' }))
+    expect(searchInput).toHaveProperty('value', '')
 
     // 1-click Open
     fireEvent.click(screen.getByRole('button', { name: 'Open Fix sync banner' }))

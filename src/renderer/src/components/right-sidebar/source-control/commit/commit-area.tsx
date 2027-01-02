@@ -168,7 +168,7 @@ export function CommitArea({
   } else if (!aiAgentConfigured) {
     generateTooltip = t(
       'auto.components.right.sidebar.source.control.commit.area.1ea9ba37aa',
-      'Pick an agent in Settings -> Git -> Source Control AI.'
+      'Pick an agent in Settings -> Workspace & Git.'
     )
   }
   const isGenerateDisabled =

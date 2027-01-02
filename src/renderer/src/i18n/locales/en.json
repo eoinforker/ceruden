@@ -3032,7 +3032,8 @@
       "skip": "Skip to settings content",
       "accounts": {
         "description": "Switch AI accounts and track provider usage."
-      }
+      },
+      "sectionJump": "Jump to section"
     },
     "mcpServers": {
       "custom": {
@@ -5949,7 +5950,8 @@
         "dd94111c18": "Collapse all",
         "openFileOnGitHub": "Open file on GitHub",
         "review": "Review",
-        "reviewOnGitHub": "Review on GitHub"
+        "reviewOnGitHub": "Review on GitHub",
+        "cleanUpWorktree": "Clean up worktree"
       },
       "QuickOpen": {
         "1dbd3f59ff": "Move",
@@ -17458,7 +17460,7 @@
             "834cb3f23d": "Fix with AI",
             "60bd988f0b": "AI Fix",
             "461575b9bc": "Generate commit message with AI",
-            "b16b8f0e4b": "ai commit msg",
+            "b16b8f0e4b": "Generate commit message",
             "ddc1fbd690": "Stop generating commit message",
             "5acbcedc1a": "Create {{value0}}",
             "aaf1451654": "Create draft {{value0}}",
@@ -18283,7 +18285,7 @@
                   "4cbd0cd9d2": "Commit in progress…",
                   "e7876a2bde": "Stage at least one file to generate a message.",
                   "0904be2505": "Clear the message to regenerate.",
-                  "1ea9ba37aa": "Pick an agent in Settings -> Git -> Source Control AI."
+                  "1ea9ba37aa": "Pick an agent in Settings -> Workspace & Git."
                 },
                 "completeMergeFailed": "Complete merge failed"
               }
@@ -19860,7 +19862,9 @@
         "DiffSectionHeader": {
           "8915726e93": "Copy path",
           "expandSection": "Expand {{name}}",
-          "collapseSection": "Collapse {{name}}"
+          "collapseSection": "Collapse {{name}}",
+          "copiedPath": "Copied path",
+          "copied": "Copied"
         },
         "EditorContent": {
           "56dba34e1a": "(edit in source mode)",
@@ -23129,7 +23133,9 @@
           "gemini": "Gemini",
           "grok": "Grok",
           "opencode": "OpenCode"
-        }
+        },
+        "installAgentLead": "Install or connect a coding agent to get started.",
+        "installAgentDetail": "Install an agent below, then click Check again."
       },
       "project": {
         "openFolder": "Open a folder",
@@ -23217,7 +23223,9 @@
         "askOwnDetail": "Copy a plain-English setup prompt to paste into Claude, ChatGPT, or any AI you already use.",
         "installTitle": "Install or connect an agent",
         "installDetail": "Install Claude Code, Codex, Antigravity, Gemini, Grok, or OpenCode inside Ceruden, or connect an account.",
-        "skipForNow": "Skip for now"
+        "skipForNow": "Skip for now",
+        "freeTitle": "Instant free agent",
+        "startFreeCta": "Start free — no account"
       },
       "guided": {
         "welcomeTitle": "Welcome to Ceruden",
@@ -23246,7 +23254,7 @@
         "themeLight": "Sunlit Daylight",
         "themeLightDetail": "Warm paper canvas for bright rooms",
         "themeSystem": "Match System",
-        "themeSystemDetail": "Follows macOS light and dark mode",
+        "themeSystemDetail": "Follows your system light and dark mode",
         "lookTitle": "Choose your look",
         "lookSubtitle": "You can switch themes or add community themes anytime from the bottom bar or Settings.",
         "startWorking": "Start working"
@@ -25687,13 +25695,17 @@
         "resume": "Resume",
         "clear": "Clear",
         "commandDescription": "Goal loop: keep iterating until your criteria are met",
-        "argumentHint": "<criteria> | pause | resume | clear",
+        "argumentHint": "[--verify \"<cmd>\"] <criteria> | pause | resume | clear",
         "unavailable": "Goal loop is unavailable in this session.",
-        "usage": "Use /goal <criteria>, /goal pause, /goal resume, or /goal clear.",
+        "usage": "Use /goal [--verify \"<cmd>\"] <criteria>, /goal pause, /goal resume, or /goal clear.",
         "noActiveGoal": "No active goal loop on this thread.",
         "noPausedGoal": "No paused goal loop to resume on this thread.",
         "nothingToClear": "No goal loop to clear on this thread.",
-        "startFailed": "Could not start the goal loop."
+        "startFailed": "Could not start the goal loop.",
+        "verifyRunning": "Verifying…",
+        "verifyPassed": "Passed",
+        "verifyFailedExit": "Failed (exit {{code}})",
+        "verifyFailed": "Failed"
       }
     },
     "tab": {
@@ -27255,7 +27267,7 @@
       "slashCommands": "Commands",
       "goalSlashDescription": "Goal loop: keep iterating until your criteria are met",
       "connectMoreProviders": "Connect more providers…",
-      "goalSlashUsage": "<criteria> | pause | resume | clear",
+      "goalSlashUsage": "[--verify \"pnpm test\"] <criteria> | pause | resume | clear",
       "goalSlashCommand": "/goal"
     },
     "contextMenu": {
@@ -36458,7 +36470,7 @@
       "allCheckpoints": "All ({{count}})",
       "emptyTasksTitle": "All clear for now",
       "noMatchingTasks": "No matching tasks",
-      "emptyTasksDescription": "Active bot and workspace tasks will group here by checkpoint.",
+      "emptyTasksDescription": "Active agents, uncommitted diffs, and bot tasks will group here by checkpoint.",
       "noMatchingTasksHint": "Clear the filter to see all checkpoints.",
       "checkpoint": {
         "needsYou": "Needs You",
@@ -36466,7 +36478,11 @@
         "inProgress": "In Progress",
         "queued": "Queued",
         "done": "Done"
-      }
+      },
+      "openInWorkspace": "Open",
+      "emptyArtifactsLocalDescription": "Workspace diffs, Markdown or HTML previews, and agent outputs appear here automatically — no sign-in required.",
+      "startTask": "New chat",
+      "clearFilter": "Clear filter"
     },
     "surfaceLauncher": {
       "files": "Files",
@@ -36664,12 +36680,11 @@
       "hazel": "Hazel",
       "split": "Split",
       "north": "North",
-      "groupLabel": "Workspace atmosphere",
+      "groupLabel": "Theme",
       "wisteria": "Wisteria",
       "paper": "Paper",
       "moss": "Moss",
-      "moreLabel": "More atmospheres",
-      "moreActiveLabel": "{{name}} · More atmospheres",
+      "moreActiveLabel": "{{name}} · More themes",
       "lightGroup": "Light",
       "darkGroup": "Dark",
       "matchSystem": "Match system",

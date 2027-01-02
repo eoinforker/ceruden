@@ -4,7 +4,11 @@ import {
   type PrWatchStatus,
   type PrWatchTarget
 } from '../../../shared/git/pr-watch-types'
-import { buildPrWatchWakeSummary, diffPrWatchSnapshot } from './pr-watch-diff'
+import {
+  buildPrWatchWakeSummary,
+  diffPrWatchSnapshot,
+  PR_WATCH_CONFLICT_SIGNATURE
+} from './pr-watch-diff'
 import { defaultRunGhPrView, type PrWatchGhRunner } from './pr-watch-gh-runner'
 
 export type { PrWatchGhRunner }
@@ -198,7 +202,6 @@ export class PrWatchService {
       }
       const checkedAt = this.now()
       const diff = diffPrWatchSnapshot(record.seenKeys, snapshot, !record.hasBaseline)
-      record.seenKeys = diff.nextSeenKeys
       record.hasBaseline = true
 
       const snapshotFields: Partial<PrWatchStatus> = {
@@ -212,6 +215,7 @@ export class PrWatchService {
       }
 
       if (diff.shouldStop) {
+        record.seenKeys = diff.nextSeenKeys
         this.finishWatch(watchKey, record, { ...snapshotFields, stopReason: diff.stopReason })
         return
       }
@@ -222,25 +226,46 @@ export class PrWatchService {
       let lastWokeAt = record.status.lastWokeAt
       let wakeSummary: string | undefined
       let hitWakeCap = false
+      let woke = false
 
       if (hasNewIssues) {
         if (wakeCount >= record.status.maxWakes) {
           hitWakeCap = true
         } else {
-          wakeSummary = buildPrWatchWakeSummary(record.target.prNumber, diff)
-          wakeCount += 1
-          lastWokeAt = checkedAt
+          const candidateSummary = buildPrWatchWakeSummary(record.target.prNumber, diff)
           try {
-            await this.wakeWorkspaceAgent(record.target, wakeSummary)
+            woke = (await this.wakeWorkspaceAgent(record.target, candidateSummary)) === true
           } catch {
-            // Wake delivery errors should not break watch accounting.
+            woke = false
           }
-          hitWakeCap = wakeCount >= record.status.maxWakes
+          if (woke) {
+            wakeSummary = candidateSummary
+            wakeCount += 1
+            lastWokeAt = checkedAt
+            hitWakeCap = wakeCount >= record.status.maxWakes
+          }
         }
       }
 
       if (!this.isLive(watchKey, record)) {
         return
+      }
+
+      // Only mark alerted issues as seen once an agent actually received the wake.
+      if (hasNewIssues && !woke) {
+        const retainedSeenKeys = new Set<string>(diff.nextSeenKeys)
+        for (const check of diff.newFailingChecks) {
+          retainedSeenKeys.delete(check.key)
+        }
+        for (const item of diff.newReviewItems) {
+          retainedSeenKeys.delete(item.key)
+        }
+        if (diff.newConflict) {
+          retainedSeenKeys.delete(PR_WATCH_CONFLICT_SIGNATURE)
+        }
+        record.seenKeys = retainedSeenKeys
+      } else {
+        record.seenKeys = diff.nextSeenKeys
       }
       if (hitWakeCap) {
         this.finishWatch(

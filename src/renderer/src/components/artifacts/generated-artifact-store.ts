@@ -1,5 +1,10 @@
 import { useSyncExternalStore } from 'react'
 import type { VisualArtifactItem } from './visual-artifact-model'
+export {
+  buildLocalWorkspaceArtifacts,
+  type LocalWorkspaceArtifactAction,
+  type LocalWorkspaceArtifactEntry
+} from './local-workspace-artifacts'
 
 const MAX_GENERATED_ARTIFACTS = 60
 const EMPTY_GENERATED_ARTIFACTS: readonly VisualArtifactItem[] = Object.freeze([])

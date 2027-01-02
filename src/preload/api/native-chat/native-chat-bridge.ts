@@ -89,6 +89,7 @@ export const nativeChatApi = {
     start: (args: {
       sessionId: string
       criteria: string
+      verifyCommand?: string
       maxIterations?: number
       sendInitial?: boolean
     }) => ipcRenderer.invoke('nativeChat:goalLoopStart', args),

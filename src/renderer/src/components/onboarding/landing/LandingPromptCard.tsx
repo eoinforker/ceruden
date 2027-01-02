@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowUp, ChevronDown, Folder, Plus, Sparkles } from 'lucide-react'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { Button } from '@/components/ui/button'
@@ -67,11 +67,16 @@ export function LandingPromptCard({
   const t = useTranslate()
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
   const modalOpen = useAppStoreKey('activeModal', (modal) => modal !== 'none')
+  const [dismissedForPrompt, setDismissedForPrompt] = useState<string | null>(null)
   const hasReadyAgent = agent !== null
   const showInteractiveComposer = hasReadyAgent || detecting
   const settingUpFree = freeStarter.status === 'setting_up'
+  const slashMenuDismissed = dismissedForPrompt === prompt
   const showGoalSlashMenu =
-    showInteractiveComposer && !launching && matchesLandingGoalCommand(prompt)
+    showInteractiveComposer &&
+    !launching &&
+    !slashMenuDismissed &&
+    matchesLandingGoalCommand(prompt)
 
   const applyGoalSlashCommand = (): void => {
     onPromptChange('/goal ')
@@ -106,9 +111,9 @@ export function LandingPromptCard({
         <div
           role="listbox"
           aria-label={t('components.landing.slashCommands', 'Commands')}
-          className="absolute right-0 bottom-[calc(100%+8px)] left-0 z-20 overflow-hidden rounded-xl border border-border bg-popover p-1.5 shadow-floating"
+          className="absolute top-[calc(100%+8px)] right-0 left-0 z-20 overflow-hidden rounded-xl border border-border bg-popover p-1.5 shadow-floating"
         >
-          <div className="px-2.5 py-1 text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+          <div className="px-2.5 py-1 text-2xs font-semibold tracking-wider text-muted-foreground uppercase">
             {t('components.landing.slashCommands', 'Commands')}
           </div>
           <button
@@ -124,7 +129,10 @@ export function LandingPromptCard({
             <span className="font-mono text-xs font-medium text-foreground">
               {t('components.landing.goalSlashCommand', '/goal')}{' '}
               <span className="font-normal text-muted-foreground">
-                {t('components.landing.goalSlashUsage', '<criteria> | pause | resume | clear')}
+                {t(
+                  'components.landing.goalSlashUsage',
+                  '[--verify "pnpm test"] <criteria> | pause | resume | clear'
+                )}
               </span>
             </span>
             <span className="mt-0.5 text-xs text-muted-foreground">
@@ -149,8 +157,19 @@ export function LandingPromptCard({
                 'components.landing.promptPlaceholder',
                 'Ask anything, describe a change, or type /goal...'
               )}
-              onChange={(event) => onPromptChange(event.target.value)}
+              onChange={(event) => {
+                if (dismissedForPrompt !== null) {
+                  setDismissedForPrompt(null)
+                }
+                onPromptChange(event.target.value)
+              }}
               onKeyDown={(event) => {
+                if (showGoalSlashMenu && event.key === 'Escape') {
+                  event.preventDefault()
+                  event.stopPropagation()
+                  setDismissedForPrompt(prompt)
+                  return
+                }
                 if (showGoalSlashMenu && event.key === 'Tab' && !event.shiftKey) {
                   event.preventDefault()
                   applyGoalSlashCommand()

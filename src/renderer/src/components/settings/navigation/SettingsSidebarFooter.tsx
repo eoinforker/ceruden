@@ -21,30 +21,37 @@ export function SettingsSidebarFooter({
   onSelect: (sectionId: string) => void
   onPreload?: (sectionId: string) => void
   navItemClassName: (active: boolean) => string
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const t = useTranslate()
   const projectsActive = activeSectionId === PROJECT_SETTINGS_SECTION_ID
   const setupActive = activeSectionId === 'setup-guide'
+  const showProjectSettingsRow = count > 0 || projectsActive
+  const hasPinnedPages = Array.isArray(pinnedPages) ? pinnedPages.length > 0 : Boolean(pinnedPages)
+  if (!hasPinnedPages && !showProjectSettingsRow && !progress) {
+    return null
+  }
   return (
     <div className="flex shrink-0 flex-col gap-0.5 border-t border-worktree-sidebar-border px-3 py-2">
       {pinnedPages}
-      <button
-        type="button"
-        aria-current={projectsActive ? 'page' : undefined}
-        data-current={projectsActive ? 'true' : undefined}
-        onPointerEnter={() => onPreload?.(PROJECT_SETTINGS_SECTION_ID)}
-        onFocus={() => onPreload?.(PROJECT_SETTINGS_SECTION_ID)}
-        onClick={() => onSelect(PROJECT_SETTINGS_SECTION_ID)}
-        className={navItemClassName(projectsActive)}
-      >
-        <Folders className="size-4 shrink-0" />
-        <span className="wrap-anywhere">
-          {t('settings.breadcrumb.projectSettings', 'Project settings')}
-        </span>
-        <span className="ml-auto text-xs tabular-nums text-worktree-sidebar-foreground/65">
-          {count}
-        </span>
-      </button>
+      {showProjectSettingsRow ? (
+        <button
+          type="button"
+          aria-current={projectsActive ? 'page' : undefined}
+          data-current={projectsActive ? 'true' : undefined}
+          onPointerEnter={() => onPreload?.(PROJECT_SETTINGS_SECTION_ID)}
+          onFocus={() => onPreload?.(PROJECT_SETTINGS_SECTION_ID)}
+          onClick={() => onSelect(PROJECT_SETTINGS_SECTION_ID)}
+          className={navItemClassName(projectsActive)}
+        >
+          <Folders className="size-4 shrink-0" />
+          <span className="wrap-anywhere">
+            {t('settings.breadcrumb.projectSettings', 'Project settings')}
+          </span>
+          <span className="ml-auto text-xs tabular-nums text-worktree-sidebar-foreground/65">
+            {count}
+          </span>
+        </button>
+      ) : null}
       {progress ? (
         <button
           type="button"

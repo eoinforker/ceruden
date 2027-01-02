@@ -8,29 +8,58 @@ import {
 import type { BotShareCallerScope } from '../../runtime/rpc/callers/rpc-caller-scope'
 import type { RpcContext } from '../../runtime/rpc/core'
 import { chatWorkspaceOf } from './teammate-client-events'
-import {
-  openTracker,
-  readTeammateWorkspaceSet,
-  workspaceTeammateOf
-} from './agent-workspace-tracker'
+import { AgentWorkspaceTracker, readTeammateWorkspaceSet } from './agent-workspace-tracker'
+
+export {
+  refuseViewerFilteredListParams,
+  refuseViewerScopedTarget,
+  viewerReachesSession
+} from './teammate-viewer-scope'
 
 // `getWorktreePs`'s own default page.
 const DEFAULT_PS_LIMIT = 200
 
-/** A chats-only teammate's file reads stay in the agent's home folder; the workspace tier reads every
- *  workspace as the owner does, so it is never held to that folder. */
+/** A chats-only or read-only viewer teammate's file reads stay confined to the agent's home folder. */
 export function folderConfinedTeammateOf(
   context: Pick<RpcContext, 'callerScope'>
 ): BotShareCallerScope | null {
   const scope = context.callerScope
-  return scope?.kind === 'bot-share' && scope.workspaceTier !== true ? scope : null
+  return scope?.kind === 'bot-share' && (scope.workspaceTier !== true || scope.role === 'viewer')
+    ? scope
+    : null
 }
 
-/** One request's lists, each kept to the agent's workspaces; null for anyone but a workspace teammate. */
+/** A workspace teammate or read-only viewer whose lists and streams filter to the shared bot's workspaces. */
+function scopedWorkspaceTeammateOf(
+  context: Pick<RpcContext, 'callerScope'>
+): BotShareCallerScope | null {
+  const scope = context.callerScope
+  return scope?.kind === 'bot-share' && (scope.workspaceTier === true || scope.role === 'viewer')
+    ? scope
+    : null
+}
+
+async function openScopedTracker(
+  context: Pick<RpcContext, 'callerScope' | 'runtime' | 'signal'>
+): Promise<AgentWorkspaceTracker | null> {
+  const scope = scopedWorkspaceTeammateOf(context)
+  if (!scope) {
+    return null
+  }
+  const tracker = new AgentWorkspaceTracker(context.runtime, scope)
+  await tracker.ready()
+  if (context.signal?.aborted) {
+    tracker.dispose()
+    throw new Error('client_disconnected')
+  }
+  return tracker
+}
+
+/** One request's lists, each kept to the agent's workspaces; null for anyone but a workspace teammate or viewer. */
 export async function teammateWorkspaceLists(
   context: Pick<RpcContext, 'callerScope' | 'runtime'>
 ): Promise<TeammateWorkspaceLists | null> {
-  const scope = workspaceTeammateOf(context)
+  const scope = scopedWorkspaceTeammateOf(context)
   if (!scope) {
     return null
   }
@@ -76,7 +105,7 @@ export async function openTeammateTabStream(
   context: Pick<RpcContext, 'callerScope' | 'runtime' | 'signal'>,
   shown: ReadonlyMap<string, unknown>
 ) {
-  const tracker = await openTracker(context)
+  const tracker = await openScopedTracker(context)
   if (!tracker) {
     return null
   }
@@ -104,7 +133,7 @@ export async function openTeammateTabStream(
 export async function openTeammateChatFilter(
   context: Pick<RpcContext, 'callerScope' | 'runtime' | 'signal'>
 ) {
-  const tracker = await openTracker(context)
+  const tracker = await openScopedTracker(context)
   return tracker
     ? {
         listed: (sessionId: string) => tracker.has(chatWorkspaceOf(sessionId)),

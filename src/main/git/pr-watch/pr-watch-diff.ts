@@ -198,11 +198,12 @@ export function parseGhPrViewJson(stdout: string): PrWatchSnapshot {
   }
 }
 
-const CONFLICT_SIGNATURE = 'conflict:CONFLICTING'
+export const PR_WATCH_CONFLICT_SIGNATURE = 'conflict:CONFLICTING'
 
 /**
- * Computes newly appearing PR failures, review comments, and conflict state.
- * On the initial baseline poll, existing signatures are recorded without waking the agent.
+ * Computes actionable PR failures, review comments, and conflict state.
+ * Pre-existing failing checks and merge conflicts trigger an initial wake on watch start;
+ * historical review comments are baselined so only newly arriving review feedback wakes the agent.
  */
 export function diffPrWatchSnapshot(
   previousSeenKeys: ReadonlySet<string>,
@@ -226,9 +227,7 @@ export function diffPrWatchSnapshot(
   for (const check of snapshot.failingChecks) {
     if (!nextSeenKeys.has(check.key)) {
       nextSeenKeys.add(check.key)
-      if (!isInitialBaseline) {
-        newFailingChecks.push(check)
-      }
+      newFailingChecks.push(check)
     }
   }
 
@@ -244,15 +243,13 @@ export function diffPrWatchSnapshot(
 
   let newConflict = false
   if (snapshot.mergeable === 'CONFLICTING') {
-    if (!nextSeenKeys.has(CONFLICT_SIGNATURE)) {
-      nextSeenKeys.add(CONFLICT_SIGNATURE)
-      if (!isInitialBaseline) {
-        newConflict = true
-      }
+    if (!nextSeenKeys.has(PR_WATCH_CONFLICT_SIGNATURE)) {
+      nextSeenKeys.add(PR_WATCH_CONFLICT_SIGNATURE)
+      newConflict = true
     }
   } else if (snapshot.mergeable === 'MERGEABLE') {
     // Allow alerting again only if a previously resolved conflict later returns.
-    nextSeenKeys.delete(CONFLICT_SIGNATURE)
+    nextSeenKeys.delete(PR_WATCH_CONFLICT_SIGNATURE)
   }
 
   return {

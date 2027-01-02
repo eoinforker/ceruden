@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { AlertCircle, CheckCircle2, Goal, Pause, Play, X } from 'lucide-react'
+import { AlertCircle, CheckCircle2, Goal, Pause, Play, Terminal, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { structuredAgentSessionIdOfDraftScope } from '../../drafts/native-chat-draft-scope'
@@ -98,13 +99,26 @@ export function NativeChatGoalLoopBar({
     }
   )
 
+  const verifyStatusLabel =
+    state.lastVerify?.status === 'running'
+      ? t('components.native-chat.goalLoop.verifyRunning', 'Verifying…')
+      : state.lastVerify?.status === 'passed'
+        ? t('components.native-chat.goalLoop.verifyPassed', 'Passed')
+        : state.lastVerify?.status === 'failed'
+          ? state.lastVerify.exitCode !== null
+            ? t('components.native-chat.goalLoop.verifyFailedExit', 'Failed (exit {{code}})', {
+                code: state.lastVerify.exitCode
+              })
+            : t('components.native-chat.goalLoop.verifyFailed', 'Failed')
+          : null
+
   return (
     <div
       role="status"
       aria-live="polite"
       data-native-chat-goal-loop-bar={state.status}
       className={cn(
-        'flex items-center gap-2 rounded-xl border border-chat-composer-border bg-muted px-2.5 py-1 text-xs text-muted-foreground',
+        'flex flex-wrap items-center gap-2 rounded-xl border border-chat-composer-border bg-muted px-2.5 py-1 text-xs text-muted-foreground',
         className
       )}
     >
@@ -123,6 +137,34 @@ export function NativeChatGoalLoopBar({
       <span className="min-w-0 flex-1 truncate text-foreground" title={state.criteria}>
         {state.criteria}
       </span>
+      {state.verifyCommand ? (
+        <span
+          data-native-chat-goal-loop-verify={state.lastVerify?.status ?? 'idle'}
+          title={state.lastVerify?.outputExcerpt ?? state.verifyCommand}
+          className={cn(
+            'inline-flex max-w-56 shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-3xs font-medium',
+            state.lastVerify?.status === 'failed'
+              ? 'border-destructive/30 bg-destructive/10 text-destructive'
+              : state.lastVerify?.status === 'passed'
+                ? 'border-border bg-background/80 text-foreground'
+                : 'border-border bg-background/70 text-muted-foreground'
+          )}
+        >
+          {state.lastVerify?.status === 'running' ? (
+            <LoadingSpinner className="size-2.5" />
+          ) : state.lastVerify?.status === 'passed' ? (
+            <CheckCircle2 aria-hidden="true" className="size-2.5 shrink-0" />
+          ) : state.lastVerify?.status === 'failed' ? (
+            <AlertCircle aria-hidden="true" className="size-2.5 shrink-0" />
+          ) : (
+            <Terminal aria-hidden="true" className="size-2.5 shrink-0" />
+          )}
+          <code className="truncate font-mono">{state.verifyCommand}</code>
+          {verifyStatusLabel ? (
+            <span className="shrink-0 font-sans">· {verifyStatusLabel}</span>
+          ) : null}
+        </span>
+      ) : null}
       <span className="shrink-0 rounded-full border border-border bg-background/70 px-1.5 py-0.5 text-3xs font-medium tabular-nums text-muted-foreground">
         {passCounter}
       </span>

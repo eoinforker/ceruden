@@ -10,6 +10,15 @@
   --native-chat-find-top-inset: calc(var(--ceruden-pane-title-height) + var(--spacing));
 }
 
+/* Reserve top viewport clearance while Find is open so the floating bar never covers transcript lines. */
+[data-native-chat-root]:has([data-native-chat-find-bar]) [data-native-chat-transcript-viewport] {
+  padding-top: calc(var(--native-chat-find-top-inset, 0px) + var(--spacing) * 12.5);
+}
+
+[data-native-chat-root]:has([data-native-chat-find-bar]) .native-chat-transcript-inset {
+  padding-top: calc(var(--spacing) * 2);
+}
+
 /* A positive web selector lets Electron skip the descendant rules Firefox needs. */
 :where(html.native-shell) [data-native-chat-root]::highlight(native-chat-find-match),
 :where(html.web-shell) [data-native-chat-root] ::highlight(native-chat-find-match) {

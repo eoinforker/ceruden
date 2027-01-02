@@ -20,10 +20,23 @@ const SECRET_PATTERNS = [
   /\bglpat-[A-Za-z0-9_-]{20,}\b/g,
   /\bsk-[A-Za-z0-9_-]{20,}\b/g,
   /\bxox[baprse]-[A-Za-z0-9-]{10,}/g,
-  /\bAKIA[0-9A-Z]{16}\b/g,
+  /\b(?:AKIA|ASIA|AIDA|AROA|AIPA)[0-9A-Z]{16}\b/g,
+  /(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g,
+  /\bAIza[0-9A-Za-z_-]{35}/g,
+  /\bya29\.[0-9A-Za-z_-]+/g,
   /\bBearer\s+[A-Za-z0-9._~+/-]{20,}/gi,
+  /\bBasic\s+[A-Za-z0-9+/=]{12,}/g,
+  /\brk_live_[A-Za-z0-9]{16,}/g,
+  /\bwhsec_[A-Za-z0-9_-]{16,}/g,
+  /\bnpm_[A-Za-z0-9]{16,}/g,
+  /\bpypi-[A-Za-z0-9_-]{16,}/g,
+  /\bhf_[A-Za-z0-9]{16,}/g,
+  /\bSG\.[A-Za-z0-9_.-]{20,}/g,
+  /\bxai-[A-Za-z0-9_-]{16,}/g,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g
 ]
+const SENSITIVE_DETAIL_KEY_PATTERN =
+  /token|secret|password|passwd|cookie|api[-_]?key|auth(?:orization)?|credential|private[-_]?key|session[-_]?id/i
 const CREDENTIAL_URL_PATTERN = /\b[A-Za-z0-9._%+-]+:[A-Za-z0-9._%+-]+@(?=[^/\s]+)/g
 // An env-style prefix such as NOTION_ in NOTION_TOKEN, where \b alone never matches the key word.
 const SECRET_KEY = String.raw`(?:[A-Za-z0-9_]+_)?(?:token|access[_-]?token|refresh[_-]?token|api[_-]?key|client[_-]?secret|secret|password|account[_-]?key|access[_-]?key|private[_-]?key)`
@@ -101,8 +114,23 @@ export function sanitizeCrashReportDetails(
 ): Record<string, CrashReportDetailValue> {
   const sanitized: Record<string, CrashReportDetailValue> = {}
   for (const [key, value] of Object.entries(details)) {
+    const normalizedKey = key.replace(/([a-z0-9])([A-Z])/g, '$1_$2')
+    if (
+      SENSITIVE_DETAIL_KEY_PATTERN.test(key) ||
+      SENSITIVE_DETAIL_KEY_PATTERN.test(normalizedKey)
+    ) {
+      if (
+        typeof value === 'string' ||
+        (typeof value === 'number' && Number.isFinite(value)) ||
+        typeof value === 'boolean'
+      ) {
+        sanitized[key] = '[redacted-secret]'
+      } else if (value === null) {
+        sanitized[key] = null
+      }
+      continue
+    }
     if (typeof value === 'string') {
-      const normalizedKey = key.replace(/([a-z0-9])([A-Z])/g, '$1_$2')
       if (/(?:^|_)path$/i.test(normalizedKey)) {
         sanitized[key] = '[redacted-path]'
       } else {

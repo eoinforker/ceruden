@@ -1,6 +1,7 @@
 import { useEffect, type RefObject } from 'react'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { isCommandInputCaretKey } from '@/lib/keyboard/command-input-caret-keys'
+import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 
 type CommandNavigationKeyEvent = {
   key: string
@@ -24,35 +25,36 @@ export function getWindowedCommandNavigation(
     return null
   }
   const last = itemIds.length - 1
-  const move = (delta: 1 | -1): number | null => {
-    if (event.metaKey) {
+  const move = (delta: 1 | -1, jumpToEdge = false): number | null => {
+    if (jumpToEdge) {
       return delta === 1 ? last : 0
     }
     const currentIndex = activeItemId ? itemIds.indexOf(activeItemId) : -1
     const next = currentIndex + delta
     return next < 0 || next > last ? null : next
   }
+  const arrowJumpModifier = getShortcutPlatform() === 'darwin' ? event.metaKey : event.ctrlKey
   let targetIndex: number | null
   switch (event.key) {
     case 'ArrowDown':
-      targetIndex = move(1)
+      targetIndex = move(1, arrowJumpModifier)
       break
     case 'ArrowUp':
-      targetIndex = move(-1)
+      targetIndex = move(-1, arrowJumpModifier)
       break
     case 'n':
     case 'j':
       if (!event.ctrlKey) {
         return null
       }
-      targetIndex = move(1)
+      targetIndex = move(1, event.metaKey)
       break
     case 'p':
     case 'k':
       if (!event.ctrlKey) {
         return null
       }
-      targetIndex = move(-1)
+      targetIndex = move(-1, event.metaKey)
       break
     case 'Home':
       targetIndex = 0

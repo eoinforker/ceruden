@@ -337,7 +337,8 @@ export function NativeChatQuestionCard({
               cancelDisabled={isCancelling}
               onGoTo={goTo}
               onCollapse={collapse}
-              onCancel={cancel}
+              // Omit the duplicate top-right X when the footer Skip action already dismisses the card.
+              onCancel={confirmLabel === 'skip' && isLast ? undefined : cancel}
             />
             {look?.header}
             <div

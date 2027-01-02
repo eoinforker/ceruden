@@ -39,37 +39,22 @@ function canRunInlineSetupTerminal(): boolean {
   )
 }
 
-function ManagedAgentSetupButton({
-  entry,
-  installed,
-  selected,
-  onSelect,
-  onInstalled,
-  onOpenTerminal
-}: {
+type AgentSetupButtonProps = {
   entry: OnboardingAgentEntry
   installed: boolean
   selected: boolean
   onSelect: (agent: TuiAgent) => void
   onInstalled: (agent: TuiAgent) => void
   onOpenTerminal: (agent: TuiAgent, label: string, command: string) => void
-}): React.JSX.Element {
+}
+
+function ManagedAgentSetupButton(props: AgentSetupButtonProps): React.JSX.Element {
   const observation = useManagedRuntimeInstall(
     LOCAL_TARGET,
-    entry.id,
-    entry.supportsManagedRuntime && !installed
+    props.entry.id,
+    props.entry.supportsManagedRuntime && !props.installed
   )
-  return (
-    <AgentSetupActionButton
-      entry={entry}
-      installed={installed}
-      selected={selected}
-      observation={observation}
-      onSelect={onSelect}
-      onInstalled={onInstalled}
-      onOpenTerminal={onOpenTerminal}
-    />
-  )
+  return <AgentSetupActionButton {...props} observation={observation} />
 }
 
 function AgentSetupActionButton({
@@ -80,15 +65,7 @@ function AgentSetupActionButton({
   onSelect,
   onInstalled,
   onOpenTerminal
-}: {
-  entry: OnboardingAgentEntry
-  installed: boolean
-  selected: boolean
-  observation: ManagedRuntimeInstallObservation
-  onSelect: (agent: TuiAgent) => void
-  onInstalled: (agent: TuiAgent) => void
-  onOpenTerminal: (agent: TuiAgent, label: string, command: string) => void
-}): React.JSX.Element {
+}: AgentSetupButtonProps & { observation: ManagedRuntimeInstallObservation }): React.JSX.Element {
   const t = useTranslate()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -277,9 +254,9 @@ export function OnboardingAgentSetupPanel({
     label: string
     command: string
   } | null>(null)
-  const settingUpFree = !hideFreeStarter && freeStarter?.status === 'setting_up'
-  const showFreeStarter =
-    !hideFreeStarter && Boolean(freeStarter) && (!compact || !detectedAgents.includes('opencode'))
+  const hasFreeStarter = Boolean(freeStarter && !hideFreeStarter)
+  const settingUpFree = hasFreeStarter && freeStarter?.status === 'setting_up'
+  const showFreeStarter = hasFreeStarter && (!compact || !detectedAgents.includes('opencode'))
 
   return (
     <div className="space-y-3 rounded-lg border border-border bg-muted/40 px-3.5 py-3">
@@ -304,16 +281,26 @@ export function OnboardingAgentSetupPanel({
           {hideLead ? null : !compact ? (
             <div className="space-y-1">
               <p className="text-sm font-medium text-card-foreground">
-                {t(
-                  'components.onboarding.helper.freeStarterLead',
-                  'Start free right now, no account or API key needed.'
-                )}
+                {hasFreeStarter
+                  ? t(
+                      'components.onboarding.helper.freeStarterLead',
+                      'Start free right now, no account or API key needed.'
+                    )
+                  : t(
+                      'components.onboarding.helper.installAgentLead',
+                      'Install or connect a coding agent to get started.'
+                    )}
               </p>
               <p className="text-xs text-muted-foreground">
-                {t(
-                  'components.onboarding.helper.noAgent',
-                  'Use our 1-click free agent, or install one you already use below.'
-                )}
+                {hasFreeStarter
+                  ? t(
+                      'components.onboarding.helper.noAgent',
+                      'Use our 1-click free agent, or install one you already use below.'
+                    )
+                  : t(
+                      'components.onboarding.helper.installAgentDetail',
+                      'Install an agent below, then click Check again.'
+                    )}
               </p>
             </div>
           ) : (

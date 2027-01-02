@@ -27,12 +27,14 @@ export type TaskPipelineCardProps = {
   readonly item: PipelineTaskItem
   readonly onOpen?: (item: PipelineTaskItem) => void
   readonly onCite?: (item: PipelineTaskItem) => void
+  readonly hideCheckpointPill?: boolean
 }
 
 export function TaskPipelineCard({
   item,
   onOpen,
-  onCite
+  onCite,
+  hideCheckpointPill = false
 }: TaskPipelineCardProps): React.JSX.Element {
   const t = useTranslate()
   const readOnly = useWebTeamInviteReadOnly()
@@ -87,15 +89,17 @@ export function TaskPipelineCard({
         >
           <p className="line-clamp-2 text-xs font-medium text-foreground">{item.title}</p>
         </button>
-        <span
-          data-task-status-pill={item.checkpoint}
-          className={cn(
-            'inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-3xs font-medium whitespace-nowrap',
-            pillClass
-          )}
-        >
-          {statusLabel}
-        </span>
+        {!hideCheckpointPill ? (
+          <span
+            data-task-status-pill={item.checkpoint}
+            className={cn(
+              'inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-3xs font-medium whitespace-nowrap',
+              pillClass
+            )}
+          >
+            {statusLabel}
+          </span>
+        ) : null}
       </div>
 
       {item.statusDetail ? (

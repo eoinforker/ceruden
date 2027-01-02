@@ -103,6 +103,7 @@ function FixtureTranscript({ overlay, end }: { overlay?: FixtureOverlay; end?: R
   return (
     <div
       ref={rootRef}
+      data-native-chat-transcript-viewport=""
       className="relative flex min-h-[var(--native-chat-worker-chip-room,0px)] flex-1 flex-col"
     >
       <div
@@ -301,6 +302,7 @@ export function workerDockFixturePane(
               <NativeChatQueuedMessageList
                 controller={queue(more.queued ?? 1)}
                 chatWorktreeId={null}
+                collapsedByDefault={prompt}
               />
             ) : null}
           </NativeChatComposerTrayStack>

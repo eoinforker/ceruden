@@ -27,7 +27,7 @@ export function withNativeChatGoalLoopCommand(
     ),
     argumentHint: t(
       'components.native-chat.goalLoop.argumentHint',
-      '<criteria> | pause | resume | clear'
+      '[--verify "<cmd>"] <criteria> | pause | resume | clear'
     ),
     cerudenOwned: true
   }
@@ -110,7 +110,7 @@ export function useNativeChatGoalLoopCommand(args: {
         setNotice(
           translate(
             'components.native-chat.goalLoop.usage',
-            'Use /goal <criteria>, /goal pause, /goal resume, or /goal clear.'
+            'Use /goal [--verify "<cmd>"] <criteria>, /goal pause, /goal resume, or /goal clear.'
           )
         )
         return true
@@ -175,6 +175,7 @@ export function useNativeChatGoalLoopCommand(args: {
         .start({
           sessionId,
           criteria: parsed.criteria,
+          ...(parsed.verifyCommand ? { verifyCommand: parsed.verifyCommand } : {}),
           sendInitial: true
         })
         .catch(() => {

@@ -7,18 +7,36 @@ describe('buildPluginWorkerEnv', () => {
     XDG_RUNTIME_DIR: '/run/user/1000',
     DBUS_SESSION_BUS_ADDRESS: 'unix:path=/run/user/1000/bus',
     SSH_AUTH_SOCK: '/tmp/ssh-agent.sock',
+    CERUDEN_USER_DATA_PATH: '/home/ada/.config/ceruden',
     GITHUB_TOKEN: 'secret'
   }
 
-  it('passes session socket pointers so credential helpers and ssh-agent work', () => {
-    expect(buildPluginWorkerEnv(sessionEnv, 'linux')).toEqual({
+  it('strips SSH_AUTH_SOCK and CERUDEN_USER_DATA_PATH from third-party plugin workers by default', () => {
+    const env = buildPluginWorkerEnv(sessionEnv, 'linux')
+    expect(env).toEqual({
       PATH: '/usr/bin',
       XDG_RUNTIME_DIR: '/run/user/1000',
       DBUS_SESSION_BUS_ADDRESS: 'unix:path=/run/user/1000/bus',
-      SSH_AUTH_SOCK: '/tmp/ssh-agent.sock',
       GIT_TERMINAL_PROMPT: '0',
       ELECTRON_RUN_AS_NODE: '1'
     })
+    expect(env).not.toHaveProperty('SSH_AUTH_SOCK')
+    expect(env).not.toHaveProperty('CERUDEN_USER_DATA_PATH')
+  })
+
+  it('ignores userDataPath unless allowSensitiveHostEnv is explicitly enabled', () => {
+    const untrusted = buildPluginWorkerEnv(sessionEnv, 'linux', {
+      userDataPath: '/home/ada/.config/ceruden-dev'
+    })
+    expect(untrusted).not.toHaveProperty('CERUDEN_USER_DATA_PATH')
+    expect(untrusted).not.toHaveProperty('SSH_AUTH_SOCK')
+
+    const trusted = buildPluginWorkerEnv(sessionEnv, 'linux', {
+      allowSensitiveHostEnv: true,
+      userDataPath: '/home/ada/.config/ceruden-dev'
+    })
+    expect(trusted.CERUDEN_USER_DATA_PATH).toBe('/home/ada/.config/ceruden-dev')
+    expect(trusted.SSH_AUTH_SOCK).toBe('/tmp/ssh-agent.sock')
   })
 
   it('passes login names so CLIs that key logins by account can find them', () => {
@@ -67,22 +85,25 @@ describe('buildPluginWorkerEnv', () => {
       'ELECTRON_RUN_AS_NODE',
       'GIT_TERMINAL_PROMPT',
       'PATH',
-      'SSH_AUTH_SOCK',
       'XDG_RUNTIME_DIR'
     ])
     expect(env.GIT_TERMINAL_PROMPT).toBe('0')
   })
 
-  it('reads Windows variables case-insensitively and restores SystemRoot casing', () => {
+  it('reads Windows variables case-insensitively, restores SystemRoot, and strips SSH_AUTH_SOCK & CERUDEN_USER_DATA_PATH', () => {
     expect(
       buildPluginWorkerEnv(
-        { Path: 'C:\\Windows', systemroot: 'C:\\Windows', SSH_AUTH_SOCK: '\\\\.\\pipe\\agent' },
+        {
+          Path: 'C:\\Windows',
+          systemroot: 'C:\\Windows',
+          ssh_auth_sock: '\\\\.\\pipe\\agent',
+          Ceruden_User_Data_Path: 'C:\\Users\\ada\\AppData\\Roaming\\Ceruden'
+        },
         'win32'
       )
     ).toEqual({
       PATH: 'C:\\Windows',
       SystemRoot: 'C:\\Windows',
-      SSH_AUTH_SOCK: '\\\\.\\pipe\\agent',
       GIT_TERMINAL_PROMPT: '0',
       ELECTRON_RUN_AS_NODE: '1'
     })
@@ -100,17 +121,5 @@ describe('buildPluginWorkerEnv', () => {
     expect(env.APPDATA).toBe('C:\\Users\\ada\\AppData\\Roaming')
     expect(env.LOCALAPPDATA).toBe('C:\\Users\\ada\\AppData\\Local')
     expect(env.PROGRAMDATA).toBe('D:\\System data')
-  })
-
-  it("points a worker's ceruden CLI at the profile Ceruden runs from", () => {
-    expect(
-      buildPluginWorkerEnv(sessionEnv, 'linux', '/home/ada/.config/ceruden-dev')
-    ).toMatchObject({
-      CERUDEN_USER_DATA_PATH: '/home/ada/.config/ceruden-dev'
-    })
-    expect(
-      buildPluginWorkerEnv({ ...sessionEnv, CERUDEN_USER_DATA_PATH: '/tmp/profile' }, 'linux')
-        .CERUDEN_USER_DATA_PATH
-    ).toBe('/tmp/profile')
   })
 })

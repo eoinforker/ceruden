@@ -50,11 +50,27 @@ export const ORCHESTRATION_GATE_METHODS = [
       })
 
       // Do not await the loop; results persist for taskList/runStatus.
-      coordinator.runFromExistingRun(run.id).finally(() => {
-        if (activeCoordinator === coordinator) {
-          activeCoordinator = null
-        }
-      })
+      void coordinator
+        .runFromExistingRun(run.id)
+        .catch((error: unknown) => {
+          console.error(`[orchestration.run] coordinator run ${run.id} failed:`, error)
+          try {
+            const current = db.getCoordinatorRun(run.id)
+            if (current && current.status === 'running') {
+              db.updateCoordinatorRun(run.id, 'failed')
+            }
+          } catch (dbError) {
+            console.error(
+              `[orchestration.run] failed to mark coordinator run ${run.id} as failed:`,
+              dbError
+            )
+          }
+        })
+        .finally(() => {
+          if (activeCoordinator === coordinator) {
+            activeCoordinator = null
+          }
+        })
 
       return { runId: run.id, status: 'running' }
     }

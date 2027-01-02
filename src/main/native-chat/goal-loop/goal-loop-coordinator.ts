@@ -4,23 +4,28 @@ import {
   type GoalLoopState
 } from '../../../shared/native-chat/goal-loop-types'
 import {
-  buildGoalFollowUpPrompt,
   buildGoalInitialPrompt,
   createInitialGoalState,
-  isGoalCriteriaConfirmed,
   type GoalLoopCoordinatorOptions,
   type GoalLoopHostAdapter,
-  type GoalLoopTurnCompletion
+  type GoalLoopTurnCompletion,
+  type GoalLoopVerifyOutcome
 } from './goal-loop-policy'
+import {
+  buildNextPassFollowUp,
+  clearGoalRecordTimer,
+  dispatchGoalPromptToHost,
+  emitGoalChangedEvent,
+  goalCapStopReason,
+  processActiveGoalTurnCompletion,
+  type InternalGoalRecord
+} from './goal-loop-verification'
 
-export type { GoalLoopCoordinatorOptions, GoalLoopHostAdapter, GoalLoopTurnCompletion }
-
-type InternalGoalRecord = {
-  state: GoalLoopState
-  lastHandledTurnId: string | null
-  awaitingResumeTurn: boolean
-  timer: ReturnType<typeof setTimeout> | null
-  inFlight: boolean
+export type {
+  GoalLoopCoordinatorOptions,
+  GoalLoopHostAdapter,
+  GoalLoopTurnCompletion,
+  GoalLoopVerifyOutcome
 }
 
 const DEFAULT_FOLLOW_UP_DELAY_MS = 750
@@ -82,35 +87,37 @@ export class GoalLoopCoordinator {
   start(
     sessionId: string,
     criteria: string,
-    options?: { maxIterations?: number; sendInitial?: boolean }
+    options?: { maxIterations?: number; sendInitial?: boolean; verifyCommand?: string }
   ): GoalLoopState {
     if (this.disposed) {
       throw new Error('GoalLoopCoordinator is disposed')
     }
     const existing = this.records.get(sessionId)
     if (existing) {
-      this.clearRecordTimer(existing)
+      clearGoalRecordTimer(existing)
     }
     const state = createInitialGoalState(
       sessionId,
       criteria,
       this.now(),
-      options?.maxIterations ?? this.defaultMaxIterations
+      options?.maxIterations ?? this.defaultMaxIterations,
+      options?.verifyCommand
     )
     const record: InternalGoalRecord = {
       state,
       lastHandledTurnId: null,
       awaitingResumeTurn: false,
+      pendingVerifyFailure: null,
       timer: null,
       inFlight: false
     }
     this.records.set(sessionId, record)
-    this.emit(sessionId, state)
+    emitGoalChangedEvent(this.listeners, sessionId, state)
     if (options?.sendInitial !== false && this.host) {
       void this.dispatchPrompt(
         sessionId,
         record,
-        buildGoalInitialPrompt(state.criteria, state.maxIterations)
+        buildGoalInitialPrompt(state.criteria, state.maxIterations, state.verifyCommand)
       )
     }
     return state
@@ -140,8 +147,7 @@ export class GoalLoopCoordinator {
     }
     const { stopReason: _removed, ...rest } = record.state
     record.state = { ...rest, status: 'active', updatedAt: this.now() }
-    this.emit(sessionId, record.state)
-
+    emitGoalChangedEvent(this.listeners, sessionId, record.state)
     if (options?.triggerFollowUp === true || record.awaitingResumeTurn) {
       record.awaitingResumeTurn = false
       this.scheduleNextPass(sessionId, record)
@@ -154,9 +160,9 @@ export class GoalLoopCoordinator {
     if (!record) {
       return false
     }
-    this.clearRecordTimer(record)
+    clearGoalRecordTimer(record)
     this.records.delete(sessionId)
-    this.emit(sessionId, null)
+    emitGoalChangedEvent(this.listeners, sessionId, null)
     return true
   }
 
@@ -173,46 +179,36 @@ export class GoalLoopCoordinator {
       return
     }
     record.lastHandledTurnId = completion.turnId
-
     if (record.state.status !== 'active') {
       record.awaitingResumeTurn = record.awaitingResumeTurn || record.state.status === 'paused'
       return
     }
-    if (completion.awaitingUser) {
-      return this.pauseAndAwaitResume(completion.sessionId, record, 'Waiting for your response')
-    }
-    if (completion.outcome !== 'success') {
-      const interrupted = completion.outcome === 'cancelled' || completion.outcome === 'interrupted'
-      return this.pauseAndAwaitResume(
-        completion.sessionId,
-        record,
-        interrupted ? 'Interrupted by user' : 'Turn ended before goal completed'
-      )
-    }
-    if (!this.host) {
-      return
-    }
-    const lastAssistantText = await this.host
-      .readLastAssistantText(completion.sessionId)
-      .catch(() => null)
-    if (!this.isActiveRecord(completion.sessionId, record)) {
-      return
-    }
-    if (isGoalCriteriaConfirmed(lastAssistantText)) {
-      this.transition(completion.sessionId, record, {
-        status: 'completed',
-        stopReason: 'Criteria confirmed met'
-      })
-      return
-    }
-    if (record.state.iteration >= record.state.maxIterations) {
-      this.transition(completion.sessionId, record, {
-        status: 'capped',
-        stopReason: `Reached safety limit (${record.state.maxIterations} passes)`
-      })
-      return
-    }
-    this.scheduleNextPass(completion.sessionId, record)
+    await processActiveGoalTurnCompletion(completion, {
+      host: this.host,
+      now: this.now,
+      isActive: () => this.isActiveRecord(completion.sessionId, record),
+      getState: () => record.state,
+      setState: (next) => {
+        record.state = next
+        emitGoalChangedEvent(this.listeners, completion.sessionId, next)
+      },
+      getPendingFailure: () => record.pendingVerifyFailure,
+      setPendingFailure: (failure) => {
+        record.pendingVerifyFailure = failure
+      },
+      pauseAndAwaitResume: (reason) => {
+        this.pauseAndAwaitResume(completion.sessionId, record, reason)
+      },
+      complete: (stopReason) => {
+        this.transition(completion.sessionId, record, { status: 'completed', stopReason })
+      },
+      cap: (stopReason) => {
+        this.transition(completion.sessionId, record, { status: 'capped', stopReason })
+      },
+      scheduleNextPass: () => {
+        this.scheduleNextPass(completion.sessionId, record)
+      }
+    })
   }
 
   dispose(): void {
@@ -224,7 +220,7 @@ export class GoalLoopCoordinator {
     this.unsubscribeHost = null
     this.host = null
     for (const record of this.records.values()) {
-      this.clearRecordTimer(record)
+      clearGoalRecordTimer(record)
     }
     this.records.clear()
     this.listeners.clear()
@@ -241,9 +237,9 @@ export class GoalLoopCoordinator {
     record: InternalGoalRecord,
     patch: Partial<GoalLoopState>
   ): GoalLoopState {
-    this.clearRecordTimer(record)
+    clearGoalRecordTimer(record)
     record.state = { ...record.state, ...patch, updatedAt: this.now() }
-    this.emit(sessionId, record.state)
+    emitGoalChangedEvent(this.listeners, sessionId, record.state)
     return record.state
   }
 
@@ -253,7 +249,7 @@ export class GoalLoopCoordinator {
   }
 
   private scheduleNextPass(sessionId: string, record: InternalGoalRecord): void {
-    this.clearRecordTimer(record)
+    clearGoalRecordTimer(record)
     const timer = setTimeout(() => {
       record.timer = null
       if (!this.isActiveRecord(sessionId, record) || record.inFlight) {
@@ -262,18 +258,13 @@ export class GoalLoopCoordinator {
       if (record.state.iteration >= record.state.maxIterations) {
         this.transition(sessionId, record, {
           status: 'capped',
-          stopReason: `Reached safety limit (${record.state.maxIterations} passes)`
+          stopReason: goalCapStopReason(record.state, false)
         })
         return
       }
-      const nextIteration = record.state.iteration + 1
-      record.state = { ...record.state, iteration: nextIteration, updatedAt: this.now() }
-      this.emit(sessionId, record.state)
-      void this.dispatchPrompt(
-        sessionId,
-        record,
-        buildGoalFollowUpPrompt(record.state.criteria, nextIteration, record.state.maxIterations)
-      )
+      const prompt = buildNextPassFollowUp(record, this.now)
+      emitGoalChangedEvent(this.listeners, sessionId, record.state)
+      void this.dispatchPrompt(sessionId, record, prompt)
     }, this.followUpDelayMs)
     timer.unref?.()
     record.timer = timer
@@ -284,39 +275,21 @@ export class GoalLoopCoordinator {
     record: InternalGoalRecord,
     prompt: string
   ): Promise<void> {
-    if (!this.host || this.disposed) {
+    if (this.disposed) {
       return
     }
-    record.inFlight = true
-    try {
-      const ok = await this.host.sendFollowUp(sessionId, prompt)
-      if (!ok && this.isActiveRecord(sessionId, record)) {
-        this.pauseAndAwaitResume(sessionId, record, 'Could not send follow-up turn')
+    await dispatchGoalPromptToHost({
+      host: this.host,
+      sessionId,
+      prompt,
+      setInFlight: (value) => {
+        record.inFlight = value
+      },
+      onFailed: () => {
+        if (this.isActiveRecord(sessionId, record)) {
+          this.pauseAndAwaitResume(sessionId, record, 'Could not send follow-up turn')
+        }
       }
-    } catch {
-      if (this.isActiveRecord(sessionId, record)) {
-        this.pauseAndAwaitResume(sessionId, record, 'Could not send follow-up turn')
-      }
-    } finally {
-      record.inFlight = false
-    }
-  }
-
-  private clearRecordTimer(record: InternalGoalRecord): void {
-    if (record.timer !== null) {
-      clearTimeout(record.timer)
-      record.timer = null
-    }
-  }
-
-  private emit(sessionId: string, state: GoalLoopState | null): void {
-    const event: GoalLoopChangedEvent = { sessionId, state }
-    for (const listener of this.listeners) {
-      try {
-        listener(event)
-      } catch {
-        // Isolate subscriber failures from goal-loop state transitions.
-      }
-    }
+    })
   }
 }

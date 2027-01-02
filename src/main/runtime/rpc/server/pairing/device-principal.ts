@@ -122,8 +122,7 @@ export function teamInviteCallerScopeOf(member: StoredTeamInviteMember): BotShar
       accountId,
       role: 'viewer',
       inviteId: member.inviteId,
-      displayName: member.displayName,
-      workspaceTier: true
+      displayName: member.displayName
     }
   }
   if (member.role === 'collaborator') {

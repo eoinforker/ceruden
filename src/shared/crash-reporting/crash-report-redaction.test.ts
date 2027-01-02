@@ -3,6 +3,7 @@ import {
   containsSecretLike,
   redactSecretLike,
   sanitizeCrashReportBreadcrumbs,
+  sanitizeCrashReportDetails,
   sanitizeCrashReportString
 } from './crash-report-redaction'
 
@@ -180,4 +181,83 @@ it('leaves bare file:// in prose alone and does not cross newlines in quoted fil
   const multiline = sanitizeCrashReportString('"file:///Users/alice/a.log\nkeep this line"', 4_000)
   expect(multiline).toContain('keep this line')
   expect(multiline).not.toContain('alice')
+})
+
+it.each([
+  [
+    'JWT',
+    [
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9',
+      'eyJzdWIiOiJ1c2VyXzEyMyJ9',
+      'SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c'
+    ].join('.')
+  ],
+  ['AWS ASIA temp key', ['ASIA', 'IOSFODNN7EXAMPLE'].join('')],
+  ['AWS AIDA key', ['AIDA', 'IOSFODNN7EXAMPLE'].join('')],
+  ['AWS AROA key', ['AROA', 'IOSFODNN7EXAMPLE'].join('')],
+  ['AWS AIPA key', ['AIPA', 'IOSFODNN7EXAMPLE'].join('')],
+  ['Google API key', ['AIza', 'SyDaGmWKa4JsXZ-HjGw7ISLn_3namBGewQe'].join('')],
+  ['Google OAuth token', ['ya29', 'a0AfH6SMBx-fake-oauth-access-token-12345'].join('.')],
+  ['HTTP Basic auth', ['Basic', 'dXNlcjpzdXBlcl9zZWNyZXQ='].join(' ')],
+  ['Stripe restricted live key', ['rk', 'live', '51H8xYzAbCdEfGhIjKlMnOpQr'].join('_')],
+  ['Webhook secret', ['whsec', '1234567890abcdef1234567890abcdef'].join('_')],
+  ['npm token', ['npm', 'AbCdEfGhIjKlMnOpQrStUvWxYz0123456789'].join('_')],
+  ['PyPI token', ['pypi', 'AgEIcHlwaS5vcmcCJDEyMzQ1Njc4'].join('-')],
+  ['HuggingFace token', ['hf', 'AbCdEfGhIjKlMnOpQrStUvWxYz123456'].join('_')],
+  [
+    'SendGrid key',
+    ['SG', 'abcdefghijklmnopqrstuv', '0123456789abcdefghijklmnopqrstuvwxyzABCDEFG'].join('.')
+  ],
+  ['xAI key', ['xai', 'AbCdEfGhIjKlMnOpQrStUvWxYz123456'].join('-')]
+])('redacts %s secret patterns in crash reports', (_label, secret) => {
+  const sample = `request failed with ${secret} during sync`
+  expect(containsSecretLike(sample)).toBe(true)
+  expect(redactSecretLike(sample)).toBe('request failed with [redacted-secret] during sync')
+  expect(sanitizeCrashReportString(sample)).toBe(
+    'request failed with [redacted-secret] during sync'
+  )
+})
+
+it('redacts sensitive credential detail keys regardless of value shape while keeping safe keys', () => {
+  const sanitized = sanitizeCrashReportDetails({
+    accessToken: 'opaque-value-1',
+    client_secret: 'opaque-value-2',
+    password: 'opaque-value-3',
+    passwd: 'opaque-value-4',
+    cookie: 'sid=opaque-value-5',
+    apiKey: 'opaque-value-6',
+    api_key: 'opaque-value-7',
+    authorization: 'Custom opaque-value-8',
+    auth: 12345,
+    credential: true,
+    privateKey: 'opaque-value-9',
+    sessionId: 'sess-opaque-10',
+    session_id: 'sess-opaque-11',
+    nullableSecret: null,
+    filePath: '/Users/alice/project/file.ts',
+    exitCode: 1,
+    reason: 'crashed'
+  })
+
+  for (const key of [
+    'accessToken',
+    'client_secret',
+    'password',
+    'passwd',
+    'cookie',
+    'apiKey',
+    'api_key',
+    'authorization',
+    'auth',
+    'credential',
+    'privateKey',
+    'sessionId',
+    'session_id'
+  ]) {
+    expect(sanitized[key], key).toBe('[redacted-secret]')
+  }
+  expect(sanitized.nullableSecret).toBeNull()
+  expect(sanitized.filePath).toBe('[redacted-path]')
+  expect(sanitized.exitCode).toBe(1)
+  expect(sanitized.reason).toBe('crashed')
 })

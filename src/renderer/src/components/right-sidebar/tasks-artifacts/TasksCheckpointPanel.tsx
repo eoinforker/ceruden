@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { CheckCircle2, ChevronDown, ChevronRight, Search, X } from 'lucide-react'
+import { CheckCircle2, ChevronDown, ChevronRight, Plus, Search, X } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { TaskPipelineCard } from './TaskPipelineCard'
@@ -16,6 +17,7 @@ export type TasksCheckpointPanelProps = {
   readonly items: readonly PipelineTaskItem[]
   readonly onOpenTask?: (item: PipelineTaskItem) => void
   readonly onCiteTask?: (item: PipelineTaskItem) => void
+  readonly onStartTask?: () => void
   readonly className?: string
 }
 
@@ -23,6 +25,7 @@ export function TasksCheckpointPanel({
   items,
   onOpenTask,
   onCiteTask,
+  onStartTask,
   className
 }: TasksCheckpointPanelProps): React.JSX.Element {
   const t = useTranslate()
@@ -137,13 +140,38 @@ export function TasksCheckpointPanel({
               {items.length === 0
                 ? t(
                     'rightSidebar.tasksArtifacts.emptyTasksDescription',
-                    'Active bot and workspace tasks will group here by checkpoint.'
+                    'Active agents, uncommitted diffs, and bot tasks will group here by checkpoint.'
                   )
                 : t(
                     'rightSidebar.tasksArtifacts.noMatchingTasksHint',
                     'Clear the filter to see all checkpoints.'
                   )}
             </p>
+            {items.length > 0 && (query || activeFilter !== 'all') ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                className="mt-1"
+                onClick={() => {
+                  setQuery('')
+                  setActiveFilter('all')
+                }}
+              >
+                {t('rightSidebar.tasksArtifacts.clearFilter', 'Clear filter')}
+              </Button>
+            ) : items.length === 0 && onStartTask ? (
+              <Button
+                type="button"
+                variant="default"
+                size="xs"
+                className="mt-1"
+                onClick={onStartTask}
+              >
+                <Plus aria-hidden className="size-3" />
+                <span>{t('rightSidebar.tasksArtifacts.startTask', 'New chat')}</span>
+              </Button>
+            ) : null}
           </div>
         ) : (
           visibleGroups.map((group) => {
@@ -190,6 +218,7 @@ export function TasksCheckpointPanel({
                         item={item}
                         onOpen={onOpenTask}
                         onCite={onCiteTask}
+                        hideCheckpointPill
                       />
                     ))}
                   </div>

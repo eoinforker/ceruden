@@ -25,7 +25,11 @@ import { getDefaultSettings } from '../../../../../shared/ceruden-profiles/const
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import type { SettingsSetupGuideProgress } from '../setup-guide/settings-setup-guide-progress'
 import { useTranslate } from '@/i18n/use-translate'
-import { buildSettingsPageRows, buildSettingsPageNavGroups } from './settings-pages'
+import {
+  buildSettingsPageRows,
+  buildSettingsPageNavGroups,
+  findSettingsPageRow
+} from './settings-pages'
 import { buildSettingsNavigationMetadata } from './build-settings-navigation-metadata'
 import { i18n } from '../../../i18n/i18n'
 import { SettingsHeader } from './SettingsHeader'
@@ -174,6 +178,10 @@ function SidebarShell({
     ...(withBots ? MOCK_BOT_SECTIONS : [])
   ]
   const pageRows = buildSettingsPageRows(sections, t)
+  const activePageTitle =
+    findSettingsPageRow(pageRows, activeSectionId)?.title ??
+    sections.find((section) => section.id === activeSectionId)?.title ??
+    t('settings.breadcrumb.settings', 'Settings')
   return (
     <div
       className="flex overflow-hidden bg-background text-foreground"
@@ -198,7 +206,7 @@ function SidebarShell({
         />
       </div>
       <div className="flex min-w-0 flex-1 flex-col bg-background">
-        <SettingsHeader title="Agents" onParent={() => {}} onClose={() => {}} />
+        <SettingsHeader title={activePageTitle} onParent={() => {}} onClose={() => {}} />
         <div className="flex-1 p-5 text-xs text-muted-foreground">Sample settings pane content</div>
       </div>
     </div>

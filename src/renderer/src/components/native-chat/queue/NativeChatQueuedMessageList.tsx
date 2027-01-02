@@ -28,6 +28,7 @@ export function NativeChatQueuedMessageList({
   statedFailures,
   steerHeld = false,
   hideSwitchBadge = false,
+  collapsedByDefault = false,
   focusComposer,
   editAttachTo
 }: {
@@ -40,6 +41,8 @@ export function NativeChatQueuedMessageList({
   steerHeld?: boolean
   /** Hide the "Switches to <agent>" badge before any turn has started. */
   hideSwitchBadge?: boolean
+  /** Collapse to the compact expand chip while a blocking question/approval card owns composer focus. */
+  collapsedByDefault?: boolean
   /** Where focus goes once Steer, Delete or a closing edit takes the focused card away. */
   focusComposer?: () => void
   /** The chat files added in a card's editor attach to, as its chat box attaches them. */
@@ -57,13 +60,19 @@ export function NativeChatQueuedMessageList({
   const [expanded, setExpanded] = useState(true)
   // The person unfolded a queue the dock had folded for room; that choice wins until the queue empties.
   const [userOpen, setUserOpen] = useState(false)
+  // The person unfolded a queue that started collapsed under a blocking prompt card.
+  const [promptUserOpen, setPromptUserOpen] = useState(false)
   const [showAll, setShowAll] = useState(false)
   // A row holding focus keeps the list from folding for room; the header's own controls do not.
   const [listFocused, setListFocused] = useState(false)
+  if (!collapsedByDefault && promptUserOpen) {
+    setPromptUserOpen(false)
+  }
   // Collapsing is local to this queue's run: once it empties, the next card shows open.
-  if (cards.length === 0 && (!expanded || userOpen || showAll)) {
+  if (cards.length === 0 && (!expanded || userOpen || promptUserOpen || showAll)) {
     setExpanded(true)
     setUserOpen(false)
+    setPromptUserOpen(false)
     setShowAll(false)
   }
   const focusBeforeCapping = (cap: number): void => {
@@ -97,9 +106,11 @@ export function NativeChatQueuedMessageList({
   if (rowCap >= NATIVE_CHAT_QUEUE_FULL_ROWS && showAll) {
     setShowAll(false)
   }
+  const promptFolded = collapsedByDefault && !promptUserOpen && !editing
   const fitFolded =
     useNativeChatDockFitToken(regionRef, 'queue') && !userOpen && !editing && !listFocused
-  const listShown = expanded && !fitFolded
+  const listExpanded = expanded && !promptFolded
+  const listShown = listExpanded && !fitFolded
   const hiddenCount = Math.max(0, cards.length - rowCap)
   const offersMore = !editing && rowCap < NATIVE_CHAT_QUEUE_FULL_ROWS && hiddenCount > 0
   const shownCards = offersMore && !showAll ? cards.slice(0, rowCap) : cards
@@ -138,7 +149,16 @@ export function NativeChatQueuedMessageList({
     if (regionRef.current) {
       invalidateNativeChatDockFit(regionRef.current)
     }
-  }, [cards.length, editing, rowCap, userOpen, showAll, expanded])
+  }, [
+    cards.length,
+    editing,
+    rowCap,
+    userOpen,
+    promptUserOpen,
+    collapsedByDefault,
+    showAll,
+    expanded
+  ])
   // Refocus only if focus stayed on the queue; an active prompt card takes priority over the composer.
   const refocusAfter = (action: Promise<unknown>): void =>
     refocusAfterQueueAction(action, queueRef.current ?? regionRef.current, focusComposer)
@@ -178,6 +198,14 @@ export function NativeChatQueuedMessageList({
     }
   }
   const toggle = (): void => {
+    if (promptFolded) {
+      setPromptUserOpen(true)
+      setExpanded(true)
+      if (fitFolded) {
+        setUserOpen(true)
+      }
+      return
+    }
     if (fitFolded) {
       // A list the person folded before the dock did opens too, in one activation.
       setUserOpen(true)
@@ -186,11 +214,15 @@ export function NativeChatQueuedMessageList({
     }
     // Folding hides the focused row; keep focus on the control that folded it.
     if (
-      expanded &&
+      listExpanded &&
       (listRef.current?.contains(document.activeElement) ||
         moreRef.current === document.activeElement)
     ) {
       foldRef.current?.focus()
+    }
+    if (collapsedByDefault) {
+      setPromptUserOpen(false)
+      return
     }
     setExpanded(!expanded)
   }
@@ -232,7 +264,7 @@ export function NativeChatQueuedMessageList({
           />
           {cards.length > 0 ? (
             <Collapse
-              open={expanded}
+              open={listExpanded}
               keepMounted
               // Folded for room unless the person opened it, is editing, or has focus in it.
               className="[[data-native-chat-dock-fit~=queue]_[data-native-chat-queue]:not([data-user-open],[data-editing],[data-list-focus])_&]:hidden!"

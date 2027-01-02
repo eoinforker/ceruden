@@ -1,6 +1,7 @@
 import { toast } from 'sonner'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import { buildMergedPullRequestCleanupToastAction } from './merged-pr-worktree-cleanup'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { notifyWorkItemDetailsMutation } from '@/components/github/github-work-item-comment-mutations'
 import { runPullRequestStateUpdate } from '@/components/github/github-work-item-edit-mutations'
@@ -183,7 +184,10 @@ export async function mergePullRequest(args: {
         { local: false }
       )
     }
-    toast.success(translate('auto.components.PullRequestPage.c57873d721', 'Pull request merged'))
+    toast.success(
+      translate('auto.components.PullRequestPage.c57873d721', 'Pull request merged'),
+      buildMergedPullRequestCleanupToastAction(args.item, args.repoPath, args.repoId)
+    )
   } catch (err) {
     toast.error(
       readIpcErrorDetail(err) ??

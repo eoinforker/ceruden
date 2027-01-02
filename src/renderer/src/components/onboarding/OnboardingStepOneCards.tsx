@@ -123,10 +123,7 @@ export function OnboardingZeroAgentStarterCards({
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-semibold text-card-foreground">
-                    {t(
-                      'components.onboarding.helper.startFreeNoAccount',
-                      'Start free (no account)'
-                    )}
+                    {t('components.onboarding.zeroAgent.freeTitle', 'Instant free agent')}
                   </span>
                   <Badge variant="secondary">
                     {t('components.onboarding.zeroAgent.recommended', 'Recommended')}
@@ -148,10 +145,7 @@ export function OnboardingZeroAgentStarterCards({
                 <Button type="button" size="sm" disabled={busy} onClick={freeStarter.start}>
                   {freeStarter.status === 'error'
                     ? t('components.onboarding.helper.freeStarterRetry', 'Try again')
-                    : t(
-                        'components.onboarding.helper.startFreeNoAccount',
-                        'Start free (no account)'
-                      )}
+                    : t('components.onboarding.zeroAgent.startFreeCta', 'Start free — no account')}
                 </Button>
               </div>
             </div>

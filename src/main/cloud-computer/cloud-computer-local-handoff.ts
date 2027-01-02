@@ -3,8 +3,23 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { CloudComputerExecClient } from './cloud-computer-exec-client'
 
-const MAX_SKILL_FILES = 32
+const MAX_SKILL_FILES = 48
+const MAX_SINGLE_FILE_BYTES = 128 * 1024
 const MAX_TOTAL_BYTES = 512 * 1024
+
+const SENSITIVE_KEY_PATTERN =
+  /api[-_]?key|token|secret|password|passwd|credential|auth(?:orization)?|cookie|private[-_]?key|bearer|session[-_]?id|access[-_]?key|signing[-_]?key/i
+const SENSITIVE_ENV_KEY_PATTERN =
+  /key|token|secret|pass|pwd|auth|cred|cookie|cert|private|bearer|dsn|database_url|connection_string|webhook/i
+const SECRET_VALUE_PATTERN =
+  /(?:^|\s)(?:sk-(?:ant-|proj-)?[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9_]{16,}|github_pat_[A-Za-z0-9_]{16,}|xox[baprs]-[A-Za-z0-9-]{10,}|(?:AKIA|ASIA|AIDA|AROA|AIPA)[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|ya29\.[0-9A-Za-z_-]+|eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+|Bearer\s+\S{8,}|Basic\s+[A-Za-z0-9+/=]{12,})/
+const SENSITIVE_TOML_SECTION_PATTERN =
+  /^\[(?:["']?(?:auth|credentials?|secrets?|tokens?)["']?(?:\.|\])|.*?\.(?:auth|credentials?|secrets?|tokens?)\])/i
+const TOML_ENV_SECTION_PATTERN = /^\[(?:env|[^\]]+\.env)\]$/i
+const TOML_ASSIGNMENT_PATTERN = /^\s*(?:"([^"]+)"|'([^']+)'|([A-Za-z0-9_.-]+))\s*=(.*)$/
+
+const OPENCODE_ALLOWED_JSON_FILES = ['opencode.json', 'config.json'] as const
+const OPENCODE_ALLOWED_TEXT_FILES = ['AGENTS.md', 'instructions.md'] as const
 
 export type LocalHandoffFile = {
   /** Target path relative to remote home directory (e.g. `.ceruden/mcp.json`). */
@@ -13,99 +28,214 @@ export type LocalHandoffFile = {
 }
 
 async function readTextIfPresent(filePath: string): Promise<string | null> {
+  return readFile(filePath, 'utf8').catch(() => null)
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function looksLikeSecretValue(value: unknown): boolean {
+  return typeof value === 'string' && SECRET_VALUE_PATTERN.test(value)
+}
+
+function sanitizeJsonValue(value: unknown, insideEnv = false): unknown {
+  if (Array.isArray(value)) {
+    return value
+      .filter((item) => !looksLikeSecretValue(item))
+      .map((item) => sanitizeJsonValue(item))
+  }
+  if (!isPlainRecord(value)) {
+    return value
+  }
+  const keyPattern = insideEnv ? SENSITIVE_ENV_KEY_PATTERN : SENSITIVE_KEY_PATTERN
+  const out: Record<string, unknown> = {}
+  for (const [key, entry] of Object.entries(value)) {
+    if (keyPattern.test(key) || looksLikeSecretValue(entry)) {
+      continue
+    }
+    const cleaned = sanitizeJsonValue(entry, !insideEnv && key.toLowerCase() === 'env')
+    if (isPlainRecord(cleaned) && Object.keys(cleaned).length === 0) {
+      continue
+    }
+    out[key] = cleaned
+  }
+  return out
+}
+
+/** Parses and recursively scrubs secret keys, env secrets, and token literals from JSON config. */
+export function sanitizeJsonConfig(rawJson: string): string | null {
   try {
-    return await readFile(filePath, 'utf8')
+    const parsed: unknown = JSON.parse(rawJson)
+    if (!isPlainRecord(parsed)) {
+      return null
+    }
+    const sanitized = sanitizeJsonValue(parsed)
+    return isPlainRecord(sanitized) && Object.keys(sanitized).length > 0
+      ? `${JSON.stringify(sanitized, null, 2)}\n`
+      : null
   } catch {
     return null
   }
 }
 
-/**
- * Extracts only the `mcpServers` map from `~/.claude.json` so local OAuth tokens
- * or telemetry caches are never uploaded to a cloud computer.
- */
+/** Strips sensitive sections, secret keys, and token literals from TOML configs like Codex config.toml. */
+export function sanitizeTomlConfig(rawToml: string): string | null {
+  const out: string[] = []
+  let skipSection = false
+  let inEnvSection = false
+  let pendingHeader: string | null = null
+
+  for (const line of rawToml.split(/\r?\n/)) {
+    const trimmed = line.trim()
+    if (trimmed.startsWith('[')) {
+      pendingHeader = null
+      skipSection = SENSITIVE_TOML_SECTION_PATTERN.test(trimmed)
+      inEnvSection = !skipSection && TOML_ENV_SECTION_PATTERN.test(trimmed)
+      if (!skipSection) {
+        if (inEnvSection) {
+          pendingHeader = line
+        } else {
+          out.push(line)
+        }
+      }
+      continue
+    }
+    if (skipSection) {
+      continue
+    }
+    if (trimmed === '' || trimmed.startsWith('#')) {
+      if (!inEnvSection) {
+        out.push(line)
+      }
+      continue
+    }
+    const match = TOML_ASSIGNMENT_PATTERN.exec(line)
+    if (match) {
+      const key = match[1] ?? match[2] ?? match[3] ?? ''
+      const keyPattern = inEnvSection ? SENSITIVE_ENV_KEY_PATTERN : SENSITIVE_KEY_PATTERN
+      if (keyPattern.test(key) || SECRET_VALUE_PATTERN.test(match[4] ?? '')) {
+        continue
+      }
+    } else if (SECRET_VALUE_PATTERN.test(line)) {
+      continue
+    }
+    if (pendingHeader !== null) {
+      out.push(pendingHeader)
+      pendingHeader = null
+    }
+    out.push(line)
+  }
+  const result = out.join('\n').trim()
+  return result === '' ? null : `${result}\n`
+}
+
 function extractSanitizedMcpServers(rawJson: string): string | null {
   try {
     const parsed: unknown = JSON.parse(rawJson)
-    if (typeof parsed !== 'object' || parsed === null) {
+    if (!isPlainRecord(parsed)) {
       return null
     }
     const mcpServers: unknown = Reflect.get(parsed, 'mcpServers')
-    if (typeof mcpServers !== 'object' || mcpServers === null || Array.isArray(mcpServers)) {
+    if (!isPlainRecord(mcpServers) || Object.keys(mcpServers).length === 0) {
       return null
     }
-    if (Object.keys(mcpServers).length === 0) {
-      return null
-    }
-    return `${JSON.stringify({ mcpServers }, null, 2)}\n`
+    const sanitized = sanitizeJsonValue(mcpServers)
+    return isPlainRecord(sanitized) && Object.keys(sanitized).length > 0
+      ? `${JSON.stringify({ mcpServers: sanitized }, null, 2)}\n`
+      : null
   } catch {
     return null
   }
 }
 
-/**
- * Collects local MCP server definitions and Ceruden user skills for
- * 1-click Local -> Cloud handoff, bounded in count and size so boot stays fast.
- */
+async function collectSkillsDirectory(
+  homeDir: string,
+  segments: readonly string[],
+  addText: (remoteRelativePath: string, content: string) => boolean,
+  state: { skillCount: number }
+): Promise<void> {
+  const skillsRoot = join(homeDir, ...segments)
+  const remotePrefix = segments.join('/')
+  const entries = await readdir(skillsRoot).then(
+    (list) => list.sort(),
+    () => []
+  )
+  for (const entry of entries) {
+    if (state.skillCount >= MAX_SKILL_FILES) {
+      break
+    }
+    if (
+      entry.startsWith('.') ||
+      entry.includes('..') ||
+      entry.includes('/') ||
+      entry.includes('\\')
+    ) {
+      continue
+    }
+    const isMarkdown = entry.endsWith('.md')
+    const content = await readTextIfPresent(
+      isMarkdown ? join(skillsRoot, entry) : join(skillsRoot, entry, 'SKILL.md')
+    )
+    const target = isMarkdown ? `${remotePrefix}/${entry}` : `${remotePrefix}/${entry}/SKILL.md`
+    if (content !== null && addText(target, content)) {
+      state.skillCount++
+    }
+  }
+}
+
+/** Collects sanitized local MCP configs, agent instructions, and skills for Local -> Cloud handoff. */
 export async function collectLocalHandoffBundle(homeDir = homedir()): Promise<LocalHandoffFile[]> {
   const files: LocalHandoffFile[] = []
   let totalBytes = 0
   const encoder = new TextEncoder()
 
-  const addText = (remoteRelativePath: string, content: string): void => {
+  const addText = (remoteRelativePath: string, content: string): boolean => {
     const bytes = encoder.encode(content)
+    if (bytes.byteLength === 0 || bytes.byteLength > MAX_SINGLE_FILE_BYTES) {
+      return false
+    }
     if (totalBytes + bytes.byteLength > MAX_TOTAL_BYTES) {
-      return
+      return false
     }
     totalBytes += bytes.byteLength
     files.push({ remoteRelativePath, bytes })
+    return true
   }
 
-  const cerudenMcp = await readTextIfPresent(join(homeDir, '.ceruden', 'mcp.json'))
-  if (cerudenMcp) {
-    const sanitized = extractSanitizedMcpServers(cerudenMcp) ?? cerudenMcp
-    addText('.ceruden/mcp.json', sanitized)
-  }
+  const singleFiles: readonly [readonly string[], (raw: string) => string | null][] = [
+    [['.ceruden', 'mcp.json'], (raw) => extractSanitizedMcpServers(raw) ?? sanitizeJsonConfig(raw)],
+    [['.claude.json'], extractSanitizedMcpServers],
+    [['.claude', 'CLAUDE.md'], (raw) => raw],
+    [['.claude', 'settings.json'], sanitizeJsonConfig],
+    [['.codex', 'AGENTS.md'], (raw) => raw],
+    [['.codex', 'config.toml'], sanitizeTomlConfig],
+    ...OPENCODE_ALLOWED_JSON_FILES.map(
+      (name): [readonly string[], (raw: string) => string | null] => [
+        ['.config', 'opencode', name],
+        sanitizeJsonConfig
+      ]
+    ),
+    ...OPENCODE_ALLOWED_TEXT_FILES.map(
+      (name): [readonly string[], (raw: string) => string | null] => [
+        ['.config', 'opencode', name],
+        (raw) => raw
+      ]
+    )
+  ]
 
-  const claudeJson = await readTextIfPresent(join(homeDir, '.claude.json'))
-  if (claudeJson) {
-    const mcpOnly = extractSanitizedMcpServers(claudeJson)
-    if (mcpOnly) {
-      addText('.claude.json', mcpOnly)
+  for (const [segments, transform] of singleFiles) {
+    const raw = await readTextIfPresent(join(homeDir, ...segments))
+    const sanitized = raw !== null ? transform(raw) : null
+    if (sanitized) {
+      addText(segments.join('/'), sanitized)
     }
   }
 
-  const skillsRoot = join(homeDir, '.ceruden', 'skills')
-  let entries: string[] = []
-  try {
-    entries = await readdir(skillsRoot)
-  } catch {
-    entries = []
-  }
-
-  let skillCount = 0
-  for (const entry of entries) {
-    if (skillCount >= MAX_SKILL_FILES) {
-      break
-    }
-    if (entry.startsWith('.') || entry.includes('..') || entry.includes('/')) {
-      continue
-    }
-    if (entry.endsWith('.md')) {
-      const content = await readTextIfPresent(join(skillsRoot, entry))
-      if (content !== null) {
-        addText(`.ceruden/skills/${entry}`, content)
-        skillCount++
-      }
-      continue
-    }
-    const skillMd = await readTextIfPresent(join(skillsRoot, entry, 'SKILL.md'))
-    if (skillMd !== null) {
-      addText(`.ceruden/skills/${entry}/SKILL.md`, skillMd)
-      skillCount++
-    }
-  }
-
+  const skillState = { skillCount: 0 }
+  await collectSkillsDirectory(homeDir, ['.ceruden', 'skills'], addText, skillState)
+  await collectSkillsDirectory(homeDir, ['.agents', 'skills'], addText, skillState)
+  await collectSkillsDirectory(homeDir, ['.config', 'opencode', 'skills'], addText, skillState)
   return files
 }
 
@@ -131,8 +261,7 @@ export async function syncLocalConfigToCloudComputer(
   const remoteHome = ((homeRes.stdout ?? '').trim() || '/root').replace(/\/+$/, '')
   const targets = bundle.map((file) => {
     const fullTarget = `${remoteHome}/${file.remoteRelativePath}`
-    const dir = fullTarget.slice(0, fullTarget.lastIndexOf('/'))
-    return { fullTarget, dir, bytes: file.bytes }
+    return { fullTarget, dir: fullTarget.slice(0, fullTarget.lastIndexOf('/')), bytes: file.bytes }
   })
   const uniqueDirs = [...new Set(targets.map((target) => target.dir).filter(Boolean))]
   if (uniqueDirs.length > 0) {

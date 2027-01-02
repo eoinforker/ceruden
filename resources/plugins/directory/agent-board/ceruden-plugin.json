@@ -22,7 +22,7 @@
     }
   ],
   "engines": {
-    "ceruden": ">=1.4.260"
+    "ceruden": ">=1.4.231"
   },
   "pluginApi": 1,
   "main": "worker/main.mjs",

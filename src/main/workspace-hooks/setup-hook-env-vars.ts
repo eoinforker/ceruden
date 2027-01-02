@@ -1,7 +1,35 @@
+import { createHash } from 'node:crypto'
 import { getRuntimePathBasename } from '../../shared/file-access/cross-platform-path'
 import { TERMINAL_GIT_CREDENTIAL_GUARD_POLICY_ENV } from '../../shared/shell/launch/terminal-git-credential-guard'
 import type { WorkspaceHookOwner } from '../../shared/workspace-setup/hooks/workspace-hook-owner'
 import { isFolderRepo } from '../../shared/repository/repo-kind'
+
+export const WORKTREE_PORT_BASE_MIN = 3100
+export const WORKTREE_PORT_BASE_MAX = 9900
+export const WORKTREE_PORT_BASE_STEP = 10
+
+const WORKTREE_PORT_SLOT_COUNT =
+  Math.floor((WORKTREE_PORT_BASE_MAX - WORKTREE_PORT_BASE_MIN) / WORKTREE_PORT_BASE_STEP) + 1
+
+/** Deterministically maps a worktree id or path onto a non-privileged 10-port block (`3100..9900`). */
+export function allocateWorktreePortBase(seed: string): number {
+  const normalized = seed.trim()
+  if (normalized === '') {
+    return WORKTREE_PORT_BASE_MIN
+  }
+  const digest = createHash('sha256').update(normalized).digest()
+  const slot = digest.readUInt32BE(0) % WORKTREE_PORT_SLOT_COUNT
+  return WORKTREE_PORT_BASE_MIN + slot * WORKTREE_PORT_BASE_STEP
+}
+
+/** Port base env vars for a worktree; preserves any user-configured `PORT`. */
+export function getWorktreePortEnvVars(seed: string): Record<string, string> {
+  const portBase = String(allocateWorktreePortBase(seed))
+  return {
+    CERUDEN_PORT_BASE: portBase,
+    CONDUCTOR_PORT: portBase
+  }
+}
 
 /** The workspace a hook runs for; folder workspaces share one directory, so the path can't name them. */
 export type HookWorkspaceIdentity = {
@@ -30,6 +58,7 @@ export function getSetupEnvVars(
     identity?.displayName && isFolderRepo(repo)
       ? identity.displayName
       : getRuntimePathBasename(worktreePath)
+  const portSeed = identity?.worktreeId || worktreePath
   return {
     CERUDEN_ROOT_PATH: repo.path,
     CERUDEN_WORKTREE_PATH: worktreePath,
@@ -38,6 +67,7 @@ export function getSetupEnvVars(
     ...(identity
       ? { CERUDEN_WORKSPACE_ID: identity.worktreeId, CERUDEN_WORKTREE_ID: identity.worktreeId }
       : {}),
+    ...getWorktreePortEnvVars(portSeed),
     // Imported Conductor scripts read these names.
     CONDUCTOR_ROOT_PATH: repo.path,
     CONDUCTOR_WORKSPACE_PATH: worktreePath,

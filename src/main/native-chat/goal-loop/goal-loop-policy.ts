@@ -5,20 +5,85 @@ import {
 } from '../../../shared/native-chat/goal-loop-types'
 
 export const GOAL_LOOP_COMPLETE_MARKER = '[GOAL_COMPLETE]'
+export const GOAL_LOOP_VERIFY_OUTPUT_MAX_CHARS = 4_000
+
+export type GoalLoopVerifyOutcome = {
+  readonly exitCode: number | null
+  readonly output: string
+  readonly timedOut?: boolean
+}
+
+export async function runGoalVerifyCommandSafe(
+  host: GoalLoopHostAdapter | null,
+  sessionId: string,
+  command: string
+): Promise<GoalLoopVerifyOutcome> {
+  if (!host?.runVerifyCommand) {
+    return { exitCode: null, output: 'Verification command runner is unavailable in this host.' }
+  }
+  try {
+    return await host.runVerifyCommand(sessionId, command)
+  } catch (error) {
+    return {
+      exitCode: null,
+      output: (error instanceof Error ? error.message : String(error)) || 'Verification failed.'
+    }
+  }
+}
+
+export type PendingGoalVerifyFailure = {
+  readonly command: string
+  readonly exitCode: number | null
+  readonly timedOut?: boolean
+  readonly outputExcerpt: string
+}
+
+export function evaluateGoalVerifyOutcome(
+  command: string,
+  outcome: GoalLoopVerifyOutcome,
+  checkedAt: number
+): {
+  readonly passed: boolean
+  readonly lastVerify: NonNullable<GoalLoopState['lastVerify']>
+  readonly failure: PendingGoalVerifyFailure | null
+} {
+  const outputExcerpt = truncateGoalVerifyOutput(outcome.output)
+  const passed = outcome.exitCode === 0 && outcome.timedOut !== true
+  return {
+    passed,
+    lastVerify: {
+      status: passed ? 'passed' : 'failed',
+      exitCode: passed ? 0 : outcome.exitCode,
+      ...(outputExcerpt ? { outputExcerpt } : {}),
+      checkedAt
+    },
+    failure: passed
+      ? null
+      : {
+          command,
+          exitCode: outcome.exitCode,
+          ...(outcome.timedOut ? { timedOut: true } : {}),
+          outputExcerpt
+        }
+  }
+}
 
 export function createInitialGoalState(
   sessionId: string,
   criteria: string,
   timestamp: number,
-  maxIterations = DEFAULT_GOAL_LOOP_MAX_ITERATIONS
+  maxIterations = DEFAULT_GOAL_LOOP_MAX_ITERATIONS,
+  verifyCommand?: string
 ): GoalLoopState {
   const trimmed = criteria.trim()
   if (trimmed === '') {
     throw new Error('Goal criteria must not be empty')
   }
+  const trimmedVerify = verifyCommand?.trim()
   return {
     sessionId,
     criteria: trimmed,
+    ...(trimmedVerify ? { verifyCommand: trimmedVerify } : {}),
     status: 'active',
     iteration: 1,
     maxIterations: Math.max(1, Math.min(20, Math.floor(maxIterations))),
@@ -45,6 +110,7 @@ export type GoalLoopHostAdapter = {
   }) => () => void
   sendFollowUp: (sessionId: string, text: string) => Promise<boolean>
   readLastAssistantText: (sessionId: string) => Promise<string | null>
+  runVerifyCommand?: (sessionId: string, command: string) => Promise<GoalLoopVerifyOutcome>
 }
 
 export type GoalLoopCoordinatorOptions = {
@@ -91,19 +157,63 @@ export function isGoalCriteriaConfirmed(assistantText: string | null | undefined
   return EXPLICIT_COMPLETION_PATTERNS.some((pattern) => pattern.test(trimmed))
 }
 
-export function buildGoalInitialPrompt(criteria: string, maxIterations: number): string {
-  return [
-    `Goal loop active (Pass 1 of ${maxIterations}).`,
-    `Criteria: ${criteria}`,
+/** Keeps the tail of command output so final test/build diagnostics survive truncation. */
+export function truncateGoalVerifyOutput(
+  output: string,
+  maxChars = GOAL_LOOP_VERIFY_OUTPUT_MAX_CHARS
+): string {
+  const trimmed = output.trim()
+  if (trimmed.length <= maxChars) {
+    return trimmed
+  }
+  const prefix = '[...truncated...]\n'
+  const keep = Math.max(0, maxChars - prefix.length)
+  return `${prefix}${trimmed.slice(trimmed.length - keep)}`
+}
+
+export function buildGoalInitialPrompt(
+  criteria: string,
+  maxIterations: number,
+  verifyCommand?: string
+): string {
+  const lines = [`Goal loop active (Pass 1 of ${maxIterations}).`, `Criteria: ${criteria}`]
+  if (verifyCommand) {
+    lines.push(
+      `Verification gate: \`${verifyCommand}\` (must exit 0 before completion is accepted).`
+    )
+  }
+  lines.push(
     `Work autonomously until every criterion is verified. When all criteria are met, include ${GOAL_LOOP_COMPLETE_MARKER} in your final response.`
-  ].join('\n')
+  )
+  return lines.join('\n')
 }
 
 export function buildGoalFollowUpPrompt(
   criteria: string,
   nextPass: number,
-  maxIterations: number
+  maxIterations: number,
+  verifyFailure?: {
+    readonly command: string
+    readonly exitCode: number | null
+    readonly timedOut?: boolean
+    readonly outputExcerpt: string
+  }
 ): string {
+  if (verifyFailure) {
+    const exitLabel = verifyFailure.timedOut
+      ? 'timed out'
+      : `exit code ${verifyFailure.exitCode ?? 'unknown'}`
+    const outputBlock = verifyFailure.outputExcerpt
+      ? `Output (tail):\n\`\`\`\n${verifyFailure.outputExcerpt}\n\`\`\``
+      : 'Output: (empty)'
+    return [
+      `Goal loop check (Pass ${nextPass} of ${maxIterations}).`,
+      `Criteria: ${criteria}`,
+      `Verification command failed (${exitLabel}): \`${verifyFailure.command}\``,
+      outputBlock,
+      `Completion is blocked until the verification command exits 0. Fix the failure above, re-verify, and include ${GOAL_LOOP_COMPLETE_MARKER} once all criteria pass.`
+    ].join('\n')
+  }
   return [
     `Goal loop check (Pass ${nextPass} of ${maxIterations}).`,
     `Criteria: ${criteria}`,

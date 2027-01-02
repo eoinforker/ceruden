@@ -15,6 +15,28 @@ import type { LocalPtyLaunchPlan } from './local-pty-launch-plan'
 import type { LocalPtyProviderOptions } from './local-pty-provider-types'
 import type { PtySpawnOptions } from '../pty/provider-contract'
 import { stripInheritedAgentSessionEnv } from '../../../shared/agent-launch/startup/parent-agent-session-env'
+import { allocateWorktreePortBase } from '../../workspace-hooks/setup-hook-env-vars'
+
+function applyWorktreePortAllocationEnv(
+  targetEnv: Record<string, string>,
+  explicitEnv: Record<string, string> | undefined,
+  cwd: string
+): Record<string, string> {
+  const portSeed =
+    explicitEnv?.CERUDEN_WORKTREE_ID ||
+    explicitEnv?.CERUDEN_WORKSPACE_ID ||
+    targetEnv.CERUDEN_WORKTREE_ID ||
+    targetEnv.CERUDEN_WORKSPACE_ID ||
+    cwd
+  if (!portSeed) {
+    return targetEnv
+  }
+  const portBase = String(allocateWorktreePortBase(portSeed))
+  // Fresh per-worktree port block; preserve explicit caller overrides and any user-set PORT.
+  targetEnv.CERUDEN_PORT_BASE = explicitEnv?.CERUDEN_PORT_BASE ?? portBase
+  targetEnv.CONDUCTOR_PORT = explicitEnv?.CONDUCTOR_PORT ?? portBase
+  return targetEnv
+}
 
 /** Pane ownership must be fresh even when Ceruden itself was launched inside an agent. */
 export function buildLocalPtySpawnEnvironment(args: {
@@ -35,10 +57,12 @@ export function buildLocalPtySpawnEnvironment(args: {
     }
   }
 
+  applyWorktreePortAllocationEnv(spawnEnv, spawn.env, plan.cwd)
+
   if (!getOptions().buildSpawnEnv) {
     return spawnEnv
   }
-  return getOptions().buildSpawnEnv!(id, spawnEnv, {
+  const built = getOptions().buildSpawnEnv!(id, spawnEnv, {
     explicitEnv: spawn.env ?? {},
     command: spawn.command,
     launchAgent: spawn.launchAgent,
@@ -51,6 +75,12 @@ export function buildLocalPtySpawnEnvironment(args: {
     // Main's background starts get the same E9 prep as a passive restore.
     wslPassiveRestore: spawn.wslPassiveRestore === true || spawn.wslBackgroundStart === true
   })
+  if (built instanceof Promise) {
+    return built.then((resolvedEnv) =>
+      applyWorktreePortAllocationEnv(resolvedEnv, spawn.env, plan.cwd)
+    )
+  }
+  return applyWorktreePortAllocationEnv(built, spawn.env, plan.cwd)
 }
 
 export function buildInheritedLocalPtyEnvironment(

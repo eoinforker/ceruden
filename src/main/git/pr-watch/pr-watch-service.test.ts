@@ -11,7 +11,7 @@ describe('PrWatchService invariants', () => {
     vi.useRealTimers()
   })
 
-  it('deduplicates check/review/conflict wakes, enforces wake cap, and auto-stops on merge', async () => {
+  it('wakes immediately on pre-existing failing checks or conflicts while baselining old comments, deduplicates wakes, and auto-stops on merge', async () => {
     vi.useFakeTimers()
     let currentSnapshot = snapshotFromRaw({
       state: 'OPEN',
@@ -40,7 +40,7 @@ describe('PrWatchService invariants', () => {
       }
     })
 
-    // Initial baseline poll records pre-existing items without waking.
+    // Pre-existing failing check triggers an initial wake without re-alerting historical comments.
     service.startWatch({
       worktreeId: 'wt-1',
       repoPath: '/repo',
@@ -49,10 +49,13 @@ describe('PrWatchService invariants', () => {
     })
     await Promise.resolve()
     await Promise.resolve()
-    expect(wakes).toHaveLength(0)
+    expect(wakes).toHaveLength(1)
+    expect(wakes[0]?.summary).toContain('old-failure: FAILURE')
+    expect(wakes[0]?.summary).not.toContain('Initial comment')
+    expect(service.getStatus('wt-1', 42)?.wakeCount).toBe(1)
     expect(service.getStatus('wt-1', 42)?.active).toBe(true)
 
-    // New CI failure + new review comment + new conflict wakes once.
+    // New CI failure + new review comment + new conflict wakes once without repeating old-failure.
     currentSnapshot = snapshotFromRaw({
       state: 'OPEN',
       mergeable: 'CONFLICTING',
@@ -82,15 +85,15 @@ describe('PrWatchService invariants', () => {
     })
 
     await service.pollNow('wt-1', 42)
-    expect(wakes).toHaveLength(1)
-    expect(wakes[0]?.summary).toContain('typecheck: FAILURE')
-    expect(wakes[0]?.summary).toContain('bob (CHANGES_REQUESTED)')
-    expect(wakes[0]?.summary).toContain('merge conflicts')
-    expect(wakes[0]?.summary).not.toContain('old-failure')
+    expect(wakes).toHaveLength(2)
+    expect(wakes[1]?.summary).toContain('typecheck: FAILURE')
+    expect(wakes[1]?.summary).toContain('bob (CHANGES_REQUESTED)')
+    expect(wakes[1]?.summary).toContain('merge conflicts')
+    expect(wakes[1]?.summary).not.toContain('old-failure')
 
     // Polling again with the exact same failures/comments/conflict is deduplicated.
     await service.pollNow('wt-1', 42)
-    expect(wakes).toHaveLength(1)
+    expect(wakes).toHaveLength(2)
 
     // PR merge auto-stops watching immediately and removes the active watch.
     currentSnapshot = snapshotFromRaw({
@@ -108,6 +111,64 @@ describe('PrWatchService invariants', () => {
     expect(mergedStatus?.prState).toBe('MERGED')
     expect(mergedStatus?.stopReason).toBe('PR merged')
     expect(service.getStatus('wt-1', 42)).toBeNull()
+
+    service.dispose()
+  })
+
+  it('does not increment wakeCount when wakeWorkspaceAgent returns false and retries once an agent is available', async () => {
+    vi.useFakeTimers()
+    const snapshot = snapshotFromRaw({
+      state: 'OPEN',
+      mergeable: 'CONFLICTING',
+      title: 'Fix rebase conflicts',
+      url: 'https://github.com/acme/app/pull/99',
+      statusCheckRollup: [{ name: 'ci-tests', conclusion: 'FAILURE' }],
+      reviews: [],
+      comments: []
+    })
+
+    let agentAvailable = false
+    const delivered: string[] = []
+    const service = new PrWatchService({
+      pollIntervalMs: 90_000,
+      maxWakes: 2,
+      runGhPrView: async () => snapshot,
+      wakeWorkspaceAgent: async (_target, summary) => {
+        if (!agentAvailable) {
+          return false
+        }
+        delivered.push(summary)
+        return true
+      }
+    })
+
+    // Poll 1: failing check + conflict present, but no agent woken -> wakeCount stays 0.
+    service.startWatch({ worktreeId: 'wt-no-agent', repoPath: '/repo', prNumber: 99 })
+    await Promise.resolve()
+    await Promise.resolve()
+    const afterMiss = service.getStatus('wt-no-agent', 99)
+    expect(afterMiss?.active).toBe(true)
+    expect(afterMiss?.wakeCount).toBe(0)
+    expect(afterMiss?.lastWokeAt).toBeNull()
+    expect(delivered).toHaveLength(0)
+
+    // Poll 2: still no agent -> still 0 wake slots burned.
+    await service.pollNow('wt-no-agent', 99)
+    expect(service.getStatus('wt-no-agent', 99)?.wakeCount).toBe(0)
+
+    // Poll 3: agent becomes available -> receives the retained alert and increments wakeCount to 1.
+    agentAvailable = true
+    await service.pollNow('wt-no-agent', 99)
+    expect(delivered).toHaveLength(1)
+    expect(delivered[0]).toContain('ci-tests: FAILURE')
+    expect(delivered[0]).toContain('merge conflicts')
+    expect(service.getStatus('wt-no-agent', 99)?.wakeCount).toBe(1)
+    expect(service.getStatus('wt-no-agent', 99)?.lastWokeAt).not.toBeNull()
+
+    // Poll 4: same issues are now deduplicated.
+    await service.pollNow('wt-no-agent', 99)
+    expect(delivered).toHaveLength(1)
+    expect(service.getStatus('wt-no-agent', 99)?.wakeCount).toBe(1)
 
     service.dispose()
   })

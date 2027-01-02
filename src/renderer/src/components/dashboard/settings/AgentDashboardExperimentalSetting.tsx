@@ -17,7 +17,7 @@ export function AgentDashboardExperimentalSetting({
   updateSettings
 }: AgentDashboardExperimentalSettingProps): React.JSX.Element {
   const t = useTranslate()
-  const enabled = settings.experimentalAgentDashboardPopout === true
+  const enabled = settings.experimentalAgentDashboardPopout !== false
   const mode = settings.experimentalAgentDashboardMode ?? 'in-window'
 
   return (

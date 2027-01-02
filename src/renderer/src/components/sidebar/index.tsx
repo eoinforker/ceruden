@@ -78,6 +78,9 @@ const SidebarBotsSection = lazyWithPreload(() =>
 const AgentDashboardSidebarHost = lazyWithPreload(
   () => import('../dashboard/sidebar/AgentDashboardSidebarHost')
 )
+const AgentDashboardSidebarEntry = lazyWithPreload(
+  () => import('../dashboard/sidebar/AgentDashboardSidebarEntry')
+)
 
 const MIN_WIDTH = 220
 const MAX_WIDTH = 500
@@ -112,7 +115,10 @@ function Sidebar({
   const sidebarBody = useAppStoreKey('sidebarBody', (s) =>
     setScoped ? 'workspaces' : (s ?? 'workspaces')
   )
-  const showAgentDashboard = !setScoped && settings?.experimentalAgentDashboardPopout === true
+  const showAgentDashboard = !setScoped && settings?.experimentalAgentDashboardPopout !== false
+  // SidebarNav renders the entry when explicitly true; render it here when undefined so Mission Control is promoted without duplicating it.
+  const showDefaultDashboardEntry =
+    showAgentDashboard && settings?.experimentalAgentDashboardPopout !== true
   // Frozen per profile at first load: new profiles get no Workspace board entry point at all.
   const workspaceBoardAvailable = isWorkspaceBoardAvailable(settings)
   // With the experimental Activity Center and app rail on, Activity is an inbox opened from the rail; it mounts only while open.
@@ -352,6 +358,11 @@ function Sidebar({
                       {activityInbox && sidebarBody === 'agents' ? null : (
                         <SidebarNav projectScoped={false} />
                       )}
+                      {!(activityInbox && sidebarBody === 'agents') && showDefaultDashboardEntry ? (
+                        <div className="px-2 pb-1">
+                          <AgentDashboardSidebarEntry.WithFallback fallback={null} />
+                        </div>
+                      ) : null}
                       <SidebarSectionTabs
                         badgeTarget={setAgentBadgeTarget}
                         optionsTarget={setAgentOptionsTarget}

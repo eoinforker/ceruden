@@ -20,7 +20,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useDocumentDarkTheme } from '@/hooks/theme/use-document-dark-theme'
 import { useSystemPrefersDark } from '@/hooks/theme/use-system-prefers-dark'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -110,13 +109,9 @@ export function AtmosphereSwitcher(): React.JSX.Element {
     : isSystemTheme
       ? t('perient.atmosphere.matchSystem', 'Match system')
       : atmosphereLabel(currentAtmosphereId, t)
-  const moreAccessibleLabel = t(
-    'perient.atmosphere.moreActiveLabel',
-    '{{name}} · More atmospheres',
-    {
-      name: currentLabel
-    }
-  )
+  const moreAccessibleLabel = t('perient.atmosphere.moreActiveLabel', '{{name}} · More themes', {
+    name: currentLabel
+  })
 
   const handleSelect = (id: AtmosphereId): void => {
     const terminalSettings: AtmosphereTerminalContext | null =
@@ -145,37 +140,30 @@ export function AtmosphereSwitcher(): React.JSX.Element {
   return (
     <div
       role="group"
-      aria-label={t('perient.atmosphere.groupLabel', 'Workspace atmosphere')}
+      aria-label={t('perient.atmosphere.groupLabel', 'Theme')}
       data-ceruden-atmosphere-switcher=""
       className="inline-flex h-6 shrink-0 items-center bg-transparent text-muted-foreground"
     >
       <DropdownMenu modal={false}>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                aria-label={moreAccessibleLabel}
-                data-ceruden-atmosphere-more=""
-                data-ceruden-atmosphere={currentAtmosphereId}
-                className="ceruden-atmosphere-trigger inline-flex h-5 shrink-0 cursor-pointer items-center gap-1.5 rounded px-1.5 text-[11px] font-medium text-muted-foreground hover:bg-accent/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'ceruden-atmosphere-swatch-dot block size-2 rounded-full',
-                    swatchClass(currentAtmosphereId)
-                  )}
-                />
-                <span>{currentLabel}</span>
-                <ChevronUp className="size-3 opacity-70" aria-hidden="true" />
-              </button>
-            </DropdownMenuTrigger>
-          </TooltipTrigger>
-          <TooltipContent side="top" sideOffset={6}>
-            {t('perient.atmosphere.moreLabel', 'More atmospheres')}
-          </TooltipContent>
-        </Tooltip>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            aria-label={moreAccessibleLabel}
+            data-ceruden-atmosphere-more=""
+            data-ceruden-atmosphere={currentAtmosphereId}
+            className="ceruden-atmosphere-trigger inline-flex h-5 shrink-0 cursor-pointer items-center gap-1.5 rounded px-1.5 text-2xs font-medium text-muted-foreground hover:bg-accent/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                'ceruden-atmosphere-swatch-dot block size-2 rounded-full',
+                swatchClass(currentAtmosphereId)
+              )}
+            />
+            <span>{currentLabel}</span>
+            <ChevronUp className="size-3 opacity-70" aria-hidden="true" />
+          </button>
+        </DropdownMenuTrigger>
 
         <DropdownMenuContent
           side="top"

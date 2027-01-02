@@ -76,6 +76,7 @@ export type NativeChatGoalLoopApi = {
   start: (args: {
     sessionId: string
     criteria: string
+    verifyCommand?: string
     maxIterations?: number
     sendInitial?: boolean
   }) => Promise<GoalLoopState | null>

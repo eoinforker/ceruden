@@ -5,6 +5,7 @@ import { Sheet, SheetContent, SheetTitle } from '../../ui/sheet'
 import { Button } from '../../ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
 import { SettingsHeader } from '../navigation/SettingsHeader'
+import { SettingsSectionJumpBar } from '../navigation/SettingsSectionJumpBar'
 import { PROJECT_SETTINGS_SECTION_ID } from '../navigation/settings-navigation-types'
 import { getGeneralSubPageTitle } from '../general/general-sub-pages'
 import { getProjectSubPageTitle } from '../repository/project/ProjectSettingsHub'
@@ -177,7 +178,7 @@ export function renderSettingsPage(
           title={
             // A bot's page is under Bots; its view draws its own crumb below.
             (botIdFromSettingsSectionId(model.activeSectionId) !== null
-              ? t('settings.bots.title', 'Bots')
+              ? (view.activePageRow?.title ?? t('settings.bots.title', 'Bots'))
               : (view.activePageRow?.title ??
                 navigation.navSections.find((section) => section.id === model.activeSectionId)
                   ?.title)) ?? t('settings.breadcrumb.settings', 'Settings')
@@ -221,6 +222,19 @@ export function renderSettingsPage(
               : 'settings-content-scroll overflow-y-auto scrollbar-sleek [scrollbar-gutter:stable]'
           )}
         >
+          {navigation.activePageSectionIds.length > 1 &&
+          view.activePageRow &&
+          view.activePageRow.jumpAnchors.length > 1 &&
+          !view.isFocusedShortcutsPane &&
+          !model.settingsSearchQuery.trim() ? (
+            <SettingsSectionJumpBar
+              pageId={view.activePageRow.id}
+              anchors={view.activePageRow.jumpAnchors}
+              activeSectionId={model.activeSectionId}
+              scrollElement={interactions.contentScrollElement}
+              wide={view.isFocusedSetupGuidePane || view.isWidePluginsPane}
+            />
+          ) : null}
           <div
             className={cn(
               'mx-auto flex w-full flex-col px-3 pt-6 sm:px-8',

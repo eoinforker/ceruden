@@ -1,6 +1,6 @@
 import type { KeyboardEvent, RefObject } from 'react'
 import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Plus } from 'lucide-react'
 import { Button } from '../../ui/button'
 import type { ProjectHostSetup } from '../../../../../shared/project/project-types'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
@@ -50,6 +50,7 @@ type SettingsSidebarProps = {
   setupGuideProgress?: SettingsSetupGuideProgress
   inSheet?: boolean
   onSkipToContent?: () => void
+  onAddProject?: () => void
   onBack: () => void
   onSelectSection: (sectionId: string, checkout?: SettingsProjectHostSelection) => void
   onPreloadSection?: (sectionId: string) => void
@@ -71,6 +72,7 @@ export function SettingsSidebar({
   setupGuideProgress,
   inSheet,
   onSkipToContent,
+  onAddProject,
   onBack,
   onSelectSection,
   onPreloadSection,
@@ -307,12 +309,32 @@ export function SettingsSidebar({
                   />
                 </div>
               ) : (
-                <p className="px-3 text-xs text-muted-foreground">
-                  {t(
-                    'auto.components.settings.SettingsSidebar.df38d612b7',
-                    'No projects added yet.'
-                  )}
-                </p>
+                <div className="space-y-2 px-3 pt-0.5">
+                  <p className="text-xs text-muted-foreground">
+                    {t(
+                      'auto.components.settings.SettingsSidebar.df38d612b7',
+                      'No projects added yet.'
+                    )}
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="toolbar"
+                    onClick={() => {
+                      if (onAddProject) {
+                        onAddProject()
+                      } else {
+                        appStoreActions.openModal('add-repo')
+                      }
+                    }}
+                    className="w-full justify-start"
+                  >
+                    <Plus className="size-3.5 shrink-0" />
+                    <span>
+                      {t('auto.components.sidebar.SidebarHeader.addProject', 'Add project')}
+                    </span>
+                  </Button>
+                </div>
               )}
             </div>
           </div>
